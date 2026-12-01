@@ -58,12 +58,12 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
         }
     }
 
-    // The automatic entry names the detected resolution, so the user sees what "automatic" means here.
+    // The automatic entry names the resolution Windows reports for this monitor,
+    // so the user sees what "automatic" means here.
     private void RefreshDisplayOptions()
     {
         var screen = _shell.CurrentScreen;
-        var detected = DisplayProfileCatalog.Closest(screen.PhysicalWidth, screen.PhysicalHeight);
-        var automaticLabel = $"{UiText.ResolutionAutomatic} ({detected.Label})";
+        var automaticLabel = $"{UiText.ResolutionAutomatic} ({screen.PhysicalWidth} × {screen.PhysicalHeight})";
         var automatic = new DisplayOptionViewModel(DisplayProfileCatalog.AutomaticId, automaticLabel);
         var profiles = DisplayProfileCatalog.All.Select(profile => new DisplayOptionViewModel(profile.Id, profile.Label));
 
