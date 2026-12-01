@@ -1,7 +1,8 @@
 using System.Diagnostics;
-using System.Net.Http.Headers;
+using System.Reflection;
 
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -63,11 +64,18 @@ public sealed class AppServices : IDisposable
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        client.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("EveIncomeCockpit", "0.1"));
-        client.DefaultRequestHeaders.UserAgent.Add(
-            new ProductInfoHeaderValue("(+https://github.com/Karybdhus/eve-income-cockpit)"));
+        EsiUserAgent.Apply(client.DefaultRequestHeaders, AppVersion());
 
         return client;
+    }
+
+    // Version without the build metadata (+commit hash) the SDK appends.
+    private static string AppVersion()
+    {
+        var version = typeof(AppServices).Assembly
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+
+        return version.Split('+')[0];
     }
 
     private static void OpenInBrowser(Uri url)
