@@ -1,0 +1,78 @@
+using System.Globalization;
+
+using EveIncomeCockpit.Infrastructure.Storage;
+
+using Microsoft.Data.Sqlite;
+
+namespace EveIncomeCockpit.Infrastructure.Esi;
+
+/// <summary>
+/// Persists ESI responses per cache key in the local database.
+/// </summary>
+public sealed class EsiCacheStore(string databasePath)
+{
+    public EsiCacheEntry? Find(string cacheKey)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT body, etag, expires_at, last_modified, pages, fetched_at
+            FROM esi_cache WHERE cache_key = $key;
+            """;
+        command.Parameters.AddWithValue("$key", cacheKey);
+
+        using var reader = command.ExecuteReader();
+
+        return reader.Read() ? ReadEntry(reader) : null;
+    }
+
+    public void Save(string cacheKey, EsiCacheEntry entry)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT INTO esi_cache VALUES ($key, $body, $etag, $expires, $modified, $pages, $fetched)
+            ON CONFLICT (cache_key) DO UPDATE SET
+                body = excluded.body, etag = excluded.etag, expires_at = excluded.expires_at,
+                last_modified = excluded.last_modified, pages = excluded.pages, fetched_at = excluded.fetched_at;
+            """;
+        command.Parameters.AddWithValue("$key", cacheKey);
+        command.Parameters.AddWithValue("$body", entry.Body);
+        command.Parameters.AddWithValue("$etag", (object?)entry.ETag ?? DBNull.Value);
+        command.Parameters.AddWithValue("$expires", Format(entry.ExpiresAt));
+        command.Parameters.AddWithValue("$modified", entry.LastModified is { } modified ? Format(modified) : DBNull.Value);
+        command.Parameters.AddWithValue("$pages", entry.Pages);
+        command.Parameters.AddWithValue("$fetched", Format(entry.FetchedAt));
+        command.ExecuteNonQuery();
+    }
+
+    public void Remove(string cacheKey)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "DELETE FROM esi_cache WHERE cache_key = $key;";
+        command.Parameters.AddWithValue("$key", cacheKey);
+        command.ExecuteNonQuery();
+    }
+
+    private static EsiCacheEntry ReadEntry(SqliteDataReader reader)
+    {
+        return new EsiCacheEntry(
+            Body: reader.GetString(0),
+            ETag: reader.IsDBNull(1) ? null : reader.GetString(1),
+            ExpiresAt: Parse(reader.GetString(2)),
+            LastModified: reader.IsDBNull(3) ? null : Parse(reader.GetString(3)),
+            Pages: reader.GetInt32(4),
+            FetchedAt: Parse(reader.GetString(5)));
+    }
+
+    private static string Format(DateTimeOffset value)
+    {
+        return value.ToString("O", CultureInfo.InvariantCulture);
+    }
+
+    private static DateTimeOffset Parse(string value)
+    {
+        return DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+    }
+}

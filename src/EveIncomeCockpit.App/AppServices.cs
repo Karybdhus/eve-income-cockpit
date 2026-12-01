@@ -41,6 +41,8 @@ public sealed class AppServices : IDisposable
             validator,
             Characters,
             Modules));
+        Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
+            tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
     }
 
     public string DatabasePath { get; }
@@ -55,6 +57,8 @@ public sealed class AppServices : IDisposable
 
     public CharacterLogin Login { get; }
 
+    public EsiClient Esi { get; }
+
     public void Dispose()
     {
         _signingKeys.Dispose();
@@ -67,6 +71,19 @@ public sealed class AppServices : IDisposable
         EsiUserAgent.Apply(client.DefaultRequestHeaders, AppVersion());
 
         return client;
+    }
+
+    private EsiClient CreateEsiClient(string databasePath, TimeProvider timeProvider, AccessTokenProvider tokens)
+    {
+        var options = new EsiOptions();
+        var services = new EsiClientServices(
+            new EsiCacheStore(databasePath),
+            new EsiRateGuard(new EsiRateBlockStore(databasePath), timeProvider),
+            new EsiPacer(options.ContractSpacing, timeProvider),
+            tokens.AccessTokenAsync,
+            timeProvider);
+
+        return new EsiClient(_httpClient, options, services);
     }
 
     // Version without the build metadata (+commit hash) the SDK appends.
