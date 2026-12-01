@@ -14,34 +14,34 @@ public sealed class ConsentRequestTests
     }
 
     [Fact]
-    public void Enabling_a_module_requests_only_its_scopes_for_a_bound_character()
+    public void Granting_requests_the_scopes_of_all_selected_modules_in_one_login()
     {
-        var consent = ConsentRequest.ForModule(DataModule.Mining, "90000001", []);
+        var consent = ConsentRequest.ForSelectedModules([DataModule.Mining, DataModule.Income], "90000001");
 
-        Assert.Equal([EsiScopes.Mining], consent.Scopes);
+        Assert.Equal([EsiScopes.Mining, EsiScopes.Wallet], consent.Scopes);
         Assert.Equal("90000001", consent.BoundCharacterId);
     }
 
     [Fact]
-    public void Already_granted_scopes_are_kept_so_a_new_token_loses_no_consent()
+    public void Modules_sharing_a_scope_request_it_once()
     {
-        var consent = ConsentRequest.ForModule(DataModule.Mining, "90000001", [EsiScopes.Wallet]);
+        var consent = ConsentRequest.ForSelectedModules([DataModule.Income, DataModule.Contracts], "90000001");
 
-        Assert.Equal([EsiScopes.Mining, EsiScopes.Wallet], consent.Scopes);
+        Assert.Equal([EsiScopes.Contracts, EsiScopes.Wallet], consent.Scopes);
     }
 
     [Fact]
-    public void Unknown_granted_scopes_are_never_requested_again()
+    public void Without_selected_modules_no_data_scope_is_requested()
     {
-        var consent = ConsentRequest.ForModule(DataModule.Income, "90000001", ["esi-mail.read_mail.v1"]);
+        var consent = ConsentRequest.ForSelectedModules([], "90000001");
 
-        Assert.Equal([EsiScopes.Wallet], consent.Scopes);
+        Assert.Empty(consent.Scopes);
     }
 
     [Fact]
-    public void Module_consent_requires_an_existing_character()
+    public void Granting_requires_an_existing_character()
     {
-        Assert.Throws<ArgumentException>(() => ConsentRequest.ForModule(DataModule.Income, " ", []));
+        Assert.Throws<ArgumentException>(() => ConsentRequest.ForSelectedModules([DataModule.Income], " "));
     }
 
     [Fact]

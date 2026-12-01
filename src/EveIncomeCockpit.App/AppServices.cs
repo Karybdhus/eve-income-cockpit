@@ -7,6 +7,7 @@ using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
+using EveIncomeCockpit.Infrastructure.Sync;
 
 namespace EveIncomeCockpit.App;
 
@@ -43,6 +44,8 @@ public sealed class AppServices : IDisposable
             Modules));
         Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
             tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
+        SyncRuns = new SyncRunStore(databasePath, timeProvider);
+        Sync = CreateSyncRunner(timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -58,6 +61,10 @@ public sealed class AppServices : IDisposable
     public CharacterLogin Login { get; }
 
     public EsiClient Esi { get; }
+
+    public SyncRunStore SyncRuns { get; }
+
+    public SyncRunner Sync { get; }
 
     public void Dispose()
     {
@@ -84,6 +91,20 @@ public sealed class AppServices : IDisposable
             timeProvider);
 
         return new EsiClient(_httpClient, options, services);
+    }
+
+    private SyncRunner CreateSyncRunner(TimeProvider timeProvider)
+    {
+        var sources = SyncSourceCatalog.All;
+
+        return new SyncRunner(new SyncRunnerServices(
+            SyncRuns,
+            new SyncPlanner(Characters, sources),
+            new SyncStepExecutor(SyncRuns),
+            sources,
+            Esi,
+            new EsiPageReader(Esi),
+            timeProvider));
     }
 
     // Version without the build metadata (+commit hash) the SDK appends.

@@ -21,18 +21,32 @@ public sealed class CharacterLoginTests
     }
 
     [Fact]
-    public async Task Enabling_a_module_requests_its_scopes_plus_granted_ones_and_records_the_module()
+    public async Task Granting_requests_the_scopes_of_all_selected_modules_in_one_login()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Token storage uses DPAPI.");
         using var fixture = await ConnectedWithWallet();
+        fixture.Modules.Enable("90000001", DataModule.Income);
+        fixture.Modules.Enable("90000001", DataModule.Mining);
         fixture.NextToken(scopes: [EsiScopes.Wallet, EsiScopes.Mining]);
 
-        var character = await fixture.Login().EnableModuleAsync("90000001", DataModule.Mining, CancellationToken.None);
+        var character = await fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None);
 
-        var scope = Uri.UnescapeDataString(fixture.OpenedUrls[^1].Query.Split("scope=")[1].Split('&')[0]);
-        Assert.Equal($"{EsiScopes.Mining} {EsiScopes.Wallet}", scope);
-        Assert.Equal([DataModule.Mining], character.EnabledModules);
+        Assert.Equal($"{EsiScopes.Mining} {EsiScopes.Wallet}", RequestedScopes(fixture));
         Assert.Equal([EsiScopes.Wallet, EsiScopes.Mining], character.GrantedScopes);
+    }
+
+    [Fact]
+    public async Task A_deselected_module_loses_its_scopes_with_the_next_grant()
+    {
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Token storage uses DPAPI.");
+        using var fixture = await ConnectedWithWallet();
+        fixture.Modules.Enable("90000001", DataModule.Mining);
+        fixture.NextToken(scopes: [EsiScopes.Mining]);
+
+        var character = await fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None);
+
+        Assert.Equal(EsiScopes.Mining, RequestedScopes(fixture));
+        Assert.Equal([EsiScopes.Mining], character.GrantedScopes);
     }
 
     [Fact]
@@ -40,26 +54,29 @@ public sealed class CharacterLoginTests
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Token storage uses DPAPI.");
         using var fixture = await ConnectedWithWallet();
+        fixture.Modules.Enable("90000001", DataModule.Mining);
         fixture.NextToken(characterId: "90000002", scopes: [EsiScopes.Mining]);
 
         await Assert.ThrowsAsync<SsoException>(
-            () => fixture.Login().EnableModuleAsync("90000001", DataModule.Mining, CancellationToken.None));
+            () => fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None));
 
         Assert.Null(fixture.Characters.Find("90000002"));
-        Assert.Empty(fixture.Characters.Find("90000001")!.EnabledModules);
+        Assert.Equal([EsiScopes.Wallet], fixture.Characters.Find("90000001")!.GrantedScopes);
     }
 
     [Fact]
-    public async Task A_module_is_not_enabled_when_ccp_did_not_grant_its_scopes()
+    public async Task Nothing_is_saved_when_ccp_did_not_grant_every_requested_scope()
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "Token storage uses DPAPI.");
         using var fixture = await ConnectedWithWallet();
+        fixture.Modules.Enable("90000001", DataModule.Income);
+        fixture.Modules.Enable("90000001", DataModule.Mining);
         fixture.NextToken(scopes: [EsiScopes.Wallet]);
 
         await Assert.ThrowsAsync<SsoException>(
-            () => fixture.Login().EnableModuleAsync("90000001", DataModule.Mining, CancellationToken.None));
+            () => fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None));
 
-        Assert.Empty(fixture.Characters.Find("90000001")!.EnabledModules);
+        Assert.Equal([EsiScopes.Wallet], fixture.Characters.Find("90000001")!.GrantedScopes);
     }
 
     [Fact]
@@ -77,14 +94,19 @@ public sealed class CharacterLoginTests
     }
 
     [Fact]
-    public async Task Enabling_a_module_for_an_unknown_character_is_refused_before_any_login()
+    public async Task Granting_for_an_unknown_character_is_refused_before_any_login()
     {
         using var fixture = new LoginFixture();
 
         await Assert.ThrowsAsync<SsoException>(
-            () => fixture.Login().EnableModuleAsync("90000001", DataModule.Income, CancellationToken.None));
+            () => fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None));
 
         Assert.Empty(fixture.OpenedUrls);
+    }
+
+    private static string RequestedScopes(LoginFixture fixture)
+    {
+        return Uri.UnescapeDataString(fixture.OpenedUrls[^1].Query.Split("scope=")[1].Split('&')[0]);
     }
 
     private static async Task<LoginFixture> ConnectedWithWallet()
@@ -92,8 +114,9 @@ public sealed class CharacterLoginTests
         var fixture = new LoginFixture();
         fixture.NextToken();
         await fixture.Login().ConnectAsync(CancellationToken.None);
+        fixture.Modules.Enable("90000001", DataModule.Income);
         fixture.NextToken(scopes: [EsiScopes.Wallet]);
-        await fixture.Login().EnableModuleAsync("90000001", DataModule.Income, CancellationToken.None);
+        await fixture.Login().GrantSelectedModulesAsync("90000001", CancellationToken.None);
         fixture.Modules.DisableAll("90000001");
 
         return fixture;

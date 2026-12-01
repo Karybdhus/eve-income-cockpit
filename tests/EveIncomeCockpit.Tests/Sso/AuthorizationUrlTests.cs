@@ -45,7 +45,7 @@ public sealed class AuthorizationUrlTests
     [Fact]
     public void Module_login_url_requests_exactly_the_consented_scopes()
     {
-        var consent = ConsentRequest.ForModule(DataModule.FeeBasis, "90000001", []);
+        var consent = ConsentRequest.ForSelectedModules([DataModule.FeeBasis], "90000001");
 
         var query = Query(AuthorizationUrl.Build(Options, consent, "state", "challenge"));
 

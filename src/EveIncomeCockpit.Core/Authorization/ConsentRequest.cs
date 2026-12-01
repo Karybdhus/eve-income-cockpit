@@ -2,7 +2,7 @@ namespace EveIncomeCockpit.Core.Authorization;
 
 /// <summary>
 /// The scopes to ask CCP for in one login. Built only through the two factory methods so that
-/// no code path can request scopes up front (CCP developer agreement, incremental consent).
+/// no code path can request scopes the user did not select a module for (CCP developer agreement).
 /// </summary>
 public sealed class ConsentRequest
 {
@@ -24,17 +24,14 @@ public sealed class ConsentRequest
     }
 
     /// <summary>
-    /// Enabling a module for an existing character: its scopes plus everything already granted,
-    /// because a new token replaces the old one and must not lose earlier consent.
+    /// "Grant permissions" for a connected character: exactly the scopes of its selected modules,
+    /// all in one login. The new token replaces the old one, so deselected modules lose their scopes.
     /// </summary>
-    public static ConsentRequest ForModule(DataModule module, string characterId, IEnumerable<string> grantedScopes)
+    public static ConsentRequest ForSelectedModules(IEnumerable<DataModule> selected, string characterId)
     {
+        ArgumentNullException.ThrowIfNull(selected);
         ArgumentException.ThrowIfNullOrWhiteSpace(characterId);
 
-        var known = ModuleScopes.AllKnown();
-        var retained = grantedScopes.Where(known.Contains);
-        var scopes = ModuleScopes.For(module).Concat(retained).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
-
-        return new ConsentRequest(scopes.ToList(), characterId);
+        return new ConsentRequest(ModuleScopes.RequiredFor(selected), characterId);
     }
 }

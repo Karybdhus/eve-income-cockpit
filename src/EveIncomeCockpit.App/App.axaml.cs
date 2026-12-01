@@ -44,6 +44,9 @@ public sealed partial class App : Application, IDisposable
             return new StartupErrorViewModel(UiText.NewerDatabase);
         }
 
+        // Nothing can still be running after a restart; those steps continue with the next manual sync.
+        _services.SyncRuns.InterruptRunningSteps();
+
         var preferences = new UserPreferences(_services.Settings);
 
         return new ShellViewModel(_services, preferences, theme => ThemeApplier.Apply(this, theme));

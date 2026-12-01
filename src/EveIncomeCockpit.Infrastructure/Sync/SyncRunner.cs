@@ -1,0 +1,105 @@
+using EveIncomeCockpit.Core.Sync;
+
+namespace EveIncomeCockpit.Infrastructure.Sync;
+
+/// <summary>
+/// Runs a manual sync: continues an open run or plans a new one, at most two characters at a time,
+/// sources of one character one after another. Only one run is active; a second start joins it.
+/// There is no background scheduler.
+/// </summary>
+public sealed class SyncRunner(SyncRunnerServices services)
+{
+    public const int MaxParallelCharacters = 2;
+
+    private readonly Lock _gate = new();
+    private Task<long>? _active;
+
+    public bool IsRunning
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _active is { IsCompleted: false };
+            }
+        }
+    }
+
+    public Task<long> RunAsync(CancellationToken cancellationToken)
+    {
+        lock (_gate)
+        {
+            if (_active is not { IsCompleted: false })
+            {
+                _active = ExecuteAsync(cancellationToken);
+            }
+
+            return _active;
+        }
+    }
+
+    private async Task<long> ExecuteAsync(CancellationToken cancellationToken)
+    {
+        // Let the caller's lock release before any work starts.
+        await Task.Yield();
+
+        var runId = services.Store.OpenRunId() ?? services.Store.StartRun(services.Planner.Plan());
+        var due = DueSteps(runId);
+        var options = new ParallelOptions { MaxDegreeOfParallelism = MaxParallelCharacters, CancellationToken = cancellationToken };
+
+        await Parallel.ForEachAsync(due.GroupBy(step => step.CharacterId), options,
+            (steps, token) => RunCharacterAsync(steps.ToList(), token)).ConfigureAwait(false);
+
+        Complete(runId);
+
+        return runId;
+    }
+
+    // Steps with a retry time in the future stay open for a later run instead of being called early.
+    private List<SyncStep> DueSteps(long runId)
+    {
+        var now = services.Clock.GetUtcNow();
+
+        return services.Store.Steps(runId)
+            .Where(step => step.IsResumable && (step.RetryAt is null || step.RetryAt <= now))
+            .ToList();
+    }
+
+    private async ValueTask RunCharacterAsync(List<SyncStep> steps, CancellationToken cancellationToken)
+    {
+        foreach (var step in steps)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var source = services.Sources.FirstOrDefault(candidate => candidate.Id == step.SourceId);
+
+            if (source is null)
+            {
+                services.Store.UpdateStep(step.RunId, step.CharacterId, step.SourceId,
+                    new SyncStepUpdate(SyncStepStatus.Error, "UnknownSource", "This data source no longer exists."));
+                continue;
+            }
+
+            var context = new SyncSourceContext(step.CharacterId, services.Esi, services.Pages);
+            await services.Executor.ExecuteAsync(step, source, context, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private void Complete(long runId)
+    {
+        var steps = services.Store.Steps(runId);
+
+        foreach (var character in steps.GroupBy(step => step.CharacterId))
+        {
+            if (SyncStepRules.IsCompleteSuccess(character.Select(step => step.Status)))
+            {
+                services.Store.RecordCompleteSync(character.Key);
+            }
+        }
+
+        if (!steps.Any(step => step.IsResumable))
+        {
+            services.Store.FinishRun(runId);
+        }
+    }
+}

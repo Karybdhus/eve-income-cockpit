@@ -10,5 +10,6 @@ public static class MigrationCatalog
         V001AppSettings.Migration,
         V002Characters.Migration,
         V003EsiCache.Migration,
+        V004SyncRuns.Migration,
     ];
 }

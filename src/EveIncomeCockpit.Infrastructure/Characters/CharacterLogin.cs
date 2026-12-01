@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.Infrastructure.Characters;
 
 /// <summary>
 /// Runs one EVE login in the user's browser and stores the verified result.
-/// Two entry points only: connect a character (identity) or enable a module for a connected one.
+/// Two entry points only: connect a character (identity) or grant the scopes of its selected modules.
 /// </summary>
 public sealed class CharacterLogin(CharacterLoginServices services)
 {
@@ -20,20 +20,20 @@ public sealed class CharacterLogin(CharacterLoginServices services)
         return services.Characters.Find(identity.CharacterId)!;
     }
 
-    public async Task<CharacterRecord> EnableModuleAsync(
-        string characterId,
-        DataModule module,
-        CancellationToken cancellationToken)
+    /// <summary>
+    /// One login that grants exactly the scopes of the character's selected modules.
+    /// Selecting modules is local and needs no login; only this step talks to CCP.
+    /// </summary>
+    public async Task<CharacterRecord> GrantSelectedModulesAsync(string characterId, CancellationToken cancellationToken)
     {
         var existing = services.Characters.Find(characterId)
             ?? throw new SsoException("Character is not known. Connect it first.");
-        var consent = ConsentRequest.ForModule(module, characterId, existing.GrantedScopes);
+        var consent = ConsentRequest.ForSelectedModules(existing.EnabledModules, characterId);
         var (identity, tokens) = await AuthorizeAsync(consent, cancellationToken).ConfigureAwait(false);
 
         EnsureBoundCharacter(consent, identity);
-        EnsureModuleGranted(module, identity);
+        EnsureAllGranted(consent, identity);
         services.Characters.SaveAuthorization(identity, tokens);
-        services.Modules.Enable(characterId, module);
 
         return services.Characters.Find(characterId)!;
     }
@@ -83,11 +83,11 @@ public sealed class CharacterLogin(CharacterLoginServices services)
         }
     }
 
-    private static void EnsureModuleGranted(DataModule module, CharacterIdentity identity)
+    private static void EnsureAllGranted(ConsentRequest consent, CharacterIdentity identity)
     {
-        if (ModuleScopes.For(module).Except(identity.GrantedScopes).Any())
+        if (consent.Scopes.Except(identity.GrantedScopes).Any())
         {
-            throw new SsoException("CCP did not grant all permissions this module needs.");
+            throw new SsoException("CCP did not grant all permissions the selected modules need.");
         }
     }
 }
