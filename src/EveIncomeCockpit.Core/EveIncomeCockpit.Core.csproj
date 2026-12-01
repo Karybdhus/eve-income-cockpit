@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Pure domain logic: no IO, no UI, no package dependencies. -->
+
+</Project>

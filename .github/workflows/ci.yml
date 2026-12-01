@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Format
+        run: dotnet format EveIncomeCockpit.slnx --verify-no-changes
+
+      - name: Build (analyzers, warnings as errors)
+        run: dotnet build EveIncomeCockpit.slnx --configuration Release
+
+      - name: Size guard
+        run: |
+          dotnet run tools/SizeGuard.cs -- src
+          dotnet run tools/SizeGuard.cs -- tests
+          dotnet run tools/SizeGuard.cs -- tools
+
+      - name: Test
+        run: dotnet test --solution EveIncomeCockpit.slnx --configuration Release --no-build

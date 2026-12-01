@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ESI, SSO, SQLite storage and price sources. -->
+
+  <ItemGroup>
+    <ProjectReference Include="..\EveIncomeCockpit.Core\EveIncomeCockpit.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+
+</Project>

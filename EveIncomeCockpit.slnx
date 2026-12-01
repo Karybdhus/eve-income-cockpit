@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EveIncomeCockpit.App/EveIncomeCockpit.App.csproj" />
+    <Project Path="src/EveIncomeCockpit.Core/EveIncomeCockpit.Core.csproj" />
+    <Project Path="src/EveIncomeCockpit.Infrastructure/EveIncomeCockpit.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EveIncomeCockpit.Tests/EveIncomeCockpit.Tests.csproj" />
+  </Folder>
+</Solution>
