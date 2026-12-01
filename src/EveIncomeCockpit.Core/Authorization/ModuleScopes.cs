@@ -1,0 +1,40 @@
+using static EveIncomeCockpit.Core.Authorization.EsiScopes;
+
+namespace EveIncomeCockpit.Core.Authorization;
+
+/// <summary>
+/// Which scopes each module needs. Nothing outside this table is ever requested.
+/// </summary>
+public static class ModuleScopes
+{
+    private static readonly Dictionary<DataModule, string[]> ScopesByModule = new()
+    {
+        [DataModule.Income] = [Wallet],
+        [DataModule.Contracts] = [Contracts, Wallet],
+        [DataModule.Mining] = [Mining],
+        [DataModule.Ratting] = [Wallet, Assets],
+        [DataModule.Sales] = [Wallet, Contracts, MarketOrders],
+        [DataModule.Industry] = [IndustryJobs, Blueprints, Assets],
+        [DataModule.Assets] = [Wallet, Assets, MarketOrders],
+        [DataModule.FeeBasis] = [Skills, Standings],
+        [DataModule.LocationNames] = [Structures],
+        [DataModule.PlanetaryIndustry] = [Planets],
+        [DataModule.SkillQueue] = [SkillQueue],
+        [DataModule.Implants] = [Implants],
+        [DataModule.Clones] = [Clones, Implants],
+        [DataModule.StructureMarkets] = [StructureMarkets, Structures],
+        [DataModule.Corporation] = [CorporationRoles, CorporationWallets, CorporationContracts, CorporationDivisions],
+    };
+
+    public static IReadOnlyList<string> For(DataModule module)
+    {
+        return ScopesByModule.TryGetValue(module, out var scopes)
+            ? scopes
+            : throw new ArgumentOutOfRangeException(nameof(module), module, "Unknown data module.");
+    }
+
+    public static IReadOnlySet<string> AllKnown()
+    {
+        return ScopesByModule.Values.SelectMany(scopes => scopes).ToHashSet(StringComparer.Ordinal);
+    }
+}

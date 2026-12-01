@@ -14,6 +14,7 @@
 
   <ItemGroup Label="Infrastructure">
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.15" />
   </ItemGroup>
 
   <ItemGroup Label="Tools">

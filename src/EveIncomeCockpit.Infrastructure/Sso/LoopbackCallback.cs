@@ -1,0 +1,58 @@
+using System.Net;
+using System.Text;
+
+namespace EveIncomeCockpit.Infrastructure.Sso;
+
+/// <summary>
+/// Receives the single SSO redirect on localhost and returns the authorization code.
+/// Requests with a wrong path or state are rejected and the listener keeps waiting.
+/// </summary>
+public sealed class LoopbackCallback(SsoOptions options)
+{
+    private const string DonePage =
+        "<!doctype html><meta charset=\"utf-8\"><title>Eve Income Cockpit</title>"
+        + "<p>Login complete. You can close this window and return to the app.</p>";
+
+    public async Task<string> WaitForCodeAsync(string expectedState, CancellationToken cancellationToken)
+    {
+        using var listener = new HttpListener();
+        listener.Prefixes.Add($"http://localhost:{options.CallbackPort}{options.CallbackPath}/");
+        listener.Start();
+
+        using var stop = cancellationToken.Register(listener.Stop);
+
+        while (true)
+        {
+            var context = await listener.GetContextAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
+            var code = AcceptedCode(context.Request, expectedState);
+            await RespondAsync(context.Response, code is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
+                .ConfigureAwait(false);
+
+            if (code is not null)
+            {
+                return code;
+            }
+        }
+    }
+
+    private string? AcceptedCode(HttpListenerRequest request, string expectedState)
+    {
+        var pathMatches = string.Equals(request.Url?.AbsolutePath.TrimEnd('/'), options.CallbackPath, StringComparison.Ordinal);
+        var state = request.QueryString["state"];
+        var code = request.QueryString["code"];
+
+        return pathMatches && string.Equals(state, expectedState, StringComparison.Ordinal) && !string.IsNullOrEmpty(code)
+            ? code
+            : null;
+    }
+
+    private static async Task RespondAsync(HttpListenerResponse response, HttpStatusCode status)
+    {
+        var body = Encoding.UTF8.GetBytes(status == HttpStatusCode.OK ? DonePage : "Invalid login callback.");
+        response.StatusCode = (int)status;
+        response.ContentType = status == HttpStatusCode.OK ? "text/html; charset=utf-8" : "text/plain; charset=utf-8";
+        response.ContentLength64 = body.Length;
+        await response.OutputStream.WriteAsync(body).ConfigureAwait(false);
+        response.Close();
+    }
+}
