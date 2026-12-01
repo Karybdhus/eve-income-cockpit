@@ -16,6 +16,15 @@ public static class UiText
     public const string NoCharacters = "Noch kein Charakter verbunden.";
     public const string WaitingForBrowser = "Bitte im Browser bei EVE anmelden und den Charakter wählen …";
     public const string LoginCancelled = "Anmeldung abgebrochen.";
+    public const string ConsentExplanation =
+        "Der Login fragt nur deine Identität ab. Ein Modul fordert erst beim Einschalten genau die Rechte an, "
+        + "die es braucht. Du bestätigst das bei CCP.";
+    public const string Settings = "Einstellungen";
+    public const string Appearance = "Darstellung";
+    public const string Theme = "Theme";
+    public const string ResolutionThisScreen = "Auflösung dieses Bildschirms";
+    public const string ResolutionAutomatic = "Automatisch";
+    public const string CompactSidebar = "Seitenleiste nur mit Symbolen";
     public const string NewerDatabase =
         "Die Datenbank stammt von einer neueren Version von Eve Income Cockpit. Bitte die App aktualisieren. "
         + "Die Daten wurden nicht verändert.";

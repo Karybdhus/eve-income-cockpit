@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
+             x:Class="EveIncomeCockpit.App.Views.PlaceholderPageView"
+             x:DataType="vm:PlaceholderPageViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="h1" Text="{Binding Title}" />
+    <Border Classes="panel">
+      <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" />
+    </Border>
+  </StackPanel>
+</UserControl>

@@ -7,9 +7,12 @@ using EveIncomeCockpit.Infrastructure.Sso;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
-public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
+/// <summary>
+/// Connect, list and disconnect characters.
+/// </summary>
+public sealed partial class CharactersPageViewModel : ViewModelBase, IDisposable
 {
-    private readonly AppServices? _services;
+    private readonly AppServices _services;
     private CancellationTokenSource? _login;
 
     [ObservableProperty]
@@ -20,27 +23,15 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [NotifyCanExecuteChangedFor(nameof(CancelLoginCommand))]
     private bool _isLoggingIn;
 
-    public MainWindowViewModel(AppServices services)
+    public CharactersPageViewModel(AppServices services)
     {
         _services = services;
         ReloadCharacters();
     }
 
-    /// <summary>Startup stopped before any service could run, e.g. a database from a newer version.</summary>
-    public MainWindowViewModel(string startupError)
-    {
-        StartupError = startupError;
-    }
-
-    public string Title { get; } = UiText.AppTitle;
-
-    public string? StartupError { get; }
-
-    public bool IsReady => StartupError is null;
-
     public ObservableCollection<CharacterRowViewModel> Characters { get; } = [];
 
-    public bool HasNoCharacters => IsReady && Characters.Count == 0;
+    public bool HasNoCharacters => Characters.Count == 0;
 
     [RelayCommand(CanExecute = nameof(CanConnect))]
     private async Task ConnectAsync()
@@ -51,7 +42,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
         try
         {
-            var character = await _services!.Login.ConnectAsync(_login.Token);
+            var character = await _services.Login.ConnectAsync(_login.Token);
             StatusMessage = UiText.LoginSucceeded(character.Name);
         }
         catch (OperationCanceledException)
@@ -70,7 +61,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
 
     private bool CanConnect()
     {
-        return IsReady && !IsLoggingIn;
+        return !IsLoggingIn;
     }
 
     [RelayCommand(CanExecute = nameof(IsLoggingIn))]
@@ -82,7 +73,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     [RelayCommand]
     private void Disconnect(CharacterRowViewModel character)
     {
-        _services!.Characters.Disconnect(character.CharacterId);
+        _services.Characters.Disconnect(character.CharacterId);
         ReloadCharacters();
     }
 
@@ -98,7 +89,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IDisposable
     {
         Characters.Clear();
 
-        foreach (var record in _services!.Characters.List())
+        foreach (var record in _services.Characters.List())
         {
             Characters.Add(new CharacterRowViewModel(record));
         }

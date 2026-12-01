@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net.Http.Headers;
 
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
@@ -27,6 +28,7 @@ public sealed class AppServices : IDisposable
         var tokens = new TokenClient(_httpClient, options, timeProvider);
         var validator = new AccessTokenValidator(options, timeProvider);
 
+        Settings = new AppSettingsStore(databasePath, timeProvider);
         Characters = new CharacterStore(databasePath, timeProvider);
         Modules = new CharacterModuleStore(databasePath, timeProvider);
         Login = new CharacterLogin(new CharacterLoginServices(
@@ -43,6 +45,8 @@ public sealed class AppServices : IDisposable
     public string DatabasePath { get; }
 
     public DatabaseMigrator Migrator { get; }
+
+    public AppSettingsStore Settings { get; }
 
     public CharacterStore Characters { get; }
 

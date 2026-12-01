@@ -2,6 +2,8 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.App.Views;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -28,7 +30,7 @@ public sealed partial class App : Application, IDisposable
         base.OnFrameworkInitializationCompleted();
     }
 
-    private MainWindowViewModel StartUp()
+    private ViewModelBase StartUp()
     {
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
@@ -38,10 +40,13 @@ public sealed partial class App : Application, IDisposable
         }
         catch (NewerSchemaException)
         {
-            return new MainWindowViewModel(UiText.NewerDatabase);
+            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+            return new StartupErrorViewModel(UiText.NewerDatabase);
         }
 
-        return new MainWindowViewModel(_services);
+        var preferences = new UserPreferences(_services.Settings);
+
+        return new ShellViewModel(_services, preferences, theme => ThemeApplier.Apply(this, theme));
     }
 
     public void Dispose()

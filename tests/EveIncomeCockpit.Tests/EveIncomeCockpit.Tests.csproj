@@ -9,6 +9,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\EveIncomeCockpit.Core\EveIncomeCockpit.Core.csproj" />
     <ProjectReference Include="..\..\src\EveIncomeCockpit.Infrastructure\EveIncomeCockpit.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\EveIncomeCockpit.App\EveIncomeCockpit.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>

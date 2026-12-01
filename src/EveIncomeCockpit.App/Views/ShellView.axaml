@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
+             xmlns:app="using:EveIncomeCockpit.App"
+             x:Class="EveIncomeCockpit.App.Views.ShellView"
+             x:DataType="vm:ShellViewModel"
+             x:Name="Root">
+
+  <!-- The whole frame scales with the zoom of the current monitor. -->
+  <LayoutTransformControl>
+    <LayoutTransformControl.LayoutTransform>
+      <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
+    </LayoutTransformControl.LayoutTransform>
+
+    <Grid ColumnDefinitions="Auto,*">
+      <Border Classes="sidebar" Padding="10,16">
+        <StackPanel Spacing="2">
+          <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,6,18">
+            <Border Width="26" Height="26" CornerRadius="{DynamicResource Radius.Card}" Background="{DynamicResource Brush.Accent}" />
+            <TextBlock Text="Income Cockpit" FontWeight="Bold" VerticalAlignment="Center"
+                       IsVisible="{Binding !CompactSidebar}" Foreground="{DynamicResource Brush.Strong}" />
+          </StackPanel>
+          <ItemsControl ItemsSource="{Binding Navigation}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:NavigationItem">
+                <Button Classes="nav" Classes.selected="{Binding IsSelected}"
+                        Command="{Binding #Root.((vm:ShellViewModel)DataContext).NavigateCommand}"
+                        CommandParameter="{Binding}"
+                        ToolTip.Tip="{Binding Label}"
+                        AutomationProperties.Name="{Binding Label}">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="{Binding Glyph}" Width="18" TextAlignment="Center" />
+                    <TextBlock Text="{Binding Label}"
+                               IsVisible="{Binding !#Root.((vm:ShellViewModel)DataContext).CompactSidebar}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+
+      <ScrollViewer Grid.Column="1">
+        <ContentControl Content="{Binding CurrentPage}" Margin="28,24,28,28" />
+      </ScrollViewer>
+    </Grid>
+  </LayoutTransformControl>
+</UserControl>
