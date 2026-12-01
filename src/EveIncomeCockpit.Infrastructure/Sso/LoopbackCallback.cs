@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.Infrastructure.Sso;
 /// Receives the single SSO redirect on localhost and returns the authorization code.
 /// Requests with a wrong path or state are rejected and the listener keeps waiting.
 /// </summary>
-public sealed class LoopbackCallback(SsoOptions options)
+public sealed class LoopbackCallback(SsoOptions options) : IAuthorizationCodeSource
 {
     private const string DonePage =
         "<!doctype html><meta charset=\"utf-8\"><title>Eve Income Cockpit</title>"

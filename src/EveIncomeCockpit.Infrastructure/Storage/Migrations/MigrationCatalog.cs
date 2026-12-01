@@ -8,5 +8,6 @@ public static class MigrationCatalog
     public static IReadOnlyList<Migration> All { get; } =
     [
         V001AppSettings.Migration,
+        V002Characters.Migration,
     ];
 }
