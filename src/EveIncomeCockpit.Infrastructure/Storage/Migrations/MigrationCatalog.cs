@@ -1,0 +1,12 @@
+namespace EveIncomeCockpit.Infrastructure.Storage.Migrations;
+
+/// <summary>
+/// All schema migrations in order. Migrations are additive and never edited after release.
+/// </summary>
+public static class MigrationCatalog
+{
+    public static IReadOnlyList<Migration> All { get; } =
+    [
+        V001AppSettings.Migration,
+    ];
+}
