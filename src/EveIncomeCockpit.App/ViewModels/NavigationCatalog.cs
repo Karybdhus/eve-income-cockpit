@@ -9,22 +9,22 @@ internal static class NavigationCatalog
     {
         return
         [
-            Placeholder("Übersicht", "Ü", "Kommt mit Modul 1 (Wallet & Einkommen)."),
-            Placeholder("Einnahmen", "€", "Kommt mit Modul 1 (Wallet & Einkommen)."),
-            Placeholder("Vermögen", "V", "Kommt mit Modul 2."),
-            Placeholder("Verträge", "≡", "Kommt mit Modul 3."),
-            Placeholder("Handel", "⇄", "Kommt mit Modul 5."),
-            Placeholder("Industrie", "⚙", "Kommt mit Modul 6."),
-            Placeholder("Sessions", "◷", "Kommt mit Modul 7."),
-            Placeholder("PI", "◎", "Kommt mit Modul 9."),
-            Placeholder("Corp", "◆", "Kommt mit Modul 8."),
-            new NavigationItem("Charaktere", "☺", () => new CharactersPageViewModel(services)),
-            new NavigationItem("Einstellungen", "⚑", () => new SettingsPageViewModel(shell)),
+            Placeholder(UiText.Overview, "Ü", "1"),
+            Placeholder(UiText.Income, "€", "1"),
+            Placeholder(UiText.Assets, "V", "2"),
+            Placeholder(UiText.Contracts, "≡", "3"),
+            Placeholder(UiText.Trading, "⇄", "5"),
+            Placeholder(UiText.Industry, "⚙", "6"),
+            Placeholder(UiText.Sessions, "◷", "7"),
+            Placeholder(UiText.PlanetaryIndustryShort, "◎", "9"),
+            Placeholder(UiText.CorporationShort, "◆", "8"),
+            new NavigationItem(UiText.Characters, "☺", () => new CharactersPageViewModel(services)),
+            new NavigationItem(UiText.Settings, "⚑", () => new SettingsPageViewModel(shell)),
         ];
     }
 
-    private static NavigationItem Placeholder(string title, string glyph, string note)
+    private static NavigationItem Placeholder(string title, string glyph, string module)
     {
-        return new NavigationItem(title, glyph, () => new PlaceholderPageViewModel(title, note));
+        return new NavigationItem(title, glyph, () => new PlaceholderPageViewModel(title, UiText.ComingWithModule(module)));
     }
 }

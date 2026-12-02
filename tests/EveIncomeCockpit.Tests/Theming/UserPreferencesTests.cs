@@ -1,3 +1,4 @@
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -42,6 +43,14 @@ public sealed class UserPreferencesTests : IDisposable
         _preferences.ThemeId = "high-contrast";
 
         Assert.Equal("cockpit", _preferences.ThemeId);
+    }
+
+    [Fact]
+    public void A_chosen_language_is_remembered()
+    {
+        _preferences.Language = UiLanguage.English;
+
+        Assert.Equal(UiLanguage.English, _preferences.Language);
     }
 
     [Fact]

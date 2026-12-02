@@ -14,6 +14,7 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         Opened += (_, _) => ReportScreen();
+        DataContextChanged += (_, _) => ReportScreen();
         PositionChanged += (_, _) => ReportScreen();
     }
 

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 
@@ -12,7 +13,7 @@ namespace EveIncomeCockpit.App.ViewModels;
 public sealed partial class ShellViewModel : ViewModelBase
 {
     private readonly UserPreferences _preferences;
-    private readonly Action<ThemePalette> _applyTheme;
+    private readonly ShellCallbacks _callbacks;
 
     [ObservableProperty]
     private ViewModelBase _currentPage;
@@ -23,14 +24,16 @@ public sealed partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private ScreenInfo _currentScreen = ScreenInfo.Unknown;
 
-    public ShellViewModel(AppServices services, UserPreferences preferences, Action<ThemePalette> applyTheme)
+    public ShellViewModel(AppServices services, UserPreferences preferences, ShellCallbacks callbacks)
     {
+        ArgumentNullException.ThrowIfNull(callbacks);
+
         _preferences = preferences;
-        _applyTheme = applyTheme;
+        _callbacks = callbacks;
         Navigation = NavigationCatalog.Create(services, this);
         _currentPage = Navigation[0].Page;
         Navigation[0].IsSelected = true;
-        _applyTheme(ThemeCatalog.Find(_preferences.ThemeId));
+        _callbacks.ApplyTheme(ThemeCatalog.Find(_preferences.ThemeId));
     }
 
     public string Title { get; } = UiText.AppTitle;
@@ -43,8 +46,24 @@ public sealed partial class ShellViewModel : ViewModelBase
         set
         {
             _preferences.ThemeId = value;
-            _applyTheme(ThemeCatalog.Find(value));
+            _callbacks.ApplyTheme(ThemeCatalog.Find(value));
             OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Changing the language rebuilds the shell, because views read their texts when built.</summary>
+    public UiLanguage Language
+    {
+        get => _preferences.Language;
+        set
+        {
+            if (value == _preferences.Language)
+            {
+                return;
+            }
+
+            _preferences.Language = value;
+            _callbacks.ChangeLanguage(value);
         }
     }
 
@@ -81,6 +100,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         CurrentScreen = screen;
         ApplyZoom();
         OnPropertyChanged(nameof(DisplayProfileId));
+    }
+
+    public void OpenSettings()
+    {
+        Navigate(Navigation[^1]);
     }
 
     [RelayCommand]

@@ -2,13 +2,14 @@ using System.ComponentModel;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// Display settings: theme, sidebar style and screen resolution of the current monitor.
+/// Display settings: language, theme, sidebar style and screen resolution of the current monitor.
 /// Changes apply immediately through the shell.
 /// </summary>
 public sealed partial class SettingsPageViewModel : ViewModelBase
@@ -17,6 +18,9 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
 
     [ObservableProperty]
     private ThemeOptionViewModel _selectedTheme;
+
+    [ObservableProperty]
+    private LanguageOptionViewModel _selectedLanguage;
 
     [ObservableProperty]
     private IReadOnlyList<DisplayOptionViewModel> _displayOptions = [];
@@ -29,17 +33,28 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
         _shell = shell;
         Themes = ThemeCatalog.All.Select(theme => new ThemeOptionViewModel(theme)).ToList();
         _selectedTheme = Themes.First(option => option.Id == shell.ThemeId);
+        Languages = Enum.GetValues<UiLanguage>()
+            .Select(language => new LanguageOptionViewModel(language, UiLanguages.DisplayName(language)))
+            .ToList();
+        _selectedLanguage = Languages.First(option => option.Language == shell.Language);
         RefreshDisplayOptions();
         _shell.PropertyChanged += OnShellChanged;
     }
 
     public IReadOnlyList<ThemeOptionViewModel> Themes { get; }
 
+    public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
+
     public ShellViewModel Shell => _shell;
 
     partial void OnSelectedThemeChanged(ThemeOptionViewModel value)
     {
         _shell.ThemeId = value.Id;
+    }
+
+    partial void OnSelectedLanguageChanged(LanguageOptionViewModel value)
+    {
+        _shell.Language = value.Language;
     }
 
     partial void OnSelectedDisplayChanged(DisplayOptionViewModel? value)

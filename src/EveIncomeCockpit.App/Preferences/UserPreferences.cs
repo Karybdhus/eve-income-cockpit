@@ -1,3 +1,6 @@
+using System.Globalization;
+
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.Infrastructure.Settings;
 
@@ -10,6 +13,7 @@ namespace EveIncomeCockpit.App.Preferences;
 public sealed class UserPreferences(AppSettingsStore store)
 {
     private const string ThemeKey = "ui.theme";
+    private const string LanguageKey = "ui.language";
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string DisplayKeyPrefix = "ui.display.";
 
@@ -17,6 +21,13 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => ThemeCatalog.Contains(store.Get(ThemeKey)) ? store.Get(ThemeKey)! : ThemeCatalog.DefaultId;
         set => store.Set(ThemeKey, ThemeCatalog.Contains(value) ? value : ThemeCatalog.DefaultId);
+    }
+
+    /// <summary>The chosen UI language; without a choice the Windows display language decides.</summary>
+    public UiLanguage Language
+    {
+        get => UiLanguages.FromCode(store.Get(LanguageKey)) ?? UiLanguages.FromSystem(CultureInfo.CurrentUICulture);
+        set => store.Set(LanguageKey, UiLanguages.Code(value));
     }
 
     public bool CompactSidebar

@@ -1,0 +1,96 @@
+using System.Reflection;
+
+using EveIncomeCockpit.App;
+using EveIncomeCockpit.App.Localization;
+using EveIncomeCockpit.Core.Authorization;
+
+namespace EveIncomeCockpit.Tests.Localization;
+
+[Collection(nameof(UiTextTests))]
+[CollectionDefinition(nameof(UiTextTests), DisableParallelization = true)]
+public sealed class UiTextTests : IDisposable
+{
+    // Terms that are deliberately the same in both languages.
+    private static readonly HashSet<string> SharedTerms =
+        [nameof(UiText.AppTitle), nameof(UiText.Sessions), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.Theme)];
+
+    private readonly UiLanguage _before = UiText.Language;
+
+    [Fact]
+    public void Every_text_exists_in_german_and_english()
+    {
+        foreach (var property in TextProperties())
+        {
+            var german = Read(property, UiLanguage.German);
+            var english = Read(property, UiLanguage.English);
+
+            Assert.False(string.IsNullOrWhiteSpace(german), property.Name);
+            Assert.False(string.IsNullOrWhiteSpace(english), property.Name);
+
+            if (!SharedTerms.Contains(property.Name))
+            {
+                Assert.True(german != english, $"{property.Name} is not translated.");
+            }
+        }
+    }
+
+    [Fact]
+    public void Every_module_has_a_name_in_both_languages()
+    {
+        foreach (var module in Enum.GetValues<DataModule>())
+        {
+            UiText.Language = UiLanguage.German;
+            var german = UiText.ModuleName(module);
+            UiText.Language = UiLanguage.English;
+            var english = UiText.ModuleName(module);
+
+            Assert.False(string.IsNullOrWhiteSpace(german), module.ToString());
+            Assert.False(string.IsNullOrWhiteSpace(english), module.ToString());
+
+            if (module is not (DataModule.Mining or DataModule.Ratting or DataModule.Corporation))
+            {
+                Assert.True(german != english, $"{module} is not translated.");
+            }
+        }
+    }
+
+    [Fact]
+    public void Formatted_texts_follow_the_language()
+    {
+        UiText.Language = UiLanguage.English;
+        var english = UiText.LoginSucceeded("Pilot");
+        UiText.Language = UiLanguage.German;
+        var german = UiText.LoginSucceeded("Pilot");
+
+        Assert.Equal("Pilot is connected.", english);
+        Assert.Equal("Pilot ist verbunden.", german);
+    }
+
+    [Theory]
+    [InlineData("de-DE", UiLanguage.German)]
+    [InlineData("de-AT", UiLanguage.German)]
+    [InlineData("en-US", UiLanguage.English)]
+    [InlineData("fr-FR", UiLanguage.English)]
+    public void Without_a_choice_the_system_language_decides(string culture, UiLanguage expected)
+    {
+        Assert.Equal(expected, UiLanguages.FromSystem(System.Globalization.CultureInfo.GetCultureInfo(culture)));
+    }
+
+    public void Dispose()
+    {
+        UiText.Language = _before;
+    }
+
+    private static IEnumerable<PropertyInfo> TextProperties()
+    {
+        return typeof(UiText).GetProperties(BindingFlags.Public | BindingFlags.Static)
+            .Where(property => property.PropertyType == typeof(string));
+    }
+
+    private static string? Read(PropertyInfo property, UiLanguage language)
+    {
+        UiText.Language = language;
+
+        return (string?)property.GetValue(null);
+    }
+}

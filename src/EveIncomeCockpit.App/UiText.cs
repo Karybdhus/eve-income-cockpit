@@ -1,69 +1,108 @@
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App;
 
 /// <summary>
-/// All user-facing text in one place until DE/EN localisation replaces it (release 0.1, step 6).
+/// All user-facing text in German and English. Views read it when they are built,
+/// so the shell is rebuilt after a language change.
 /// </summary>
 public static class UiText
 {
-    public const string AppTitle = "Eve Income Cockpit";
-    public const string Characters = "Charaktere";
-    public const string Connect = "Mit EVE verbinden";
-    public const string CancelLogin = "Anmeldung abbrechen";
-    public const string Disconnect = "Trennen";
-    public const string Connected = "verbunden";
-    public const string Disconnected = "getrennt";
-    public const string NoModules = "keine Module aktiv";
-    public const string NoCharacters = "Noch kein Charakter verbunden.";
-    public const string WaitingForBrowser = "Bitte im Browser bei EVE anmelden und den Charakter wählen …";
-    public const string LoginCancelled = "Anmeldung abgebrochen.";
-    public const string ConsentExplanation =
-        "Der Login fragt nur deine Identität ab. Danach wählst du pro Charakter die Module und erteilst mit "
-        + "„Freigaben erteilen“ in einem einzigen CCP-Login genau die Rechte, die diese Module brauchen.";
-    public const string Settings = "Einstellungen";
-    public const string Appearance = "Darstellung";
-    public const string Theme = "Theme";
-    public const string ResolutionThisScreen = "Auflösung dieses Bildschirms";
-    public const string ResolutionAutomatic = "Automatisch";
-    public const string CompactSidebar = "Seitenleiste nur mit Symbolen";
-    public const string NewerDatabase =
-        "Die Datenbank stammt von einer neueren Version von Eve Income Cockpit. Bitte die App aktualisieren. "
-        + "Die Daten wurden nicht verändert.";
+    public static UiLanguage Language { get; set; } = UiLanguage.German;
 
-    public const string Modules = "Module";
-    public const string ModuleComingLater = "(kommt später)";
-    public const string GrantPermissions = "Freigaben erteilen";
-    public const string PermissionsCurrent = "Freigaben aktuell";
-    public const string PermissionsReducible = "Nicht mehr benötigte Freigaben können entfernt werden.";
+    public static string AppTitle => "Eve Income Cockpit";
+
+    // Navigation
+    public static string Overview => T("Übersicht", "Overview");
+    public static string Income => T("Einnahmen", "Income");
+    public static string Assets => T("Vermögen", "Assets");
+    public static string Contracts => T("Verträge", "Contracts");
+    public static string Trading => T("Handel", "Trading");
+    public static string Industry => T("Industrie", "Industry");
+    public static string Sessions => "Sessions";
+    public static string PlanetaryIndustryShort => "PI";
+    public static string CorporationShort => "Corp";
+    public static string Characters => T("Charaktere", "Characters");
+    public static string Settings => T("Einstellungen", "Settings");
+
+    // Characters and login
+    public static string Connect => T("Mit EVE verbinden", "Connect with EVE");
+    public static string CancelLogin => T("Anmeldung abbrechen", "Cancel login");
+    public static string Disconnect => T("Trennen", "Disconnect");
+    public static string Connected => T("verbunden", "connected");
+    public static string Disconnected => T("getrennt", "disconnected");
+    public static string NoCharacters => T("Noch kein Charakter verbunden.", "No character connected yet.");
+    public static string WaitingForBrowser => T(
+        "Bitte im Browser bei EVE anmelden und den Charakter wählen …",
+        "Please log in to EVE in your browser and pick the character …");
+    public static string LoginCancelled => T("Anmeldung abgebrochen.", "Login cancelled.");
+    public static string ConsentExplanation => T(
+        "Der Login fragt nur deine Identität ab. Danach wählst du pro Charakter die Module und erteilst mit "
+        + "„Freigaben erteilen“ in einem einzigen CCP-Login genau die Rechte, die diese Module brauchen.",
+        "The login only asks for your identity. Then pick the modules per character and use "
+        + "\"Grant permissions\" to grant exactly the rights these modules need, in a single CCP login.");
+
+    // Modules and permissions
+    public static string Modules => T("Module", "Modules");
+    public static string ModuleComingLater => T("(kommt später)", "(coming later)");
+    public static string GrantPermissions => T("Freigaben erteilen", "Grant permissions");
+    public static string PermissionsCurrent => T("Freigaben aktuell", "Permissions up to date");
+    public static string PermissionsReducible => T(
+        "Nicht mehr benötigte Freigaben können entfernt werden.",
+        "Permissions no longer needed can be removed.");
+
+    // Sync
+    public static string SyncNow => T("Jetzt synchronisieren", "Sync now");
+    public static string SyncRunning => T("Synchronisiere …", "Syncing …");
+    public static string SyncNothingToDo => T(
+        "Nichts zu synchronisieren: noch kein Modul mit Datenquelle aktiv.",
+        "Nothing to sync: no module with a data source is active yet.");
+    public static string NeverSynced => T("noch nie vollständig synchronisiert", "never fully synced");
+
+    // Settings
+    public static string Appearance => T("Darstellung", "Appearance");
+    public static string Theme => "Theme";
+    public static string LanguageLabel => T("Sprache", "Language");
+    public static string ResolutionThisScreen => T("Auflösung dieses Bildschirms", "Resolution of this screen");
+    public static string ResolutionAutomatic => T("Automatisch", "Automatic");
+    public static string CompactSidebar => T("Seitenleiste nur mit Symbolen", "Sidebar with icons only");
+
+    // Startup
+    public static string NewerDatabase => T(
+        "Die Datenbank stammt von einer neueren Version von Eve Income Cockpit. Bitte die App aktualisieren. "
+        + "Die Daten wurden nicht verändert.",
+        "The database comes from a newer version of Eve Income Cockpit. Please update the app. "
+        + "The data was not changed.");
+
+    public static string ComingWithModule(string module)
+    {
+        return T($"Kommt mit Modul {module}.", $"Coming with module {module}.");
+    }
 
     public static string PermissionsMissing(IEnumerable<DataModule> modules)
     {
-        return "Freigabe nötig für: " + string.Join(", ", modules.Select(ModuleName));
+        return T("Freigabe nötig für: ", "Permission needed for: ") + string.Join(", ", modules.Select(ModuleName));
     }
-    public const string SyncNow = "Jetzt synchronisieren";
-    public const string SyncRunning = "Synchronisiere …";
-    public const string SyncNothingToDo = "Nichts zu synchronisieren: noch kein Modul mit Datenquelle aktiv.";
-    public const string NeverSynced = "noch nie vollständig synchronisiert";
 
     public static string ModuleName(DataModule module)
     {
         return module switch
         {
-            DataModule.Income => "Einnahmen",
-            DataModule.Contracts => "Verträge",
+            DataModule.Income => Income,
+            DataModule.Contracts => Contracts,
             DataModule.Mining => "Mining",
             DataModule.Ratting => "Ratting",
-            DataModule.Sales => "Handel",
-            DataModule.Industry => "Industrie",
-            DataModule.Assets => "Vermögen",
-            DataModule.FeeBasis => "Gebührenbasis (Skills, Standings)",
-            DataModule.LocationNames => "Standortnamen",
-            DataModule.PlanetaryIndustry => "Planetare Industrie",
-            DataModule.SkillQueue => "Skill-Warteschlange",
-            DataModule.Implants => "Implantate",
-            DataModule.Clones => "Klone",
-            DataModule.StructureMarkets => "Strukturmärkte",
+            DataModule.Sales => Trading,
+            DataModule.Industry => Industry,
+            DataModule.Assets => Assets,
+            DataModule.FeeBasis => T("Gebührenbasis (Skills, Standings)", "Fee basis (skills, standings)"),
+            DataModule.LocationNames => T("Standortnamen", "Location names"),
+            DataModule.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
+            DataModule.SkillQueue => T("Skill-Warteschlange", "Skill queue"),
+            DataModule.Implants => T("Implantate", "Implants"),
+            DataModule.Clones => T("Klone", "Clones"),
+            DataModule.StructureMarkets => T("Strukturmärkte", "Structure markets"),
             DataModule.Corporation => "Corporation",
             _ => module.ToString(),
         };
@@ -71,25 +110,42 @@ public static class UiText
 
     public static string LastCompleteSync(DateTimeOffset? at)
     {
-        return at is { } time ? $"zuletzt vollständig: {time.ToLocalTime():dd.MM.yyyy HH:mm}" : NeverSynced;
+        return at is { } time
+            ? T("zuletzt vollständig: ", "last full sync: ") + Format(time, "g")
+            : NeverSynced;
     }
 
     public static string SyncSummary(int succeeded, int failed, int waiting, DateTimeOffset? nextRetry)
     {
-        var summary = $"Letzter Lauf: {succeeded} erfolgreich, {failed} mit Fehler";
+        var summary = T(
+            $"Letzter Lauf: {succeeded} erfolgreich, {failed} mit Fehler",
+            $"Last run: {succeeded} succeeded, {failed} failed");
 
-        return waiting > 0 && nextRetry is { } retry
-            ? $"{summary}, {waiting} warten bis {retry.ToLocalTime():HH:mm} Uhr."
-            : summary + ".";
+        if (waiting > 0 && nextRetry is { } retry)
+        {
+            return summary + T($", {waiting} warten bis {Format(retry, "t")} Uhr.", $", {waiting} waiting until {Format(retry, "t")}.");
+        }
+
+        return summary + ".";
     }
 
     public static string LoginSucceeded(string name)
     {
-        return $"{name} ist verbunden.";
+        return T($"{name} ist verbunden.", $"{name} is connected.");
     }
 
     public static string LoginFailed(string reason)
     {
-        return $"Anmeldung fehlgeschlagen: {reason}";
+        return T($"Anmeldung fehlgeschlagen: {reason}", $"Login failed: {reason}");
+    }
+
+    private static string T(string german, string english)
+    {
+        return Language == UiLanguage.English ? english : german;
+    }
+
+    private static string Format(DateTimeOffset time, string pattern)
+    {
+        return time.ToLocalTime().ToString(pattern, UiLanguages.Culture(Language));
     }
 }

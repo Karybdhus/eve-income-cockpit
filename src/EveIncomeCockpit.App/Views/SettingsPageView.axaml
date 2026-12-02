@@ -11,6 +11,18 @@
       <StackPanel Spacing="14">
         <TextBlock Classes="h2" Text="{x:Static app:UiText.Appearance}" />
 
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.LanguageLabel}" VerticalAlignment="Center" />
+          <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding SelectedLanguage}" MinWidth="160"
+                    AutomationProperties.Name="{x:Static app:UiText.LanguageLabel}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:LanguageOptionViewModel">
+                <TextBlock Text="{Binding Name}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
         <TextBlock Classes="muted" Text="{x:Static app:UiText.Theme}" />
         <ListBox ItemsSource="{Binding Themes}" SelectedItem="{Binding SelectedTheme}" Background="Transparent">
           <ListBox.ItemsPanel>

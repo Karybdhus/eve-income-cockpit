@@ -1,7 +1,11 @@
+using System.Globalization;
+
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels;
@@ -13,6 +17,8 @@ namespace EveIncomeCockpit.App;
 public sealed partial class App : Application, IDisposable
 {
     private AppServices? _services;
+    private UserPreferences? _preferences;
+    private MainWindow? _window;
 
     public override void Initialize()
     {
@@ -23,7 +29,8 @@ public sealed partial class App : Application, IDisposable
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow { DataContext = StartUp() };
+            _window = new MainWindow { DataContext = StartUp() };
+            desktop.MainWindow = _window;
             desktop.Exit += (_, _) => Dispose();
         }
 
@@ -32,6 +39,7 @@ public sealed partial class App : Application, IDisposable
 
     private ViewModelBase StartUp()
     {
+        UseLanguage(UiLanguages.FromSystem(CultureInfo.CurrentUICulture));
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
         try
@@ -47,9 +55,37 @@ public sealed partial class App : Application, IDisposable
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 
-        var preferences = new UserPreferences(_services.Settings);
+        _preferences = new UserPreferences(_services.Settings);
+        UseLanguage(_preferences.Language);
 
-        return new ShellViewModel(_services, preferences, theme => ThemeApplier.Apply(this, theme));
+        return CreateShell();
+    }
+
+    private ShellViewModel CreateShell()
+    {
+        var callbacks = new ShellCallbacks(theme => ThemeApplier.Apply(this, theme), ChangeLanguage);
+
+        return new ShellViewModel(_services!, _preferences!, callbacks);
+    }
+
+    // Views read their texts when they are built, so a new shell replaces the old one.
+    private void ChangeLanguage(UiLanguage language)
+    {
+        UseLanguage(language);
+
+        // Posted so the selection control that triggered the change finishes before its view is replaced.
+        Dispatcher.UIThread.Post(() =>
+        {
+            var shell = CreateShell();
+            shell.OpenSettings();
+            _window!.DataContext = shell;
+        });
+    }
+
+    private static void UseLanguage(UiLanguage language)
+    {
+        UiText.Language = language;
+        CultureInfo.CurrentUICulture = UiLanguages.Culture(language);
     }
 
     public void Dispose()
