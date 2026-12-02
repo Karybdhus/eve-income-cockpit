@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
              xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
              x:Class="EveIncomeCockpit.App.App"
              RequestedThemeVariant="Dark">
 
@@ -12,10 +13,13 @@
     <DataTemplate DataType="vm:PlaceholderPageViewModel"><views:PlaceholderPageView /></DataTemplate>
     <DataTemplate DataType="vm:CharactersPageViewModel"><views:CharactersPageView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsPageViewModel"><views:SettingsPageView /></DataTemplate>
+    <DataTemplate DataType="income:IncomeOverviewViewModel"><views:IncomeOverviewView /></DataTemplate>
+    <DataTemplate DataType="income:IncomePaymentsViewModel"><views:IncomePaymentsView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>
     <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
     <StyleInclude Source="avares://EveIncomeCockpit/Theming/AppStyles.axaml" />
   </Application.Styles>
 </Application>

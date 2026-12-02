@@ -1,0 +1,27 @@
+using Avalonia.Media;
+
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using EveIncomeCockpit.Core.Income;
+
+namespace EveIncomeCockpit.App.ViewModels.Income;
+
+/// <summary>
+/// One category tile on the income page. Clicking it filters the payments; "all" has no category.
+/// </summary>
+public sealed partial class CategoryTileViewModel(IncomeCategory? category, string name, string value, IBrush marker, bool isUnknown)
+    : ObservableObject
+{
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public IncomeCategory? Category { get; } = category;
+
+    public string Name { get; } = name;
+
+    public string Value { get; } = value;
+
+    public IBrush Marker { get; } = marker;
+
+    public bool IsUnknown { get; } = isUnknown;
+}

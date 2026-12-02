@@ -9,13 +9,13 @@ public static class ModuleScopes
 {
     private static readonly Dictionary<DataModule, string[]> ScopesByModule = new()
     {
-        [DataModule.Income] = [Wallet],
-        [DataModule.Contracts] = [Contracts, Wallet],
+        [DataModule.Income] = [EsiScopes.Wallet],
+        [DataModule.Contracts] = [Contracts, EsiScopes.Wallet],
         [DataModule.Mining] = [Mining],
-        [DataModule.Ratting] = [Wallet, Assets],
-        [DataModule.Sales] = [Wallet, Contracts, MarketOrders],
+        [DataModule.Ratting] = [EsiScopes.Wallet, Assets],
+        [DataModule.Sales] = [EsiScopes.Wallet, Contracts, MarketOrders],
         [DataModule.Industry] = [IndustryJobs, Blueprints, Assets],
-        [DataModule.Assets] = [Wallet, Assets, MarketOrders],
+        [DataModule.Assets] = [EsiScopes.Wallet, Assets, MarketOrders],
         [DataModule.FeeBasis] = [Skills, Standings],
         [DataModule.LocationNames] = [Structures],
         [DataModule.PlanetaryIndustry] = [Planets],

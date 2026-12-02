@@ -11,5 +11,7 @@ public static class MigrationCatalog
         V002Characters.Migration,
         V003EsiCache.Migration,
         V004SyncRuns.Migration,
+        V005Wallet.Migration,
+        V006ManualAssignments.Migration,
     ];
 }

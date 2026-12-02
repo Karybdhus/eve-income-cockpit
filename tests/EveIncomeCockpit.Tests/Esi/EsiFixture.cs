@@ -30,6 +30,8 @@ internal sealed class EsiFixture : IDisposable
         Pages = new EsiPageReader(Client);
     }
 
+    public string DatabasePath => _database.FilePath;
+
     public ManualClock Clock { get; } = new();
 
     public ScriptedServer Server { get; } = new();

@@ -14,6 +14,7 @@ public sealed class UserPreferences(AppSettingsStore store)
 {
     private const string ThemeKey = "ui.theme";
     private const string LanguageKey = "ui.language";
+    private const string SyncOnStartKey = "sync.on-start";
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string DisplayKeyPrefix = "ui.display.";
 
@@ -21,6 +22,13 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => ThemeCatalog.Contains(store.Get(ThemeKey)) ? store.Get(ThemeKey)! : ThemeCatalog.DefaultId;
         set => store.Set(ThemeKey, ThemeCatalog.Contains(value) ? value : ThemeCatalog.DefaultId);
+    }
+
+    /// <summary>Off by default: without this choice a sync only starts from the button.</summary>
+    public bool SyncOnStart
+    {
+        get => store.Get(SyncOnStartKey) == "true";
+        set => store.Set(SyncOnStartKey, value ? "true" : "false");
     }
 
     /// <summary>The chosen UI language; without a choice the Windows display language decides.</summary>

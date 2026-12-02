@@ -53,6 +53,7 @@
         </StackPanel>
 
         <CheckBox Content="{x:Static app:UiText.CompactSidebar}" IsChecked="{Binding Shell.CompactSidebar}" />
+        <CheckBox Content="{x:Static app:UiText.SyncOnStart}" IsChecked="{Binding Shell.SyncOnStart}" />
       </StackPanel>
     </Border>
 

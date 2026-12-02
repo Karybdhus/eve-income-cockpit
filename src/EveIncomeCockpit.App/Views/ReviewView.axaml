@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Review"
+             x:Class="EveIncomeCockpit.App.Views.ReviewView"
+             x:DataType="vm:ReviewViewModel"
+             x:Name="Review">
+  <!-- Layers above the page: the sheet the footer slides up, and the assignment popup. The footer itself
+       lives in the shell. -->
+  <Panel>
+    <Border Classes="sheet" IsVisible="{Binding IsSheetOpen}" VerticalAlignment="Bottom" MaxHeight="520">
+        <ScrollViewer>
+          <StackPanel Spacing="14">
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.ReviewHint}" TextWrapping="Wrap" />
+            <TextBlock Classes="h2" Text="{x:Static app:UiText.ReviewOpenItems}" />
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.ReviewNothingOpen}" IsVisible="{Binding !HasOpen}" />
+            <ItemsControl ItemsSource="{Binding Open}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReviewItemViewModel">
+                  <Button Classes="tile" Width="320" Margin="0,0,12,12"
+                          Command="{Binding #Review.((vm:ReviewViewModel)DataContext).ChooseCommand}" CommandParameter="{Binding}">
+                    <StackPanel Spacing="4">
+                      <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="kpi-small" Text="{Binding Amount}" />
+                        <TextBlock Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" Text="{Binding Character}" />
+                      <TextBlock Classes="muted" Text="{Binding Type}" />
+                    </StackPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Classes="h2" Text="{x:Static app:UiText.ReviewDecided}" IsVisible="{Binding HasDecided}" />
+            <ItemsControl ItemsSource="{Binding Decided}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:ReviewItemViewModel">
+                  <Grid ColumnDefinitions="140,*,180,170,Auto" ColumnSpacing="12" Margin="0,4">
+                    <TextBlock Classes="muted" Text="{Binding Date}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Text="{Binding Description}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding Decision}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="3" Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                    <Button Grid.Column="4" Content="{x:Static app:UiText.Undo}"
+                            Command="{Binding #Review.((vm:ReviewViewModel)DataContext).UndoCommand}" CommandParameter="{Binding}" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+    <!-- Assignment popup over a dimmed page. -->
+    <Border Classes="dim" IsVisible="{Binding IsDialogOpen}">
+      <Border Classes="dialog" DataContext="{Binding Selected}" x:DataType="vm:ReviewItemViewModel">
+        <StackPanel Spacing="12">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.AssignQuestion}" />
+          <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding Date}" />
+          <TextBlock Classes="kpi" Text="{Binding Amount}" />
+
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.AssignNotIncome}" Margin="0,8,0,0" />
+          <ItemsControl ItemsSource="{Binding #Review.((vm:ReviewViewModel)DataContext).NotIncomeOptions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AssignmentOptionViewModel">
+                <Button Content="{Binding Label}" Margin="0,0,8,8"
+                        Command="{Binding #Review.((vm:ReviewViewModel)DataContext).AssignCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.AssignAsIncome}" />
+          <ItemsControl ItemsSource="{Binding #Review.((vm:ReviewViewModel)DataContext).IncomeOptions}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AssignmentOptionViewModel">
+                <Button Classes="primary" Content="{Binding Label}" Margin="0,0,8,8"
+                        Command="{Binding #Review.((vm:ReviewViewModel)DataContext).AssignCommand}" CommandParameter="{Binding}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Button HorizontalAlignment="Right" Content="{x:Static app:UiText.Close}"
+                  Command="{Binding #Review.((vm:ReviewViewModel)DataContext).CloseDialogCommand}" />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

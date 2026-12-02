@@ -46,6 +46,16 @@ public sealed class EsiCacheStore(string databasePath)
         command.ExecuteNonQuery();
     }
 
+    /// <summary>When the last cached answer expires; until then a sync can only repeat known data.</summary>
+    public DateTimeOffset? LatestExpiry()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT MAX(expires_at) FROM esi_cache;";
+
+        return command.ExecuteScalar() is string stored ? Parse(stored) : null;
+    }
+
     public void Remove(string cacheKey)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);

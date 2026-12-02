@@ -35,6 +35,7 @@ public sealed partial class App : Application, IDisposable
             desktop.MainWindow = _window;
             desktop.Exit += (_, _) => Dispose();
             _ = CheckForUpdatesAsync();
+            _ = SyncOnStartAsync();
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -82,6 +83,7 @@ public sealed partial class App : Application, IDisposable
         // Posted so the selection control that triggered the change finishes before its view is replaced.
         Dispatcher.UIThread.Post(() =>
         {
+            (_window!.DataContext as ShellViewModel)?.SyncBar.Dispose();
             var shell = CreateShell();
             shell.OpenSettings();
             _window!.DataContext = shell;
@@ -95,6 +97,20 @@ public sealed partial class App : Application, IDisposable
         if (_window?.DataContext is ShellViewModel shell)
         {
             ShowUpdate(shell);
+        }
+    }
+
+    // Only when the user switched it on; otherwise a sync starts from the button alone.
+    private async Task SyncOnStartAsync()
+    {
+        if (_preferences is not { SyncOnStart: true })
+        {
+            return;
+        }
+
+        if (_window?.DataContext is ShellViewModel shell)
+        {
+            await shell.SyncBar.SyncNowCommand.ExecuteAsync(null);
         }
     }
 

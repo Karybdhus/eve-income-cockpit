@@ -22,6 +22,18 @@ public sealed class EsiRateBlockStore(string databasePath)
             : null;
     }
 
+    /// <summary>The end of the longest running pause, if any.</summary>
+    public DateTimeOffset? LatestBlock()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT MAX(blocked_until) FROM esi_rate_blocks;";
+
+        return command.ExecuteScalar() is string stored
+            ? DateTimeOffset.Parse(stored, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)
+            : null;
+    }
+
     public void Block(string rateKey, DateTimeOffset until)
     {
         var current = BlockedUntil(rateKey);

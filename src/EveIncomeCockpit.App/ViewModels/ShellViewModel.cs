@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.App.ViewModels.Review;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
@@ -37,12 +38,18 @@ public sealed partial class ShellViewModel : ViewModelBase
         Navigation = NavigationCatalog.Create(services, this);
         _currentPage = Navigation[0].Page;
         Navigation[0].IsSelected = true;
+        SyncBar = new SyncBarViewModel(services, DataChanged);
+        Review = new ReviewViewModel(services, RefreshPage);
         _callbacks.ApplyTheme(ThemeCatalog.Find(_preferences.ThemeId));
     }
 
     public string Title { get; } = UiText.AppTitle;
 
     public IReadOnlyList<NavigationItem> Navigation { get; }
+
+    public SyncBarViewModel SyncBar { get; }
+
+    public ReviewViewModel Review { get; }
 
     public string ThemeId
     {
@@ -68,6 +75,16 @@ public sealed partial class ShellViewModel : ViewModelBase
 
             _preferences.Language = value;
             _callbacks.ChangeLanguage(value);
+        }
+    }
+
+    public bool SyncOnStart
+    {
+        get => _preferences.SyncOnStart;
+        set
+        {
+            _preferences.SyncOnStart = value;
+            OnPropertyChanged();
         }
     }
 
@@ -111,6 +128,21 @@ public sealed partial class ShellViewModel : ViewModelBase
         Navigate(Navigation[^1]);
     }
 
+    // After a sync: new payments may need review, and the visible page shows new numbers.
+    private void DataChanged()
+    {
+        Review.Reload();
+        RefreshPage();
+    }
+
+    private void RefreshPage()
+    {
+        if (CurrentPage is IRefreshOnShow page)
+        {
+            page.Refresh();
+        }
+    }
+
     [RelayCommand]
     private void Navigate(NavigationItem item)
     {
@@ -120,6 +152,11 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         CurrentPage = item.Page;
+
+        if (item.Page is IRefreshOnShow page)
+        {
+            page.Refresh();
+        }
     }
 
     private void ApplyZoom()

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Income"
+             x:Class="EveIncomeCockpit.App.Views.PaymentTableView"
+             x:DataType="vm:PaymentTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares,
+       which are saved per table. -->
+  <DockPanel>
+  <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0"
+              IsVisible="{Binding IsPaged}">
+    <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+    <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+    <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+  </StackPanel>
+  <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+            CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+            HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+            HorizontalScrollBarVisibility="Disabled">
+    <DataGrid.Columns>
+      <DataGridTextColumn Header="{x:Static app:UiText.ColumnPaidAt}" Binding="{Binding Date}" Width="1.1*" MinWidth="90" SortMemberPath="DateValue" />
+      <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="70" />
+      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnKind}" Width="1.1*" MinWidth="90" SortMemberPath="Kind">
+        <DataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="vm:PaymentRowViewModel">
+            <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="999" BorderThickness="1"
+                    Padding="8,1" Margin="6,0" BorderBrush="{Binding BadgeBrush}">
+              <TextBlock Text="{Binding Kind}" Foreground="{Binding BadgeBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </Border>
+          </DataTemplate>
+        </DataGridTemplateColumn.CellTemplate>
+      </DataGridTemplateColumn>
+      <DataGridTextColumn Header="{x:Static app:UiText.ColumnSource}" Binding="{Binding Source}" Width="1.3*" MinWidth="80" />
+      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAmount}" Width="1.2*" MinWidth="110" SortMemberPath="AmountValue">
+        <DataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="vm:PaymentRowViewModel">
+            <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"
+                       Classes.positive="{Binding IsIncoming}" Classes.warning="{Binding IsOutgoing}" />
+          </DataTemplate>
+        </DataGridTemplateColumn.CellTemplate>
+      </DataGridTemplateColumn>
+    </DataGrid.Columns>
+  </DataGrid>
+  </DockPanel>
+</UserControl>

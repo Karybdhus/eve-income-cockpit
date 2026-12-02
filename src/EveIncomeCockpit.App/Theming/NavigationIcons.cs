@@ -1,0 +1,37 @@
+using Avalonia.Media;
+
+namespace EveIncomeCockpit.App.Theming;
+
+/// <summary>
+/// Simple line icons for the sidebar, drawn on a 24×24 grid and stroked in the text colour,
+/// so they follow every theme. Own drawings, no third-party icon set.
+/// </summary>
+public static class NavigationIcons
+{
+    public static Geometry Overview { get; } = Parse("M3,3H10V10H3Z M14,3H21V10H14Z M3,14H10V21H3Z M14,14H21V21H14Z");
+
+    public static Geometry Income { get; } = Parse("M12,3 L21,8 L12,13 L3,8 Z M3,12 L12,17 L21,12 M3,16 L12,21 L21,16");
+
+    public static Geometry Assets { get; } = Parse("M12,2 L21,7 V17 L12,22 L3,17 V7 Z M3,7 L12,12 L21,7 M12,12 V22");
+
+    public static Geometry Contracts { get; } = Parse("M6,2 H14 L19,7 V22 H6 Z M14,2 V7 H19 M9,12 H16 M9,16 H16");
+
+    public static Geometry Trading { get; } = Parse("M4,8 H19 M15,4 L19,8 L15,12 M20,16 H5 M9,12 L5,16 L9,20");
+
+    public static Geometry Industry { get; } = Parse("M3,21 V11 L8,14 V11 L13,14 V11 L18,14 V3 H21 V21 Z");
+
+    public static Geometry Sessions { get; } = Parse("M12,3 A9,9 0 1,1 11.99,3 Z M12,7 V12 L15,15");
+
+    public static Geometry Planets { get; } = Parse("M12,5 A7,7 0 1,1 11.99,5 Z M2,15 C8,10 16,8 22,9");
+
+    public static Geometry Corporation { get; } = Parse("M4,21 V5 H14 V21 M14,10 H20 V21 M2,21 H22 M7,9 H11 M7,13 H11 M7,17 H11");
+
+    public static Geometry Characters { get; } = Parse("M12,4 A4,4 0 1,1 11.99,4 Z M4,21 C4,16 8,14 12,14 C16,14 20,16 20,21");
+
+    public static Geometry Settings { get; } = Parse("M4,6 H20 M4,12 H20 M4,18 H20 M9,4 V8 M15,10 V14 M7,16 V20");
+
+    private static Geometry Parse(string path)
+    {
+        return Geometry.Parse(path);
+    }
+}

@@ -1,3 +1,9 @@
+using Avalonia.Media;
+
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.App.ViewModels.Income;
+
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
@@ -9,22 +15,22 @@ internal static class NavigationCatalog
     {
         return
         [
-            Placeholder(UiText.Overview, "Ü", "1"),
-            Placeholder(UiText.Income, "€", "1"),
-            Placeholder(UiText.Assets, "V", "2"),
-            Placeholder(UiText.Contracts, "≡", "3"),
-            Placeholder(UiText.Trading, "⇄", "5"),
-            Placeholder(UiText.Industry, "⚙", "6"),
-            Placeholder(UiText.Sessions, "◷", "7"),
-            Placeholder(UiText.PlanetaryIndustryShort, "◎", "9"),
-            Placeholder(UiText.CorporationShort, "◆", "8"),
-            new NavigationItem(UiText.Characters, "☺", () => new CharactersPageViewModel(services)),
-            new NavigationItem(UiText.Settings, "⚑", () => new SettingsPageViewModel(shell)),
+            new NavigationItem(UiText.Overview, NavigationIcons.Overview, () => new IncomeOverviewViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
+            new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
+            Placeholder(UiText.Assets, NavigationIcons.Assets, "2"),
+            Placeholder(UiText.Contracts, NavigationIcons.Contracts, "3"),
+            Placeholder(UiText.Trading, NavigationIcons.Trading, "5"),
+            Placeholder(UiText.Industry, NavigationIcons.Industry, "6"),
+            Placeholder(UiText.Sessions, NavigationIcons.Sessions, "7"),
+            Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
+            Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
+            new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
+            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell)),
         ];
     }
 
-    private static NavigationItem Placeholder(string title, string glyph, string module)
+    private static NavigationItem Placeholder(string title, Geometry icon, string module)
     {
-        return new NavigationItem(title, glyph, () => new PlaceholderPageViewModel(title, UiText.ComingWithModule(module)));
+        return new NavigationItem(title, icon, () => new PlaceholderPageViewModel(title, UiText.ComingWithModule(module)));
     }
 }

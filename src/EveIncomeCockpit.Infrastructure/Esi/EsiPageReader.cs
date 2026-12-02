@@ -1,12 +1,17 @@
 namespace EveIncomeCockpit.Infrastructure.Esi;
 
 /// <summary>
-/// Reads every page of a paginated route. All pages must belong to the same data version
-/// (same page count and Last-Modified); a mixed set is rejected instead of being imported.
+/// Reads every page of a paginated route. The page count must stay the same. By default all pages must
+/// also share one Last-Modified (a snapshot such as assets); a mixed set is rejected instead of imported.
+/// Append-only histories (wallet journal, corporation contracts) may have pages with their own cache times;
+/// the caller then merges by record id and rejects contradicting duplicates.
 /// </summary>
 public sealed class EsiPageReader(EsiClient client)
 {
-    public async Task<IReadOnlyList<EsiResponse>> ReadAllAsync(EsiRequest request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<EsiResponse>> ReadAllAsync(
+        EsiRequest request,
+        CancellationToken cancellationToken,
+        PageVersioning versioning = PageVersioning.SingleSnapshot)
     {
         ArgumentNullException.ThrowIfNull(request);
 
@@ -19,16 +24,16 @@ public sealed class EsiPageReader(EsiClient client)
             pages.Add(await client.GetAsync(request.WithPage(page), cancellationToken).ConfigureAwait(false));
         }
 
-        EnsureSameVersion(pages);
+        EnsureConsistent(pages, versioning);
 
         return pages;
     }
 
-    private static void EnsureSameVersion(List<EsiResponse> pages)
+    private static void EnsureConsistent(List<EsiResponse> pages, PageVersioning versioning)
     {
         var first = pages[0];
         var pageCountChanged = pages.Exists(page => page.Pages != first.Pages);
-        var versionChanged = pages.Exists(page =>
+        var versionChanged = versioning == PageVersioning.SingleSnapshot && pages.Exists(page =>
             first.LastModified is not null && page.LastModified is not null && page.LastModified != first.LastModified);
 
         if (pageCountChanged || versionChanged)

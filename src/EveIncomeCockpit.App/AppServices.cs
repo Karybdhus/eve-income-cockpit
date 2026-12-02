@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Reflection;
 
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Settings;
@@ -8,6 +9,7 @@ using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App;
 
@@ -22,6 +24,7 @@ public sealed class AppServices : IDisposable
     public AppServices(string databasePath, TimeProvider timeProvider)
     {
         DatabasePath = databasePath;
+        Clock = timeProvider;
         Migrator = new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(timeProvider));
         _httpClient = CreateHttpClient();
         _signingKeys = new SigningKeyCache(_httpClient, timeProvider);
@@ -44,11 +47,18 @@ public sealed class AppServices : IDisposable
             Modules));
         Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
             tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
+        Wallet = new WalletStore(databasePath);
+        Assignments = new AssignmentStore(databasePath, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wallet);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
+        SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
+        IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, timeProvider);
     }
 
     public string DatabasePath { get; }
+
+    public TimeProvider Clock { get; }
 
     public DatabaseMigrator Migrator { get; }
 
@@ -64,7 +74,17 @@ public sealed class AppServices : IDisposable
 
     public SyncRunStore SyncRuns { get; }
 
+    public SyncReadiness SyncReadiness { get; }
+
     public SyncRunner Sync { get; }
+
+    public WalletStore Wallet { get; }
+
+    public AssignmentStore Assignments { get; }
+
+    public IncomeReport IncomeReport { get; }
+
+    public IReadOnlyList<ISyncSource> SyncSources { get; }
 
     public void Dispose()
     {
@@ -95,7 +115,7 @@ public sealed class AppServices : IDisposable
 
     private SyncRunner CreateSyncRunner(TimeProvider timeProvider)
     {
-        var sources = SyncSourceCatalog.All;
+        var sources = SyncSources;
 
         return new SyncRunner(new SyncRunnerServices(
             SyncRuns,

@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.App;
 /// All user-facing text in German and English. Views read it when they are built,
 /// so the shell is rebuilt after a language change.
 /// </summary>
-public static class UiText
+public static partial class UiText
 {
     public static UiLanguage Language { get; set; } = UiLanguage.German;
 
@@ -139,6 +139,15 @@ public static class UiText
         return T(
             $"Version {version} ist heruntergeladen und wird beim nächsten Start verwendet.",
             $"Version {version} has been downloaded and will be used from the next start.");
+    }
+
+    public static string FullSyncReady => T("Neue Daten abrufbar", "New data available");
+
+    public static string NextFullSync(DateTimeOffset at, TimeSpan remaining)
+    {
+        var minutes = Math.Max(1, (int)Math.Ceiling(remaining.TotalMinutes));
+
+        return T($"Neue Daten ab {Format(at, "t")} (in {minutes} min)", $"New data from {Format(at, "t")} (in {minutes} min)");
     }
 
     public static string LoginSucceeded(string name)

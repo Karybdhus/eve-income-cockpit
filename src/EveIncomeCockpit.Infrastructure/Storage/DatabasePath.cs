@@ -9,8 +9,25 @@ public static class DatabasePath
     private const string ApplicationFolder = "EveIncomeCockpit";
     private const string DatabaseFileName = "cockpit.sqlite";
 
+    /// <summary>Optional user environment variable that moves the data folder out of the default location.</summary>
+    public const string DataFolderVariable = "EVE_INCOME_COCKPIT_DATA";
+
+    /// <summary>
+    /// The data folder from <see cref="DataFolderVariable"/> if set, otherwise the per-user application data
+    /// folder. A custom folder lets other local tools read the database; it must stay a local, absolute path.
+    /// </summary>
     public static string Default()
     {
+        return Resolve(Environment.GetEnvironmentVariable(DataFolderVariable));
+    }
+
+    public static string Resolve(string? customFolder)
+    {
+        if (!string.IsNullOrWhiteSpace(customFolder))
+        {
+            return Validate(Path.Combine(customFolder.Trim(), DatabaseFileName));
+        }
+
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
 
         return Path.Combine(localAppData, ApplicationFolder, DatabaseFileName);

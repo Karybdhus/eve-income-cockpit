@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Income"
+             x:Class="EveIncomeCockpit.App.Views.PeriodSelectorView"
+             x:DataType="vm:PeriodSelectorViewModel"
+             x:Name="Selector">
+  <!-- One bar that never changes its height: fixed ranges share the space, then month and the two date
+       fields. The fields always show the selected range; editing them selects that exact range. -->
+  <Border Classes="toolbar">
+    <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="8">
+      <ItemsControl ItemsSource="{Binding Fixed}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:PeriodOptionViewModel">
+            <Button Classes="segment" Classes.selected="{Binding IsSelected}" Content="{Binding Label}"
+                    Command="{Binding #Selector.((vm:PeriodSelectorViewModel)DataContext).SelectCommand}"
+                    CommandParameter="{Binding}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <ComboBox Grid.Column="1" Classes.selected="{Binding IsMonthSelected}" ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}" Width="170"
+                VerticalAlignment="Stretch" PlaceholderText="{x:Static app:UiText.Month}"
+                AutomationProperties.Name="{x:Static app:UiText.Month}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:PeriodOptionViewModel">
+            <TextBlock Text="{Binding Label}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+
+      <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.From}" VerticalAlignment="Center" Margin="8,0,0,0" />
+      <CalendarDatePicker Grid.Column="3" SelectedDate="{Binding CustomFrom}" Width="140"
+                          AutomationProperties.Name="{x:Static app:UiText.From}" />
+      <TextBlock Grid.Column="4" Classes="muted" Text="{x:Static app:UiText.To}" VerticalAlignment="Center" />
+      <CalendarDatePicker Grid.Column="5" SelectedDate="{Binding CustomTo}" Width="140"
+                          AutomationProperties.Name="{x:Static app:UiText.To}" />
+    </Grid>
+  </Border>
+</UserControl>

@@ -26,6 +26,7 @@ public static class ThemeApplier
         resources["Brush.Positive"] = new SolidColorBrush(theme.Positive);
         resources["Brush.Warning"] = new SolidColorBrush(theme.Warning);
         resources["Radius.Card"] = theme.Radius;
+        FluentControlColors.Apply(resources, theme);
 
         // Fluent controls (inputs, scrollbars) follow the same light/dark base.
         application.RequestedThemeVariant = theme.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;

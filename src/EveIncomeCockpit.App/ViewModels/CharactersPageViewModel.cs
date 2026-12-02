@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
-using EveIncomeCockpit.Core.Sync;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Sync;
@@ -11,9 +10,9 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// Connect characters, select their modules, grant the matching permissions and start a manual sync.
+/// Connect characters, select their modules, grant the matching permissions.
 /// </summary>
-public sealed partial class CharactersPageViewModel : ViewModelBase, IDisposable
+public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnShow, IDisposable
 {
     private readonly AppServices _services;
     private CancellationTokenSource? _login;
@@ -22,18 +21,11 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IDisposable
     private string _statusMessage = "";
 
     [ObservableProperty]
-    private string _syncMessage = "";
-
-    [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelLoginCommand))]
     [NotifyCanExecuteChangedFor(nameof(ToggleModuleCommand))]
     [NotifyCanExecuteChangedFor(nameof(GrantPermissionsCommand))]
     private bool _isLoggingIn;
-
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
-    private bool _isSyncing;
 
     public CharactersPageViewModel(AppServices services)
     {
@@ -99,41 +91,9 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IDisposable
         ReloadCharacters();
     }
 
-    [RelayCommand(CanExecute = nameof(CanSync))]
-    private async Task SyncNowAsync()
+    public void Refresh()
     {
-        IsSyncing = true;
-        SyncMessage = UiText.SyncRunning;
-
-        try
-        {
-            var runId = await _services.Sync.RunAsync(CancellationToken.None);
-            SyncMessage = DescribeRun(_services.SyncRuns.Steps(runId));
-        }
-        finally
-        {
-            IsSyncing = false;
-            ReloadCharacters();
-        }
-    }
-
-    private bool CanSync()
-    {
-        return !IsSyncing;
-    }
-
-    private static string DescribeRun(IReadOnlyList<SyncStep> steps)
-    {
-        if (steps.Count == 0)
-        {
-            return UiText.SyncNothingToDo;
-        }
-
-        var succeeded = steps.Count(step => step.Status is SyncStepStatus.Success or SyncStepStatus.Partial);
-        var waiting = steps.Where(step => step.IsResumable).ToList();
-        var failed = steps.Count - succeeded - waiting.Count;
-
-        return UiText.SyncSummary(succeeded, failed, waiting.Count, waiting.Min(step => step.RetryAt));
+        ReloadCharacters();
     }
 
     private async Task RunLoginAsync(Func<CancellationToken, Task> login)
@@ -170,7 +130,7 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IDisposable
 
     private void ReloadCharacters()
     {
-        var available = SyncSourceCatalog.AvailableModules(SyncSourceCatalog.All);
+        var available = SyncSourceCatalog.AvailableModules(_services.SyncSources);
         Characters.Clear();
 
         foreach (var record in _services.Characters.List())

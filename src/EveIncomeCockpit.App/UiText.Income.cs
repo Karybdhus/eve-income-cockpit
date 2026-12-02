@@ -1,0 +1,137 @@
+using EveIncomeCockpit.App.Localization;
+using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Wallet;
+
+namespace EveIncomeCockpit.App;
+
+/// <summary>
+/// Texts of the overview and income pages.
+/// </summary>
+public static partial class UiText
+{
+    public static string Period => T("Zeitraum", "Period");
+    public static string Today => T("Heute (ab 0 Uhr)", "Today (since midnight)");
+    public static string AllTime => T("Gesamter Zeitraum", "All time");
+    public static string CustomPeriod => T("Eigener Zeitraum …", "Custom range …");
+    public static string Month => T("Monat", "Month");
+    public static string From => T("Von", "From");
+    public static string To => T("Bis", "To");
+    public static string IncomeTotal => T("Einnahmen gesamt", "Total income");
+    public static string Unknown => T("unbekannt", "unknown");
+    public static string Unassigned => T("Nicht zugeordnet", "Unassigned");
+    public static string UnknownHint => T(
+        "Schraffiert: noch keine Daten, kommt mit dem jeweiligen Modul. Unbekannt ist nicht 0.",
+        "Hatched: no data yet, comes with its module. Unknown is not 0.");
+    public static string NoWalletData => T(
+        "Noch keine Wallet-Daten. Unter „Charaktere“ das Modul „Einnahmen“ wählen, Freigaben erteilen und synchronisieren.",
+        "No wallet data yet. Under \"Characters\", select the \"Income\" module, grant permissions and sync.");
+    public static string PreviousPage => T("Zurück", "Previous");
+    public static string NextPage => T("Weiter", "Next");
+    public static string Payments => T("Zahlungen", "Payments");
+    public static string ColumnDate => T("Datum", "Date");
+    public static string ColumnCharacter => T("Charakter", "Character");
+    public static string ColumnType => T("Art", "Type");
+    public static string ColumnAmount => T("Betrag", "Amount");
+    public static string SyncOnStart => T("Beim Start synchronisieren", "Sync at startup");
+    public static string ColumnPaidAt => T("Bezahlt am", "Paid at");
+    public static string ColumnKind => T("Einkommensart", "Income type");
+    public static string ColumnSource => T("Beleg", "Evidence");
+    public static string AllPayments => T("Alle Zahlungen", "All payments");
+    public static string IncomeTotalNote => T("belegte Einnahmen im Zeitraum", "proven income in the period");
+    public static string WalletBalance => T("Wallet-Saldo", "Wallet balance");
+    public static string WalletBalanceNote => T("letzter Stand aller Charaktere, kein Einkommen", "latest balance of all characters, not income");
+    public static string FeesAndTaxes => T("Gebühren und Steuern", "Fees and taxes");
+    public static string FeesAndTaxesNote => T("Makler, Verkaufssteuer, POCO, Industrie", "broker, sales tax, POCO, industry");
+    public static string UnassignedNote => T("Eingänge ohne Beleg, zählen nicht", "income without evidence, not counted");
+    public static string Breakdown => T("Einnahmen nach Kategorie", "Income by category");
+    public static string RecentIncome => T("Letzte Einnahmen", "Latest income");
+    public static string NoIncomeInPeriod => T("Keine belegten Einnahmen in diesem Zeitraum.", "No proven income in this period.");
+
+    public static string RefTypeName(string refType)
+    {
+        return refType.Replace('_', ' ');
+    }
+
+    public static string PageOf(int page, int pages)
+    {
+        return T($"Seite {page} von {pages}", $"Page {page} of {pages}");
+    }
+
+    public static string PaymentCount(int count)
+    {
+        return T($"{count} im Zeitraum", $"{count} in the period");
+    }
+
+    public static string DataStatus(int characters, DateTimeOffset? lastCompleteSync)
+    {
+        var synced = lastCompleteSync is { } time
+            ? T("letzter vollständiger Sync ", "last full sync ") + Format(time, "g")
+            : NeverSynced;
+
+        return T($"{characters} Charaktere verbunden · ", $"{characters} characters connected · ") + synced;
+    }
+
+    public static string MonthName(int year, int month)
+    {
+        return new DateTime(year, month, 1).ToString("MMMM yyyy", UiLanguages.Culture(Language));
+    }
+
+    public static string LastDays(int days)
+    {
+        return T($"{days} Tage", $"{days} days");
+    }
+
+    public static string Isk(decimal amount)
+    {
+        return amount.ToString("N2", UiLanguages.Culture(Language)) + " ISK";
+    }
+
+    public static string Percent(decimal share)
+    {
+        return share.ToString("P1", UiLanguages.Culture(Language));
+    }
+
+    public static string DateTime(DateTimeOffset time)
+    {
+        return Format(time, "g");
+    }
+
+    public static string CategoryName(IncomeCategory category)
+    {
+        return category switch
+        {
+            IncomeCategory.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
+            IncomeCategory.Ratting => "Ratting",
+            IncomeCategory.Loot => "Loot",
+            IncomeCategory.Mining => "Mining",
+            IncomeCategory.Salvage => "Salvage",
+            IncomeCategory.Hacking => "Hacking",
+            IncomeCategory.TradeProfit => T("Handelsmarge", "Trade margin"),
+            IncomeCategory.Service => T("Dienstleistung", "Services"),
+            IncomeCategory.Misc => T("Sonstiges", "Miscellaneous"),
+            _ => category.ToString(),
+        };
+    }
+
+    public static string JournalCategoryName(JournalCategory category)
+    {
+        return category switch
+        {
+            JournalCategory.EssRealized => T("ESS-Auszahlung", "ESS payout"),
+            JournalCategory.RattingBounty => T("Kopfgeld", "Bounty"),
+            JournalCategory.RattingTax => T("Kopfgeld-Steuer", "Bounty tax"),
+            JournalCategory.InternalTransfer => T("Interner Transfer", "Internal transfer"),
+            JournalCategory.TransferUnresolved => T("Transfer (ungeklärt)", "Transfer (unresolved)"),
+            JournalCategory.FreelanceReward => T("Freelance-Belohnung", "Freelance reward"),
+            JournalCategory.FreelanceTax => T("Freelance-Steuer", "Freelance tax"),
+            JournalCategory.MarketTransaction => T("Marktbuchung", "Market transaction"),
+            JournalCategory.BrokerFee => T("Maklergebühr", "Broker fee"),
+            JournalCategory.SalesTax => T("Verkaufssteuer", "Sales tax"),
+            JournalCategory.PocoTax => T("POCO-Steuer", "POCO tax"),
+            JournalCategory.IndustryFee => T("Industriegebühr", "Industry fee"),
+            JournalCategory.CorporationTax => T("Corp-Steuer", "Corporation tax"),
+            JournalCategory.Unclassified => T("Nicht klassifiziert", "Unclassified"),
+            _ => T("Nicht belegt", "Unvalidated"),
+        };
+    }
+}
