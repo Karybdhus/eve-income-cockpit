@@ -8,7 +8,11 @@ Status: in development
 
 - .NET 10, Avalonia (MVVM with CommunityToolkit.Mvvm), SQLite.
 - Login via EVE SSO (PKCE), tokens encrypted locally.
-- Installer and auto-update via GitHub Releases (Velopack), planned from release 0.1.
+- Installer and auto-update via GitHub Releases (Velopack).
+
+## Installation
+
+Download `EveIncomeCockpit-win-Setup.exe` from the latest [release](https://github.com/Karybdhus/eve-income-cockpit/releases) and run it. The app installs into your user profile without admin rights, checks for updates at startup and applies them on the next start. Your data (database, tokens, settings) is kept outside the installation folder. Builds are not code-signed yet, so Windows SmartScreen may ask for confirmation ("More info", "Run anyway").
 
 ## Development
 
@@ -19,6 +23,14 @@ dotnet build EveIncomeCockpit.slnx
 dotnet test --solution EveIncomeCockpit.slnx
 dotnet run --project src/EveIncomeCockpit.App
 ```
+
+## Releasing
+
+1. Push a version tag, e.g. `git tag v0.1.0` and `git push origin v0.1.0`.
+2. The release workflow builds, tests, packs the installer and uploads a draft pre-release.
+3. Review the draft on GitHub and publish it; only then do testers and the auto-update see it.
+
+A local installer build for testing: `./tools/pack-release.ps1 -Version 0.1.0` (output in `Releases/`).
 
 ## License
 

@@ -129,6 +129,18 @@ public static class UiText
         return summary + ".";
     }
 
+    public static string AppVersion(string version)
+    {
+        return $"Eve Income Cockpit {version}";
+    }
+
+    public static string UpdateReady(string version)
+    {
+        return T(
+            $"Version {version} ist heruntergeladen und wird beim nächsten Start verwendet.",
+            $"Version {version} has been downloaded and will be used from the next start.");
+    }
+
     public static string LoginSucceeded(string name)
     {
         return T($"{name} ist verbunden.", $"{name} is connected.");

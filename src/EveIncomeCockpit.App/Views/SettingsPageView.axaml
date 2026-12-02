@@ -55,5 +55,7 @@
         <CheckBox Content="{x:Static app:UiText.CompactSidebar}" IsChecked="{Binding Shell.CompactSidebar}" />
       </StackPanel>
     </Border>
+
+    <TextBlock Classes="muted" Text="{Binding VersionText}" />
   </StackPanel>
 </UserControl>

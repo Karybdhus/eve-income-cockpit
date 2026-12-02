@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.App.Views;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -19,6 +20,7 @@ public sealed partial class App : Application, IDisposable
     private AppServices? _services;
     private UserPreferences? _preferences;
     private MainWindow? _window;
+    private UpdateResult _update = UpdateResult.NotInstalled;
 
     public override void Initialize()
     {
@@ -32,6 +34,7 @@ public sealed partial class App : Application, IDisposable
             _window = new MainWindow { DataContext = StartUp() };
             desktop.MainWindow = _window;
             desktop.Exit += (_, _) => Dispose();
+            _ = CheckForUpdatesAsync();
         }
 
         base.OnFrameworkInitializationCompleted();
@@ -65,7 +68,10 @@ public sealed partial class App : Application, IDisposable
     {
         var callbacks = new ShellCallbacks(theme => ThemeApplier.Apply(this, theme), ChangeLanguage);
 
-        return new ShellViewModel(_services!, _preferences!, callbacks);
+        var shell = new ShellViewModel(_services!, _preferences!, callbacks);
+        ShowUpdate(shell);
+
+        return shell;
     }
 
     // Views read their texts when they are built, so a new shell replaces the old one.
@@ -80,6 +86,23 @@ public sealed partial class App : Application, IDisposable
             shell.OpenSettings();
             _window!.DataContext = shell;
         });
+    }
+
+    private async Task CheckForUpdatesAsync()
+    {
+        _update = await new AppUpdater().PrepareUpdateAsync(CancellationToken.None);
+
+        if (_window?.DataContext is ShellViewModel shell)
+        {
+            ShowUpdate(shell);
+        }
+    }
+
+    private void ShowUpdate(ShellViewModel shell)
+    {
+        shell.UpdateMessage = _update is { State: UpdateState.ReadyAfterRestart, Version: { } version }
+            ? UiText.UpdateReady(version)
+            : "";
     }
 
     private static void UseLanguage(UiLanguage language)

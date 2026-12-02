@@ -107,7 +107,9 @@ public sealed class AppServices : IDisposable
             timeProvider));
     }
 
-    // Version without the build metadata (+commit hash) the SDK appends.
+    /// <summary>The app version without the build metadata (+commit hash) the SDK appends.</summary>
+    public static string Version => AppVersion();
+
     private static string AppVersion()
     {
         var version = typeof(AppServices).Assembly

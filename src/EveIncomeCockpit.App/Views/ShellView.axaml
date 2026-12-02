@@ -40,9 +40,15 @@
         </StackPanel>
       </Border>
 
-      <ScrollViewer Grid.Column="1">
-        <ContentControl Content="{Binding CurrentPage}" Margin="28,24,28,28" />
-      </ScrollViewer>
+      <DockPanel Grid.Column="1">
+        <Border DockPanel.Dock="Top" Classes="panel" Margin="28,16,28,0"
+                IsVisible="{Binding UpdateMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <TextBlock Text="{Binding UpdateMessage}" TextWrapping="Wrap" />
+        </Border>
+        <ScrollViewer>
+          <ContentControl Content="{Binding CurrentPage}" Margin="28,24,28,28" />
+        </ScrollViewer>
+      </DockPanel>
     </Grid>
   </LayoutTransformControl>
 </UserControl>

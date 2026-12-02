@@ -47,6 +47,8 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
 
     public ShellViewModel Shell => _shell;
 
+    public string VersionText { get; } = UiText.AppVersion(AppServices.Version);
+
     partial void OnSelectedThemeChanged(ThemeOptionViewModel value)
     {
         _shell.ThemeId = value.Id;

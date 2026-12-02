@@ -24,6 +24,10 @@ public sealed partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private ScreenInfo _currentScreen = ScreenInfo.Unknown;
 
+    /// <summary>Shown above every page once an update has been downloaded.</summary>
+    [ObservableProperty]
+    private string _updateMessage = "";
+
     public ShellViewModel(AppServices services, UserPreferences preferences, ShellCallbacks callbacks)
     {
         ArgumentNullException.ThrowIfNull(callbacks);

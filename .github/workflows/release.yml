@@ -1,0 +1,56 @@
+name: Release
+
+# Runs only when a version tag (v1.2.3 or v1.2.3-beta.1) is pushed. It builds and tests the app,
+# packs the installer with Velopack and uploads it as a draft pre-release. Nothing is public until the
+# draft is published on GitHub by hand.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Tag '${{ github.ref_name }}' is not a version." }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build and test
+        run: |
+          dotnet build EveIncomeCockpit.slnx --configuration Release
+          dotnet test --solution EveIncomeCockpit.slnx --configuration Release --no-build
+
+      - name: Restore tools
+        run: dotnet tool restore
+
+      # Earlier releases let Velopack build small delta updates; the first release has none.
+      - name: Download previous release
+        continue-on-error: true
+        run: dotnet vpk download github --repoUrl ${{ github.server_url }}/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --pre --outputDir Releases
+
+      - name: Pack installer
+        shell: pwsh
+        run: ./tools/pack-release.ps1 -Version ${{ steps.version.outputs.value }}
+
+      - name: Upload draft pre-release
+        run: >
+          dotnet vpk upload github
+          --repoUrl ${{ github.server_url }}/${{ github.repository }}
+          --token ${{ secrets.GITHUB_TOKEN }}
+          --outputDir Releases
+          --pre
+          --tag ${{ github.ref_name }}
+          --releaseName "Eve Income Cockpit ${{ steps.version.outputs.value }}"
