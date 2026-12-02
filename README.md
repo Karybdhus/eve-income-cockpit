@@ -1,6 +1,6 @@
 # Eve Income Cockpit
 
-Desktop app for EVE Online players: analyse income, assets, contracts, trading, industry and PI from your own ESI data in a traceable way. All data stays local.
+Desktop app for Windows and Linux, for EVE Online players: analyse income, assets, contracts, trading, industry and PI from your own ESI data in a traceable way. All data stays local.
 
 Status: in development
 
@@ -12,7 +12,12 @@ Status: in development
 
 ## Installation
 
-Download `EveIncomeCockpit-win-Setup.exe` from the latest [release](https://github.com/Karybdhus/eve-income-cockpit/releases) and run it. The app installs into your user profile without admin rights, checks for updates at startup and applies them on the next start. Your data (database, tokens, settings) is kept outside the installation folder. Builds are not code-signed yet, so Windows SmartScreen may ask for confirmation ("More info", "Run anyway").
+Download from the latest [release](https://github.com/Karybdhus/eve-income-cockpit/releases):
+
+- Windows: `EveIncomeCockpit-win-Setup.exe`, run it. Installs into your user profile without admin rights.
+- Linux (x64): `EveIncomeCockpit.AppImage`, make it executable (`chmod +x`) and start it.
+
+The app checks for updates at startup and applies them on the next start. Your data (database, tokens, settings) is kept outside the installation folder. Builds are not code-signed yet, so Windows SmartScreen may ask for confirmation ("More info", "Run anyway").
 
 ## Development
 
@@ -27,7 +32,7 @@ dotnet run --project src/EveIncomeCockpit.App
 ## Releasing
 
 1. Push a version tag, e.g. `git tag v0.1.0` and `git push origin v0.1.0`.
-2. The release workflow builds, tests, packs the installer and uploads a draft pre-release.
+2. The release workflow builds, tests and packs Windows and Linux and uploads both into one draft pre-release.
 3. Review the draft on GitHub and publish it; only then do testers and the auto-update see it.
 
 A local installer build for testing: `./tools/pack-release.ps1 -Version 0.1.0` (output in `Releases/`).

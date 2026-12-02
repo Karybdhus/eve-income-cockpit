@@ -32,3 +32,19 @@ jobs:
 
       - name: Test
         run: dotnet test --solution EveIncomeCockpit.slnx --configuration Release --no-build
+
+  # The app ships for Linux too; build and test there so platform-specific code cannot break unnoticed.
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build EveIncomeCockpit.slnx --configuration Release
+
+      - name: Test
+        run: dotnet test --solution EveIncomeCockpit.slnx --configuration Release --no-build

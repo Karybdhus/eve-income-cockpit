@@ -1,42 +1,44 @@
-using System.Runtime.Versioning;
 using System.Security.Cryptography;
 using System.Text;
+
+using EveIncomeCockpit.Infrastructure.Storage;
 
 namespace EveIncomeCockpit.Infrastructure.Sso;
 
 /// <summary>
-/// Encrypts tokens for the current Windows user (DPAPI). The character ID is mixed in as entropy,
-/// so a ciphertext cannot be reused for another character.
+/// Encrypts tokens for the current user: DPAPI on Windows, a user-only key file elsewhere (Linux).
+/// The character ID is bound into every ciphertext, so it cannot be reused for another character.
 /// </summary>
 public static class TokenProtector
 {
-    [SupportedOSPlatformGuard("windows")]
-    private static bool IsSupported => OperatingSystem.IsWindows();
+    private const string KeyFileName = "token.key";
+
+    private static readonly Lazy<ITokenCipher> DefaultCipher = new(CreateDefaultCipher);
 
     public static byte[] Protect(string token, string characterId)
     {
-        if (!IsSupported)
-        {
-            throw Unsupported();
-        }
-
-        var plain = Encoding.UTF8.GetBytes(token);
-
-        return ProtectedData.Protect(plain, Entropy(characterId), DataProtectionScope.CurrentUser);
+        return Protect(DefaultCipher.Value, token, characterId);
     }
 
     public static string Unprotect(byte[] cipher, string characterId)
     {
-        if (!IsSupported)
-        {
-            throw Unsupported();
-        }
+        return Unprotect(DefaultCipher.Value, cipher, characterId);
+    }
+
+    public static byte[] Protect(ITokenCipher cipher, string token, string characterId)
+    {
+        ArgumentNullException.ThrowIfNull(cipher);
+
+        return cipher.Protect(Encoding.UTF8.GetBytes(token), Context(characterId));
+    }
+
+    public static string Unprotect(ITokenCipher cipher, byte[] protectedToken, string characterId)
+    {
+        ArgumentNullException.ThrowIfNull(cipher);
 
         try
         {
-            var plain = ProtectedData.Unprotect(cipher, Entropy(characterId), DataProtectionScope.CurrentUser);
-
-            return Encoding.UTF8.GetString(plain);
+            return Encoding.UTF8.GetString(cipher.Unprotect(protectedToken, Context(characterId)));
         }
         catch (CryptographicException)
         {
@@ -44,15 +46,22 @@ public static class TokenProtector
         }
     }
 
-    private static byte[] Entropy(string characterId)
+    private static ITokenCipher CreateDefaultCipher()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            return new DpapiTokenCipher();
+        }
+
+        var folder = Path.GetDirectoryName(DatabasePath.Default())!;
+
+        return new FileKeyTokenCipher(Path.Combine(folder, KeyFileName));
+    }
+
+    private static byte[] Context(string characterId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(characterId);
 
         return Encoding.UTF8.GetBytes("eve-income-cockpit:token:" + characterId);
-    }
-
-    private static PlatformNotSupportedException Unsupported()
-    {
-        return new PlatformNotSupportedException("Token encryption currently requires Windows.");
     }
 }

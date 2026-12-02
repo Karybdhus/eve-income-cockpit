@@ -1,17 +1,23 @@
-# Builds the Windows installer (Setup.exe) and update packages with Velopack.
+# Builds the installer and update packages with Velopack for one platform.
+# Windows (win-x64): Setup.exe and portable zip. Linux (linux-x64, must run on Linux): AppImage.
 # Used by the release workflow and for local test builds; output goes to ./Releases (git-ignored).
 #
-#   ./tools/pack-release.ps1 -Version 0.1.0
+#   ./tools/pack-release.ps1 -Version 0.1.1
+#   ./tools/pack-release.ps1 -Version 0.1.1 -Runtime linux-x64
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$')]
-    [string] $Version
+    [string] $Version,
+
+    [ValidateSet('win-x64', 'linux-x64')]
+    [string] $Runtime = 'win-x64'
 )
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $root 'publish'
 $releaseDir = Join-Path $root 'Releases'
+$mainExe = if ($Runtime -eq 'win-x64') { 'EveIncomeCockpit.exe' } else { 'EveIncomeCockpit' }
 
 Push-Location $root
 try {
@@ -22,7 +28,7 @@ try {
 
     dotnet publish src/EveIncomeCockpit.App/EveIncomeCockpit.App.csproj `
         --configuration Release `
-        --runtime win-x64 `
+        --runtime $Runtime `
         --self-contained true `
         -p:Version=$Version `
         --output $publishDir
@@ -32,7 +38,7 @@ try {
         --packId EveIncomeCockpit `
         --packVersion $Version `
         --packDir $publishDir `
-        --mainExe EveIncomeCockpit.exe `
+        --mainExe $mainExe `
         --packTitle 'Eve Income Cockpit' `
         --packAuthors 'Karybdhus' `
         --outputDir $releaseDir
