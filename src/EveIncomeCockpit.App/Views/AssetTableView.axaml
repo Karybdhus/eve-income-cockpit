@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Assets"
+             x:Class="EveIncomeCockpit.App.Views.AssetTableView"
+             x:DataType="vm:AssetTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2*" MinWidth="120" />
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnQuantity}" Width="0.7*" MinWidth="70" SortMemberPath="QuantityValue">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:AssetRowViewModel">
+              <TextBlock Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnPlace}" Binding="{Binding Place}" Width="2*" MinWidth="120" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnContainer}" Binding="{Binding Container}" Width="1.4*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="80" />
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnValue}" Width="1.2*" MinWidth="110" SortMemberPath="ValueSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:AssetRowViewModel">
+              <TextBlock Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"
+                         Classes.muted="{Binding IsUnpriced}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

@@ -88,6 +88,17 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The prime-piece threshold in million ISK, as the settings page edits it.</summary>
+    public decimal PrimeThresholdMillions
+    {
+        get => _preferences.PrimeThreshold / 1_000_000m;
+        set
+        {
+            _preferences.PrimeThreshold = value * 1_000_000m;
+            OnPropertyChanged();
+        }
+    }
+
     public bool CompactSidebar
     {
         get => _preferences.CompactSidebar;

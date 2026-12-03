@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Reflection;
 
+using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Settings;
@@ -48,12 +50,16 @@ public sealed class AppServices : IDisposable
         Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
             tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
         Wallet = new WalletStore(databasePath);
+        Wealth = new AssetModuleStores(Wallet, new AssetStore(databasePath), new MarketOrderStore(databasePath),
+            new PriceStore(databasePath), new ItemTypeStore(databasePath), new LocationNameStore(databasePath),
+            new WealthStore(databasePath));
         Assignments = new AssignmentStore(databasePath, timeProvider);
-        SyncSources = SyncSourceCatalog.Create(Wallet);
+        SyncSources = SyncSourceCatalog.Create(Wealth, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, timeProvider);
+        WealthReport = new WealthReport(Wealth, Characters, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -80,9 +86,13 @@ public sealed class AppServices : IDisposable
 
     public WalletStore Wallet { get; }
 
+    public AssetModuleStores Wealth { get; }
+
     public AssignmentStore Assignments { get; }
 
     public IncomeReport IncomeReport { get; }
+
+    public WealthReport WealthReport { get; }
 
     public IReadOnlyList<ISyncSource> SyncSources { get; }
 

@@ -2,6 +2,7 @@ using System.Globalization;
 
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Infrastructure.Settings;
 
 namespace EveIncomeCockpit.App.Preferences;
@@ -17,6 +18,7 @@ public sealed class UserPreferences(AppSettingsStore store)
     private const string SyncOnStartKey = "sync.on-start";
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string DisplayKeyPrefix = "ui.display.";
+    private const string PrimeThresholdKey = "assets.prime-threshold";
 
     public string ThemeId
     {
@@ -36,6 +38,15 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => UiLanguages.FromCode(store.Get(LanguageKey)) ?? UiLanguages.FromSystem(CultureInfo.CurrentUICulture);
         set => store.Set(LanguageKey, UiLanguages.Code(value));
+    }
+
+    /// <summary>From which stack value an ordinary item counts as a prime piece in the asset list.</summary>
+    public decimal PrimeThreshold
+    {
+        get => decimal.TryParse(store.Get(PrimeThresholdKey), NumberStyles.Number, CultureInfo.InvariantCulture, out var stored) && stored >= 0m
+            ? stored
+            : PrimePieces.DefaultThreshold;
+        set => store.Set(PrimeThresholdKey, Math.Max(0m, value).ToString(CultureInfo.InvariantCulture));
     }
 
     public bool CompactSidebar

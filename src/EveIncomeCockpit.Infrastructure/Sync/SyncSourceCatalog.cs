@@ -1,21 +1,31 @@
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.Infrastructure.Sync;
 
 /// <summary>
-/// All sync sources the app has. Kept apart from the scope list on purpose: location names, for example,
+/// All sync sources the app has. Kept apart from the scope list on purpose: structure names, for example,
 /// need a scope but are a lookup service, not a sync step. Modules add their sources here.
+/// The order matters: sources of one character run one after another in this order.
 /// </summary>
 public static class SyncSourceCatalog
 {
-    public static IReadOnlyList<ISyncSource> Create(WalletStore wallet)
+    public static IReadOnlyList<ISyncSource> Create(AssetModuleStores stores, TimeProvider clock)
     {
+        ArgumentNullException.ThrowIfNull(stores);
+
         return
         [
-            new WalletBalanceSource(wallet),
-            new WalletJournalSource(wallet),
-            new WalletTransactionSource(wallet),
+            new WalletBalanceSource(stores.Wallet),
+            new WalletJournalSource(stores.Wallet),
+            new WalletTransactionSource(stores.Wallet),
+            new AssetSource(stores.Assets, clock),
+            new MarketOrderSource(stores.Orders, clock),
+            new ItemTypeSource(stores.Types, stores.Assets, stores.Orders),
+            new LocationNameSource(stores.Locations, stores.Assets),
+            new JitaPriceSource(stores.Prices, stores.Assets, clock),
+            new WealthSnapshotSource(stores, clock),
         ];
     }
 

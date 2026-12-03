@@ -96,6 +96,11 @@ public static partial class UiText
         return Format(time, "g");
     }
 
+    public static string Date(DateTimeOffset time)
+    {
+        return Format(time, "d");
+    }
+
     public static string CategoryName(IncomeCategory category)
     {
         return category switch

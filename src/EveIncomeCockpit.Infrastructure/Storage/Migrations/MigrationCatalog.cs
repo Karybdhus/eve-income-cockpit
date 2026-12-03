@@ -13,5 +13,6 @@ public static class MigrationCatalog
         V004SyncRuns.Migration,
         V005Wallet.Migration,
         V006ManualAssignments.Migration,
+        V007Assets.Migration,
     ];
 }

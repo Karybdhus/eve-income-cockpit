@@ -3,6 +3,7 @@
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
              xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
+             xmlns:assets="using:EveIncomeCockpit.App.ViewModels.Assets"
              x:Class="EveIncomeCockpit.App.App"
              RequestedThemeVariant="Dark">
 
@@ -15,6 +16,7 @@
     <DataTemplate DataType="vm:SettingsPageViewModel"><views:SettingsPageView /></DataTemplate>
     <DataTemplate DataType="income:IncomeOverviewViewModel"><views:IncomeOverviewView /></DataTemplate>
     <DataTemplate DataType="income:IncomePaymentsViewModel"><views:IncomePaymentsView /></DataTemplate>
+    <DataTemplate DataType="assets:WealthPageViewModel"><views:WealthPageView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

@@ -2,6 +2,7 @@ using Avalonia.Media;
 
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.App.ViewModels.Income;
 
 namespace EveIncomeCockpit.App.ViewModels;
@@ -17,7 +18,7 @@ internal static class NavigationCatalog
         [
             new NavigationItem(UiText.Overview, NavigationIcons.Overview, () => new IncomeOverviewViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
-            Placeholder(UiText.Assets, NavigationIcons.Assets, "2"),
+            new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))),
             Placeholder(UiText.Contracts, NavigationIcons.Contracts, "3"),
             Placeholder(UiText.Trading, NavigationIcons.Trading, "5"),
             Placeholder(UiText.Industry, NavigationIcons.Industry, "6"),
