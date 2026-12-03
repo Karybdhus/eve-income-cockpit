@@ -38,7 +38,9 @@ public sealed record EsiRequest
 
     public string RelativeUri => Query.Count == 0 ? Path : Path + "?" + QueryString();
 
-    private string Owner => CharacterId ?? "public";
+    public const string PublicOwner = "public";
+
+    private string Owner => CharacterId ?? PublicOwner;
 
     public EsiRequest WithPage(int page)
     {

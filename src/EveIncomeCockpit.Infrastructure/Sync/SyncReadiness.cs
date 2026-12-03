@@ -11,7 +11,7 @@ public sealed class SyncReadiness(EsiCacheStore cache, EsiRateBlockStore blocks,
     /// <summary>The time a full sync makes sense again, or null if it does now.</summary>
     public DateTimeOffset? NextFullSync()
     {
-        var latest = Later(cache.LatestExpiry(), blocks.LatestBlock());
+        var latest = Later(cache.LatestCharacterExpiry(), blocks.LatestBlock());
 
         return latest is { } time && time > clock.GetUtcNow() ? time : null;
     }

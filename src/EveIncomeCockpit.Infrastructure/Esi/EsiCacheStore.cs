@@ -46,12 +46,16 @@ public sealed class EsiCacheStore(string databasePath)
         command.ExecuteNonQuery();
     }
 
-    /// <summary>When the last cached answer expires; until then a sync can only repeat known data.</summary>
-    public DateTimeOffset? LatestExpiry()
+    /// <summary>
+    /// When the last cached character answer expires; until then a sync can only repeat known data. Public
+    /// answers are left out: static data such as item types stays cached until the next downtime and would
+    /// push the countdown many hours ahead, while public market data expires within minutes anyway.
+    /// </summary>
+    public DateTimeOffset? LatestCharacterExpiry()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT MAX(expires_at) FROM esi_cache;";
+        command.CommandText = $"SELECT MAX(expires_at) FROM esi_cache WHERE cache_key NOT LIKE '{EsiRequest.PublicOwner}:%';";
 
         return command.ExecuteScalar() is string stored ? Parse(stored) : null;
     }
