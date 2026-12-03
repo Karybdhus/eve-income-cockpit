@@ -23,7 +23,7 @@ public sealed class LoopbackCallback(SsoOptions options) : IAuthorizationCodeSou
 
         while (true)
         {
-            var context = await listener.GetContextAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
+            var context = await NextRequestAsync(listener, cancellationToken).ConfigureAwait(false);
             var code = AcceptedCode(context.Request, expectedState);
             await RespondAsync(context.Response, code is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
                 .ConfigureAwait(false);
@@ -32,6 +32,23 @@ public sealed class LoopbackCallback(SsoOptions options) : IAuthorizationCodeSou
             {
                 return code;
             }
+        }
+    }
+
+    // Cancelling stops the listener; if that happens before or while waiting, the listener throws its own
+    // errors, which mean nothing but the cancellation.
+    private static async Task<HttpListenerContext> NextRequestAsync(HttpListener listener, CancellationToken cancellationToken)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return await listener.GetContextAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception error) when (cancellationToken.IsCancellationRequested
+            && error is InvalidOperationException or HttpListenerException or ObjectDisposedException)
+        {
+            throw new OperationCanceledException(cancellationToken);
         }
     }
 
