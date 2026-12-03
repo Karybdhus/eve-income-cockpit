@@ -78,7 +78,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
         var result = _report.Load(Period.Current());
         var balance = result.Balance;
         var capital = result.Capital.Total;
-        var fees = balance.SalesTax + balance.RunningCosts;
+        var fees = balance.SalesTax + balance.ListingFees + balance.RunningCosts;
 
         HasData = result.Items.Count > 0;
         Tiles =

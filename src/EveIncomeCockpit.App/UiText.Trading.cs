@@ -19,8 +19,8 @@ public static partial class UiText
         var opening = balance.ProfitFromOpeningStock != 0m ? FromOpeningStock(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
 
         return opening + T(
-            $"Verkäufe {ShortIsk(balance.SalesProfit)} · Maklergebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)} · Drops {ShortIsk(balance.DropProfit)}",
-            $"Sales {ShortIsk(balance.SalesProfit)} · broker fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)} · drops {ShortIsk(balance.DropProfit)}");
+            $"Verkäufe {ShortIsk(balance.SalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)} · Drops {ShortIsk(balance.DropProfit)}",
+            $"Sales {ShortIsk(balance.SalesProfit)} · running fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)} · drops {ShortIsk(balance.DropProfit)}");
     }
 
     /// <summary>Names the part of a profit that came from opening stock without a known purchase price; empty if none.</summary>
@@ -49,8 +49,8 @@ public static partial class UiText
 
     public static string TradingFees => T("Gebühren und Kurier", "Fees and courier");
     public static string TradingFeesNote => T(
-        "Verkaufssteuer, Maklergebühren samt SCC-Aufschlag und bezahlte Kurierlöhne des Zeitraums.",
-        "Sales tax, broker fees including the SCC surcharge, and courier rewards paid in the period.");
+        "Verkaufssteuer und Erstgebühr der verkauften Ware, laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag und bezahlte Kurierlöhne. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
+        "Sales tax and listing fee of the goods sold, running broker fees (price changes) including the SCC surcharge, and courier rewards paid. The listing fee of buy orders is part of the purchase price.");
 
     public static string TradingFeesDetail(TradingBalance balance)
     {
@@ -59,8 +59,8 @@ public static partial class UiText
         var collateral = balance.CollateralReceived > 0m ? T($" · Sicherheit erhalten {ShortIsk(balance.CollateralReceived)}", $" · collateral received {ShortIsk(balance.CollateralReceived)}") : "";
 
         return T(
-            $"Steuer {ShortIsk(balance.SalesTax)} · Makler {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}",
-            $"Tax {ShortIsk(balance.SalesTax)} · broker {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}");
+            $"Steuer {ShortIsk(balance.SalesTax)} · Erstgebühr {ShortIsk(balance.ListingFees)} · laufend {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}",
+            $"Tax {ShortIsk(balance.SalesTax)} · listing {ShortIsk(balance.ListingFees)} · running {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}");
     }
 
     public static string TiedCapital => T("Gebundenes Kapital", "Tied capital");
@@ -94,7 +94,7 @@ public static partial class UiText
     public static string ColumnRevenue => T("Umsatz", "Revenue");
     public static string ColumnAveragePrice => T("Ø Preis", "Avg. price");
     public static string ColumnAverageCost => T("Ø Einstand", "Avg. cost");
-    public static string ColumnFees => T("Verkaufssteuer", "Sales tax");
+    public static string ColumnFees => T("Steuer und Erstgebühr", "Tax and listing fee");
     public static string NotBought => T("kein Kauf", "not bought");
     public static string ColumnProfit => T("Gewinn", "Profit");
     public static string ColumnMarginPercent => T("Marge", "Margin");

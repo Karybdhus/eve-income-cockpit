@@ -64,7 +64,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             sales.Sum(result => result.Sale.Quantity),
             sales.Sum(result => result.Revenue),
             AveragePurchaseCost(sales),
-            sales.Sum(result => result.Tax ?? 0m),
+            sales.Sum(result => (result.Tax ?? 0m) + result.ListingFee),
             profit,
             withProfit.Count > 0 && withProfit.Count < sales.Count)
         {

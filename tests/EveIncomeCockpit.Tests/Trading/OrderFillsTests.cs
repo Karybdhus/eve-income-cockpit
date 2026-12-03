@@ -33,28 +33,9 @@ public sealed class OrderFillsTests
         Assert.Equal(Placed, placed[(1, 2)]);
     }
 
-    [Fact]
-    public void Broker_fees_and_scc_surcharges_are_running_costs_on_their_own_day()
-    {
-        var fees = BrokerFee.From(
-        [
-            Entry(1, "brokers_fee", -20m),
-            Entry(2, "market_provider_tax", -5m),
-            Entry(3, "transaction_tax", -4m),
-            Entry(4, "brokers_fee", 3m),
-        ]);
-
-        Assert.Equal([new BrokerFee(Placed, -20m), new BrokerFee(Placed, -5m)], fees);
-    }
-
     private static PlacedOrder Order(long orderId, DateTimeOffset issued, decimal price)
     {
         return new PlacedOrder(1, orderId, issued, 34, Station, false, price, 100);
-    }
-
-    private static JournalEntry Entry(long id, string refType, decimal amount)
-    {
-        return new JournalEntry(id, 1, Placed, refType, amount, null, null, null, null, null, "fee", null, null, null);
     }
 
     private static WalletTransaction Sale(long id, DateTimeOffset at, decimal price)

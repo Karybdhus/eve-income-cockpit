@@ -1,11 +1,12 @@
 using EveIncomeCockpit.Core.Provenance;
+using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
 
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// The origin picture of all characters as one whole: every lot, every sale with the lots it used, the lots
-/// still unused, the market sales by transaction, when the order each transaction filled was placed, and the unexplained
+/// still unused, the market sales by transaction, when the order each transaction filled was placed, the listing fees by transaction, and the unexplained
 /// rises of watched item types that still wait for the user's decision.
 /// </summary>
 public sealed record ProvenanceLedger(
@@ -14,6 +15,7 @@ public sealed record ProvenanceLedger(
     IReadOnlyList<Acquisition> Remaining,
     IReadOnlyList<WalletTransaction> MarketSales,
     IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> OrderPlacedByTransaction,
+    ListingFeeSplit ListingFees,
     IReadOnlyList<DropCandidate> OpenDropCandidates)
 {
     public static string MarketSaleId(WalletTransaction sale)

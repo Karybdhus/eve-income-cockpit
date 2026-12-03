@@ -6,8 +6,8 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
-/// Every market sale of the own characters with its FIFO lots, its linked sales tax, plus the broker fees
-/// and courier rewards that are running costs of trading.
+/// Every market sale of the own characters with its FIFO lots, its linked sales tax and listing fee share, plus
+/// the broker fees and courier rewards that are running costs of trading.
 /// </summary>
 public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet)
 {
@@ -29,10 +29,10 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
                 var entry = saleEntries.GetValueOrDefault((sale.OwnerCharacterId, sale.TransactionId));
                 var tax = entry is null ? null : taxes.GetValueOrDefault((entry.OwnerCharacterId, entry.Id))?.Amount;
 
-                return new TradeResult(sale, ledger.CoverBySale.GetValueOrDefault(ProvenanceLedger.MarketSaleId(sale)), tax);
+                return new TradeResult(sale, ledger.CoverBySale.GetValueOrDefault(ProvenanceLedger.MarketSaleId(sale)), tax, ledger.ListingFees.ShareOf(sale));
             })
             .ToList();
 
-        return new TradingLedger(sales, BrokerFee.From(journal), CourierCosts.Of(contracts.Load(ownCharacterIds).Views, ownCharacterIds), ledger.Remaining);
+        return new TradingLedger(sales, ledger.ListingFees.Running, CourierCosts.Of(contracts.Load(ownCharacterIds).Views, ownCharacterIds), ledger.Remaining);
     }
 }

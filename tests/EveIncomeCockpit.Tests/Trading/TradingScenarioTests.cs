@@ -32,11 +32,13 @@ namespace EveIncomeCockpit.Tests.Trading;
 /// Tritanium 6, faction module 1000 (frozen as opening values).
 /// Alpha sold 20 Tritanium at 7 on 30 Nov (tax -1), before the first scan on 1 Dec (100 Tritanium, 1 module):
 /// opening stock is 120 Tritanium at 6. Buy order (fee -12) bought 60 at 5 on 2 Dec. Sell order at 8 (fee -40,
-/// SCC -8) sold 120 on 3 Dec (tax -30) and 30 on 4 Dec (tax -10). Another broker fee of -5 on 5 Dec. A courier
-/// job paid 100 on 7 Dec. Broker fees are running costs, never part of a sale or a lot. Opening stock has no
-/// purchase price: its value is wealth only, so its sales cost nothing.
-/// Profits: 140 - 1 = 139; 960 - 30 - (0 + 100) = 830; 240 - 10 - 150 = 80; together 1049.
-/// Trading profit: 1049 - 65 - 100 = 884, of which 139 + 930 * 100 / 120 = 914 came from opening stock. Ten bought units remain: capital 50. A second module appeared on 3 Dec.
+/// SCC -8, listed 200) sold 120 on 3 Dec (tax -30) and 30 on 4 Dec (tax -10). Another broker fee of -5 on 5 Dec.
+/// A courier job paid 100 on 7 Dec. Listing fees go to the traded units: the buy fee makes each bought unit cost
+/// 5.2; the sell fee is 0.24 per unit (-28.8 and -7.2), the 50 unsold units leave -12 as running fee with the -5.
+/// Opening stock has no purchase price: its value is wealth only, so its sales cost nothing.
+/// Profits: 140 - 1 = 139; 960 - 30 - 28.8 - (0 + 104) = 797.2; 240 - 10 - 7.2 - 156 = 66.8; together 1003.
+/// Trading profit: 1003 - 17 - 100 = 886, of which 139 + 901.2 * 100 / 120 = 890 came from opening stock.
+/// Ten bought units remain: capital 52. A second module appeared on 3 Dec.
 /// </summary>
 public sealed class TradingScenarioTests : IDisposable
 {
@@ -87,13 +89,13 @@ public sealed class TradingScenarioTests : IDisposable
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
-        Assert.Equal(UiText.Isk(884m), _trading.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(886m), _trading.Tiles[0].Value);
         Assert.Equal(UiText.Isk(1340m), _trading.Tiles[1].Value);
-        Assert.Equal(UiText.Isk(-206m), _trading.Tiles[2].Value);
-        Assert.Equal(UiText.Isk(50m), _trading.Tiles[3].Value);
-        Assert.Equal(UiText.CapitalDetail(884m / 50m, 5m), _trading.Tiles[3].Detail);
+        Assert.Equal(UiText.Isk(-194m), _trading.Tiles[2].Value);
+        Assert.Equal(UiText.Isk(52m), _trading.Tiles[3].Value);
+        Assert.Equal(UiText.CapitalDetail(886m / 52m, 5m), _trading.Tiles[3].Detail);
         Assert.False(_trading.HasTaxWarning);
-        Assert.StartsWith(UiText.FromOpeningStock(914m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
+        Assert.StartsWith(UiText.FromOpeningStock(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
         Assert.Equal(10, _trading.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
     }
 
@@ -103,7 +105,7 @@ public sealed class TradingScenarioTests : IDisposable
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
         var revenue = new Dictionary<SaleKind, decimal> { [SaleKind.OpeningStock] = 140m, [SaleKind.Mixed] = 960m, [SaleKind.Trade] = 240m };
-        var balance = new TradingBalance(revenue, new Dictionary<SaleKind, decimal>(), 0m, 0m, 0m, 0m, 0m, 0, 0);
+        var balance = new TradingBalance(revenue, new Dictionary<SaleKind, decimal>(), 0m, 0m, 0m, 0m, 0m, 0m, 0, 0);
         Assert.Equal(UiText.RevenueDetail(balance), _trading.Tiles[1].Detail);
     }
 
@@ -115,9 +117,9 @@ public sealed class TradingScenarioTests : IDisposable
         var row = _trading.Table.Rows.Single();
         Assert.Equal(UiText.SaleKindName(SaleKind.Mixed), row.Kind);
         Assert.Equal(UiText.Isk(1340m / 170m), row.AveragePrice);
-        Assert.Equal(UiText.Isk(-41m), row.Fees);
-        Assert.Equal(UiText.Isk(1049m), row.Profit);
-        Assert.Equal(UiText.Percent(1049m / 1340m), row.MarginPercent);
+        Assert.Equal(UiText.Isk(-77m), row.Fees);
+        Assert.Equal(UiText.Isk(1003m), row.Profit);
+        Assert.Equal(UiText.Percent(1003m / 1340m), row.MarginPercent);
         Assert.Single(_trading.TopItems);
         Assert.Empty(_trading.FlopItems);
     }
@@ -138,7 +140,7 @@ public sealed class TradingScenarioTests : IDisposable
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
         Assert.Equal([140m, 960m, 240m], _trading.Days.Select(day => day.Revenue));
-        Assert.Equal([139m, 830m, 80m], _trading.Days.Select(day => day.Profit));
+        Assert.Equal([139m, 797.2m, 66.8m], _trading.Days.Select(day => day.Profit));
     }
 
     [Fact]
@@ -146,8 +148,8 @@ public sealed class TradingScenarioTests : IDisposable
     {
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
 
-        Assert.Equal(884m, summary.Known[IncomeCategory.TradeProfit]);
-        Assert.Equal(914m, _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).ProfitFromOpeningStock);
+        Assert.Equal(886m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(890m, _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).ProfitFromOpeningStock);
         Assert.False(summary.IsKnown(IncomeCategory.Loot));
     }
 
@@ -155,7 +157,7 @@ public sealed class TradingScenarioTests : IDisposable
     public void The_origin_page_shows_stock_by_item_and_the_unexplained_module()
     {
         Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[0].Value);
-        Assert.Equal(UiText.Isk(50m), _provenance.Tiles[1].Value);
+        Assert.Equal(UiText.Isk(52m), _provenance.Tiles[1].Value);
         Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
         Assert.Equal(UiText.Quantity(1), _provenance.OpenDrops.Single().Quantity);
 

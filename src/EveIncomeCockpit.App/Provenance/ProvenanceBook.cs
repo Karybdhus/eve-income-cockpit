@@ -9,8 +9,8 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Builds the lots (opening stock, market and contract purchases, confirmed drops) and the sales (market and
-/// paid contracts) of all own characters and runs FIFO over them. A market purchase costs its price; broker
-/// fees are running costs of the period, not part of any lot. Trades between own characters are neither purchases nor sales.
+/// paid contracts) of all own characters and runs FIFO over them. A market purchase costs its price plus its
+/// share of the buy order's listing fee; other broker fees are running costs of the period, not part of any lot. Trades between own characters are neither purchases nor sales.
 /// </summary>
 public sealed class ProvenanceBook(ProvenanceSources sources)
 {
@@ -21,12 +21,15 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
         var transactions = sources.Scans.Transactions().Where(row => row.IsPersonal && !ownCharacterIds.Contains(row.ClientId)).ToList();
-        var placed = OrderFills.PlacedAt(sources.OrderArchive.All(), transactions);
+        var orders = sources.OrderArchive.All();
+        var fills = OrderFills.Match(orders, transactions);
+        var placed = OrderFills.PlacedAt(orders, fills);
+        var listingFees = ListingFees.Split(sources.Wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue), orders, fills, transactions);
         var marketSales = transactions.Where(row => !row.IsBuy).ToList();
         var contractViews = sources.Contracts.Load(ownCharacterIds).Views;
         var decisions = sources.DropDecisions.Decisions();
 
-        var purchases = MarketPurchases(transactions).Concat(ContractPurchases(contractViews)).ToList();
+        var purchases = MarketPurchases(transactions, listingFees).Concat(ContractPurchases(contractViews)).ToList();
         var sales = marketSales.Select(MarketDisposal).Concat(ContractDisposals(contractViews)).ToList();
         var openingScans = sources.Scans.OpeningScans();
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
@@ -40,14 +43,16 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             fifo.Remaining,
             marketSales,
             placed,
+            listingFees,
             candidates.Where(candidate => !decisions.ContainsKey((candidate.TypeId, candidate.FirstSeen))).ToList());
     }
 
-    private static IEnumerable<Acquisition> MarketPurchases(IEnumerable<WalletTransaction> transactions)
+    // The listing fee share of the buy order is part of what the units cost.
+    private static IEnumerable<Acquisition> MarketPurchases(IEnumerable<WalletTransaction> transactions, ListingFeeSplit listingFees)
     {
         return transactions.Where(row => row.IsBuy).Select(row => new Acquisition(
             "tx:" + row.TransactionId.ToString(CultureInfo.InvariantCulture), row.TypeId, row.Quantity,
-            row.UnitPrice > 0m ? row.UnitPrice : null,
+            row.UnitPrice > 0m ? row.UnitPrice - listingFees.ShareOf(row) / row.Quantity : null,
             row.Date, LotOrigin.MarketPurchase));
     }
 
