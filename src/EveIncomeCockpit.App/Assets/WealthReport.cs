@@ -39,10 +39,11 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         var atStart = Only(stores.Wealth.LatestPerCharacter(period.From), included);
         var inside = Only(stores.Wealth.Between(period.From, until), included);
         var atEnd = Only(stores.Wealth.LatestPerCharacter(until), included);
-        var resolution = ResolutionFor(period);
+        var from = VisibleStart(period.From, atStart, inside, until);
+        var resolution = ResolutionFor(from, until);
 
         return new WealthReportResult(
-            period.From,
+            from,
             until,
             WealthChange.Of(atStart, inside, atEnd),
             WealthTotal.Combine(atEnd),
@@ -69,10 +70,23 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         return ContractPending.Total(open, own, clock.GetUtcNow());
     }
 
-    // A single day is shown by the hour; anything longer by the day, so long periods stay readable.
-    private static HistoryResolution ResolutionFor(ReportingPeriod period)
+    // Without any measurement before the period the history starts at the first one; otherwise "all time"
+    // would span from the year 1 and a long period would show an empty stretch before the first sync.
+    private static DateTimeOffset VisibleStart(
+        DateTimeOffset periodStart, List<WealthSnapshot> atStart, List<WealthSnapshot> inside, DateTimeOffset until)
     {
-        return period.To - period.From <= TimeSpan.FromHours(25) ? HistoryResolution.Hourly : HistoryResolution.Daily;
+        if (atStart.Count > 0)
+        {
+            return periodStart;
+        }
+
+        return inside.Count > 0 ? inside.Min(snapshot => snapshot.ObservedAt) : until;
+    }
+
+    // A single day is shown by the hour; anything longer by the day, so long periods stay readable.
+    private static HistoryResolution ResolutionFor(DateTimeOffset from, DateTimeOffset until)
+    {
+        return until - from <= TimeSpan.FromHours(25) ? HistoryResolution.Hourly : HistoryResolution.Daily;
     }
 
     private static List<WealthSnapshot> Only(IEnumerable<WealthSnapshot> snapshots, IReadOnlySet<string> included)

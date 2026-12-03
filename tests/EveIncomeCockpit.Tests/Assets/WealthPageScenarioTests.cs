@@ -89,6 +89,18 @@ public sealed class WealthPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(6700m), _page.Total);
     }
 
+    [Theory]
+    [InlineData(3)]
+    [InlineData(4)]
+    public void Periods_reaching_before_the_first_measurement_start_the_history_there(int fixedPeriod)
+    {
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[fixedPeriod]);
+
+        Assert.Equal(FirstDay, _page.HistoryFrom);
+        Assert.Equal(21, _page.History.Count);
+        Assert.Equal(UiText.WealthChangeSinceFirst(700m), _page.ChangeText);
+    }
+
     public void Dispose()
     {
         _database.Dispose();

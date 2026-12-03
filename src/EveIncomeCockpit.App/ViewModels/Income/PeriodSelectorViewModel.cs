@@ -139,11 +139,12 @@ public sealed partial class PeriodSelectorViewModel : ObservableObject
         Select(Custom);
     }
 
-    // "All time" starts before any stored data; the field then shows the oldest stored day instead.
+    // Nothing is known before the first sync, so a period reaching further back shows the oldest stored day.
     private void ShowSelectionInDateFields()
     {
         var period = Current();
-        var from = period.From == DateTimeOffset.MinValue ? _stored?.Oldest ?? _clock.GetLocalNow() : period.From;
+        var oldest = _stored?.Oldest ?? _clock.GetLocalNow();
+        var from = period.From < oldest && (_stored is not null || period.From == DateTimeOffset.MinValue) ? oldest : period.From;
 
         _showingSelection = true;
         CustomFrom = TimeZoneInfo.ConvertTime(from, _clock.LocalTimeZone).Date;
