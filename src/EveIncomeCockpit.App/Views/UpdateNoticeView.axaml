@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
+             x:Class="EveIncomeCockpit.App.Views.UpdateNoticeView"
+             x:DataType="vm:UpdateNoticeViewModel"
+             IsVisible="{Binding IsVisible}">
+  <Border Classes="panel">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="16,0,0,0">
+        <HyperlinkButton Content="{x:Static app:UiText.WhatsNew}" NavigateUri="{Binding ReleaseNotesUrl}"
+                         IsVisible="{Binding HasReleaseNotes}" Padding="0" VerticalAlignment="Center" />
+        <Button Classes="primary" Content="{x:Static app:UiText.RestartNow}" Command="{Binding RestartCommand}"
+                IsVisible="{Binding CanRestart}" />
+        <Button Content="{x:Static app:UiText.Dismiss}" Command="{Binding DismissCommand}"
+                IsVisible="{Binding CanDismiss}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+  </Border>
+</UserControl>

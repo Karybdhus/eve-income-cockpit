@@ -152,12 +152,6 @@ public static partial class UiText
         return $"Eve Income Cockpit {version}";
     }
 
-    public static string UpdateReady(string version)
-    {
-        return T(
-            $"Version {version} ist heruntergeladen und wird beim nächsten Start verwendet.",
-            $"Version {version} has been downloaded and will be used from the next start.");
-    }
 
     public static string FullSyncReady => T("Neue Daten abrufbar", "New data available");
 

@@ -52,10 +52,7 @@
             <TextBlock Classes="muted" Text="{Binding SyncBar.Message}" TextWrapping="Wrap" HorizontalAlignment="Right" />
           </StackPanel>
         </DockPanel>
-        <Border DockPanel.Dock="Top" Classes="panel" Margin="28,16,28,0"
-                IsVisible="{Binding UpdateMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-          <TextBlock Text="{Binding UpdateMessage}" TextWrapping="Wrap" />
-        </Border>
+        <views:UpdateNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding UpdateNotice}" />
         <ScrollViewer>
           <ContentControl Content="{Binding CurrentPage}" Margin="28,24,28,28" />
         </ScrollViewer>

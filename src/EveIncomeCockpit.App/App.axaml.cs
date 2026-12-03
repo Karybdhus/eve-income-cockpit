@@ -23,7 +23,10 @@ public sealed partial class App : Application, IDisposable
     private AppServices? _services;
     private UserPreferences? _preferences;
     private MainWindow? _window;
+    private readonly AppUpdater _updater = new();
     private UpdateResult _update = UpdateResult.NotInstalled;
+    private UpdateNoticeViewModel? _startupNotice;
+    private string? _installedVersion;
     private Mutex? _singleInstance;
 
     public override void Initialize()
@@ -37,8 +40,13 @@ public sealed partial class App : Application, IDisposable
         {
             _window = new MainWindow { DataContext = StartUp() };
             desktop.MainWindow = _window;
-            desktop.Exit += (_, _) => Dispose();
-            _ = CheckForUpdatesAsync();
+            desktop.Exit += (_, _) => OnExit();
+
+            if (_singleInstance is not null)
+            {
+                _ = CheckForUpdatesAsync();
+            }
+
             _ = SyncOnStartAsync();
         }
 
@@ -53,8 +61,11 @@ public sealed partial class App : Application, IDisposable
 
         if (!isFirstInstance)
         {
+            // Only the running instance may download and install updates.
+            _singleInstance.Dispose();
+            _singleInstance = null;
             ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
-            return new StartupErrorViewModel(UiText.AlreadyRunning);
+            return new StartupErrorViewModel(UiText.AlreadyRunning, new UpdateNoticeViewModel(() => { }));
         }
 
         try
@@ -64,7 +75,7 @@ public sealed partial class App : Application, IDisposable
         catch (IOException)
         {
             ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
-            return new StartupErrorViewModel(UiText.DataMoveBlocked);
+            return new StartupErrorViewModel(UiText.DataMoveBlocked, new UpdateNoticeViewModel(RestartIntoUpdate));
         }
 
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
@@ -75,14 +86,14 @@ public sealed partial class App : Application, IDisposable
         }
         catch (NewerSchemaException)
         {
-            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
-            return new StartupErrorViewModel(UiText.NewerDatabase);
+            return NewerDatabaseScreen();
         }
 
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 
         _preferences = new UserPreferences(_services.Settings);
+        _installedVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
         UseLanguage(_preferences.Language);
 
         return CreateShell();
@@ -92,8 +103,11 @@ public sealed partial class App : Application, IDisposable
     {
         var callbacks = new ShellCallbacks(theme => ThemeApplier.Apply(this, theme), ChangeLanguage);
 
-        var shell = new ShellViewModel(_services!, _preferences!, callbacks);
-        ShowUpdate(shell);
+        var shell = new ShellViewModel(_services!, _preferences!, callbacks)
+        {
+            UpdateNotice = new UpdateNoticeViewModel(RestartIntoUpdate),
+        };
+        ShowUpdate(shell.UpdateNotice);
 
         return shell;
     }
@@ -115,12 +129,14 @@ public sealed partial class App : Application, IDisposable
 
     private async Task CheckForUpdatesAsync()
     {
-        _update = await new AppUpdater().PrepareUpdateAsync(CancellationToken.None);
+        _update = await _updater.PrepareUpdateAsync(CancellationToken.None);
 
         if (_window?.DataContext is ShellViewModel shell)
         {
-            ShowUpdate(shell);
+            ShowUpdate(shell.UpdateNotice);
         }
+
+        _startupNotice?.ShowResult(_update, reportEveryOutcome: true);
     }
 
     // Only when the user switched it on; otherwise a sync starts from the button alone.
@@ -137,11 +153,43 @@ public sealed partial class App : Application, IDisposable
         }
     }
 
-    private void ShowUpdate(ShellViewModel shell)
+    // A downloaded version wins over the note about the update that was just installed, which shows once.
+    private void ShowUpdate(UpdateNoticeViewModel notice)
     {
-        shell.UpdateMessage = _update is { State: UpdateState.ReadyAfterRestart, Version: { } version }
-            ? UiText.UpdateReady(version)
-            : "";
+        if (_update.State == UpdateState.ReadyAfterRestart)
+        {
+            notice.ShowResult(_update, reportEveryOutcome: false);
+        }
+        else if (_installedVersion is { } installed)
+        {
+            notice.ShowInstalled(installed);
+        }
+
+        _installedVersion = null;
+    }
+
+    // The app cannot be used with this database; only a newer app version helps, so the check is shown.
+    private StartupErrorViewModel NewerDatabaseScreen()
+    {
+        ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+
+        _startupNotice = new UpdateNoticeViewModel(RestartIntoUpdate);
+        _startupNotice.ShowChecking();
+
+        return new StartupErrorViewModel(UiText.NewerDatabase, _startupNotice);
+    }
+
+    private void RestartIntoUpdate()
+    {
+        (_window?.DataContext as ShellViewModel)?.SyncBar.Dispose();
+        Dispose();
+        _updater.RestartIntoUpdate();
+    }
+
+    private void OnExit()
+    {
+        _updater.ApplyOnExit();
+        Dispose();
     }
 
     private static void UseLanguage(UiLanguage language)

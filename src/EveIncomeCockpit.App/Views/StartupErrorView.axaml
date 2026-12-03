@@ -1,9 +1,13 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              x:Class="EveIncomeCockpit.App.Views.StartupErrorView"
              x:DataType="vm:StartupErrorViewModel">
-  <Border Classes="panel" Margin="48" MaxWidth="720" VerticalAlignment="Center">
-    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="16" />
-  </Border>
+  <StackPanel Margin="48" MaxWidth="720" VerticalAlignment="Center" Spacing="16">
+    <Border Classes="panel">
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="16" />
+    </Border>
+    <views:UpdateNoticeView DataContext="{Binding UpdateNotice}" />
+  </StackPanel>
 </UserControl>
