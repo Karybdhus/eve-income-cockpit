@@ -1,0 +1,63 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.App.ViewModels.Income;
+
+namespace EveIncomeCockpit.App.ViewModels.Provenance;
+
+/// <summary>
+/// The origin page: today's stock by item and origin, drops to confirm or reject, the latest drops and the best
+/// drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
+/// </summary>
+public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnShow
+{
+    private readonly ProvenanceReport _report;
+
+    [ObservableProperty]
+    private IReadOnlyList<KpiTileViewModel> _tiles = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<DropRowViewModel> _openDrops = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<DropRowViewModel> _confirmedDrops = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<DropSaleRowViewModel> _dropSales = [];
+
+    public ProvenancePageViewModel(ProvenanceReport report, ColumnLayoutStore layout)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        _report = report;
+        Stock = new StockSectionViewModel(layout);
+        Refresh();
+    }
+
+    public StockSectionViewModel Stock { get; }
+
+    public void Refresh()
+    {
+        var result = _report.Load();
+
+        Tiles =
+        [
+            new(UiText.OpeningStockValue, UiText.Isk(result.OpeningValueToday), UiText.OpeningStockValueNote,
+                UiText.OpeningDetail(result.OpeningValueAtStart, result.OpeningValueToday)),
+            new(UiText.PurchaseLots, UiText.Isk(result.PurchaseCost), UiText.PurchaseLotsNote, UiText.PurchaseDetail(result.PurchaseValueToday)),
+            new(UiText.ConfirmedDrops, UiText.Isk(result.ConfirmedDropValue), UiText.ConfirmedDropsNote, UiText.OpenDropsDetail(result.OpenDrops.Count)),
+            new(UiText.UnexplainedStock, UiText.Quantity(result.UnexplainedTypes), UiText.UnexplainedStockNote),
+        ];
+        OpenDrops = result.OpenDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
+        ConfirmedDrops = result.ConfirmedDrops.Select(drop => new DropRowViewModel(drop)).ToList();
+        DropSales = result.TopDropSales.Select(sale => new DropSaleRowViewModel(sale)).ToList();
+        Stock.Show(result.Stock);
+    }
+
+    private void Decide(DropRow drop, bool confirmed)
+    {
+        _report.Decide(drop.Candidate, confirmed);
+        Refresh();
+    }
+}

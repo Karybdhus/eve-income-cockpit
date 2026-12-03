@@ -1,6 +1,9 @@
 using System.Globalization;
 
+using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Sync;
@@ -17,6 +20,8 @@ public sealed class IncomeReport(
     CharacterStore characters,
     AssignmentStore assignments,
     SyncRunStore syncRuns,
+    ContractBook contracts,
+    TradingBook trading,
     TimeProvider clock)
 {
     public TimeProvider Clock => clock;
@@ -38,19 +43,46 @@ public sealed class IncomeReport(
         var decided = assignments.All();
         ManualAssignment? AssignmentOf(JournalEntry entry) => decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id));
 
+        var ledger = contracts.Load(ownIds);
         var entries = wallet.Journal(period.From, period.To)
-            .Select(entry => new ClassifiedEntry(entry, JournalClassifier.Classify(entry, ownIds), NameOf(entry, names), AssignmentOf(entry)))
+            .Select(entry => new ClassifiedEntry(
+                entry, JournalClassifier.Classify(entry, ownIds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry)))
             .ToList();
-        var pairs = entries.Select(item => (item.Entry, item.Classification)).ToList();
+        var shares = entries.Select(item => (item.Entry, item.Shares)).ToList();
 
-        return new IncomeReportResult(period, WalletIncome.Summarize(pairs, AssignmentOf), entries)
+        var balance = trading.Load(ownIds).BalanceOf(period);
+
+        return new IncomeReportResult(period, WithTradeMargin(WalletIncome.Summarize(shares), balance), entries)
         {
-            FeesAndTaxes = WalletCosts.FeesAndTaxes(pairs),
-            UnassignedByType = WalletIncome.UnassignedByType(pairs, AssignmentOf),
+            ProfitFromOpeningStock = balance.ProfitFromOpeningStock,
+            FeesAndTaxes = WalletCosts.FeesAndTaxes(entries.Select(item => (item.Entry, item.Classification))),
+            UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
             CharacterCount = known.Count(character => character.IsConnected),
             LastCompleteSync = known.Select(character => syncRuns.LastCompleteSync(character.CharacterId)).Max(),
         };
+    }
+
+    // Sale profits after tax, broker fees and cost basis, minus fees no sale carries and courier rewards. Drop
+    // sales are loot. Without any market sale in the period trade income stays unknown instead of becoming 0.
+    private static IncomeSummary WithTradeMargin(IncomeSummary summary, TradingBalance balance)
+    {
+        if (balance.RevenueByKind.Count == 0)
+        {
+            return summary;
+        }
+
+        var known = new Dictionary<IncomeCategory, decimal>(summary.Known)
+        {
+            [IncomeCategory.TradeProfit] = balance.TradeProfit,
+        };
+
+        if (balance.RevenueByKind.ContainsKey(SaleKind.Drop))
+        {
+            known[IncomeCategory.Loot] = summary.Known.GetValueOrDefault(IncomeCategory.Loot) + balance.DropProfit;
+        }
+
+        return summary with { Known = known };
     }
 
     // Unknown when no character has a stored balance yet; a missing balance is never counted as 0.

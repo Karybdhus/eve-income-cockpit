@@ -1,0 +1,134 @@
+using EveIncomeCockpit.Core.Trading;
+
+namespace EveIncomeCockpit.App;
+
+/// <summary>
+/// Texts of the trading page.
+/// </summary>
+public static partial class UiText
+{
+    public static string TradeProfit => T("Handelsgewinn", "Trading profit");
+    public static string TradeProfitNote => T(
+        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Kosten (Maklergebühren und Kurierlohn). Drops zählen als Loot.",
+        "Profit of the sales after sales tax and cost basis, minus running costs (broker fees and courier rewards). Drops count as loot.");
+
+    public static string TradeProfitDetail(TradingBalance balance)
+    {
+        ArgumentNullException.ThrowIfNull(balance);
+
+        var opening = balance.ProfitFromOpeningStock != 0m ? FromOpeningStock(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
+
+        return opening + T(
+            $"Verkäufe {ShortIsk(balance.SalesProfit)} · Maklergebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)} · Drops {ShortIsk(balance.DropProfit)}",
+            $"Sales {ShortIsk(balance.SalesProfit)} · broker fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)} · drops {ShortIsk(balance.DropProfit)}");
+    }
+
+    /// <summary>Names the part of a profit that came from opening stock without a known purchase price; empty if none.</summary>
+    public static string FromOpeningStock(decimal profit)
+    {
+        return profit == 0m
+            ? ""
+            : T($"davon {ShortIsk(profit)} aus Startbestand ohne bekannten Kaufpreis", $"of which {ShortIsk(profit)} from opening stock without a known purchase price");
+    }
+
+    public static string MarketRevenue => T("Marktumsatz", "Market revenue");
+    public static string MarketRevenueNote => T(
+        "Alle Marktverkäufe an fremde Käufer, brutto, nach Herkunft der verkauften Ware.",
+        "All market sales to other players, gross, by origin of the goods sold.");
+
+    public static string RevenueDetail(TradingBalance balance)
+    {
+        ArgumentNullException.ThrowIfNull(balance);
+
+        decimal Of(SaleKind kind) => balance.RevenueByKind.GetValueOrDefault(kind);
+
+        return T(
+            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
+            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
+    }
+
+    public static string TradingFees => T("Gebühren und Kurier", "Fees and courier");
+    public static string TradingFeesNote => T(
+        "Verkaufssteuer, Maklergebühren samt SCC-Aufschlag und bezahlte Kurierlöhne des Zeitraums.",
+        "Sales tax, broker fees including the SCC surcharge, and courier rewards paid in the period.");
+
+    public static string TradingFeesDetail(TradingBalance balance)
+    {
+        ArgumentNullException.ThrowIfNull(balance);
+
+        var collateral = balance.CollateralReceived > 0m ? T($" · Sicherheit erhalten {ShortIsk(balance.CollateralReceived)}", $" · collateral received {ShortIsk(balance.CollateralReceived)}") : "";
+
+        return T(
+            $"Steuer {ShortIsk(balance.SalesTax)} · Makler {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}",
+            $"Tax {ShortIsk(balance.SalesTax)} · broker {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}");
+    }
+
+    public static string TiedCapital => T("Gebundenes Kapital", "Tied capital");
+    public static string TiedCapitalNote => T(
+        "Heute: ISK in Kauforders plus gekaufte Ware (Hangar und Verkaufsorders) zum Einstand. Startbestand zählt nicht.",
+        "Today: ISK in buy orders plus bought goods (hangar and sell orders) at cost. Opening stock does not count.");
+
+    public static string CapitalDetail(decimal? roi, decimal? turnover)
+    {
+        var roiText = roi is { } value ? Percent(value) : Unknown;
+        var turnoverText = turnover is { } times ? times.ToString("N1", Localization.UiLanguages.Culture(Language)) + "×" : Unknown;
+
+        return T($"Rendite {roiText} · Umschlag {turnoverText} im Zeitraum", $"Return {roiText} · turnover {turnoverText} in the period");
+    }
+
+    public static string DailyCourse => T("Verlauf nach Tagen", "Course by day");
+    public static string DailyCourseLegend => T("Grau: Umsatz · Farbe: Gewinn der Verkäufe", "Grey: revenue · colour: profit of the sales");
+    public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
+    public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
+    public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");
+    public static string SalesByItem => T("Verkäufe nach Gegenstand", "Sales by item");
+
+    public static string SalesWithoutTax(int count)
+    {
+        return T(
+            $"{count} Verkäufe ohne zuordenbare Verkaufssteuer: ihr Gewinn bleibt offen.",
+            $"{count} sales without a linkable sales tax: their profit stays open.");
+    }
+
+    public static string NoSales => T("Keine Marktverkäufe im Zeitraum.", "No market sales in this period.");
+    public static string ColumnRevenue => T("Umsatz", "Revenue");
+    public static string ColumnAveragePrice => T("Ø Preis", "Avg. price");
+    public static string ColumnAverageCost => T("Ø Einstand", "Avg. cost");
+    public static string ColumnFees => T("Verkaufssteuer", "Sales tax");
+    public static string NotBought => T("kein Kauf", "not bought");
+    public static string ColumnProfit => T("Gewinn", "Profit");
+    public static string ColumnMarginPercent => T("Marge", "Margin");
+    public static string PartialMark => T(" (teils)", " (partly)");
+
+    public static string SaleKindName(SaleKind kind)
+    {
+        return kind switch
+        {
+            SaleKind.Trade => T("Handel", "Trade"),
+            SaleKind.OpeningStock => T("Startbestand", "Opening stock"),
+            SaleKind.Drop => T("Drop", "Drop"),
+            SaleKind.Mixed => T("gemischt", "mixed"),
+            _ => T("ohne Einstand", "no cost basis"),
+        };
+    }
+
+    public static string Day(DateOnly day)
+    {
+        return day.ToString("d", Localization.UiLanguages.Culture(Language));
+    }
+
+    /// <summary>Compact ISK for lines of several figures: 33,6 Mrd, 450 Mio, 12 Tsd.</summary>
+    public static string ShortIsk(decimal amount)
+    {
+        var culture = Localization.UiLanguages.Culture(Language);
+        var size = Math.Abs(amount);
+
+        return size switch
+        {
+            >= 1_000_000_000m => (amount / 1_000_000_000m).ToString("N1", culture) + T(" Mrd", " bn"),
+            >= 1_000_000m => (amount / 1_000_000m).ToString("N0", culture) + T(" Mio", " M"),
+            >= 1_000m => (amount / 1_000m).ToString("N0", culture) + T(" Tsd", " k"),
+            _ => amount.ToString("N0", culture),
+        };
+    }
+}

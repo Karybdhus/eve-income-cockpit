@@ -6,6 +6,11 @@ namespace EveIncomeCockpit.Core.Income;
 /// </summary>
 public sealed record ReportingPeriod(DateTimeOffset From, DateTimeOffset To)
 {
+    public bool Contains(DateTimeOffset time)
+    {
+        return time >= From && time < To;
+    }
+
     /// <summary>The last <paramref name="days"/> calendar days including today.</summary>
     public static ReportingPeriod LastDays(int days, DateTimeOffset now, TimeZoneInfo zone)
     {

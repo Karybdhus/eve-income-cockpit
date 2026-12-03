@@ -1,10 +1,12 @@
 using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Assets;
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
@@ -36,7 +38,8 @@ public sealed class WealthPageScenarioTests : IDisposable
         SaveSnapshots(stores.Wealth);
 
         var settings = new AppSettingsStore(_database.FilePath, clock);
-        var report = new WealthReport(stores, new CharacterStore(_database.FilePath, clock), clock);
+        var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
+        var report = new WealthReport(stores, new CharacterStore(_database.FilePath, clock), contracts, clock);
         _page = new WealthPageViewModel(report, new UserPreferences(settings), new ColumnLayoutStore(settings));
     }
 

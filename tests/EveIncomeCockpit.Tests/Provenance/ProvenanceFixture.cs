@@ -1,0 +1,20 @@
+using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Provenance;
+using EveIncomeCockpit.Infrastructure.Trading;
+
+namespace EveIncomeCockpit.Tests.Provenance;
+
+/// <summary>
+/// Builds the origin book on one test database.
+/// </summary>
+internal static class ProvenanceFixture
+{
+    public static ProvenanceBook Book(string databasePath, ContractBook contracts, AssetModuleStores stores, TimeProvider clock)
+    {
+        return new ProvenanceBook(new ProvenanceSources(
+            new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), stores,
+            new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), clock));
+    }
+}

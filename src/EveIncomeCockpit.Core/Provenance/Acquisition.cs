@@ -1,0 +1,8 @@
+namespace EveIncomeCockpit.Core.Provenance;
+
+/// <summary>
+/// A lot: a quantity of one item type that came in at one moment from one source. The unit cost is null
+/// when it is unknown (a mixed contract, opening stock without any price), which is never the same as free;
+/// a drop has a known cost of 0.
+/// </summary>
+public sealed record Acquisition(string SourceId, int TypeId, long Quantity, decimal? UnitCost, DateTimeOffset At, LotOrigin Origin);

@@ -1,5 +1,6 @@
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Trading;
 
 using Microsoft.Data.Sqlite;
 
@@ -22,6 +23,7 @@ public sealed class MarketOrderStore(string databasePath)
         foreach (var order in orders)
         {
             Insert(connection, characterId, order);
+            MarketOrderArchive.Insert(connection, characterId, order);
         }
 
         Confirm(connection, characterId, confirmedAt);

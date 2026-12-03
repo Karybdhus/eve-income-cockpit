@@ -14,7 +14,15 @@ public static class JournalClassifier
         "player_donation", "corporation_account_withdrawal", "corporation_payment", "contract_price", "contract_price_payment_corp",
     ];
 
-    private static readonly HashSet<string> BrokerFees = ["brokers_fee", "contract_brokers_fee"];
+    // Money parked in or returned from a contract (collateral, reward deposit): it changes hands, not wealth.
+    private static readonly HashSet<string> ContractEscrows =
+    [
+        "contract_collateral", "contract_collateral_refund", "contract_reward_deposited", "contract_reward_refund",
+        "contract_deposit", "contract_deposit_refund",
+    ];
+
+    // The SCC surcharge is booked with the broker fee of an order placed in a structure.
+    private static readonly HashSet<string> BrokerFees = ["brokers_fee", "contract_brokers_fee", "market_provider_tax"];
 
     private static readonly HashSet<string> SalesTaxes = ["transaction_tax", "contract_sales_tax", "contract_deposit_sales_tax"];
 
@@ -31,6 +39,8 @@ public static class JournalClassifier
         (entry, own) => Ess(entry, own),
         (entry, _) => Bounty(entry),
         (entry, own) => Transfer(entry, own),
+        (entry, _) => ContractEscrow(entry),
+        (entry, _) => MarketEscrow(entry),
         (entry, own) => Freelance(entry, own),
         (entry, own) => Market(entry, own),
         (entry, _) => ProductionFee(entry),
@@ -104,6 +114,17 @@ public static class JournalClassifier
         return bothOwn
             ? JournalClassification.Measured(JournalCategory.InternalTransfer)
             : JournalClassification.Unknown(JournalCategory.TransferUnresolved);
+    }
+
+    private static JournalClassification? ContractEscrow(JournalEntry entry)
+    {
+        return ContractEscrows.Contains(entry.RefType) ? JournalClassification.Measured(JournalCategory.ContractEscrow) : null;
+    }
+
+    // Buy-order escrow leaves the wallet when the order is placed and returns when it is cancelled or expires.
+    private static JournalClassification? MarketEscrow(JournalEntry entry)
+    {
+        return entry.RefType == "market_escrow" ? JournalClassification.Measured(JournalCategory.MarketEscrow) : null;
     }
 
     private static JournalClassification? Freelance(JournalEntry entry, IReadOnlySet<long> own)

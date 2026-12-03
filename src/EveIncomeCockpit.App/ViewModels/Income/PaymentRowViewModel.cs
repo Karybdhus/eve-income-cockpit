@@ -24,7 +24,8 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
 
     public string Kind => item.Assignment is { CountsAsIncome: false } decision
         ? UiText.AssignmentName(decision.Kind)
-        : Category is { } category ? UiText.CategoryName(category) : UiText.JournalCategoryName(item.Classification.Category);
+        : Category is { } category ? UiText.CategoryName(category) + (item.IsContractAssumption ? UiText.AssumedMark : "")
+        : UiText.JournalCategoryName(item.Classification.Category);
 
     public IBrush BadgeBrush => Category is { } category ? CategoryColors.For(category) : Neutral;
 

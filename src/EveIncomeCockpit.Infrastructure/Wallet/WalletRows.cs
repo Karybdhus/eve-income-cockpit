@@ -16,7 +16,8 @@ internal static class WalletRows
         "character_id, ref_id, date, ref_type, amount, balance, first_party_id, second_party_id, "
         + "context_id, context_id_type, description, reason, tax, tax_receiver_id";
 
-    public static void InsertJournal(SqliteConnection connection, JournalEntry entry)
+    /// <returns>1 when the entry was new, 0 when it was already stored.</returns>
+    public static int InsertJournal(SqliteConnection connection, JournalEntry entry)
     {
         using var command = connection.CreateCommand();
         command.CommandText = $"""
@@ -38,10 +39,11 @@ internal static class WalletRows
         command.Parameters.AddWithValue("$reason", (object?)entry.Reason ?? DBNull.Value);
         command.Parameters.AddWithValue("$tax", Nullable(entry.Tax));
         command.Parameters.AddWithValue("$taxReceiver", (object?)entry.TaxReceiverId ?? DBNull.Value);
-        command.ExecuteNonQuery();
+        return command.ExecuteNonQuery();
     }
 
-    public static void InsertTransaction(SqliteConnection connection, WalletTransaction row)
+    /// <returns>1 when the transaction was new, 0 when it was already stored.</returns>
+    public static int InsertTransaction(SqliteConnection connection, WalletTransaction row)
     {
         using var command = connection.CreateCommand();
         command.CommandText = """
@@ -59,7 +61,7 @@ internal static class WalletRows
         command.Parameters.AddWithValue("$buy", row.IsBuy ? 1 : 0);
         command.Parameters.AddWithValue("$personal", row.IsPersonal ? 1 : 0);
         command.Parameters.AddWithValue("$journal", row.JournalRefId);
-        command.ExecuteNonQuery();
+        return command.ExecuteNonQuery();
     }
 
     public static JournalEntry ReadJournal(SqliteDataReader reader)

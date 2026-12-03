@@ -1,12 +1,13 @@
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Wallet;
 
 namespace EveIncomeCockpit.Core.Income;
 
 /// <summary>
 /// The income the wallet journal can prove: ratting (paid bounties and realised ESS, minus the bounty taxes
-/// booked as their own entries), miscellaneous rewards (freelance jobs with their tax), and payments the user
-/// assigned as income. Market sales are not income here: only the margin counts, which needs the trading module.
-/// A user's assignment always wins over the automatic classification.
+/// booked as their own entries), miscellaneous rewards (freelance jobs with their tax), paid contracts by their
+/// contents, and payments the user assigned as income. Market sales are not income here: only the margin counts,
+/// which needs the trading module. A user's assignment always wins over every automatic rule.
 /// </summary>
 public static class WalletIncome
 {
@@ -19,28 +20,59 @@ public static class WalletIncome
         [JournalCategory.FreelanceTax] = IncomeCategory.Misc,
     };
 
-    /// <summary>Which category an entry counts towards, if it is measured income at all.</summary>
-    public static IncomeCategory? CategoryOf(JournalClassification classification, ManualAssignment? assignment = null)
+    /// <summary>
+    /// How an entry counts: income shares per category, a share without category for unexplained incoming
+    /// money, or nothing at all (costs, transfers, assignments that are not income).
+    /// </summary>
+    public static IReadOnlyList<IncomeShare> SharesOf(
+        JournalEntry entry,
+        JournalClassification classification,
+        ManualAssignment? assignment = null,
+        ContractIncome? contract = null)
     {
+        ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(classification);
+
+        var amount = entry.Amount ?? 0m;
 
         if (assignment is not null)
         {
-            return assignment.CountsAsIncome ? assignment.Category : null;
+            return assignment.CountsAsIncome ? [new IncomeShare(assignment.Category, amount)] : [];
         }
 
-        return classification.Quality == EvidenceQuality.Measured
-            && MeasuredIncome.TryGetValue(classification.Category, out var category)
-                ? category
-                : null;
+        if (classification.Quality == EvidenceQuality.Measured && MeasuredIncome.TryGetValue(classification.Category, out var category))
+        {
+            return [new IncomeShare(category, amount)];
+        }
+
+        if (contract is not null && amount > 0m)
+        {
+            return contract.Shares;
+        }
+
+        return classification.Quality == EvidenceQuality.Unknown && amount > 0m ? [new IncomeShare(null, amount)] : [];
+    }
+
+    /// <summary>The category an entry mainly counts towards, if it is income at all.</summary>
+    public static IncomeCategory? CategoryOf(IReadOnlyList<IncomeShare> shares)
+    {
+        ArgumentNullException.ThrowIfNull(shares);
+
+        return shares.Where(share => share.Category is not null).OrderByDescending(share => share.Amount).FirstOrDefault()?.Category;
+    }
+
+    /// <summary>Incoming money, or part of it, without enough evidence to count as income and without a user decision.</summary>
+    public static bool IsUnassigned(IReadOnlyList<IncomeShare> shares)
+    {
+        ArgumentNullException.ThrowIfNull(shares);
+
+        return shares.Any(share => share.Category is null);
     }
 
     /// <summary>
     /// Sums a period. Without any journal entry every category stays unknown instead of becoming 0.
     /// </summary>
-    public static IncomeSummary Summarize(
-        IReadOnlyList<(JournalEntry Entry, JournalClassification Classification)> period,
-        Func<JournalEntry, ManualAssignment?>? assignmentOf = null)
+    public static IncomeSummary Summarize(IReadOnlyList<(JournalEntry Entry, IReadOnlyList<IncomeShare> Shares)> period)
     {
         ArgumentNullException.ThrowIfNull(period);
 
@@ -52,43 +84,31 @@ public static class WalletIncome
         var known = MeasuredIncome.Values.Distinct().ToDictionary(category => category, _ => 0m);
         var unassigned = 0m;
 
-        foreach (var (entry, classification) in period)
+        foreach (var share in period.SelectMany(item => item.Shares))
         {
-            var assignment = assignmentOf?.Invoke(entry);
-
-            if (CategoryOf(classification, assignment) is { } category)
+            if (share.Category is { } category)
             {
-                known[category] = known.GetValueOrDefault(category) + (entry.Amount ?? 0m);
+                known[category] = known.GetValueOrDefault(category) + share.Amount;
             }
-            else if (IsUnassigned(entry, classification, assignment))
+            else
             {
-                unassigned += entry.Amount!.Value;
+                unassigned += share.Amount;
             }
         }
 
         return new IncomeSummary(known, unassigned);
     }
 
-    /// <summary>Incoming money without enough evidence to count as income and without a user decision.</summary>
-    public static bool IsUnassigned(JournalEntry entry, JournalClassification classification, ManualAssignment? assignment = null)
-    {
-        ArgumentNullException.ThrowIfNull(entry);
-        ArgumentNullException.ThrowIfNull(classification);
-
-        return assignment is null && classification.Quality == EvidenceQuality.Unknown && entry.Amount > 0m;
-    }
-
     /// <summary>The unassigned money grouped by journal type, largest first, so its origin is visible.</summary>
-    public static IReadOnlyList<UnassignedGroup> UnassignedByType(
-        IReadOnlyList<(JournalEntry Entry, JournalClassification Classification)> period,
-        Func<JournalEntry, ManualAssignment?>? assignmentOf = null)
+    public static IReadOnlyList<UnassignedGroup> UnassignedByType(IReadOnlyList<(JournalEntry Entry, IReadOnlyList<IncomeShare> Shares)> period)
     {
         ArgumentNullException.ThrowIfNull(period);
 
         return period
-            .Where(item => IsUnassigned(item.Entry, item.Classification, assignmentOf?.Invoke(item.Entry)))
-            .GroupBy(item => item.Entry.RefType, StringComparer.Ordinal)
-            .Select(group => new UnassignedGroup(group.Key, group.Count(), group.Sum(item => item.Entry.Amount!.Value)))
+            .Select(item => (item.Entry.RefType, Open: item.Shares.Where(share => share.Category is null).Sum(share => share.Amount)))
+            .Where(item => item.Open > 0m)
+            .GroupBy(item => item.RefType, StringComparer.Ordinal)
+            .Select(group => new UnassignedGroup(group.Key, group.Count(), group.Sum(item => item.Open)))
             .OrderByDescending(group => group.Total)
             .ToList();
     }

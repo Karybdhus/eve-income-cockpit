@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
 
@@ -53,7 +54,7 @@ public sealed class WalletIncomeTests
     [Fact]
     public void Unassigned_money_is_grouped_by_journal_type_largest_first()
     {
-        var groups = WalletIncome.UnassignedByType(Classify(
+        var groups = WalletIncome.UnassignedByType(Shares(
             Entry("contract_price", 5_000m, id: 1, firstParty: 99, secondParty: 1),
             Entry("contract_price", 7_000m, id: 2, firstParty: 99, secondParty: 1),
             Entry("player_donation", 3_000m, id: 3, firstParty: 99, secondParty: 1),
@@ -85,7 +86,12 @@ public sealed class WalletIncomeTests
 
     private static IncomeSummary Summarize(params JournalEntry[] entries)
     {
-        return WalletIncome.Summarize(Classify(entries));
+        return WalletIncome.Summarize(Shares(entries));
+    }
+
+    private static List<(JournalEntry, IReadOnlyList<IncomeShare>)> Shares(params JournalEntry[] entries)
+    {
+        return Classify(entries).ConvertAll(item => (item.Item1, WalletIncome.SharesOf(item.Item1, item.Item2)));
     }
 
     private static List<(JournalEntry, JournalClassification)> Classify(params JournalEntry[] entries)

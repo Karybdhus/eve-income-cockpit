@@ -16,6 +16,8 @@ public static class NavigationIcons
 
     public static Geometry Contracts { get; } = Parse("M6,2 H14 L19,7 V22 H6 Z M14,2 V7 H19 M9,12 H16 M9,16 H16");
 
+    public static Geometry Provenance { get; } = Parse("M6,3 V21 M6,9 C6,14 18,11 18,16 V21 M18,3 V8 M3,6 L6,3 L9,6 M15,6 L18,3 L21,6");
+
     public static Geometry Trading { get; } = Parse("M4,8 H19 M15,4 L19,8 L15,12 M20,16 H5 M9,12 L5,16 L9,20");
 
     public static Geometry Industry { get; } = Parse("M3,21 V11 L8,14 V11 L13,14 V11 L18,14 V3 H21 V21 Z");

@@ -3,7 +3,9 @@ using Avalonia.Media;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Assets;
+using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.App.ViewModels.Trading;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
@@ -19,8 +21,8 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Overview, NavigationIcons.Overview, () => new IncomeOverviewViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))),
-            Placeholder(UiText.Contracts, NavigationIcons.Contracts, "3"),
-            Placeholder(UiText.Trading, NavigationIcons.Trading, "5"),
+            new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
+            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings))),
             Placeholder(UiText.Industry, NavigationIcons.Industry, "6"),
             Placeholder(UiText.Sessions, NavigationIcons.Sessions, "7"),
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),

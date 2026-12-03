@@ -40,8 +40,10 @@ public static class PrimePieces
         };
     }
 
-    private static bool IsRareModule(ItemType type)
+    public static bool IsRareModule(ItemType type)
     {
+        ArgumentNullException.ThrowIfNull(type);
+
         return WealthCategories.IsModuleLike(type) && type.MetaGroupId is { } metaGroup && RareMetaGroups.Contains(metaGroup);
     }
 

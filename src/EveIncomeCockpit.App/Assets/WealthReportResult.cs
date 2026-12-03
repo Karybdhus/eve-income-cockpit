@@ -12,4 +12,8 @@ public sealed record WealthReportResult(
     WealthTotal Current,
     HistoryResolution Resolution,
     IReadOnlyList<WealthPoint> History,
-    IReadOnlyList<AssetListRow> Assets);
+    IReadOnlyList<AssetListRow> Assets)
+{
+    /// <summary>Price of the open sales and buybacks of the chosen characters; null while their contracts were never read.</summary>
+    public decimal? ContractPending { get; init; }
+}

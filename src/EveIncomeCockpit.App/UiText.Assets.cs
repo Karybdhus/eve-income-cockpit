@@ -16,8 +16,16 @@ public static partial class UiText
     public static string SecuredWealthNote => T("Wallet, Assets und Escrow der Kauforders.", "Wallet, assets and buy-order escrow.");
     public static string PendingWealth => T("Ausstehend (vor Steuer)", "Pending (before tax)");
     public static string PendingWealthNote => T(
-        "Verkaufsorders zum eigenen Preis. Wird erst beim Verkauf echtes Vermögen. Noch ohne offene Verträge.",
-        "Sell orders at their own price. Becomes real wealth only when sold. Open contracts not included yet.");
+        "Verkaufsorders zum eigenen Preis. Wird erst beim Verkauf echtes Vermögen. Ohne offene Verträge.",
+        "Sell orders at their own price. Becomes real wealth only when sold. Without open contracts.");
+
+    public static string PendingWealthWithContracts(decimal contracts)
+    {
+        return T(
+            $"Verkaufsorders und offene Verkaufsverträge (davon {Isk(contracts)}) zum eigenen Preis. Wird erst beim Verkauf echtes Vermögen.",
+            $"Sell orders and open sale contracts ({Isk(contracts)} of it) at their own price. Becomes real wealth only when sold.");
+    }
+
     public static string UnpricedItems => T("Ohne Preis", "Without price");
     public static string UnpricedItemsNote => T(
         "Stapel ohne Jita- oder CCP-Preis und Blueprint-Kopien. Nicht geschätzt.",

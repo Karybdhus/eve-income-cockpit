@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Provenance"
+             xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
+             x:Class="EveIncomeCockpit.App.Views.ProvenancePageView"
+             x:DataType="vm:ProvenancePageViewModel">
+  <StackPanel Spacing="24">
+    <TextBlock Classes="h1" Text="{x:Static app:UiText.Provenance}" />
+
+    <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
+    <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="income:KpiTileViewModel">
+          <Border Classes="panel" Margin="0,0,16,0">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="muted" Text="{Binding Label}" />
+              <TextBlock Classes="kpi" Text="{Binding Value}" />
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+              <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="16" MinHeight="260">
+      <Border Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.PossibleDrops}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoDrops}" IsVisible="{Binding !OpenDrops.Count}" />
+          <ItemsControl ItemsSource="{Binding OpenDrops}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DropRowViewModel">
+                <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,2">
+                  <StackPanel>
+                    <TextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted" Text="{Binding Date}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" />
+                  <Button Grid.Column="2" Content="{x:Static app:UiText.ConfirmDrop}" Command="{Binding ConfirmCommand}" VerticalAlignment="Center" />
+                  <Button Grid.Column="3" Content="{x:Static app:UiText.RejectDrop}" Command="{Binding RejectCommand}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="1" Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.LatestDrops}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoConfirmedDrops}" IsVisible="{Binding !ConfirmedDrops.Count}" />
+          <ItemsControl ItemsSource="{Binding ConfirmedDrops}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DropRowViewModel">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Classes="muted" Text="{Binding Date}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Value}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+      <Border Grid.Column="2" Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.TopDropSales}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoDropSales}" IsVisible="{Binding !DropSales.Count}" />
+          <ItemsControl ItemsSource="{Binding DropSales}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:DropSaleRowViewModel">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,2">
+                  <TextBlock Classes="muted" Text="{Binding Date}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Grid.Column="2" Text="{Binding Revenue}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <views:StockSectionView DataContext="{Binding Stock}" />
+  </StackPanel>
+</UserControl>

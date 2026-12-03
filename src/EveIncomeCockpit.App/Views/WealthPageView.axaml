@@ -41,7 +41,8 @@
             <StackPanel Spacing="4">
               <TextBlock Classes="muted" Text="{Binding Label}" />
               <TextBlock Classes="kpi" Text="{Binding Value}" />
-              <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+              <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
             </StackPanel>
           </Border>
         </DataTemplate>

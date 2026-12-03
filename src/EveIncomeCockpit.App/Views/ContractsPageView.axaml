@@ -1,0 +1,111 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Contracts"
+             xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
+             x:Class="EveIncomeCockpit.App.Views.ContractsPageView"
+             x:DataType="vm:ContractsPageViewModel">
+  <StackPanel Spacing="24">
+    <TextBlock Classes="h1" Text="{x:Static app:UiText.Contracts}" />
+    <views:PeriodSelectorView DataContext="{Binding Period}" />
+
+    <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
+    <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="income:KpiTileViewModel">
+          <Border Classes="panel" Margin="0,0,16,0">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="muted" Text="{Binding Label}" />
+              <TextBlock Classes="kpi" Text="{Binding Value}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+              <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Grid ColumnDefinitions="2*,*" ColumnSpacing="16">
+      <Border x:Name="ListPanel" Classes="panel" VerticalAlignment="Top">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+              <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.SearchContract}" MinWidth="220" />
+              <ComboBox ItemsSource="{Binding PurposeFilters}" SelectedItem="{Binding SelectedPurposeFilter}" MinWidth="150" />
+              <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}" MinWidth="180" />
+            </StackPanel>
+            <TextBlock Classes="h2" Text="{x:Static app:UiText.Contracts}" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock Classes="warning" Text="{Binding Issues}" IsVisible="{Binding HasIssues}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoContracts}" IsVisible="{Binding !HasData}" TextWrapping="Wrap" />
+          <Panel IsVisible="{Binding HasData}">
+            <views:ContractTableView DataContext="{Binding Table}" />
+          </Panel>
+        </StackPanel>
+      </Border>
+
+      <!-- The detail takes the height of the list and scrolls inside, so a long contract never stretches the page. -->
+      <Border Grid.Column="1" Classes="panel" VerticalAlignment="Top" MinHeight="320" Height="{Binding #ListPanel.Bounds.Height}">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{x:Static app:UiText.ContractDetailTitle}" Margin="0,0,0,12" />
+          <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="12">
+              <TextBlock Classes="muted" Text="{x:Static app:UiText.SelectContract}" IsVisible="{Binding !HasDetail}" TextWrapping="Wrap" />
+              <ContentControl Content="{Binding Detail}" IsVisible="{Binding HasDetail}">
+                <ContentControl.ContentTemplate>
+                  <DataTemplate x:DataType="vm:ContractDetailViewModel">
+                    <StackPanel Spacing="12">
+                      <TextBlock Classes="strong" Text="{Binding Heading}" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" Text="{Binding Title}" IsVisible="{Binding HasTitle}" TextWrapping="Wrap" />
+                      <HyperlinkButton Content="{x:Static app:UiText.OpenJanice}" NavigateUri="{Binding JaniceUrl}" IsVisible="{Binding HasJanice}" Padding="0" />
+                      <ItemsControl ItemsSource="{Binding Facts}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:ContractDetailViewModel+Fact">
+                            <Grid ColumnDefinitions="120,*">
+                              <TextBlock Classes="muted" Text="{Binding Label}" />
+                              <TextBlock Grid.Column="1" Text="{Binding Value}" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <StackPanel Spacing="4" IsVisible="{Binding HasItems}">
+                        <TextBlock Classes="muted" Text="{x:Static app:UiText.DetailItems}" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ContractDetailViewModel+ItemLine">
+                              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Value}" />
+                              </Grid>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="muted" Text="{x:Static app:UiText.DetailPayment}" />
+                        <TextBlock Text="{Binding Payment}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <StackPanel Spacing="4" IsVisible="{Binding HasIncome}">
+                        <TextBlock Classes="muted" Text="{x:Static app:UiText.DetailIncome}" />
+                        <ItemsControl ItemsSource="{Binding Income}" />
+                        <TextBlock Classes="muted" Text="{Binding IncomeNote}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <StackPanel Spacing="4">
+                        <TextBlock Classes="muted" Text="{x:Static app:UiText.DetailPurpose}" />
+                        <ComboBox ItemsSource="{Binding PurposeOptions}" SelectedItem="{Binding SelectedPurpose}" HorizontalAlignment="Stretch" />
+                      </StackPanel>
+                    </StackPanel>
+                  </DataTemplate>
+                </ContentControl.ContentTemplate>
+              </ContentControl>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>

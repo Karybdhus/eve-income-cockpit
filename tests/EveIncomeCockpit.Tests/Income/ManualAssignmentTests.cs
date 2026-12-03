@@ -70,8 +70,8 @@ public sealed class ManualAssignmentTests : IDisposable
 
     private static IncomeSummary Summarize(JournalEntry[] entries, ManualAssignment assignment)
     {
-        var pairs = entries.Select(entry => (entry, JournalClassifier.Classify(entry, Own))).ToList();
+        var shares = entries.Select(entry => (entry, WalletIncome.SharesOf(entry, JournalClassifier.Classify(entry, Own), assignment))).ToList();
 
-        return WalletIncome.Summarize(pairs, _ => assignment);
+        return WalletIncome.Summarize(shares);
     }
 }

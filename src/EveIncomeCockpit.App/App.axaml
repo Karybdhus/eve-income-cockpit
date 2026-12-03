@@ -4,6 +4,9 @@
              xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
              xmlns:assets="using:EveIncomeCockpit.App.ViewModels.Assets"
+             xmlns:contracts="using:EveIncomeCockpit.App.ViewModels.Contracts"
+             xmlns:provenance="using:EveIncomeCockpit.App.ViewModels.Provenance"
+             xmlns:trading="using:EveIncomeCockpit.App.ViewModels.Trading"
              x:Class="EveIncomeCockpit.App.App"
              RequestedThemeVariant="Dark">
 
@@ -17,6 +20,9 @@
     <DataTemplate DataType="income:IncomeOverviewViewModel"><views:IncomeOverviewView /></DataTemplate>
     <DataTemplate DataType="income:IncomePaymentsViewModel"><views:IncomePaymentsView /></DataTemplate>
     <DataTemplate DataType="assets:WealthPageViewModel"><views:WealthPageView /></DataTemplate>
+    <DataTemplate DataType="contracts:ContractsPageViewModel"><views:ContractsPageView /></DataTemplate>
+    <DataTemplate DataType="provenance:ProvenancePageViewModel"><views:ProvenancePageView /></DataTemplate>
+    <DataTemplate DataType="trading:TradingPageViewModel"><views:TradingPageView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

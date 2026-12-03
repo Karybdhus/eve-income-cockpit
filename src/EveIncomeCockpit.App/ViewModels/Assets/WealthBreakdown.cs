@@ -11,7 +11,7 @@ namespace EveIncomeCockpit.App.ViewModels.Assets;
 /// </summary>
 public static class WealthBreakdown
 {
-    public static IReadOnlyList<KpiTileViewModel> Tiles(WealthTotal total)
+    public static IReadOnlyList<KpiTileViewModel> Tiles(WealthTotal total, decimal? contractPending = null)
     {
         ArgumentNullException.ThrowIfNull(total);
 
@@ -23,10 +23,19 @@ public static class WealthBreakdown
         return
         [
             secured,
-            new(UiText.PendingWealth, total.Pending is { } pending ? UiText.Isk(pending) : UiText.Unknown, UiText.PendingWealthNote),
+            Pending(total.Pending, contractPending),
             new(UiText.WalletBalance, wallet, UiText.WalletBalanceNote),
             new(UiText.UnpricedItems, UiText.Quantity(total.UnpricedStacks), UiText.UnpricedItemsNote),
         ];
+    }
+
+    // Open contracts add to the sell orders once read; before that the tile says it lacks them instead of guessing.
+    private static KpiTileViewModel Pending(decimal? sellOrders, decimal? contracts)
+    {
+        var value = sellOrders is { } orders ? UiText.Isk(orders + (contracts ?? 0m)) : UiText.Unknown;
+        var note = contracts is { } open ? UiText.PendingWealthWithContracts(open) : UiText.PendingWealthNote;
+
+        return new KpiTileViewModel(UiText.PendingWealth, value, note);
     }
 
     public static IReadOnlyList<PieSlice> Slices(WealthTotal total)

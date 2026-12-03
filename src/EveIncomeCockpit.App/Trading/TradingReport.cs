@@ -1,0 +1,108 @@
+using System.Globalization;
+
+using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Provenance;
+using EveIncomeCockpit.Core.Trading;
+using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Wallet;
+
+namespace EveIncomeCockpit.App.Trading;
+
+/// <summary>
+/// Loads the trading page: the market sales of a period grouped by item with revenue, fees, cost basis and
+/// profit, the period balance, the capital trading ties up today and the course by day. All characters count
+/// as one whole.
+/// </summary>
+public sealed class TradingReport(TradingBook book, CharacterStore characters, AssetModuleStores stores, WalletStore wallet, TimeProvider clock)
+{
+    public TimeProvider Clock => clock;
+
+    public (DateTimeOffset Oldest, DateTimeOffset Newest)? StoredRange()
+    {
+        return wallet.JournalRange();
+    }
+
+    public TradingReportResult Load(ReportingPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(period);
+
+        var chosen = characters.List();
+        var own = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var ledger = book.Load(own);
+        var sales = ledger.Sales.Where(result => period.Contains(result.Sale.Date)).ToList();
+        var known = stores.Types.All();
+
+        string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
+
+        var items = sales
+            .GroupBy(result => result.Sale.TypeId)
+            .Select(group => Row(NameOf(group.Key), group.ToList()))
+            .OrderByDescending(row => row.Revenue)
+            .ToList();
+
+        return new TradingReportResult(
+            items,
+            ledger.BalanceOf(period),
+            Capital(ledger, chosen.Select(character => character.CharacterId).ToList()),
+            Days(sales),
+            sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)));
+    }
+
+    private static TradeItemRow Row(string name, List<TradeResult> sales)
+    {
+        var withProfit = sales.Where(result => result.Profit is not null).ToList();
+        var profit = withProfit.Count > 0 ? withProfit.Sum(result => result.Profit!.Value) : (decimal?)null;
+        var coveredRevenue = withProfit.Sum(result => result.Revenue);
+        // Sales without a basis only make the profit partial; they do not turn a trade item into a mixed one.
+        var kinds = sales.Select(result => result.Kind).Where(kind => kind != SaleKind.UnknownBasis).Distinct().ToList();
+
+        return new TradeItemRow(
+            name,
+            kinds.Count switch { 0 => SaleKind.UnknownBasis, 1 => kinds[0], _ => SaleKind.Mixed },
+            sales.Sum(result => result.Sale.Quantity),
+            sales.Sum(result => result.Revenue),
+            AveragePurchaseCost(sales),
+            sales.Sum(result => result.Tax ?? 0m),
+            profit,
+            withProfit.Count > 0 && withProfit.Count < sales.Count)
+        {
+            MarginPercent = profit is { } value && coveredRevenue > 0m ? value / coveredRevenue * 100m : null,
+        };
+    }
+
+    // Per bought unit only: opening stock and drops have no purchase price to average.
+    private static decimal? AveragePurchaseCost(List<TradeResult> sales)
+    {
+        var covers = sales.Select(result => result.Cover).OfType<DisposalCover>().ToList();
+        var units = covers.Sum(cover => cover.QuantityFrom(LotOrigin.MarketPurchase) + cover.QuantityFrom(LotOrigin.ContractPurchase));
+        var costs = covers.Select(cover => (cover.CostFrom(LotOrigin.MarketPurchase), cover.CostFrom(LotOrigin.ContractPurchase))).ToList();
+
+        if (units == 0 || costs.Exists(cost => cost.Item1 is null || cost.Item2 is null))
+        {
+            return null;
+        }
+
+        return costs.Sum(cost => cost.Item1!.Value + cost.Item2!.Value) / units;
+    }
+
+    private TradingCapital Capital(TradingLedger ledger, List<string> characterIds)
+    {
+        var owned = CurrentHoldings.Of(stores, characterIds);
+        var goods = Holdings.Trim(ledger.UnusedLots, owned)
+            .Where(lot => lot.Origin is LotOrigin.MarketPurchase or LotOrigin.ContractPurchase && lot.UnitCost is not null)
+            .Sum(lot => lot.UnitCost!.Value * lot.Quantity);
+
+        return new TradingCapital(CurrentHoldings.BuyEscrow(stores, characterIds), goods);
+    }
+
+    private List<TradeDay> Days(List<TradeResult> sales)
+    {
+        return sales
+            .GroupBy(result => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(result.Sale.Date, clock.LocalTimeZone).Date))
+            .Select(group => new TradeDay(group.Key, group.Sum(result => result.Revenue), group.Sum(result => result.Profit ?? 0m)))
+            .OrderBy(day => day.Day)
+            .ToList();
+    }
+}

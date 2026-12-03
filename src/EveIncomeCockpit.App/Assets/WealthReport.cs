@@ -1,4 +1,8 @@
+using System.Globalization;
+
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -9,7 +13,7 @@ namespace EveIncomeCockpit.App.Assets;
 /// Loads what the wealth page shows for the chosen characters: the wealth at the end of the period, its
 /// history inside the period and the current asset list. All chosen characters count as one whole.
 /// </summary>
-public sealed class WealthReport(AssetModuleStores stores, CharacterStore characters, TimeProvider clock)
+public sealed class WealthReport(AssetModuleStores stores, CharacterStore characters, ContractBook contracts, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -44,7 +48,25 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
             WealthTotal.Combine(atEnd),
             resolution,
             WealthHistory.Build(atStart, inside, resolution, clock.LocalTimeZone),
-            AssetRows(chosen, threshold));
+            AssetRows(chosen, threshold))
+        {
+            ContractPending = OpenContractValue(chosen),
+        };
+    }
+
+    // Pending is the latest known state of open contracts, not a history: it belongs to today, not to the period end.
+    private decimal? OpenContractValue(List<CharacterRecord> chosen)
+    {
+        if (!chosen.Exists(character => contracts.HasRead(character.CharacterId)))
+        {
+            return null;
+        }
+
+        var own = characters.List().Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var issuers = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var open = contracts.Load(own).Views.Where(view => issuers.Contains(view.Contract.IssuerId));
+
+        return ContractPending.Total(open, own, clock.GetUtcNow());
     }
 
     // A single day is shown by the hour; anything longer by the day, so long periods stay readable.

@@ -14,5 +14,7 @@ public static class MigrationCatalog
         V005Wallet.Migration,
         V006ManualAssignments.Migration,
         V007Assets.Migration,
+        V008Contracts.Migration,
+        V009TradingEvidence.Migration,
     ];
 }

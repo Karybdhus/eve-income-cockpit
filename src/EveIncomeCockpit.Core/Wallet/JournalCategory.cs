@@ -14,6 +14,8 @@ public enum JournalCategory
     BountyTaxUnvalidated,
     InternalTransfer,
     TransferUnresolved,
+    ContractEscrow,
+    MarketEscrow,
     FreelanceReward,
     FreelanceTax,
     FreelanceUnvalidated,

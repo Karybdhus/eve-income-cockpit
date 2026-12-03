@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Provenance"
+             x:Class="EveIncomeCockpit.App.Views.LotTableView"
+             xmlns:charts="using:EveIncomeCockpit.App.Charts"
+             x:DataType="vm:LotTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2.2*" MinWidth="120" />
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnOrigin}" Width="2*" MinWidth="140">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StockRowViewModel">
+              <Grid RowDefinitions="Auto,Auto" Margin="6,2" ToolTip.Tip="{Binding Split}">
+                <charts:OriginBar Height="10" Opening="{Binding Opening}" Bought="{Binding Bought}" Dropped="{Binding Dropped}"
+                                  Unexplained="{Binding Unexplained}" OpeningBrush="{DynamicResource Brush.Muted}"
+                                  BoughtBrush="{DynamicResource Brush.Accent}" DroppedBrush="{DynamicResource Brush.Positive}"
+                                  UnexplainedBrush="{DynamicResource Brush.Warning}" />
+                <TextBlock Grid.Row="1" Classes="muted" Text="{Binding Split}" TextTrimming="CharacterEllipsis" />
+              </Grid>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnQuantity}" Width="0.8*" MinWidth="70" SortMemberPath="QuantitySort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StockRowViewModel">
+              <TextBlock Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCost}" Width="1.2*" MinWidth="110" SortMemberPath="CostSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StockRowViewModel">
+              <TextBlock Text="{Binding Cost}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnValue}" Width="1.2*" MinWidth="110" SortMemberPath="ValueSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StockRowViewModel">
+              <TextBlock Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

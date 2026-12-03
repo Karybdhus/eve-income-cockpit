@@ -1,19 +1,26 @@
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
 
 namespace EveIncomeCockpit.App.Income;
 
 /// <summary>
-/// A journal entry, how it was classified, the user's decision about it (if any) and which of the user's
-/// characters it belongs to.
+/// A journal entry, how it was classified, the user's decision about it (if any), the paid contract it proves
+/// (if any) and which of the user's characters it belongs to.
 /// </summary>
 public sealed record ClassifiedEntry(
     JournalEntry Entry,
     JournalClassification Classification,
     string CharacterName,
-    ManualAssignment? Assignment = null)
+    ManualAssignment? Assignment = null,
+    ContractIncome? Contract = null)
 {
-    public IncomeCategory? Category => WalletIncome.CategoryOf(Classification, Assignment);
+    public IReadOnlyList<IncomeShare> Shares { get; } = WalletIncome.SharesOf(Entry, Classification, Assignment, Contract);
 
-    public bool IsOpen => WalletIncome.IsUnassigned(Entry, Classification, Assignment);
+    public IncomeCategory? Category => WalletIncome.CategoryOf(Shares);
+
+    public bool IsOpen => WalletIncome.IsUnassigned(Shares);
+
+    /// <summary>Counted through a contract's items: the category is an assumption, not a proven origin.</summary>
+    public bool IsContractAssumption => Contract is not null && ReferenceEquals(Shares, Contract.Shares);
 }

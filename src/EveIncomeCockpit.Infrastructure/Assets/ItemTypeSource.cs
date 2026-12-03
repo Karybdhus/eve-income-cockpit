@@ -12,11 +12,17 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// group, category and meta group. Public routes, read once per type and then kept locally.
 /// A type ESI no longer knows is skipped and reported, the others are still stored.
 /// </summary>
-public sealed class ItemTypeSource(ItemTypeStore types, AssetStore assets, MarketOrderStore orders) : ISyncSource
+public sealed class ItemTypeSource(ItemTypeStore types, string id, DataModule owningModule, Func<string, IEnumerable<int>> neededTypes)
+    : ISyncSource
 {
-    public string Id => "item-types";
+    public ItemTypeSource(ItemTypeStore types, AssetStore assets, MarketOrderStore orders)
+        : this(types, "item-types", DataModule.Assets, characterId => OwnedTypes(assets, orders, characterId))
+    {
+    }
 
-    public DataModule OwningModule => DataModule.Assets;
+    public string Id => id;
+
+    public DataModule OwningModule => owningModule;
 
     public IReadOnlyList<string> RequiredScopes { get; } = [];
 
@@ -25,7 +31,7 @@ public sealed class ItemTypeSource(ItemTypeStore types, AssetStore assets, Marke
         ArgumentNullException.ThrowIfNull(context);
 
         var known = types.All();
-        var missing = NeededTypes(context.CharacterId).Where(typeId => !known.ContainsKey(typeId)).Order().ToList();
+        var missing = neededTypes(context.CharacterId).Distinct().Where(typeId => !known.ContainsKey(typeId)).Order().ToList();
         var skipped = 0;
 
         foreach (var typeId in missing)
@@ -45,7 +51,7 @@ public sealed class ItemTypeSource(ItemTypeStore types, AssetStore assets, Marke
             : SyncSourceResult.PartialCoverage($"{skipped} item types are unknown to ESI.");
     }
 
-    private HashSet<int> NeededTypes(string characterId)
+    private static HashSet<int> OwnedTypes(AssetStore assets, MarketOrderStore orders, string characterId)
     {
         var needed = assets.CurrentItems(characterId).Select(item => item.TypeId).ToHashSet();
         needed.UnionWith(orders.Current(characterId)?.Orders.Select(order => order.TypeId) ?? []);

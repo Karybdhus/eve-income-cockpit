@@ -1,5 +1,7 @@
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.Infrastructure.Sync;
@@ -11,17 +13,21 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 /// </summary>
 public static class SyncSourceCatalog
 {
-    public static IReadOnlyList<ISyncSource> Create(AssetModuleStores stores, TimeProvider clock)
+    public static IReadOnlyList<ISyncSource> Create(AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(stores);
+        ArgumentNullException.ThrowIfNull(contracts);
 
         return
         [
             new WalletBalanceSource(stores.Wallet),
             new WalletJournalSource(stores.Wallet),
             new WalletTransactionSource(stores.Wallet),
+            new ContractSource(contracts, clock),
+            new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
+            new MarketOrderHistorySource(orderArchive),
             new ItemTypeSource(stores.Types, stores.Assets, stores.Orders),
             new LocationNameSource(stores.Locations, stores.Assets),
             new JitaPriceSource(stores.Prices, stores.Assets, clock),

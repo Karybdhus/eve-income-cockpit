@@ -2,15 +2,21 @@ using System.Diagnostics;
 using System.Reflection;
 
 using EveIncomeCockpit.App.Assets;
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Esi;
+using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App;
@@ -54,12 +60,22 @@ public sealed class AppServices : IDisposable
             new PriceStore(databasePath), new ItemTypeStore(databasePath), new LocationNameStore(databasePath),
             new WealthStore(databasePath));
         Assignments = new AssignmentStore(databasePath, timeProvider);
-        SyncSources = SyncSourceCatalog.Create(Wealth, timeProvider);
+        ContractStore = new ContractStore(databasePath);
+        OrderArchive = new MarketOrderArchive(databasePath);
+        DropDecisions = new DropDecisionStore(databasePath, timeProvider);
+        Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
-        IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, timeProvider);
-        WealthReport = new WealthReport(Wealth, Characters, timeProvider);
+        Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
+            Wealth, new OpeningValuationStore(databasePath), DropDecisions, timeProvider));
+        Trading = new TradingBook(Provenance, Contracts, Wallet);
+        IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, timeProvider);
+        WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
+        ContractReport = new ContractReport(Contracts, Characters, Wealth, timeProvider);
+        ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
+        TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -90,9 +106,27 @@ public sealed class AppServices : IDisposable
 
     public AssignmentStore Assignments { get; }
 
+    public ContractStore ContractStore { get; }
+
+    public MarketOrderArchive OrderArchive { get; }
+
+    public DropDecisionStore DropDecisions { get; }
+
+    public ContractBook Contracts { get; }
+
     public IncomeReport IncomeReport { get; }
 
     public WealthReport WealthReport { get; }
+
+    public ContractReport ContractReport { get; }
+
+    public ProvenanceBook Provenance { get; }
+
+    public TradingBook Trading { get; }
+
+    public TradingReport TradingReport { get; }
+
+    public ProvenanceReport ProvenanceReport { get; }
 
     public IReadOnlyList<ISyncSource> SyncSources { get; }
 

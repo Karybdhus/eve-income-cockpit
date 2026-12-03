@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Provenance"
+             x:Class="EveIncomeCockpit.App.Views.StockSectionView"
+             x:DataType="vm:StockSectionViewModel">
+  <Border Classes="panel">
+    <StackPanel Spacing="12">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12">
+          <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.SearchItem}" MinWidth="240" />
+          <ComboBox ItemsSource="{Binding FilterOptions}" SelectedItem="{Binding SelectedFilter}" MinWidth="200" />
+        </StackPanel>
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.StockByOrigin}" VerticalAlignment="Center" />
+      </DockPanel>
+      <views:LotTableView DataContext="{Binding Table}" />
+    </StackPanel>
+  </Border>
+</UserControl>

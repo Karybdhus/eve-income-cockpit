@@ -41,7 +41,9 @@ public static partial class UiText
     public static string WalletBalance => T("Wallet-Saldo", "Wallet balance");
     public static string WalletBalanceNote => T("letzter Stand aller Charaktere, kein Einkommen", "latest balance of all characters, not income");
     public static string FeesAndTaxes => T("Gebühren und Steuern", "Fees and taxes");
-    public static string FeesAndTaxesNote => T("Makler, Verkaufssteuer, POCO, Industrie", "broker, sales tax, POCO, industry");
+    public static string FeesAndTaxesNote => T(
+        "Makler, Verkaufssteuer (beide im Handelsgewinn schon abgezogen), POCO, Industrie",
+        "broker, sales tax (both already deducted in the trading profit), POCO, industry");
     public static string UnassignedNote => T("Eingänge ohne Beleg, zählen nicht", "income without evidence, not counted");
     public static string Breakdown => T("Einnahmen nach Kategorie", "Income by category");
     public static string RecentIncome => T("Letzte Einnahmen", "Latest income");
@@ -127,6 +129,8 @@ public static partial class UiText
             JournalCategory.RattingTax => T("Kopfgeld-Steuer", "Bounty tax"),
             JournalCategory.InternalTransfer => T("Interner Transfer", "Internal transfer"),
             JournalCategory.TransferUnresolved => T("Transfer (ungeklärt)", "Transfer (unresolved)"),
+            JournalCategory.ContractEscrow => T("Vertragssicherheit", "Contract collateral"),
+            JournalCategory.MarketEscrow => T("Kauforder-Escrow", "Buy-order escrow"),
             JournalCategory.FreelanceReward => T("Freelance-Belohnung", "Freelance reward"),
             JournalCategory.FreelanceTax => T("Freelance-Steuer", "Freelance tax"),
             JournalCategory.MarketTransaction => T("Marktbuchung", "Market transaction"),

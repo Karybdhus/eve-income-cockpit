@@ -34,34 +34,32 @@ public sealed class WalletStore(string databasePath)
         return command.ExecuteScalar() is string stored ? StoredValues.ParseDecimal(stored) : null;
     }
 
-    public void SaveJournal(IReadOnlyCollection<JournalEntry> entries)
+    /// <returns>How many entries were new; known ones are kept as they are.</returns>
+    public int SaveJournal(IReadOnlyCollection<JournalEntry> entries)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var transaction = connection.BeginTransaction();
-
-        foreach (var entry in entries)
-        {
-            WalletRows.InsertJournal(connection, entry);
-        }
+        var added = entries.Sum(entry => WalletRows.InsertJournal(connection, entry));
 
         transaction.Commit();
+
+        return added;
     }
 
-    public void SaveTransactions(IReadOnlyCollection<WalletTransaction> transactions)
+    /// <returns>How many transactions were new; known ones are kept as they are.</returns>
+    public int SaveTransactions(IReadOnlyCollection<WalletTransaction> transactions)
     {
         ArgumentNullException.ThrowIfNull(transactions);
 
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var transaction = connection.BeginTransaction();
-
-        foreach (var row in transactions)
-        {
-            WalletRows.InsertTransaction(connection, row);
-        }
+        var added = transactions.Sum(row => WalletRows.InsertTransaction(connection, row));
 
         transaction.Commit();
+
+        return added;
     }
 
     /// <summary>The newest stored transaction id, so the cursor stops once it reaches known history.</summary>
@@ -73,6 +71,23 @@ public sealed class WalletStore(string databasePath)
         command.Parameters.AddWithValue("$character", characterId);
 
         return command.ExecuteScalar() is long id ? id : null;
+    }
+
+    /// <summary>The first market purchase of each item type by any own character.</summary>
+    public IReadOnlyDictionary<int, DateTimeOffset> FirstPurchases()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT type_id, MIN(date) FROM wallet_transactions WHERE is_buy = 1 GROUP BY type_id;";
+        using var reader = command.ExecuteReader();
+        var purchases = new Dictionary<int, DateTimeOffset>();
+
+        while (reader.Read())
+        {
+            purchases[reader.GetInt32(0)] = StoredValues.ParseDate(reader.GetString(1));
+        }
+
+        return purchases;
     }
 
     /// <summary>Oldest and newest stored journal date, or null without any entry.</summary>

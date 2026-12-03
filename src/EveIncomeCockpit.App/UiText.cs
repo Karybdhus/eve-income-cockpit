@@ -178,6 +178,13 @@ public static partial class UiText
         return T($"Anmeldung fehlgeschlagen: {reason}", $"Login failed: {reason}");
     }
 
+    /// <summary>Explanations under the tiles help while building; the finished product leaves them out.</summary>
+#if DEBUG
+    public static bool ShowDevelopmentNotes => true;
+#else
+    public static bool ShowDevelopmentNotes => false;
+#endif
+
     private static string T(string german, string english)
     {
         return Language == UiLanguage.English ? english : german;

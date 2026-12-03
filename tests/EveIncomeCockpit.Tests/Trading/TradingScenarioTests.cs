@@ -1,0 +1,272 @@
+using EveIncomeCockpit.App;
+using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.App.ViewModels.Provenance;
+using EveIncomeCockpit.App.ViewModels.Trading;
+using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Contracts;
+using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Trading;
+using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Provenance;
+using EveIncomeCockpit.Infrastructure.Settings;
+using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Storage.Migrations;
+using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Infrastructure.Trading;
+using EveIncomeCockpit.Infrastructure.Wallet;
+using EveIncomeCockpit.Tests.Assets;
+using EveIncomeCockpit.Tests.Provenance;
+using EveIncomeCockpit.Tests.Storage;
+
+namespace EveIncomeCockpit.Tests.Trading;
+
+/// <summary>
+/// Origin and trading pages on one hand-calculated data set, driven like a user. "Now" is 10 Dec, Jita prices:
+/// Tritanium 6, faction module 1000 (frozen as opening values).
+/// Alpha sold 20 Tritanium at 7 on 30 Nov (tax -1), before the first scan on 1 Dec (100 Tritanium, 1 module):
+/// opening stock is 120 Tritanium at 6. Buy order (fee -12) bought 60 at 5 on 2 Dec. Sell order at 8 (fee -40,
+/// SCC -8) sold 120 on 3 Dec (tax -30) and 30 on 4 Dec (tax -10). Another broker fee of -5 on 5 Dec. A courier
+/// job paid 100 on 7 Dec. Broker fees are running costs, never part of a sale or a lot. Opening stock has no
+/// purchase price: its value is wealth only, so its sales cost nothing.
+/// Profits: 140 - 1 = 139; 960 - 30 - (0 + 100) = 830; 240 - 10 - 150 = 80; together 1049.
+/// Trading profit: 1049 - 65 - 100 = 884, of which 139 + 930 * 100 / 120 = 914 came from opening stock. Ten bought units remain: capital 50. A second module appeared on 3 Dec.
+/// </summary>
+public sealed class TradingScenarioTests : IDisposable
+{
+    private const int Tritanium = 34;
+    private const int FactionModule = 5001;
+    private static readonly DateTimeOffset Day = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+    private static readonly DateTimeOffset Now = new(2026, 12, 10, 12, 0, 0, TimeSpan.Zero);
+
+    private readonly TemporaryDatabase _database = new();
+    private readonly TradingPageViewModel _trading;
+    private readonly ProvenancePageViewModel _provenance;
+    private readonly IncomeReport _income;
+
+    public TradingScenarioTests()
+    {
+        var clock = new FixedClock(Now);
+        new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
+        _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
+            + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
+
+        var stores = AssetModuleFixture.Stores(_database.FilePath);
+        stores.Types.Save(AssetSamples.Type(Tritanium, EveIds.CategoryMaterial, groupId: 18));
+        stores.Types.Save(AssetSamples.Type(FactionModule, EveIds.CategoryModule, groupId: 53, metaGroupId: EveIds.MetaGroupFaction));
+        stores.Prices.SaveQuote(new JitaQuote(Tritanium, 5m, 7m, Day));
+        stores.Prices.SaveQuote(new JitaQuote(FactionModule, 900m, 1100m, Day));
+        SaveScans(stores.Assets);
+        stores.Wallet.SaveTransactions(Transactions());
+        stores.Wallet.SaveJournal(Journal());
+        new MarketOrderArchive(_database.FilePath).Save("1", Orders());
+        var contractStore = new ContractStore(_database.FilePath);
+        contractStore.SaveObserved("1", Now, [Courier()]);
+
+        var characters = new CharacterStore(_database.FilePath, clock);
+        var contracts = new ContractBook(contractStore, stores.Wallet, stores.Types, stores.Prices);
+        var provenance = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock);
+        var trading = new TradingBook(provenance, contracts, stores.Wallet);
+        var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
+
+        var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock));
+        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, clock), provenanceReport, layout);
+        _provenance = new ProvenancePageViewModel(provenanceReport, layout);
+        _income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
+            new SyncRunStore(_database.FilePath, clock), contracts, trading, clock);
+    }
+
+    [Fact]
+    public void Thirty_days_show_profit_after_tax_cost_basis_and_running_costs()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        Assert.Equal(UiText.Isk(884m), _trading.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(1340m), _trading.Tiles[1].Value);
+        Assert.Equal(UiText.Isk(-206m), _trading.Tiles[2].Value);
+        Assert.Equal(UiText.Isk(50m), _trading.Tiles[3].Value);
+        Assert.Equal(UiText.CapitalDetail(884m / 50m, 5m), _trading.Tiles[3].Detail);
+        Assert.False(_trading.HasTaxWarning);
+        Assert.StartsWith(UiText.FromOpeningStock(914m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
+        Assert.Equal(10, _trading.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
+    }
+
+    [Fact]
+    public void Revenue_is_split_by_the_origin_of_the_goods()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        var revenue = new Dictionary<SaleKind, decimal> { [SaleKind.OpeningStock] = 140m, [SaleKind.Mixed] = 960m, [SaleKind.Trade] = 240m };
+        var balance = new TradingBalance(revenue, new Dictionary<SaleKind, decimal>(), 0m, 0m, 0m, 0m, 0m, 0, 0);
+        Assert.Equal(UiText.RevenueDetail(balance), _trading.Tiles[1].Detail);
+    }
+
+    [Fact]
+    public void The_item_row_carries_average_prices_sales_tax_and_margin()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        var row = _trading.Table.Rows.Single();
+        Assert.Equal(UiText.SaleKindName(SaleKind.Mixed), row.Kind);
+        Assert.Equal(UiText.Isk(1340m / 170m), row.AveragePrice);
+        Assert.Equal(UiText.Isk(-41m), row.Fees);
+        Assert.Equal(UiText.Isk(1049m), row.Profit);
+        Assert.Equal(UiText.Percent(1049m / 1340m), row.MarginPercent);
+        Assert.Single(_trading.TopItems);
+        Assert.Empty(_trading.FlopItems);
+    }
+
+    [Fact]
+    public void Today_has_no_sales_and_no_profit()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[0]);
+
+        Assert.False(_trading.HasData);
+        Assert.Equal(UiText.Isk(0m), _trading.Tiles[0].Value);
+        Assert.Empty(_trading.Days);
+    }
+
+    [Fact]
+    public void Each_sales_day_is_one_column()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        Assert.Equal([140m, 960m, 240m], _trading.Days.Select(day => day.Revenue));
+        Assert.Equal([139m, 830m, 80m], _trading.Days.Select(day => day.Profit));
+    }
+
+    [Fact]
+    public void The_trading_profit_reaches_the_income_overview()
+    {
+        var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
+
+        Assert.Equal(884m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(914m, _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).ProfitFromOpeningStock);
+        Assert.False(summary.IsKnown(IncomeCategory.Loot));
+    }
+
+    [Fact]
+    public void The_origin_page_shows_stock_by_item_and_the_unexplained_module()
+    {
+        Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(50m), _provenance.Tiles[1].Value);
+        Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
+        Assert.Equal(UiText.Quantity(1), _provenance.OpenDrops.Single().Quantity);
+
+        var module = _provenance.Stock.Table.Rows.Single(row => row.Row.ItemName.Length > 0 && row.Unexplained > 0);
+        Assert.Equal(1, module.Opening);
+        Assert.Equal(1, module.Unexplained);
+        Assert.Equal(10, _provenance.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
+    }
+
+    [Fact]
+    public void Confirming_the_drop_moves_it_out_of_the_unexplained_stock()
+    {
+        _provenance.OpenDrops.Single().ConfirmCommand.Execute(null);
+
+        Assert.Empty(_provenance.OpenDrops);
+        Assert.Single(_provenance.ConfirmedDrops);
+        Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[2].Value);
+        Assert.Equal(UiText.Quantity(0), _provenance.Tiles[3].Value);
+    }
+
+    [Fact]
+    public void Rejecting_the_drop_keeps_it_unexplained()
+    {
+        _provenance.OpenDrops.Single().RejectCommand.Execute(null);
+
+        Assert.Empty(_provenance.OpenDrops);
+        Assert.Empty(_provenance.ConfirmedDrops);
+        Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
+    }
+
+    [Fact]
+    public void The_origin_filter_and_search_narrow_the_table()
+    {
+        _provenance.Stock.SelectedFilter = _provenance.Stock.FilterOptions[2];
+        Assert.Single(_provenance.Stock.Table.Rows);
+
+        _provenance.Stock.SelectedFilter = _provenance.Stock.FilterOptions[0];
+        _provenance.Stock.Search = "nothing like this";
+        Assert.Empty(_provenance.Stock.Table.Rows);
+    }
+
+    public void Dispose()
+    {
+        _database.Dispose();
+    }
+
+    private static void SaveScans(AssetStore assets)
+    {
+        // The blueprint copy carries the Tritanium type id only to prove copies never count as stock.
+        assets.SaveScan("1", Day, [AssetSamples.InStation(1, Tritanium, 100), AssetSamples.InStation(2, FactionModule, 1), AssetSamples.InStation(9, Tritanium, 1, copy: true)]);
+        assets.SaveScan("1", Day.AddDays(1), [AssetSamples.InStation(1, Tritanium, 160), AssetSamples.InStation(2, FactionModule, 1)]);
+        assets.SaveScan("1", Day.AddDays(2), [AssetSamples.InStation(1, Tritanium, 30), AssetSamples.InStation(2, FactionModule, 1), AssetSamples.InStation(3, FactionModule, 1)]);
+        assets.SaveScan("1", Day.AddDays(3), [AssetSamples.InStation(1, Tritanium, 10), AssetSamples.InStation(2, FactionModule, 1), AssetSamples.InStation(3, FactionModule, 1)]);
+    }
+
+    private static List<WalletTransaction> Transactions()
+    {
+        return
+        [
+            new WalletTransaction(10, 1, Day.AddHours(-25), Tritanium, 20, 7m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 50),
+            new WalletTransaction(1, 1, Day.AddHours(23), Tritanium, 60, 5m, 900, EveIds.StationJita44, IsBuy: true, IsPersonal: true, 60),
+            new WalletTransaction(2, 1, Day.AddHours(47), Tritanium, 120, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 100),
+            new WalletTransaction(3, 1, Day.AddHours(71), Tritanium, 30, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 200),
+        ];
+    }
+
+    private static List<MarketOrder> Orders()
+    {
+        return
+        [
+            new MarketOrder(500, Tritanium, EveIds.StationJita44, true, 5m, 0, 60, 0m, Day.AddHours(22)),
+            new MarketOrder(600, Tritanium, EveIds.StationJita44, false, 8m, 50, 200, null, Day.AddHours(26)),
+        ];
+    }
+
+    private static List<JournalEntry> Journal()
+    {
+        return
+        [
+            Entry(50, Day.AddHours(-25), "market_transaction", 140m, contextId: 10),
+            Entry(51, Day.AddHours(-25), "transaction_tax", -1m),
+            Entry(60, Day.AddHours(22), "brokers_fee", -12m),
+            Entry(70, Day.AddHours(26), "brokers_fee", -40m),
+            Entry(71, Day.AddHours(26), "market_provider_tax", -8m),
+            Entry(100, Day.AddHours(47), "market_transaction", 960m, contextId: 2),
+            Entry(101, Day.AddHours(47), "transaction_tax", -30m),
+            Entry(200, Day.AddHours(71), "market_transaction", 240m, contextId: 3),
+            Entry(201, Day.AddHours(71), "transaction_tax", -10m),
+            Entry(300, Day.AddDays(4), "brokers_fee", -5m),
+        ];
+    }
+
+    private static Contract Courier()
+    {
+        return new Contract(900, ContractType.Courier, ContractStatus.Finished, 1, 98000001, 0, 777, false, null, 100m, 5000m,
+            Day.AddDays(5), Day.AddDays(12), Day.AddDays(6), null, "haul");
+    }
+
+    private static JournalEntry Entry(long id, DateTimeOffset at, string refType, decimal amount, long? contextId = null)
+    {
+        return new JournalEntry(id, 1, at, refType, amount, null, null, null, contextId, contextId is null ? null : "market_transaction_id",
+            "synthetic", null, null, null);
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return now;
+        }
+    }
+}
