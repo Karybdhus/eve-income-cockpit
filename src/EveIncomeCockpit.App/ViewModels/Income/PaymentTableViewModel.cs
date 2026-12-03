@@ -11,7 +11,7 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// column widths are the user's and are remembered per table.
 /// </summary>
 public sealed partial class PaymentTableViewModel(string tableKey, bool showSource, bool paged, ColumnLayoutStore layout)
-    : ObservableObject
+    : ObservableObject, IPagedTable
 {
     private const int MinimumPageSize = 10;
 

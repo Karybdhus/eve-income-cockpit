@@ -1,0 +1,92 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+
+using EveIncomeCockpit.App.ViewModels;
+
+namespace EveIncomeCockpit.App.Views;
+
+/// <summary>
+/// Shared behaviour of the table views: applies the saved column widths as shares of the card, saves them
+/// after the user resized a column, and tells the table how many rows fit into the window.
+/// </summary>
+internal sealed class PagedGridLayout
+{
+    // Approximate row height and the space the page header, tiles and pager take above and below the table.
+    private const double RowHeight = 34;
+
+    private readonly Control _owner;
+    private readonly DataGrid _grid;
+    private readonly double _spaceAroundTable;
+    private TopLevel? _window;
+
+    public PagedGridLayout(Control owner, DataGrid grid, double spaceAroundTable)
+    {
+        _owner = owner;
+        _grid = grid;
+        _spaceAroundTable = spaceAroundTable;
+        grid.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private IPagedTable? Table => _owner.DataContext as IPagedTable;
+
+    public void Attach()
+    {
+        _window = TopLevel.GetTopLevel(_owner);
+
+        if (_window is not null)
+        {
+            _window.SizeChanged += OnWindowSizeChanged;
+            FitRows();
+        }
+    }
+
+    public void Detach()
+    {
+        if (_window is not null)
+        {
+            _window.SizeChanged -= OnWindowSizeChanged;
+            _window = null;
+        }
+    }
+
+    /// <summary>Called when the table changes: saved widths become shares, so the table never scrolls sideways.</summary>
+    public void ApplyWidths()
+    {
+        FitRows();
+
+        if (Table?.SavedWidths() is not { } widths || widths.Count != _grid.Columns.Count)
+        {
+            return;
+        }
+
+        for (var index = 0; index < widths.Count; index++)
+        {
+            _grid.Columns[index].Width = new DataGridLength(widths[index], DataGridLengthUnitType.Star);
+        }
+    }
+
+    private void OnWindowSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        FitRows();
+    }
+
+    private void FitRows()
+    {
+        if (Table is { } table && _window is not null)
+        {
+            // The shell zooms the whole frame, so the usable height in layout units shrinks with the zoom.
+            var zoom = _owner.FindAncestorOfType<LayoutTransformControl>()?.LayoutTransform is ScaleTransform scale ? scale.ScaleY : 1.0;
+            table.FitRows((int)((_window.ClientSize.Height / zoom - _spaceAroundTable) / RowHeight));
+        }
+    }
+
+    // A resize ends with the pointer released on the header; saving then avoids writing on every frame.
+    private void OnPointerReleased(object? sender, PointerReleasedEventArgs e)
+    {
+        // A hidden column reports 0; a minimum keeps its stored width usable.
+        Table?.SaveWidths(_grid.Columns.Select(column => Math.Max(column.ActualWidth, 40)));
+    }
+}
