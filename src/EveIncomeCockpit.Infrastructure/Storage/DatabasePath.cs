@@ -6,31 +6,37 @@ namespace EveIncomeCockpit.Infrastructure.Storage;
 /// </summary>
 public static class DatabasePath
 {
-    private const string ApplicationFolder = "EveIncomeCockpit";
-    private const string DatabaseFileName = "cockpit.sqlite";
-
-    /// <summary>Optional user environment variable that moves the data folder out of the default location.</summary>
-    public const string DataFolderVariable = "EVE_INCOME_COCKPIT_DATA";
-
     /// <summary>
-    /// The data folder from <see cref="DataFolderVariable"/> if set, otherwise the per-user application data
-    /// folder. A custom folder lets other local tools read the database; it must stay a local, absolute path.
+    /// The data has its own folder: the installer owns the application folder and removes it when the app
+    /// is uninstalled, which must never take the user's data with it.
     /// </summary>
+    public const string DataFolderName = "EveIncomeCockpitData";
+
+    /// <summary>Where versions up to 0.1.1 kept the database: inside the installer's application folder.</summary>
+    public const string LegacyFolderName = "EveIncomeCockpit";
+
+    public const string DatabaseFileName = "cockpit.sqlite";
+
+    /// <summary>The one data folder of the app, the same for every installation and for local builds.</summary>
     public static string Default()
     {
-        return Resolve(Environment.GetEnvironmentVariable(DataFolderVariable));
+        return Path.Combine(LocalApplicationData(), DataFolderName, DatabaseFileName);
     }
 
-    public static string Resolve(string? customFolder)
+    public static string LegacyFolder()
     {
-        if (!string.IsNullOrWhiteSpace(customFolder))
-        {
-            return Validate(Path.Combine(customFolder.Trim(), DatabaseFileName));
-        }
+        return Path.Combine(LocalApplicationData(), LegacyFolderName);
+    }
 
-        var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    /// <summary>
+    /// The old database if it is still there, which happens only when the move was refused because both places
+    /// held a database. Shown to the user so that two diverging databases are noticed instead of silently split.
+    /// </summary>
+    public static string? LeftoverLegacyDatabase()
+    {
+        var path = Path.Combine(LegacyFolder(), DatabaseFileName);
 
-        return Path.Combine(localAppData, ApplicationFolder, DatabaseFileName);
+        return File.Exists(path) ? path : null;
     }
 
     public static string Validate(string path)
@@ -51,6 +57,11 @@ public static class DatabasePath
         }
 
         return Path.GetFullPath(path);
+    }
+
+    private static string LocalApplicationData()
+    {
+        return Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     }
 
     private static bool IsNetworkPath(string path)

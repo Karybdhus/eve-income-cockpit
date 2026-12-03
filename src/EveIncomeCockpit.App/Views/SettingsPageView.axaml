@@ -57,6 +57,14 @@
       </StackPanel>
     </Border>
 
+    <!-- Only shown when old data could not be moved, so a second database never goes unnoticed. -->
+    <Border Classes="panel" IsVisible="{Binding HasLeftoverDatabase}">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.DataFolder}" />
+        <TextBlock Classes="warning" Text="{Binding LeftoverDatabaseWarning}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
     <TextBlock Classes="muted" Text="{Binding VersionText}" />
   </StackPanel>
 </UserControl>

@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.Infrastructure.Storage;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
@@ -48,6 +49,12 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     public ShellViewModel Shell => _shell;
 
     public string VersionText { get; } = UiText.AppVersion(AppServices.Version);
+
+    /// <summary>Empty unless old data could not be moved because the data folder already held a database.</summary>
+    public string LeftoverDatabaseWarning { get; } =
+        DatabasePath.LeftoverLegacyDatabase() is { } leftover ? UiText.UnusedDatabase(leftover) : "";
+
+    public bool HasLeftoverDatabase => LeftoverDatabaseWarning.Length > 0;
 
     partial void OnSelectedThemeChanged(ThemeOptionViewModel value)
     {

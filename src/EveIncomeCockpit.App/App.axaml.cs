@@ -17,10 +17,14 @@ namespace EveIncomeCockpit.App;
 
 public sealed partial class App : Application, IDisposable
 {
+    // Two instances on one database would sync twice and race for the same rotating refresh tokens.
+    private const string SingleInstanceName = @"Local\EveIncomeCockpit";
+
     private AppServices? _services;
     private UserPreferences? _preferences;
     private MainWindow? _window;
     private UpdateResult _update = UpdateResult.NotInstalled;
+    private Mutex? _singleInstance;
 
     public override void Initialize()
     {
@@ -44,6 +48,25 @@ public sealed partial class App : Application, IDisposable
     private ViewModelBase StartUp()
     {
         UseLanguage(UiLanguages.FromSystem(CultureInfo.CurrentUICulture));
+
+        _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var isFirstInstance);
+
+        if (!isFirstInstance)
+        {
+            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+            return new StartupErrorViewModel(UiText.AlreadyRunning);
+        }
+
+        try
+        {
+            LegacyDataMove.MoveIfNeeded(DatabasePath.LegacyFolder(), DatabasePath.Default());
+        }
+        catch (IOException)
+        {
+            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+            return new StartupErrorViewModel(UiText.DataMoveBlocked);
+        }
+
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
         try
@@ -131,5 +154,7 @@ public sealed partial class App : Application, IDisposable
     {
         _services?.Dispose();
         _services = null;
+        _singleInstance?.Dispose();
+        _singleInstance = null;
     }
 }

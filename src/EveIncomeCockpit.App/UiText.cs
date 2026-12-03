@@ -75,6 +75,24 @@ public static partial class UiText
         "The database comes from a newer version of Eve Income Cockpit. Please update the app. "
         + "The data was not changed.");
 
+    public static string AlreadyRunning => T(
+        "Eve Income Cockpit läuft bereits. Bitte das offene Fenster verwenden.",
+        "Eve Income Cockpit is already running. Please use the open window.");
+
+    public static string DataMoveBlocked => T(
+        "Die Daten werden in einen eigenen Ordner umgezogen, aber die alte Datenbank ist noch geöffnet. "
+        + "Bitte alle Fenster von Eve Income Cockpit schließen und neu starten. Die Daten wurden nicht verändert.",
+        "The data is moving to its own folder, but the old database is still open. "
+        + "Please close every Eve Income Cockpit window and start again. The data was not changed.");
+
+    public static string DataFolder => T("Datenordner", "Data folder");
+
+    public static string UnusedDatabase(string path)
+    {
+        return T($"Achtung: Hier liegt eine weitere Datenbank, die diese App nicht nutzt: {path}",
+            $"Warning: another database that this app does not use lies here: {path}");
+    }
+
     public static string ComingWithModule(string module)
     {
         return T($"Kommt mit Modul {module}.", $"Coming with module {module}.");
