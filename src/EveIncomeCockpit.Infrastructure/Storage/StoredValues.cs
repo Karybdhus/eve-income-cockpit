@@ -1,12 +1,12 @@
 using System.Globalization;
 
-namespace EveIncomeCockpit.Infrastructure.Wallet;
+namespace EveIncomeCockpit.Infrastructure.Storage;
 
 /// <summary>
-/// Exact text formats for stored wallet values: invariant decimals and UTC round-trip timestamps,
+/// Exact text formats for stored values: invariant decimals and UTC round-trip timestamps,
 /// so text comparison in SQL orders timestamps correctly.
 /// </summary>
-internal static class WalletValues
+internal static class StoredValues
 {
     public static string Format(decimal value)
     {

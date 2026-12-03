@@ -17,8 +17,8 @@ public sealed class WalletStore(string databasePath)
         using var command = connection.CreateCommand();
         command.CommandText = "INSERT OR IGNORE INTO wallet_balances VALUES ($character, $observed, $balance);";
         command.Parameters.AddWithValue("$character", characterId);
-        command.Parameters.AddWithValue("$observed", WalletValues.Format(observedAt));
-        command.Parameters.AddWithValue("$balance", WalletValues.Format(balance));
+        command.Parameters.AddWithValue("$observed", StoredValues.Format(observedAt));
+        command.Parameters.AddWithValue("$balance", StoredValues.Format(balance));
         command.ExecuteNonQuery();
     }
 
@@ -31,7 +31,7 @@ public sealed class WalletStore(string databasePath)
             """;
         command.Parameters.AddWithValue("$character", characterId);
 
-        return command.ExecuteScalar() is string stored ? WalletValues.ParseDecimal(stored) : null;
+        return command.ExecuteScalar() is string stored ? StoredValues.ParseDecimal(stored) : null;
     }
 
     public void SaveJournal(IReadOnlyCollection<JournalEntry> entries)
@@ -85,7 +85,7 @@ public sealed class WalletStore(string databasePath)
         using var reader = command.ExecuteReader();
 
         return reader.Read() && !reader.IsDBNull(0)
-            ? (WalletValues.ParseDate(reader.GetString(0)), WalletValues.ParseDate(reader.GetString(1)))
+            ? (StoredValues.ParseDate(reader.GetString(0)), StoredValues.ParseDate(reader.GetString(1)))
             : null;
     }
 
@@ -98,8 +98,8 @@ public sealed class WalletStore(string databasePath)
             SELECT {WalletRows.JournalColumns} FROM wallet_journal
             WHERE date >= $from AND date < $to ORDER BY date DESC, ref_id DESC;
             """;
-        command.Parameters.AddWithValue("$from", WalletValues.Format(from));
-        command.Parameters.AddWithValue("$to", WalletValues.Format(to));
+        command.Parameters.AddWithValue("$from", StoredValues.Format(from));
+        command.Parameters.AddWithValue("$to", StoredValues.Format(to));
 
         return ReadAll(command, WalletRows.ReadJournal);
     }

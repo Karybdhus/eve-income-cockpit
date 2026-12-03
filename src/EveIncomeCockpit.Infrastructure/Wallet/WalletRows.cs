@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Storage;
 
 using Microsoft.Data.Sqlite;
 
@@ -25,7 +26,7 @@ internal static class WalletRows
             """;
         command.Parameters.AddWithValue("$character", Id(entry.OwnerCharacterId));
         command.Parameters.AddWithValue("$id", entry.Id);
-        command.Parameters.AddWithValue("$date", WalletValues.Format(entry.Date));
+        command.Parameters.AddWithValue("$date", StoredValues.Format(entry.Date));
         command.Parameters.AddWithValue("$type", entry.RefType);
         command.Parameters.AddWithValue("$amount", Nullable(entry.Amount));
         command.Parameters.AddWithValue("$balance", Nullable(entry.Balance));
@@ -49,10 +50,10 @@ internal static class WalletRows
             """;
         command.Parameters.AddWithValue("$character", Id(row.OwnerCharacterId));
         command.Parameters.AddWithValue("$id", row.TransactionId);
-        command.Parameters.AddWithValue("$date", WalletValues.Format(row.Date));
+        command.Parameters.AddWithValue("$date", StoredValues.Format(row.Date));
         command.Parameters.AddWithValue("$type", row.TypeId);
         command.Parameters.AddWithValue("$quantity", row.Quantity);
-        command.Parameters.AddWithValue("$price", WalletValues.Format(row.UnitPrice));
+        command.Parameters.AddWithValue("$price", StoredValues.Format(row.UnitPrice));
         command.Parameters.AddWithValue("$client", row.ClientId);
         command.Parameters.AddWithValue("$location", row.LocationId);
         command.Parameters.AddWithValue("$buy", row.IsBuy ? 1 : 0);
@@ -66,7 +67,7 @@ internal static class WalletRows
         return new JournalEntry(
             Id: reader.GetInt64(1),
             OwnerCharacterId: long.Parse(reader.GetString(0), CultureInfo.InvariantCulture),
-            Date: WalletValues.ParseDate(reader.GetString(2)),
+            Date: StoredValues.ParseDate(reader.GetString(2)),
             RefType: reader.GetString(3),
             Amount: OptionalDecimal(reader, 4),
             Balance: OptionalDecimal(reader, 5),
@@ -87,12 +88,12 @@ internal static class WalletRows
 
     private static object Nullable(decimal? value)
     {
-        return value is { } known ? WalletValues.Format(known) : DBNull.Value;
+        return value is { } known ? StoredValues.Format(known) : DBNull.Value;
     }
 
     private static decimal? OptionalDecimal(SqliteDataReader reader, int ordinal)
     {
-        return reader.IsDBNull(ordinal) ? null : WalletValues.ParseDecimal(reader.GetString(ordinal));
+        return reader.IsDBNull(ordinal) ? null : StoredValues.ParseDecimal(reader.GetString(ordinal));
     }
 
     private static long? OptionalLong(SqliteDataReader reader, int ordinal)
