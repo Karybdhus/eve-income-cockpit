@@ -23,7 +23,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings))),
+            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
             Placeholder(UiText.Industry, NavigationIcons.Industry, "6"),
             Placeholder(UiText.Sessions, NavigationIcons.Sessions, "7"),
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
@@ -31,6 +31,14 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.Characters))),
         ];
+    }
+
+    private static FeeCalculatorViewModel FeeCalculatorFor(AppServices services)
+    {
+        var names = services.Characters.List().ToDictionary(
+            character => long.Parse(character.CharacterId, System.Globalization.CultureInfo.InvariantCulture), character => character.Name);
+
+        return new FeeCalculatorViewModel(services.FeeBasis, names);
     }
 
     private static NavigationItem Placeholder(string title, Geometry icon, string module)

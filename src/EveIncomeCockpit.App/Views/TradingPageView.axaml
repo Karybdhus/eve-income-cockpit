@@ -39,6 +39,8 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
+    <views:FeeCalculatorView DataContext="{Binding FeeCalculator}" />
+
     <Grid ColumnDefinitions="2*,*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">

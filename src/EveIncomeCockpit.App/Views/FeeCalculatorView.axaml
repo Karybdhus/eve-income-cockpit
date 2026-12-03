@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Trading"
+             x:Class="EveIncomeCockpit.App.Views.FeeCalculatorView"
+             x:DataType="vm:FeeCalculatorViewModel">
+  <!-- Collapsed to one header line until the user opens it, so it takes no room when not needed. -->
+  <Border Classes="panel">
+    <StackPanel Spacing="12">
+      <ToggleButton IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                    Background="Transparent" BorderThickness="0" Padding="0">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.FeeCalculatorTitle}" />
+      </ToggleButton>
+      <StackPanel Spacing="12" IsVisible="{Binding IsExpanded}">
+        <TextBlock Classes="warning" Text="{Binding Hint}" TextWrapping="Wrap"
+                   IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeCharacter}" />
+          <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" />
+          <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeePlace}" />
+          <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Places}" SelectedItem="{Binding SelectedPlace}" />
+          <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeeOperationLabel}" />
+          <ComboBox Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation}" />
+          <TextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.StructureOwnerPercent}" IsVisible="{Binding IsStructure}" />
+          <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding StructureOwnerPercent}" Minimum="0" Maximum="100" Increment="0.1"
+                         FormatString="0.###" IsVisible="{Binding IsStructure}" />
+
+          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.FeeQuantity}" />
+          <NumericUpDown Grid.Row="3" Value="{Binding Quantity}" Minimum="1" Increment="1" FormatString="N0" />
+          <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeeUnitPrice}" />
+          <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding UnitPrice}" Minimum="0" Increment="1000" FormatString="N2" />
+          <TextBlock Grid.Row="2" Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeePreviousUnitPrice}" IsVisible="{Binding IsPriceChange}" />
+          <NumericUpDown Grid.Row="3" Grid.Column="2" Value="{Binding PreviousUnitPrice}" Minimum="0" Increment="1000" FormatString="N2"
+                         IsVisible="{Binding IsPriceChange}" />
+        </Grid>
+        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
+          <StackPanel Spacing="2">
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeBrokerResult}" />
+            <TextBlock Classes="kpi" Text="{Binding BrokerFee}" />
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeTaxResult}" />
+            <TextBlock Classes="kpi" Text="{Binding SalesTax}" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Spacing="2">
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeNetResult}" />
+            <TextBlock Classes="kpi" Text="{Binding Net}" />
+          </StackPanel>
+          <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Rates}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+        </Grid>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</UserControl>

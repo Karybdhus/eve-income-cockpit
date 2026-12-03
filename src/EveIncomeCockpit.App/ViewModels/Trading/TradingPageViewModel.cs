@@ -40,13 +40,14 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
     [ObservableProperty]
     private bool _hasTaxWarning;
 
-    public TradingPageViewModel(TradingReport report, ProvenanceReport stock, ColumnLayoutStore layout)
+    public TradingPageViewModel(TradingReport report, ProvenanceReport stock, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
     {
         ArgumentNullException.ThrowIfNull(report);
         ArgumentNullException.ThrowIfNull(stock);
 
         _report = report;
         _stock = stock;
+        FeeCalculator = feeCalculator;
         Stock = new StockSectionViewModel(layout);
         Table = new TradeTableViewModel(layout);
         Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
@@ -57,6 +58,8 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
 
     public PeriodSelectorViewModel Period { get; }
 
+    public FeeCalculatorViewModel FeeCalculator { get; }
+
     public StockSectionViewModel Stock { get; }
 
     public TradeTableViewModel Table { get; }
@@ -66,6 +69,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
         Period.UpdateStoredRange(_report.StoredRange());
         Load();
         LoadStock();
+        FeeCalculator.Reload();
     }
 
     private void LoadStock()
