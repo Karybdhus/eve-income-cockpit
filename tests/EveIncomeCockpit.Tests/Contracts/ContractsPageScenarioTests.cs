@@ -147,9 +147,9 @@ public sealed class ContractsPageScenarioTests : IDisposable
         Assert.Equal(UiText.ContentName(ContractContent.Ore), rows[101].Goods);
         Assert.Equal(UiText.ContentName(ContractContent.Loot), rows[103].Goods);
         Assert.Equal(UiText.ItemsUnknown, rows[106].Goods);
-        Assert.Equal(UiText.Isk(100_000_000m), rows[107].Collateral);
-        Assert.Equal(UiText.Isk(-5_000_000m), rows[107].Costs);
-        Assert.Equal(UiText.Isk(-10_000m), rows[101].Costs);
+        Assert.Equal(UiText.TableIsk(100_000_000m), rows[107].Collateral);
+        Assert.Equal(UiText.TableIsk(-5_000_000m), rows[107].Costs);
+        Assert.Equal(UiText.TableIsk(-10_000m), rows[101].Costs);
         Assert.Equal("", rows[104].Costs);
 
         _page.Table.SelectedRow = rows[101];

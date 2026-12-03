@@ -29,7 +29,7 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <Grid ColumnDefinitions="2*,*" ColumnSpacing="16">
+    <Grid ColumnDefinitions="5*,2*" ColumnSpacing="16">
       <Border x:Name="ListPanel" Classes="panel" VerticalAlignment="Top">
         <StackPanel Spacing="12">
           <DockPanel>

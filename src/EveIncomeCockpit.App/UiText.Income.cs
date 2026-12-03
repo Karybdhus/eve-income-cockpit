@@ -88,6 +88,12 @@ public static partial class UiText
         return amount.ToString("N2", UiLanguages.Culture(Language)) + " ISK";
     }
 
+    /// <summary>Whole ISK without the unit, for table columns whose header names the unit.</summary>
+    public static string TableIsk(decimal amount)
+    {
+        return amount.ToString("N0", UiLanguages.Culture(Language));
+    }
+
     public static string Percent(decimal share)
     {
         return share.ToString("P1", UiLanguages.Culture(Language));

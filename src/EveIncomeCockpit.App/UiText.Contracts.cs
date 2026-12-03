@@ -11,8 +11,8 @@ public static partial class UiText
     public static string ContractCosts => T("Vertrags- und Kurierkosten", "Contract and courier costs");
     public static string ContractCostsNote => T("Vertragsgebühren und bezahlte Kurierlöhne im Zeitraum; laufende Kosten, keinem Gegenstand zugeordnet.", "Contract fees and courier rewards paid in the period; running costs, not tied to any item.");
     public static string ColumnGoods => T("Ware", "Goods");
-    public static string ColumnCollateral => T("Sicherheit", "Collateral");
-    public static string ColumnCosts => T("Kosten", "Costs");
+    public static string ColumnCollateral => T("Sicherheit (ISK)", "Collateral (ISK)");
+    public static string ColumnCosts => T("Kosten (ISK)", "Costs (ISK)");
     public static string OpenJanice => T("Janice-Bewertung öffnen", "Open Janice appraisal");
     public static string PaidWithPendingNote => T("Bezahlt im Zeitraum, an die eigene Corp oder andere (in Klammern mit noch offenen).", "Paid in the period, to the own corp or others (in brackets including still open).");
     public static string CourierRewards => T("Kurier-Einnahmen", "Courier income");
@@ -23,10 +23,8 @@ public static partial class UiText
         "No contracts in this period. Contracts come with a character's \"Contracts\" module.");
     public static string ColumnPurpose => T("Art", "Kind");
     public static string ColumnStatus => T("Zustand", "Status");
-    public static string ColumnContractAmount => T("Preis / Belohnung", "Price / reward");
-    public static string ColumnPaid => T("Bezahlt", "Paid");
-    public static string PaymentOpen => T("offen", "open");
-    public static string PaymentConflict => T("Konflikt", "Conflict");
+    public static string ColumnContractAmount => T("Preis / Belohnung (ISK)", "Price / reward (ISK)");
+    public static string PaymentConflict => T("Zahlung unklar", "payment unclear");
     public static string AssumedMark => T(" (Annahme)", " (assumed)");
     public static string ItemsUnknown => T("Inhalt unbekannt", "Items unknown");
 
