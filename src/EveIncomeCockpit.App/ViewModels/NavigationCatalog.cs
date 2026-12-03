@@ -6,6 +6,7 @@ using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Trading;
+using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
@@ -28,7 +29,7 @@ internal static class NavigationCatalog
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
             Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
-            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell)),
+            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.Characters))),
         ];
     }
 

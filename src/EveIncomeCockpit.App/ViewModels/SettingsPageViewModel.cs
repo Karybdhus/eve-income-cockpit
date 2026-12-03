@@ -6,16 +6,19 @@ using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// Display settings: language, theme, sidebar style and screen resolution of the current monitor.
-/// Changes apply immediately through the shell.
+/// Display settings: language, theme, sidebar style and screen resolution of the current monitor; changes
+/// apply immediately through the shell. Also imports wallet exports that reach further back than ESI.
 /// </summary>
 public sealed partial class SettingsPageViewModel : ViewModelBase
 {
     private readonly ShellViewModel _shell;
+    private readonly WalletExportImport _walletImport;
 
     [ObservableProperty]
     private ThemeOptionViewModel _selectedTheme;
@@ -29,9 +32,13 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     private DisplayOptionViewModel? _selectedDisplay;
 
-    public SettingsPageViewModel(ShellViewModel shell)
+    [ObservableProperty]
+    private string _importStatus = "";
+
+    public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport)
     {
         _shell = shell;
+        _walletImport = walletImport;
         Themes = ThemeCatalog.All.Select(theme => new ThemeOptionViewModel(theme)).ToList();
         _selectedTheme = Themes.First(option => option.Id == shell.ThemeId);
         Languages = Enum.GetValues<UiLanguage>()
@@ -55,6 +62,28 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
         DatabasePath.LeftoverLegacyDatabase() is { } leftover ? UiText.UnusedDatabase(leftover) : "";
 
     public bool HasLeftoverDatabase => LeftoverDatabaseWarning.Length > 0;
+
+    /// <summary>Imports the chosen wallet exports one by one; a rejected file does not stop the others.</summary>
+    public void ImportWalletExports(IReadOnlyList<string> paths)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+
+        var lines = new List<string>();
+
+        foreach (var path in paths)
+        {
+            try
+            {
+                lines.Add(UiText.WalletImported(_walletImport.Import(path)));
+            }
+            catch (Exception error) when (error is SyncImportException or IOException or UnauthorizedAccessException)
+            {
+                lines.Add(UiText.WalletImportFailed(Path.GetFileName(path), error.Message));
+            }
+        }
+
+        ImportStatus = string.Join(Environment.NewLine, lines);
+    }
 
     partial void OnSelectedThemeChanged(ThemeOptionViewModel value)
     {

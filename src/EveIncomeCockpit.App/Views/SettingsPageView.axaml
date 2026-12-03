@@ -68,6 +68,15 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="panel">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.WalletImport}" />
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.WalletImportHint}" TextWrapping="Wrap" />
+        <Button Content="{x:Static app:UiText.ChooseWalletExports}" Click="OnChooseWalletExports" />
+        <TextBlock Text="{Binding ImportStatus}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
     <!-- Only shown when old data could not be moved, so a second database never goes unnoticed. -->
     <Border Classes="panel" IsVisible="{Binding HasLeftoverDatabase}">
       <StackPanel Spacing="8">
