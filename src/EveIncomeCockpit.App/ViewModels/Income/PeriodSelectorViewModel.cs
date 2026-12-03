@@ -37,7 +37,7 @@ public sealed partial class PeriodSelectorViewModel : ObservableObject
     {
         _clock = clock;
         _stored = stored;
-        _months = PeriodOptionViewModel.StoredMonths(stored);
+        _months = PeriodOptionViewModel.StoredMonths(stored, _clock.LocalTimeZone);
         _selected = Fixed[DefaultFixed];
         _selected.IsSelected = true;
         ShowSelectionInDateFields();
@@ -53,13 +53,13 @@ public sealed partial class PeriodSelectorViewModel : ObservableObject
     {
         if (Selected.Resolve is { } resolve)
         {
-            return resolve(_clock.GetUtcNow());
+            return resolve(_clock.GetUtcNow(), _clock.LocalTimeZone);
         }
 
         var to = DateOnly.FromDateTime(CustomTo ?? _clock.GetLocalNow().Date);
         var from = DateOnly.FromDateTime(CustomFrom ?? to.ToDateTime(TimeOnly.MinValue));
 
-        return ReportingPeriod.Days(from, to);
+        return ReportingPeriod.Days(from, to, _clock.LocalTimeZone);
     }
 
     /// <summary>Adds months that appeared through a sync, keeping the current choice where possible.</summary>
@@ -72,7 +72,7 @@ public sealed partial class PeriodSelectorViewModel : ObservableObject
 
         _stored = stored;
         var selectedMonth = SelectedMonth?.Label;
-        Months = PeriodOptionViewModel.StoredMonths(stored);
+        Months = PeriodOptionViewModel.StoredMonths(stored, _clock.LocalTimeZone);
         SelectedMonth = Months.FirstOrDefault(month => month.Label == selectedMonth);
     }
 
@@ -146,8 +146,8 @@ public sealed partial class PeriodSelectorViewModel : ObservableObject
         var from = period.From == DateTimeOffset.MinValue ? _stored?.Oldest ?? _clock.GetLocalNow() : period.From;
 
         _showingSelection = true;
-        CustomFrom = from.ToLocalTime().Date;
-        CustomTo = period.To.AddTicks(-1).ToLocalTime().Date;
+        CustomFrom = TimeZoneInfo.ConvertTime(from, _clock.LocalTimeZone).Date;
+        CustomTo = TimeZoneInfo.ConvertTime(period.To.AddTicks(-1), _clock.LocalTimeZone).Date;
         _showingSelection = false;
     }
 }

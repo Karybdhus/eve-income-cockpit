@@ -53,7 +53,7 @@ public sealed partial class ReviewViewModel : ViewModelBase
     /// <summary>Reads all stored payments again, e.g. after a sync.</summary>
     public void Reload()
     {
-        var all = _services.IncomeReport.Load(ReportingPeriod.AllTime(_services.Clock.GetUtcNow())).Entries;
+        var all = _services.IncomeReport.Load(ReportingPeriod.AllTime(_services.Clock.GetUtcNow(), _services.Clock.LocalTimeZone)).Entries;
 
         Open = all.Where(item => item.IsOpen).OrderByDescending(item => item.Entry.Amount).Select(item => new ReviewItemViewModel(item)).ToList();
         Decided = all.Where(item => item.Assignment is not null).Select(item => new ReviewItemViewModel(item)).ToList();
