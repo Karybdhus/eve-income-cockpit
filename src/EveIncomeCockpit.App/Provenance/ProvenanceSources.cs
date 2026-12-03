@@ -8,7 +8,7 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Everything the origin rules read: scans and transactions, contracts, the order archive for broker fees,
-/// open orders, frozen opening values, current prices for types not valued yet, and drop decisions.
+/// open orders, the fee basis for telling listing fees apart, frozen opening values, current prices for types not valued yet, and drop decisions.
 /// </summary>
 public sealed record ProvenanceSources(
     ProvenanceSourceStore Scans,
@@ -18,4 +18,5 @@ public sealed record ProvenanceSources(
     AssetModuleStores Assets,
     OpeningValuationStore Valuations,
     DropDecisionStore DropDecisions,
+    FeeBasisStore FeeBasis,
     TimeProvider Clock);

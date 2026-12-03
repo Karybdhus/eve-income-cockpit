@@ -15,6 +15,6 @@ internal static class ProvenanceFixture
     {
         return new ProvenanceBook(new ProvenanceSources(
             new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), stores,
-            new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), clock));
+            new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), new FeeBasisStore(databasePath, clock), clock));
     }
 }

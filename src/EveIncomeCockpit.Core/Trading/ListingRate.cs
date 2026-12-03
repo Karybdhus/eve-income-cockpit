@@ -15,6 +15,9 @@ public static class ListingRate
     private const decimal ClusterWidth = 1.2m;
     private const decimal LowestListingShare = 0.5m;
     private const decimal HighestListingShare = 1.5m;
+    private const decimal FormulaTolerance = 0.02m;
+    private const decimal FormulaToleranceIsk = 1m;
+    private const decimal HighestPriceChangeShare = 0.6m;
 
     public static decimal? Reference(IReadOnlyCollection<decimal> rates)
     {
@@ -27,6 +30,20 @@ public static class ListingRate
             .OrderDescending()
             .Cast<decimal?>()
             .FirstOrDefault(rate => plausible.Count(other => other >= rate / ClusterWidth && other <= rate * ClusterWidth) >= support);
+    }
+
+    /// <summary>
+    /// Compares a booked broker fee with the listing fee the formula expects: a match is a listing, a fee well
+    /// below is a price change, a fee above stays undecided (null), as skills only ever lower the fee.
+    /// </summary>
+    public static bool? ByFormula(decimal brokerFee, decimal expectedListingFee)
+    {
+        if (Math.Abs(brokerFee - expectedListingFee) <= Math.Max(FormulaToleranceIsk, expectedListingFee * FormulaTolerance))
+        {
+            return true;
+        }
+
+        return brokerFee < expectedListingFee * HighestPriceChangeShare ? false : null;
     }
 
     public static bool IsListing(decimal rate, decimal? reference)

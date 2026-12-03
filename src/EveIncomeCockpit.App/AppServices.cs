@@ -62,14 +62,15 @@ public sealed class AppServices : IDisposable
         Assignments = new AssignmentStore(databasePath, timeProvider);
         ContractStore = new ContractStore(databasePath);
         OrderArchive = new MarketOrderArchive(databasePath);
+        FeeBasis = new FeeBasisStore(databasePath, timeProvider);
         DropDecisions = new DropDecisionStore(databasePath, timeProvider);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
         Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
-            Wealth, new OpeningValuationStore(databasePath), DropDecisions, timeProvider));
+            Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, timeProvider));
         Trading = new TradingBook(Provenance, Contracts, Wallet);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
@@ -109,6 +110,8 @@ public sealed class AppServices : IDisposable
     public ContractStore ContractStore { get; }
 
     public MarketOrderArchive OrderArchive { get; }
+
+    public FeeBasisStore FeeBasis { get; }
 
     public DropDecisionStore DropDecisions { get; }
 

@@ -24,7 +24,8 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var orders = sources.OrderArchive.All();
         var fills = OrderFills.Match(orders, transactions);
         var placed = OrderFills.PlacedAt(orders, fills);
-        var listingFees = ListingFees.Split(sources.Wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue), orders, fills, transactions);
+        var listingFees = ListingFees.Split(
+            sources.Wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue), orders, fills, transactions, ExpectedBrokerRate());
         var marketSales = transactions.Where(row => !row.IsBuy).ToList();
         var contractViews = sources.Contracts.Load(ownCharacterIds).Views;
         var decisions = sources.DropDecisions.Decisions();
@@ -45,6 +46,17 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             placed,
             listingFees,
             candidates.Where(candidate => !decisions.ContainsKey((candidate.TypeId, candidate.FirstSeen))).ToList());
+    }
+
+    // Known only at NPC stations whose owner was read, for characters with a fee basis.
+    private Func<PlacedOrder, decimal?> ExpectedBrokerRate()
+    {
+        var bases = sources.FeeBasis.All();
+        var owners = sources.FeeBasis.StationOwners();
+
+        return order => bases.TryGetValue(order.CharacterId, out var basis) && owners.TryGetValue(order.LocationId, out var owner)
+            ? basis.NpcBrokerRate(owner)
+            : null;
     }
 
     // The listing fee share of the buy order is part of what the units cost.

@@ -18,7 +18,8 @@ public static class ListingFees
         IEnumerable<JournalEntry> journal,
         IEnumerable<PlacedOrder> orders,
         IReadOnlyDictionary<(long Owner, long TransactionId), PlacedOrder> fills,
-        IEnumerable<WalletTransaction> transactions)
+        IEnumerable<WalletTransaction> transactions,
+        Func<PlacedOrder, decimal?>? expectedRate = null)
     {
         ArgumentNullException.ThrowIfNull(journal);
         ArgumentNullException.ThrowIfNull(orders);
@@ -26,7 +27,7 @@ public static class ListingFees
         ArgumentNullException.ThrowIfNull(transactions);
 
         var fees = FeesBySecond(journal);
-        var listings = Listings(fees, orders);
+        var listings = Listings(fees, BrokerFeesBySecond(journal), orders, expectedRate ?? (_ => null));
         var shares = SharesByTransaction(listings, fills, transactions);
         var assigned = shares.Values
             .GroupBy(share => (share.Listing.CharacterId, share.Listing.Issued))
@@ -49,9 +50,21 @@ public static class ListingFees
             .ToDictionary(group => group.Key, group => group.Sum(entry => entry.Amount!.Value));
     }
 
+    // The broker fee alone, without the SCC surcharge, is what the broker fee formula predicts.
+    private static Dictionary<(long CharacterId, DateTimeOffset At), decimal> BrokerFeesBySecond(IEnumerable<JournalEntry> journal)
+    {
+        return journal
+            .Where(entry => entry.RefType == "brokers_fee" && entry.Amount is < 0m)
+            .GroupBy(entry => (entry.OwnerCharacterId, entry.Date))
+            .ToDictionary(group => group.Key, group => -group.Sum(entry => entry.Amount!.Value));
+    }
+
     // Orders placed together (multi-sell) share one fee per second; it is split by order value.
     private static List<(PlacedOrder Order, decimal Fee)> Listings(
-        Dictionary<(long CharacterId, DateTimeOffset At), decimal> fees, IEnumerable<PlacedOrder> orders)
+        Dictionary<(long CharacterId, DateTimeOffset At), decimal> fees,
+        Dictionary<(long CharacterId, DateTimeOffset At), decimal> brokerFees,
+        IEnumerable<PlacedOrder> orders,
+        Func<PlacedOrder, decimal?> expectedRate)
     {
         var placedTogether = orders
             .GroupBy(order => (order.CharacterId, order.OrderId))
@@ -65,8 +78,9 @@ public static class ListingFees
             {
                 var fee = fees[group.Key];
                 var value = group.Sum(order => order.Price * order.VolumeTotal);
+                var verdict = ByFormula(group.ToList(), brokerFees.GetValueOrDefault(group.Key), expectedRate);
 
-                return group.Select(order => (Order: order, Fee: fee * order.Price * order.VolumeTotal / value, Rate: -fee / value));
+                return group.Select(order => (Order: order, Fee: fee * order.Price * order.VolumeTotal / value, Rate: -fee / value, Verdict: verdict));
             })
             .ToList();
 
@@ -75,9 +89,25 @@ public static class ListingFees
             .ToDictionary(group => group.Key, group => ListingRate.Reference(group.Select(candidate => candidate.Rate).ToList()));
 
         return candidates
-            .Where(candidate => ListingRate.IsListing(candidate.Rate, referenceRate[(candidate.Order.CharacterId, candidate.Order.LocationId, candidate.Order.IsBuy)]))
+            .Where(candidate => candidate.Verdict ?? ListingRate.IsListing(candidate.Rate, referenceRate[(candidate.Order.CharacterId, candidate.Order.LocationId, candidate.Order.IsBuy)]))
             .Select(candidate => (candidate.Order, candidate.Fee))
             .ToList();
+    }
+
+    // Null when a rate is unknown (player structure, no fee basis) or the fee lies above today's formula,
+    // which happens for orders placed before skills or standings rose; the observed rate decides those.
+    private static bool? ByFormula(List<PlacedOrder> placedTogether, decimal brokerFee, Func<PlacedOrder, decimal?> expectedRate)
+    {
+        var rates = placedTogether.Select(expectedRate).ToList();
+
+        if (rates.Exists(rate => rate is null))
+        {
+            return null;
+        }
+
+        var expected = placedTogether.Zip(rates, (order, rate) => MarketFees.Listing(rate!.Value, order.Price * order.VolumeTotal)).Sum();
+
+        return ListingRate.ByFormula(brokerFee, expected);
     }
 
     // Units are taken in time order; a fill beyond the listed volume (an unclear match) gets no share.

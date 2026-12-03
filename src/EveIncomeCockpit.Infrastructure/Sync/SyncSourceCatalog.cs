@@ -13,7 +13,8 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 /// </summary>
 public static class SyncSourceCatalog
 {
-    public static IReadOnlyList<ISyncSource> Create(AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, TimeProvider clock)
+    public static IReadOnlyList<ISyncSource> Create(
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -28,6 +29,8 @@ public static class SyncSourceCatalog
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),
+            new FeeBasisSource(feeBasis),
+            new StationOwnerSource(feeBasis, orderArchive),
             new ItemTypeSource(stores.Types, stores.Assets, stores.Orders),
             new LocationNameSource(stores.Locations, stores.Assets),
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
