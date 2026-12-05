@@ -37,6 +37,15 @@ public sealed class ContractPendingTests
         Assert.Equal(0m, ContractPending.Total(views, Own, Now));
     }
 
+    [Fact]
+    public void A_sale_set_by_hand_on_a_contract_without_price_is_not_pending()
+    {
+        var withoutPrice = ItemExchange(id: 5) with { Price = null };
+        var views = new[] { View(withoutPrice) with { Purpose = ContractPurpose.Sale }, View(ItemExchange(id: 6, price: 40m)) };
+
+        Assert.Equal(40m, ContractPending.Total(views, Own, Now));
+    }
+
     private static ContractView View(Contract contract)
     {
         return ContractView.Of(contract, [Offered(1230, 1)], Own, NoPayments);

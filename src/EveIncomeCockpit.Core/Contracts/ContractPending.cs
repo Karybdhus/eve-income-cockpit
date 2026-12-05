@@ -3,6 +3,7 @@ namespace EveIncomeCockpit.Core.Contracts;
 /// <summary>
 /// The value still offered in the user's open sales and buybacks: the latest known state, not a history.
 /// It is read-only: pending value is never income, and a contract with any payment evidence is not pending.
+/// A sale or buyback set by hand on a contract without a price has no value to count.
 /// </summary>
 public static class ContractPending
 {
@@ -17,6 +18,7 @@ public static class ContractPending
             && ownCharacterIds.Contains(contract.IssuerId)
             && contract.Status == ContractStatus.Outstanding
             && contract.DateExpired > now
+            && contract.Price is not null
             && view.Payment is null;
     }
 

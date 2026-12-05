@@ -51,6 +51,8 @@ public sealed class TradingScenarioTests : IDisposable
     private readonly TradingPageViewModel _trading;
     private readonly ProvenancePageViewModel _provenance;
     private readonly IncomeReport _income;
+    private readonly WalletStore _wallet;
+    private readonly AssignmentStore _assignments;
 
     public TradingScenarioTests()
     {
@@ -81,7 +83,9 @@ public sealed class TradingScenarioTests : IDisposable
         _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, clock), provenanceReport, layout,
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
-        _income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
+        _wallet = stores.Wallet;
+        _assignments = new AssignmentStore(_database.FilePath, clock);
+        _income = new IncomeReport(stores.Wallet, characters, _assignments,
             new SyncRunStore(_database.FilePath, clock), contracts, trading, clock);
     }
 
@@ -152,6 +156,18 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(886m, summary.Known[IncomeCategory.TradeProfit]);
         Assert.Equal(890m, _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).ProfitFromOpeningStock);
         Assert.False(summary.IsKnown(IncomeCategory.Loot));
+    }
+
+    // A fee CCP refunded by hand arrives as an unexplained payment; assigned to trading it must offset the fee.
+    [Fact]
+    public void A_payment_assigned_to_trading_is_added_to_the_trading_profit()
+    {
+        _wallet.SaveJournal([Entry(400, Day.AddDays(4).AddHours(1), "gm_cash_transfer", 5m)]);
+        _assignments.Assign(1, 400, ManualAssignment.AsIncome(IncomeCategory.TradeProfit));
+
+        var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
+
+        Assert.Equal(891m, summary.Known[IncomeCategory.TradeProfit]);
     }
 
     [Fact]

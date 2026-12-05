@@ -65,6 +65,7 @@ public sealed class IncomeReport(
 
     // Sale profits after tax, broker fees and cost basis, minus fees no sale carries and courier rewards. Drop
     // sales are loot. Without any market sale in the period trade income stays unknown instead of becoming 0.
+    // Payments the user assigned to trading (such as a refunded fee) are added, never overwritten.
     private static IncomeSummary WithTradeMargin(IncomeSummary summary, TradingBalance balance)
     {
         if (balance.RevenueByKind.Count == 0)
@@ -74,7 +75,7 @@ public sealed class IncomeReport(
 
         var known = new Dictionary<IncomeCategory, decimal>(summary.Known)
         {
-            [IncomeCategory.TradeProfit] = balance.TradeProfit,
+            [IncomeCategory.TradeProfit] = summary.Known.GetValueOrDefault(IncomeCategory.TradeProfit) + balance.TradeProfit,
         };
 
         if (balance.RevenueByKind.ContainsKey(SaleKind.Drop))
