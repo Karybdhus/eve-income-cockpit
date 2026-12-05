@@ -20,6 +20,18 @@ public static class EsiContractJson
         return EsiAssetJson.ParseList<ItemDto>(body, "contract items").Select(dto => dto.ToItem()).ToList();
     }
 
+    /// <summary>
+    /// A contract archive export: a list of ESI contract objects, each with an optional "items" list in ESI's item
+    /// format. A missing list means the items are unknown; an empty list means the contract had none.
+    /// </summary>
+    public static IReadOnlyList<ArchivedContract> ParseArchive(string body)
+    {
+        var contracts = EsiAssetJson.ParseList<ContractDto>(body, "archived contracts");
+        var items = EsiAssetJson.ParseList<ArchivedItemsDto>(body, "archived contracts");
+
+        return contracts.Zip(items, (contract, archived) => new ArchivedContract(contract.ToContract(), archived.ToItems())).ToList();
+    }
+
     private sealed record ContractDto(
         long ContractId,
         string Type,
@@ -48,6 +60,14 @@ public static class EsiContractJson
             return new Contract(ContractId, ContractCodes.ParseType(Type), ContractCodes.ParseStatus(Status), IssuerId,
                 IssuerCorporationId, AssigneeId, AcceptorId, ForCorporation, Price, Reward, Collateral, DateIssued, DateExpired,
                 DateCompleted, StartLocationId, Title ?? string.Empty);
+        }
+    }
+
+    private sealed record ArchivedItemsDto(IReadOnlyList<ItemDto?>? Items)
+    {
+        public List<ContractItem>? ToItems()
+        {
+            return Items?.Select(dto => dto?.ToItem() ?? throw new SyncImportException("Archived contract item is empty.")).ToList();
         }
     }
 

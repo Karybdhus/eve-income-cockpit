@@ -28,6 +28,35 @@ public sealed class ContractStore(string databasePath)
         transaction.Commit();
     }
 
+    /// <summary>
+    /// Adds contracts from an archive export without touching what ESI delivered: known contracts keep their stored
+    /// state, items are added only where none were read or ESI no longer had them. The list is not marked as read.
+    /// Returns how many contracts were new.
+    /// </summary>
+    public int ImportArchived(string characterId, IReadOnlyCollection<ArchivedContract> archived)
+    {
+        ArgumentNullException.ThrowIfNull(archived);
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var transaction = connection.BeginTransaction();
+        var added = 0;
+
+        foreach (var (contract, items) in archived)
+        {
+            added += ContractRows.InsertIfMissing(connection, contract) ? 1 : 0;
+            ContractRows.Observe(connection, characterId, contract.ContractId, contract.DateCompleted ?? contract.DateIssued);
+
+            if (items is not null && ContractRows.ItemReadState(connection, contract.ContractId) is null or "unavailable")
+            {
+                SaveArchivedItems(connection, contract, items);
+            }
+        }
+
+        transaction.Commit();
+
+        return added;
+    }
+
     /// <summary>When the character's contract list was last read successfully, or null if never.</summary>
     public DateTimeOffset? ConfirmedAt(string characterId)
     {
@@ -156,6 +185,16 @@ public sealed class ContractStore(string databasePath)
         }
 
         return observers.ToDictionary(pair => pair.Key, pair => (IReadOnlyList<string>)pair.Value);
+    }
+
+    private static void SaveArchivedItems(SqliteConnection connection, Contract contract, IReadOnlyList<ContractItem> items)
+    {
+        foreach (var item in items)
+        {
+            ContractRows.InsertItem(connection, contract.ContractId, item);
+        }
+
+        ContractRows.RecordRead(connection, contract.ContractId, "loaded", contract.DateCompleted ?? contract.DateIssued);
     }
 
     private static void Confirm(SqliteConnection connection, string characterId, DateTimeOffset confirmedAt)

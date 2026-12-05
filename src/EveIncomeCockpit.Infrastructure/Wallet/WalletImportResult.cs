@@ -4,6 +4,7 @@ public enum WalletImportKind
 {
     Journal,
     Transactions,
+    Contracts,
 }
 
 /// <summary>What one imported file brought: its character, kind, lines read and how many were new.</summary>

@@ -25,7 +25,7 @@ public sealed partial class SettingsPageView : UserControl
         {
             AllowMultiple = true,
             Title = UiText.WalletImport,
-            FileTypeFilter = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
+            FileTypeFilter = [new FilePickerFileType("CSV, JSON") { Patterns = ["*.csv", "*.json"] }],
         });
 
         var paths = files.Select(file => file.TryGetLocalPath()).OfType<string>().ToList();

@@ -17,9 +17,30 @@ internal static class ContractRows
 
     public static void Upsert(SqliteConnection connection, Contract contract)
     {
+        Write(connection, contract, "REPLACE");
+    }
+
+    /// <summary>Stores the contract only when it is unknown; returns whether it was new.</summary>
+    public static bool InsertIfMissing(SqliteConnection connection, Contract contract)
+    {
+        return Write(connection, contract, "IGNORE") > 0;
+    }
+
+    /// <summary>Whether the contract items were read, as "loaded" or "unavailable", or null if never.</summary>
+    public static string? ItemReadState(SqliteConnection connection, long contractId)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT state FROM contract_item_reads WHERE contract_id = $contract;";
+        command.Parameters.AddWithValue("$contract", contractId);
+
+        return command.ExecuteScalar() as string;
+    }
+
+    private static int Write(SqliteConnection connection, Contract contract, string onConflict)
+    {
         using var command = connection.CreateCommand();
         command.CommandText = $"""
-            INSERT OR REPLACE INTO contracts ({Columns})
+            INSERT OR {onConflict} INTO contracts ({Columns})
             VALUES ($id, $type, $status, $issuer, $issuerCorp, $assignee, $acceptor, $forCorp,
                     $price, $reward, $collateral, $issued, $expired, $completed, $start, $title);
             """;
@@ -39,7 +60,8 @@ internal static class ContractRows
         command.Parameters.AddWithValue("$completed", contract.DateCompleted is { } completed ? StoredValues.Format(completed) : DBNull.Value);
         command.Parameters.AddWithValue("$start", contract.StartLocationId is { } start ? start : DBNull.Value);
         command.Parameters.AddWithValue("$title", contract.Title);
-        command.ExecuteNonQuery();
+
+        return command.ExecuteNonQuery();
     }
 
     public static void Observe(SqliteConnection connection, string characterId, long contractId, DateTimeOffset seenAt)

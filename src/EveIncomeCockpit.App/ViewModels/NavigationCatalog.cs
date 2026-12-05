@@ -29,7 +29,7 @@ internal static class NavigationCatalog
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
             Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
-            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.Characters))),
+            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters))),
         ];
     }
 

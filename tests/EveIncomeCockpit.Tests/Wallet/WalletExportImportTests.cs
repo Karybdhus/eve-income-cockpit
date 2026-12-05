@@ -1,4 +1,6 @@
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
@@ -18,6 +20,7 @@ public sealed class WalletExportImportTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly WalletStore _wallet;
+    private readonly ContractStore _contracts;
     private readonly WalletExportImport _import;
 
     public WalletExportImportTests()
@@ -27,7 +30,8 @@ public sealed class WalletExportImportTests : IDisposable
         _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
             + "VALUES ('2124751734', 'Sukken', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
         _wallet = new WalletStore(_database.FilePath);
-        _import = new WalletExportImport(_wallet, new CharacterStore(_database.FilePath, clock));
+        _contracts = new ContractStore(_database.FilePath);
+        _import = new WalletExportImport(_wallet, _contracts, new CharacterStore(_database.FilePath, clock));
     }
 
     [Fact]
@@ -74,9 +78,71 @@ public sealed class WalletExportImportTests : IDisposable
         Assert.Empty(new ProvenanceSourceStore(_database.FilePath).Transactions());
     }
 
+    [Fact]
+    public void A_journal_export_saved_twice_by_the_browser_keeps_its_character()
+    {
+        var path = Write("2124751734-journal (1).csv", JournalHeader, "1796312185,1,-1.0,,,,x,2124751734,,transaction_tax,1000132,,");
+
+        Assert.Equal(1, _import.Import(path).Added);
+    }
+
+    // Contract 1 is new. Contract 2 is known with a newer status from ESI, which no longer had its items.
+    // Contract 3 is known with items read from ESI, which the archive must not replace. Contract 4 has no item list.
+    [Fact]
+    public void A_contract_archive_adds_unknown_contracts_and_missing_items_without_overwriting_esi_data()
+    {
+        var seen = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
+        _contracts.SaveObserved("2124751734", seen, EsiContractJson.ParseContracts($"[{ContractJson(2, "finished")},{ContractJson(3, "finished")}]"));
+        _contracts.MarkItemsUnavailable(2, seen);
+        _contracts.SaveItems(3, seen, [new ContractItem(30, 34, 5, true)]);
+        var archive = $"[{ContractJson(1, "finished", ItemJson(10, 34, 7))},{ContractJson(2, "outstanding", ItemJson(20, 35, 3))},"
+            + $"{ContractJson(3, "finished", ItemJson(31, 36, 1))},{ContractJson(4, "finished")}]";
+        var path = Path.Combine(_database.Folder, "2124751734-contracts.json");
+        File.WriteAllText(path, archive);
+
+        var first = _import.Import(path);
+        var second = _import.Import(path);
+
+        Assert.Equal(new WalletImportResult("Sukken", WalletImportKind.Contracts, 4, 2), first);
+        Assert.Equal(0, second.Added);
+        var stored = _contracts.All().ToDictionary(row => row.Contract.ContractId);
+        Assert.Equal(7, Assert.Single(stored[1].Items!).Quantity);
+        Assert.Equal(ContractStatus.Finished, stored[2].Contract.Status);
+        Assert.Equal(35, Assert.Single(stored[2].Items!).TypeId);
+        Assert.Equal(34, Assert.Single(stored[3].Items!).TypeId);
+        Assert.Null(stored[4].Items);
+    }
+
+    [Fact]
+    public void A_contract_archive_does_not_count_as_a_read_of_the_contract_list()
+    {
+        var path = Path.Combine(_database.Folder, "2124751734-contracts.json");
+        File.WriteAllText(path, $"[{ContractJson(1, "finished")}]");
+
+        _import.Import(path);
+
+        Assert.Null(_contracts.ConfirmedAt("2124751734"));
+    }
+
     public void Dispose()
     {
         _database.Dispose();
+    }
+
+    private static string ContractJson(long id, string status, string? item = null)
+    {
+        var items = item is null ? "" : $$""","items":[{{item}}]""";
+
+        return $$"""
+            {"contract_id":{{id}},"type":"item_exchange","status":"{{status}}","issuer_id":2124751734,"issuer_corporation_id":98000001,
+            "assignee_id":98000002,"acceptor_id":98000002,"for_corporation":false,"price":100.0,
+            "date_issued":"2026-10-05T10:00:00Z","date_expired":"2026-10-19T10:00:00Z"{{items}}}
+            """;
+    }
+
+    private static string ItemJson(long recordId, int typeId, long quantity)
+    {
+        return $$"""{"record_id":{{recordId}},"type_id":{{typeId}},"quantity":{{quantity}},"is_included":true}""";
     }
 
     private string Write(string name, params string[] lines)
