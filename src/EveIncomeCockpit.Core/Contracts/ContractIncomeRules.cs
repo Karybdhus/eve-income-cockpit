@@ -25,7 +25,7 @@ public static class ContractIncomeRules
         return view.Purpose switch
         {
             ContractPurpose.Buyback or ContractPurpose.Sale when view.Items is { } items
-                => ContractIncomeSplit.Split(receipt, items, facts, view.Contract.DateIssued),
+                => ContractIncomeSplit.Split(receipt, items, facts, view.Contract.ContractId),
             ContractPurpose.Courier when IsDeliveredByOwnCharacter(view.Contract, ownCharacterIds)
                 => new ContractIncome([new IncomeShare(IncomeCategory.Service, receipt)], ByQuantity: false),
             _ => null,

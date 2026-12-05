@@ -57,9 +57,10 @@ public sealed class ContractsPageScenarioTests : IDisposable
         var book = new ContractBook(store, wallet, types, new PriceStore(_database.FilePath), new ContractPurposeStore(_database.FilePath, clock));
         var settings = new AppSettingsStore(_database.FilePath, clock);
         var stores = AssetModuleFixture.Stores(_database.FilePath);
-        _page = new ContractsPageViewModel(new ContractReport(book, characters, stores, clock), new ColumnLayoutStore(settings));
+        var provenance = ProvenanceFixture.Book(_database.FilePath, book, stores, clock);
+        _page = new ContractsPageViewModel(new ContractReport(book, provenance, characters, stores, clock), new ColumnLayoutStore(settings));
         _income = new IncomeReport(wallet, characters, new AssignmentStore(_database.FilePath, clock), new SyncRunStore(_database.FilePath, clock), book,
-            new TradingBook(ProvenanceFixture.Book(_database.FilePath, book, stores, clock), book, wallet), clock);
+            new TradingBook(provenance, book, wallet), stores.Types, clock);
     }
 
     [Fact]

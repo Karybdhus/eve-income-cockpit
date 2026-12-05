@@ -15,6 +15,9 @@ public sealed record ClassifiedEntry(
     ManualAssignment? Assignment = null,
     ContractIncome? Contract = null)
 {
+    /// <summary>The item a market buy or sale moved, such as "Tritanium × 1.000", or null for other entries.</summary>
+    public string? TradedItem { get; init; }
+
     public IReadOnlyList<IncomeShare> Shares { get; } = WalletIncome.SharesOf(Entry, Classification, Assignment, Contract);
 
     public IncomeCategory? Category => WalletIncome.CategoryOf(Shares);

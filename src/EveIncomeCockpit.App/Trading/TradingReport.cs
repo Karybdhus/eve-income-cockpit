@@ -47,7 +47,10 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             ledger.BalanceOf(period),
             Capital(ledger, chosen.Select(character => character.CharacterId).ToList()),
             Days(sales),
-            sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)));
+            sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
+        {
+            Sales = SalesByTime(sales, NameOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
+        };
     }
 
     private static TradeItemRow Row(string name, List<TradeResult> sales)
@@ -69,7 +72,43 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             withProfit.Count > 0 && withProfit.Count < sales.Count)
         {
             MarginPercent = profit is { } value && coveredRevenue > 0m ? value / coveredRevenue * 100m : null,
+            TradeProfit = TradedProfit(withProfit),
+            TradeMarginPercent = TradedMargin(withProfit),
         };
+    }
+
+    private static List<TradeSaleRow> SalesByTime(List<TradeResult> sales, Func<int, string> nameOf, Dictionary<string, string> characterNames)
+    {
+        return sales
+            .OrderByDescending(result => result.Sale.Date)
+            .ThenByDescending(result => result.Sale.TransactionId)
+            .Select(result => new TradeSaleRow(
+                result.Sale.Date,
+                characterNames.GetValueOrDefault(result.Sale.OwnerCharacterId.ToString(CultureInfo.InvariantCulture), result.Sale.OwnerCharacterId.ToString(CultureInfo.InvariantCulture)),
+                nameOf(result.Sale.TypeId),
+                result.Kind,
+                result.Sale.Quantity,
+                result.Sale.UnitPrice,
+                result.Revenue,
+                (result.Tax ?? 0m) + result.ListingFee,
+                result.Profit))
+            .ToList();
+    }
+
+    // Only purchased units are trading; an item sold only from other origins has no trading profit.
+    private static decimal? TradedProfit(List<TradeResult> withProfit)
+    {
+        var traded = withProfit.Where(result => result.Cover is { PurchasedQuantity: > 0 }).ToList();
+
+        return traded.Count > 0 ? traded.Sum(result => result.TradeProfit!.Value) : null;
+    }
+
+    private static decimal? TradedMargin(List<TradeResult> withProfit)
+    {
+        var traded = withProfit.Where(result => result.Cover is { PurchasedQuantity: > 0 }).ToList();
+        var revenue = traded.Sum(result => result.TradeRevenue);
+
+        return revenue > 0m ? traded.Sum(result => result.TradeProfit!.Value) / revenue * 100m : null;
     }
 
     // Per bought unit only: opening stock and drops have no purchase price to average.
@@ -101,7 +140,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
     {
         return sales
             .GroupBy(result => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(result.Sale.Date, clock.LocalTimeZone).Date))
-            .Select(group => new TradeDay(group.Key, group.Sum(result => result.Revenue), group.Sum(result => result.Profit ?? 0m)))
+            .Select(group => new TradeDay(group.Key, group.Sum(result => result.Revenue), group.Sum(result => result.TradeProfit ?? 0m)))
             .OrderBy(day => day.Day)
             .ToList();
     }

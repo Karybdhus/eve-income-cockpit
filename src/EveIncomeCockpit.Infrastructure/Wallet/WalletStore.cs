@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Storage;
 
@@ -73,21 +75,44 @@ public sealed class WalletStore(string databasePath)
         return command.ExecuteScalar() is long id ? id : null;
     }
 
-    /// <summary>The first market purchase of each item type by any own character.</summary>
-    public IReadOnlyDictionary<int, DateTimeOffset> FirstPurchases()
+    /// <summary>Item types the character bought or sold on the market, so imported history gets names too.</summary>
+    public IReadOnlyList<int> TransactionTypesOf(string characterId)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT type_id, MIN(date) FROM wallet_transactions WHERE is_buy = 1 GROUP BY type_id;";
+        command.CommandText = "SELECT DISTINCT type_id FROM wallet_transactions WHERE character_id = $character;";
+        command.Parameters.AddWithValue("$character", characterId);
         using var reader = command.ExecuteReader();
-        var purchases = new Dictionary<int, DateTimeOffset>();
+        var typeIds = new List<int>();
 
         while (reader.Read())
         {
-            purchases[reader.GetInt32(0)] = StoredValues.ParseDate(reader.GetString(1));
+            typeIds.Add(reader.GetInt32(0));
         }
 
-        return purchases;
+        return typeIds;
+    }
+
+    /// <summary>Item type and units of each market transaction in the range, keyed by its journal entry.</summary>
+    public IReadOnlyDictionary<(long OwnerCharacterId, long JournalRefId), (int TypeId, long Quantity)> TradedItems(DateTimeOffset from, DateTimeOffset to)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT character_id, journal_ref_id, type_id, quantity FROM wallet_transactions
+            WHERE date >= $from AND date < $to;
+            """;
+        command.Parameters.AddWithValue("$from", StoredValues.Format(from));
+        command.Parameters.AddWithValue("$to", StoredValues.Format(to));
+        using var reader = command.ExecuteReader();
+        var items = new Dictionary<(long, long), (int, long)>();
+
+        while (reader.Read())
+        {
+            items[(long.Parse(reader.GetString(0), CultureInfo.InvariantCulture), reader.GetInt64(1))] = (reader.GetInt32(2), reader.GetInt64(3));
+        }
+
+        return items;
     }
 
     /// <summary>Oldest and newest stored journal date, or null without any entry.</summary>

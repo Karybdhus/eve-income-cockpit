@@ -27,7 +27,7 @@ public static partial class UiText
         "No wallet data yet. Under \"Characters\", select the \"Income\" module, grant permissions and sync.");
     public static string PreviousPage => T("Zurück", "Previous");
     public static string NextPage => T("Weiter", "Next");
-    public static string Payments => T("Zahlungen", "Payments");
+    public static string Payments => T("Transaktionen", "Transactions");
     public static string ColumnDate => T("Datum", "Date");
     public static string ColumnCharacter => T("Charakter", "Character");
     public static string ColumnType => T("Art", "Type");
@@ -36,7 +36,7 @@ public static partial class UiText
     public static string ColumnPaidAt => T("Bezahlt am", "Paid at");
     public static string ColumnKind => T("Einkommensart", "Income type");
     public static string ColumnSource => T("Beleg", "Evidence");
-    public static string AllPayments => T("Alle Zahlungen", "All payments");
+    public static string AllPayments => T("Alle Transaktionen", "All transactions");
     public static string IncomeTotalNote => T("belegte Einnahmen im Zeitraum", "proven income in the period");
     public static string WalletBalance => T("Wallet-Saldo", "Wallet balance");
     public static string WalletBalanceNote => T("letzter Stand aller Charaktere, kein Einkommen", "latest balance of all characters, not income");
@@ -49,9 +49,9 @@ public static partial class UiText
     public static string RecentIncome => T("Letzte Einnahmen", "Latest income");
     public static string NoIncomeInPeriod => T("Keine belegten Einnahmen in diesem Zeitraum.", "No proven income in this period.");
 
-    public static string RefTypeName(string refType)
+    public static string TradedItem(string itemName, long quantity)
     {
-        return refType.Replace('_', ' ');
+        return $"{itemName} × {Quantity(quantity)}";
     }
 
     public static string PageOf(int page, int pages)
@@ -119,9 +119,10 @@ public static partial class UiText
             IncomeCategory.Mining => "Mining",
             IncomeCategory.Salvage => "Salvage",
             IncomeCategory.Hacking => "Hacking",
-            IncomeCategory.TradeProfit => T("Handelsmarge", "Trade margin"),
+            IncomeCategory.TradeProfit => T("Handelsgewinn", "Trade profit"),
             IncomeCategory.Service => T("Dienstleistung", "Services"),
             IncomeCategory.Misc => T("Sonstiges", "Miscellaneous"),
+            IncomeCategory.OpeningStockSale => T("Verkauf von Startbestand", "Opening stock sales"),
             _ => category.ToString(),
         };
     }

@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
@@ -12,7 +13,7 @@ namespace EveIncomeCockpit.App.Contracts;
 /// Loads the contract page for a period: contracts issued or paid in it plus every one still open,
 /// with the payments proven in the period and the value offered now.
 /// </summary>
-public sealed class ContractReport(ContractBook book, CharacterStore characters, AssetModuleStores stores, TimeProvider clock)
+public sealed class ContractReport(ContractBook book, ProvenanceBook provenance, CharacterStore characters, AssetModuleStores stores, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -34,7 +35,7 @@ public sealed class ContractReport(ContractBook book, CharacterStore characters,
         var known = characters.List();
         var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
         var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
-        var ledger = book.Load(own);
+        var ledger = book.Load(own, provenance.Load(own).CoverBySale.GetValueOrDefault);
         var now = clock.GetUtcNow();
 
         var rows = new ContractRows(ledger, own, names, stores.Types.All(), stores.Prices.Book(), now);

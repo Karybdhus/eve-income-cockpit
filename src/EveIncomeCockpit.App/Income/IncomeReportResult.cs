@@ -10,9 +10,6 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
 {
     public decimal FeesAndTaxes { get; init; }
 
-    /// <summary>Part of the trading profit from selling opening stock without a known purchase price.</summary>
-    public decimal ProfitFromOpeningStock { get; init; }
-
     public IReadOnlyList<UnassignedGroup> UnassignedByType { get; init; } = [];
 
     /// <summary>Sum of the latest stored balance of every character; null if none is known yet.</summary>

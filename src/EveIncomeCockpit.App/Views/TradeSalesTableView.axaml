@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Trading"
+             x:Class="EveIncomeCockpit.App.Views.TradeSalesTableView"
+             x:DataType="vm:TradeSalesTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnDate}" Binding="{Binding At}" SortMemberPath="AtSort" Width="1.1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="0.9*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2*" MinWidth="120" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnOrigin}" Binding="{Binding Kind}" Width="0.8*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnQuantity}" Binding="{Binding Quantity}" SortMemberPath="QuantitySort" Width="0.7*" MinWidth="60" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceSort" Width="1.1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnFees}" Binding="{Binding Fees}" SortMemberPath="FeesSort" Width="1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1.2*" MinWidth="100" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

@@ -1,7 +1,7 @@
 namespace EveIncomeCockpit.Core.Income;
 
 /// <summary>
-/// The nine income categories. Unknown income is never put into <see cref="Misc"/> automatically.
+/// The ten income categories. Unknown income is never put into <see cref="Misc"/> automatically.
 /// </summary>
 public enum IncomeCategory
 {
@@ -14,4 +14,7 @@ public enum IncomeCategory
     TradeProfit,
     Service,
     Misc,
+
+    /// <summary>Sales of opening stock without a known purchase price: wealth turned into ISK, not trading.</summary>
+    OpeningStockSale,
 }

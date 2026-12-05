@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using EveIncomeCockpit.Core.Contracts;
 
 namespace EveIncomeCockpit.App.Contracts;
@@ -13,8 +15,7 @@ public static class ContractGoods
     {
         ArgumentNullException.ThrowIfNull(views);
 
-        return views.Where(view => view.Purpose == ContractPurpose.Purchase && view.Items is not null
-            && view.Contract.Status is ContractStatus.Finished or ContractStatus.FinishedContractor or ContractStatus.FinishedIssuer);
+        return views.Where(view => view.Purpose == ContractPurpose.Purchase && view.Items is not null && IsFinished(view.Contract.Status));
     }
 
     public static IEnumerable<ContractView> Sales(IEnumerable<ContractView> views)
@@ -23,6 +24,14 @@ public static class ContractGoods
 
         return views.Where(view => view.Purpose is ContractPurpose.Sale or ContractPurpose.Buyback && view.Items is not null
             && view.Payment?.Entry is not null);
+    }
+
+    /// <summary>Finished item exchanges between two own characters whose items are known: goods moved, no money earned.</summary>
+    public static IEnumerable<ContractView> Internal(IEnumerable<ContractView> views)
+    {
+        ArgumentNullException.ThrowIfNull(views);
+
+        return views.Where(view => view.Purpose == ContractPurpose.Internal && view.Items is not null && IsFinished(view.Contract.Status));
     }
 
     public static DateTimeOffset PurchasedAt(ContractView view)
@@ -59,14 +68,16 @@ public static class ContractGoods
         return bought.Concat(sold).ToList();
     }
 
-    /// <summary>When an own character first bought each item type through a contract.</summary>
-    public static IReadOnlyDictionary<int, DateTimeOffset> FirstPurchases(IReadOnlyList<ContractView> views)
+    /// <summary>The id of one contract line as a purchase lot, a sale or a transfer in the origin picture.</summary>
+    public static string SaleId(long contractId, ContractItem item)
     {
-        ArgumentNullException.ThrowIfNull(views);
+        ArgumentNullException.ThrowIfNull(item);
 
-        return Purchases(views)
-            .SelectMany(view => Offered(view).Select(item => (item.TypeId, At: PurchasedAt(view))))
-            .GroupBy(purchase => purchase.TypeId)
-            .ToDictionary(group => group.Key, group => group.Min(purchase => purchase.At));
+        return string.Create(CultureInfo.InvariantCulture, $"contract:{contractId}:{item.RecordId}");
+    }
+
+    private static bool IsFinished(ContractStatus status)
+    {
+        return status is ContractStatus.Finished or ContractStatus.FinishedContractor or ContractStatus.FinishedIssuer;
     }
 }

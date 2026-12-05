@@ -9,26 +9,26 @@ public static partial class UiText
 {
     public static string TradeProfit => T("Handelsgewinn", "Trading profit");
     public static string TradeProfitNote => T(
-        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Kosten (Maklergebühren und Kurierlohn). Drops zählen als Loot.",
-        "Profit of the sales after sales tax and cost basis, minus running costs (broker fees and courier rewards). Drops count as loot.");
+        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Kosten (Maklergebühren und Kurierlohn). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
+        "Profit of the sales after sales tax and cost basis, minus running costs (broker fees and courier rewards). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
 
     public static string TradeProfitDetail(TradingBalance balance)
     {
         ArgumentNullException.ThrowIfNull(balance);
 
-        var opening = balance.ProfitFromOpeningStock != 0m ? FromOpeningStock(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
+        var opening = balance.ProfitFromOpeningStock != 0m ? OpeningStockApart(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
 
         return opening + T(
-            $"Verkäufe {ShortIsk(balance.SalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)} · Drops {ShortIsk(balance.DropProfit)}",
-            $"Sales {ShortIsk(balance.SalesProfit)} · running fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)} · drops {ShortIsk(balance.DropProfit)}");
+            $"Verkäufe {ShortIsk(balance.TradeSalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}",
+            $"Sales {ShortIsk(balance.TradeSalesProfit)} · running fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}");
     }
 
-    /// <summary>Names the part of a profit that came from opening stock without a known purchase price; empty if none.</summary>
-    public static string FromOpeningStock(decimal profit)
+    /// <summary>Names the opening stock sales that are not part of the trading profit.</summary>
+    public static string OpeningStockApart(decimal proceeds)
     {
-        return profit == 0m
-            ? ""
-            : T($"davon {ShortIsk(profit)} aus Startbestand ohne bekannten Kaufpreis", $"of which {ShortIsk(profit)} from opening stock without a known purchase price");
+        return T(
+            $"nicht enthalten: Startbestand-Verkäufe {ShortIsk(proceeds)} (eigene Einnahmeart)",
+            $"not included: opening stock sales {ShortIsk(proceeds)} (own income type)");
     }
 
     public static string MarketRevenue => T("Marktumsatz", "Market revenue");
@@ -43,14 +43,14 @@ public static partial class UiText
         decimal Of(SaleKind kind) => balance.RevenueByKind.GetValueOrDefault(kind);
 
         return T(
-            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
-            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
+            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · eigene Produktion {ShortIsk(Of(SaleKind.OwnProduction))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
+            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
     }
 
     public static string TradingFees => T("Gebühren und Kurier", "Fees and courier");
     public static string TradingFeesNote => T(
-        "Verkaufssteuer und Erstgebühr der verkauften Ware, laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag und bezahlte Kurierlöhne. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
-        "Sales tax and listing fee of the goods sold, running broker fees (price changes) including the SCC surcharge, and courier rewards paid. The listing fee of buy orders is part of the purchase price.");
+        "Verkaufssteuer und Erstgebühr der gekauften Ware (nicht von Startbestand, Drops und eigener Produktion), laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag und bezahlte Kurierlöhne. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
+        "Sales tax and listing fee of bought goods (not of opening stock, drops or own production), running broker fees (price changes) including the SCC surcharge, and courier rewards paid. The listing fee of buy orders is part of the purchase price.");
 
     public static string TradingFeesDetail(TradingBalance balance)
     {
@@ -58,9 +58,13 @@ public static partial class UiText
 
         var collateral = balance.CollateralReceived > 0m ? T($" · Sicherheit erhalten {ShortIsk(balance.CollateralReceived)}", $" · collateral received {ShortIsk(balance.CollateralReceived)}") : "";
 
+        var opening = balance.NonTradeCosts != 0m
+            ? T($" · nicht gehandelte Ware {ShortIsk(balance.NonTradeCosts)} (nicht enthalten)", $" · goods not traded {ShortIsk(balance.NonTradeCosts)} (not included)")
+            : "";
+
         return T(
-            $"Steuer {ShortIsk(balance.SalesTax)} · Erstgebühr {ShortIsk(balance.ListingFees)} · laufend {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}",
-            $"Tax {ShortIsk(balance.SalesTax)} · listing {ShortIsk(balance.ListingFees)} · running {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}");
+            $"Steuer {ShortIsk(balance.SalesTax)} · Erstgebühr {ShortIsk(balance.ListingFees)} · laufend {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}{opening}",
+            $"Tax {ShortIsk(balance.SalesTax)} · listing {ShortIsk(balance.ListingFees)} · running {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}{opening}");
     }
 
     public static string TiedCapital => T("Gebundenes Kapital", "Tied capital");
@@ -77,11 +81,15 @@ public static partial class UiText
     }
 
     public static string DailyCourse => T("Verlauf nach Tagen", "Course by day");
-    public static string DailyCourseLegend => T("Grau: Umsatz · Farbe: Gewinn der Verkäufe", "Grey: revenue · colour: profit of the sales");
+    public static string DailyCourseLegend => T("Grau: Umsatz · Farbe: Handelsgewinn der Verkäufe (ohne Startbestand)", "Grey: revenue · colour: trading profit of the sales (without opening stock)");
     public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
     public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
     public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");
-    public static string SalesByItem => T("Verkäufe nach Gegenstand", "Sales by item");
+    public static string SalesTitle => T("Verkäufe", "Sales");
+    public static string SalesByTime => T("Nach Zeit", "By time");
+    public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
+    public static string UnitsMark => T(" Stk.", " units");
+    public static string ColumnUnitPrice => T("Stückpreis", "Unit price");
 
     public static string SalesWithoutTax(int count)
     {
@@ -108,6 +116,7 @@ public static partial class UiText
             SaleKind.OpeningStock => T("Startbestand", "Opening stock"),
             SaleKind.Drop => T("Drop", "Drop"),
             SaleKind.Mixed => T("gemischt", "mixed"),
+            SaleKind.OwnProduction => T("eigene Produktion", "own production"),
             _ => T("ohne Einstand", "no cost basis"),
         };
     }

@@ -1,0 +1,42 @@
+namespace EveIncomeCockpit.App;
+
+/// <summary>
+/// Readable names of CCP's journal types. Types without a name here show CCP's own name.
+/// </summary>
+public static partial class UiText
+{
+    private static readonly Dictionary<string, (string German, string English)> RefTypeNames = new()
+    {
+        ["bounty_prizes"] = ("Kopfgeld", "Bounty"),
+        ["ess_escrow_transfer"] = ("ESS-Auszahlung", "ESS payout"),
+        ["agent_mission_reward"] = ("Missionsbelohnung", "Mission reward"),
+        ["agent_mission_time_bonus_reward"] = ("Missions-Zeitbonus", "Mission time bonus"),
+        ["market_escrow"] = ("Kauforder", "Buy order"),
+        ["transaction_tax"] = ("Verkaufssteuer", "Sales tax"),
+        ["brokers_fee"] = ("Maklergebühr", "Broker fee"),
+        ["market_provider_tax"] = ("SCC-Zuschlag", "SCC surcharge"),
+        ["contract_price_payment_corp"] = ("Verkauf an Corp", "Sale to corporation"),
+        ["contract_price"] = ("Vertragspreis", "Contract price"),
+        ["contract_brokers_fee"] = ("Vertragsgebühr", "Contract fee"),
+        ["player_donation"] = ("Spende", "Donation"),
+        ["player_trading"] = ("Direkthandel", "Direct trade"),
+        ["daily_goal_payouts"] = ("Tagesziel", "Daily goal"),
+        ["planetary_export_tax"] = ("POCO-Exportsteuer", "POCO export tax"),
+        ["planetary_import_tax"] = ("POCO-Importsteuer", "POCO import tax"),
+        ["insurance"] = ("Versicherung", "Insurance"),
+        ["corporation_account_withdrawal"] = ("Corp-Auszahlung", "Corporation withdrawal"),
+    };
+
+    /// <summary>A readable journal type; a market transaction says whether it was a sale or a purchase.</summary>
+    public static string RefTypeName(string refType, decimal? amount = null)
+    {
+        ArgumentNullException.ThrowIfNull(refType);
+
+        if (refType == "market_transaction")
+        {
+            return amount > 0m ? T("Marktverkauf", "Market sale") : T("Marktkauf", "Market purchase");
+        }
+
+        return RefTypeNames.TryGetValue(refType, out var name) ? T(name.German, name.English) : refType.Replace('_', ' ');
+    }
+}

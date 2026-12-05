@@ -63,6 +63,8 @@ public sealed class WalletExportImportTests : IDisposable
         var row = Assert.Single(new ProvenanceSourceStore(_database.FilePath).Transactions());
         Assert.True(row.IsBuy);
         Assert.Equal(4202m, row.UnitPrice);
+        Assert.Equal([8007], _wallet.TransactionTypesOf("2124751734"));
+        Assert.Empty(_wallet.TransactionTypesOf("90000001"));
     }
 
     [Fact]

@@ -19,6 +19,12 @@ public sealed record TradeItemRow(
 {
     public decimal AveragePrice => Quantity > 0 ? Revenue / Quantity : 0m;
 
+    /// <summary>The profit without opening stock units, for the ranking; null if nothing traded had a known profit.</summary>
+    public decimal? TradeProfit { get; init; }
+
+    /// <summary>Trade profit as a share of the revenue of the traded units it covers.</summary>
+    public decimal? TradeMarginPercent { get; init; }
+
     /// <summary>Profit as a share of the revenue of the sales it covers.</summary>
     public decimal? MarginPercent { get; init; }
 }

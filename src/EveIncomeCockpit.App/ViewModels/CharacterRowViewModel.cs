@@ -11,7 +11,8 @@ public sealed class CharacterRowViewModel
     public CharacterRowViewModel(
         CharacterRecord record,
         IReadOnlySet<DataModule> availableModules,
-        DateTimeOffset? lastCompleteSync)
+        DateTimeOffset? lastCompleteSync,
+        bool isTrader = false)
     {
         ArgumentNullException.ThrowIfNull(record);
 
@@ -25,6 +26,7 @@ public sealed class CharacterRowViewModel
         CanGrant = record.IsConnected && !consent.IsCurrent;
         Permissions = PermissionText(consent);
         Modules = record.IsConnected ? ModuleToggles(record, availableModules) : [];
+        IsTrader = isTrader;
     }
 
     public string CharacterId { get; }
@@ -43,6 +45,9 @@ public sealed class CharacterRowViewModel
     public string Permissions { get; }
 
     public IReadOnlyList<ModuleToggleViewModel> Modules { get; }
+
+    /// <summary>The user marked this character as a trader: its purchases join the shared trading stock.</summary>
+    public bool IsTrader { get; }
 
     private static string PermissionText(ConsentStatus consent)
     {

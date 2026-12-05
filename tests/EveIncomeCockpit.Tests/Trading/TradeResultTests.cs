@@ -64,8 +64,20 @@ public sealed class TradeResultTests
     public void Without_a_linked_tax_or_a_cost_basis_the_profit_stays_unknown()
     {
         Assert.Null(new TradeResult(Sale(10, 12m), Cover(new LotUse("b", LotOrigin.MarketPurchase, 10, 10m)), null).Profit);
-        Assert.Null(new TradeResult(Sale(10, 12m), new DisposalCover(Disposal(10), [], 10), -4m).Profit);
         Assert.Equal(SaleKind.UnknownBasis, new TradeResult(Sale(10, 12m), Cover(new LotUse("c", LotOrigin.ContractPurchase, 10, null)), -4m).Kind);
+    }
+
+    // Units no lot covers came in later without a receipt: own production, which cost nothing.
+    [Fact]
+    public void Uncovered_units_are_own_production_and_not_trading()
+    {
+        var result = new TradeResult(Sale(10, 12m), new DisposalCover(Disposal(10), [new LotUse("b", LotOrigin.MarketPurchase, 4, 10m)], 6), -4m);
+
+        Assert.Equal(SaleKind.Mixed, result.Kind);
+        Assert.Equal(120m - 4m - 40m, result.Profit);
+        Assert.Equal(116m * 6 / 10, result.ProductionProceeds);
+        Assert.Equal(116m * 4 / 10 - 40m, result.TradeProfit);
+        Assert.Equal(SaleKind.OwnProduction, new TradeResult(Sale(10, 12m), new DisposalCover(Disposal(10), [], 10), -4m).Kind);
     }
 
     [Fact]

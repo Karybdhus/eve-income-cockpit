@@ -6,8 +6,8 @@ namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
 /// One fixed colour per income category, so a category keeps its colour whatever else is shown.
-/// The six series colours passed the colour-vision check on the dark chart surface; the last three
-/// categories share neutral tones until they become measurable and the palette is re-checked.
+/// The six series colours passed the colour-vision check on the dark chart surface; the last categories
+/// share neutral tones until they become measurable and the palette is re-checked.
 /// </summary>
 public static class CategoryColors
 {
@@ -22,6 +22,7 @@ public static class CategoryColors
         [IncomeCategory.TradeProfit] = Brush("#8a96a6"),
         [IncomeCategory.Hacking] = Brush("#8a96a6"),
         [IncomeCategory.Service] = Brush("#8a96a6"),
+        [IncomeCategory.OpeningStockSale] = Brush("#8a96a6"),
     };
 
     public static IBrush For(IncomeCategory category)

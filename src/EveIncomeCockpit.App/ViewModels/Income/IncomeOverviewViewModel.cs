@@ -80,8 +80,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
 
         return
         [
-            new(UiText.IncomeTotal, known ? UiText.Isk(result.Summary.KnownTotal) : UiText.Unknown, UiText.IncomeTotalNote,
-                UiText.FromOpeningStock(result.ProfitFromOpeningStock)),
+            new(UiText.IncomeTotal, known ? UiText.Isk(result.Summary.KnownTotal) : UiText.Unknown, UiText.IncomeTotalNote),
             new(UiText.WalletBalance, result.WalletBalance is { } balance ? UiText.Isk(balance) : UiText.Unknown, UiText.WalletBalanceNote),
             new(UiText.FeesAndTaxes, known ? UiText.Isk(result.FeesAndTaxes) : UiText.Unknown, UiText.FeesAndTaxesNote),
             new(UiText.Unassigned, known ? UiText.Isk(result.Summary.Unassigned) : UiText.Unknown, UiText.UnassignedNote),

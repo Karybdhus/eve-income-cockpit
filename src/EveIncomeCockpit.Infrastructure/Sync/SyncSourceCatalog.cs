@@ -24,6 +24,7 @@ public static class SyncSourceCatalog
             new WalletBalanceSource(stores.Wallet),
             new WalletJournalSource(stores.Wallet),
             new WalletTransactionSource(stores.Wallet),
+            new ItemTypeSource(stores.Types, "transaction-item-types", DataModule.Income, stores.Wallet.TransactionTypesOf),
             new ContractSource(contracts, clock),
             new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf),
             new AssetSource(stores.Assets, clock),

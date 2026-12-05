@@ -1,4 +1,5 @@
 using EveIncomeCockpit.Core.Contracts;
+using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Contracts;
@@ -25,7 +26,12 @@ public sealed class ContractBook(ContractStore contracts, WalletStore wallet, It
         return contracts.ConfirmedAt(characterId) is not null;
     }
 
-    public ContractLedger Load(IReadOnlySet<long> ownCharacterIds)
+    /// <param name="ownCharacterIds">All of the user's characters.</param>
+    /// <param name="coverOf">
+    /// The lots each sold contract line used, by its sale id. The origin picture itself reads the contracts, so the
+    /// pages that count income pass it in; without it a line counts by its item type.
+    /// </param>
+    public ContractLedger Load(IReadOnlySet<long> ownCharacterIds, Func<string, DisposalCover?>? coverOf = null)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
@@ -39,10 +45,8 @@ public sealed class ContractBook(ContractStore contracts, WalletStore wallet, It
 
         var knownTypes = types.All();
         var book = prices.Book();
-        var marketPurchases = wallet.FirstPurchases();
-        var contractPurchases = ContractGoods.FirstPurchases(views);
         var facts = new ItemFacts(knownTypes.GetValueOrDefault, typeId => book.Find(typeId)?.Price,
-            typeId => FirstPurchase(marketPurchases, contractPurchases, typeId));
+            (contractId, item) => coverOf?.Invoke(ContractGoods.SaleId(contractId, item)));
         var incomes = new Dictionary<long, ContractIncome>();
 
         foreach (var view in views)
@@ -58,20 +62,6 @@ public sealed class ContractBook(ContractStore contracts, WalletStore wallet, It
             ManualPurposes = manual.Keys.ToHashSet(),
             Fees = FeesOf(journal),
         };
-    }
-
-    // Goods bought before, on the market or through a contract, are trade whose margin the contract alone cannot show.
-    private static DateTimeOffset? FirstPurchase(
-        IReadOnlyDictionary<int, DateTimeOffset> market, IReadOnlyDictionary<int, DateTimeOffset> contract, int typeId)
-    {
-        DateTimeOffset? first = market.TryGetValue(typeId, out var bought) ? bought : null;
-
-        if (contract.TryGetValue(typeId, out var received) && (first is null || received < first))
-        {
-            first = received;
-        }
-
-        return first;
     }
 
     private static List<ContractFee> FeesOf(IEnumerable<JournalEntry> journal)

@@ -1,22 +1,25 @@
 namespace EveIncomeCockpit.Core.Trading;
 
 /// <summary>
-/// What a market sale was, by the lots it used up.
+/// Where the units of a sale came from.
 /// </summary>
 public enum SaleKind
 {
     /// <summary>Every unit came from a market or contract purchase.</summary>
     Trade,
 
-    /// <summary>Every unit was opening stock: only the difference to its opening value is profit or loss.</summary>
+    /// <summary>Every unit was opening stock: its real sale price minus fees is its own income, not trading.</summary>
     OpeningStock,
 
-    /// <summary>Every unit was a confirmed drop: the whole price minus fees is profit.</summary>
+    /// <summary>Every unit was a confirmed drop: the whole price minus fees is loot.</summary>
     Drop,
 
     /// <summary>The units came from lots of different origins.</summary>
     Mixed,
 
-    /// <summary>Some units have no lot or no known cost, so the profit is unknown.</summary>
+    /// <summary>The sale is not in the provenance or used a purchase without a unit price, so the profit is unknown.</summary>
     UnknownBasis,
+
+    /// <summary>No lot covers the units: they came in later without a receipt (mined, harvested, looted).</summary>
+    OwnProduction,
 }

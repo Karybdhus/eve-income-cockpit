@@ -64,17 +64,18 @@ public sealed class AppServices : IDisposable
         OrderArchive = new MarketOrderArchive(databasePath);
         FeeBasis = new FeeBasisStore(databasePath, timeProvider);
         DropDecisions = new DropDecisionStore(databasePath, timeProvider);
+        Traders = new TradingCharacterStore(Settings);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
         SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
         Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
-            Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, timeProvider));
+            Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, Traders, timeProvider));
         Trading = new TradingBook(Provenance, Contracts, Wallet);
-        IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, timeProvider);
+        IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
-        ContractReport = new ContractReport(Contracts, Characters, Wealth, timeProvider);
+        ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, timeProvider);
         ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
     }
@@ -90,6 +91,9 @@ public sealed class AppServices : IDisposable
     public CharacterStore Characters { get; }
 
     public CharacterModuleStore Modules { get; }
+
+    /// <summary>Own characters the user marked as traders; their purchases form one pool.</summary>
+    public TradingCharacterStore Traders { get; }
 
     public CharacterLogin Login { get; }
 

@@ -1,5 +1,6 @@
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Provenance;
 
 using static EveIncomeCockpit.Tests.Contracts.ContractSamples;
 using static EveIncomeCockpit.Tests.Wallet.Journal;
@@ -8,6 +9,8 @@ namespace EveIncomeCockpit.Tests.Contracts;
 
 public sealed class ContractIncomeTests
 {
+    private const long ContractId = 20;
+
     [Fact]
     public void A_paid_buyback_of_ore_counts_fully_as_mining()
     {
@@ -20,7 +23,7 @@ public sealed class ContractIncomeTests
     public void A_mixed_buyback_is_split_by_value_to_the_cent()
     {
         var split = ContractIncomeSplit.Split(100m, [Offered(1230, 1, record: 1), Offered(3001, 1, record: 2)],
-            new ItemFacts(TypeOf, typeId => typeId == 1230 ? 1m : 2m, _ => null), Issued);
+            new ItemFacts(TypeOf, typeId => typeId == 1230 ? 1m : 2m, (_, _) => null), ContractId);
 
         Assert.Equal([new IncomeShare(IncomeCategory.Mining, 33.33m), new IncomeShare(IncomeCategory.Loot, 66.67m)], split.Shares);
         Assert.False(split.ByQuantity);
@@ -29,7 +32,7 @@ public sealed class ContractIncomeTests
     [Fact]
     public void Without_every_price_the_split_uses_quantities_and_says_so()
     {
-        var split = ContractIncomeSplit.Split(10m, [Offered(1230, 3, record: 1), Offered(3001, 1, record: 2)], ItemFacts.TypesOnly(TypeOf), Issued);
+        var split = ContractIncomeSplit.Split(10m, [Offered(1230, 3, record: 1), Offered(3001, 1, record: 2)], ItemFacts.TypesOnly(TypeOf), ContractId);
 
         Assert.Equal(10m, split.Shares.Sum(share => share.Amount));
         Assert.Equal(7.50m, split.Shares[0].Amount);
@@ -39,19 +42,45 @@ public sealed class ContractIncomeTests
     [Fact]
     public void Items_of_unknown_type_stay_unassigned()
     {
-        var split = ContractIncomeSplit.Split(10m, [Offered(424242, 1)], ItemFacts.TypesOnly(TypeOf), Issued);
+        var split = ContractIncomeSplit.Split(10m, [Offered(424242, 1)], ItemFacts.TypesOnly(TypeOf), ContractId);
 
         Assert.Equal([new IncomeShare(null, 10m)], split.Shares);
     }
 
+    // 10 ore for 100 ISK: 4 bought at 6 each, 3 opening stock, 1 dropped, 2 mined without a receipt.
     [Fact]
-    public void Items_bought_on_the_market_before_the_contract_are_trade_and_stay_unassigned()
+    public void A_sold_line_counts_by_the_origin_of_its_units_and_purchases_only_with_their_profit()
     {
-        var facts = new ItemFacts(TypeOf, _ => null, typeId => typeId == 3001 ? Issued.AddDays(-3) : Issued.AddDays(1));
+        var cover = new DisposalCover(
+            new Disposal("contract:20:1", 1230, 10, Issued),
+            [
+                new LotUse("b", LotOrigin.MarketPurchase, 4, 6m),
+                new LotUse("o", LotOrigin.OpeningStock, 3, null),
+                new LotUse("d", LotOrigin.Drop, 1, 0m),
+            ],
+            2);
+        var facts = new ItemFacts(TypeOf, _ => null, (_, _) => cover);
 
-        var split = ContractIncomeSplit.Split(10m, [Offered(3001, 1, record: 1), Offered(1230, 1, record: 2)], facts, Issued);
+        var split = ContractIncomeSplit.Split(100m, [Offered(1230, 10)], facts, ContractId);
 
-        Assert.Equal([new IncomeShare(null, 5m), new IncomeShare(IncomeCategory.Mining, 5m)], split.Shares);
+        Assert.Equal(
+            [
+                new IncomeShare(IncomeCategory.OpeningStockSale, 30m),
+                new IncomeShare(IncomeCategory.Loot, 10m),
+                new IncomeShare(IncomeCategory.Mining, 20m),
+                new IncomeShare(IncomeCategory.TradeProfit, 40m - 24m),
+            ],
+            split.Shares);
+    }
+
+    [Fact]
+    public void Purchased_units_without_a_unit_price_stay_unassigned()
+    {
+        var cover = new DisposalCover(new Disposal("contract:20:1", 1230, 2, Issued), [new LotUse("c", LotOrigin.ContractPurchase, 2, null)], 0);
+
+        var split = ContractIncomeSplit.Split(10m, [Offered(1230, 2)], new ItemFacts(TypeOf, _ => null, (_, _) => cover), ContractId);
+
+        Assert.Equal([new IncomeShare(null, 10m)], split.Shares);
     }
 
     [Fact]

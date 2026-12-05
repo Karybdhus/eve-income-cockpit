@@ -29,7 +29,9 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
 
     public IBrush BadgeBrush => Category is { } category ? CategoryColors.For(category) : Neutral;
 
-    public string Source { get; } = UiText.RefTypeName(item.Entry.RefType);
+    public string Source { get; } = item.TradedItem is { } traded
+        ? UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount) + " · " + traded
+        : UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount);
 
     public string Amount { get; } = item.Entry.Amount is { } amount ? UiText.Isk(amount) : UiText.Unknown;
 

@@ -31,15 +31,16 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var marketSales = transactions.Where(row => !row.IsBuy).ToList();
         var contractViews = sources.Contracts.Load(ownCharacterIds).Views;
         var decisions = sources.DropDecisions.Decisions();
+        var pools = new LotPools(sources.Traders.All());
 
-        var purchases = MarketPurchases(transactions, listingFees).Concat(ContractPurchases(contractViews)).ToList();
-        var sales = marketSales.Select(MarketDisposal).Concat(ContractDisposals(contractViews)).ToList();
+        var purchases = MarketPurchases(transactions, listingFees, pools).Concat(ContractPurchases(contractViews, pools)).ToList();
+        var sales = marketSales.Select(sale => MarketDisposal(sale, pools)).Concat(ContractDisposals(contractViews, pools)).ToList();
         var openingScans = sources.Scans.OpeningScans();
         var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews));
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
         var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).ToList();
-        var fifo = FifoLedger.Allocate(lots, sales);
-        var candidates = withDrops ? new DropFinder(sources).Find(openingScans, purchases, sales) : [];
+        var fifo = FifoLedger.Allocate(lots, sales, Transfers(contractViews, pools));
+        var candidates = withDrops ? new DropFinder(sources).Find(openingScans, purchases, sales, evidence) : [];
 
         return new ProvenanceLedger(
             lots,
@@ -63,12 +64,17 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
     }
 
     // The listing fee share of the buy order is part of what the units cost.
-    private static IEnumerable<Acquisition> MarketPurchases(IEnumerable<WalletTransaction> transactions, ListingFeeSplit listingFees)
+    private static IEnumerable<Acquisition> MarketPurchases(IEnumerable<WalletTransaction> transactions, ListingFeeSplit listingFees, LotPools pools)
     {
-        return transactions.Where(row => row.IsBuy).Select(row => new Acquisition(
-            "tx:" + row.TransactionId.ToString(CultureInfo.InvariantCulture), row.TypeId, row.Quantity,
-            row.UnitPrice > 0m ? row.UnitPrice - listingFees.ShareOf(row) / row.Quantity : null,
-            row.Date, LotOrigin.MarketPurchase));
+        return transactions.Where(row => row.IsBuy).Select(row => MarketPurchase(row, listingFees.ShareOf(row), pools));
+    }
+
+    private static Acquisition MarketPurchase(WalletTransaction row, decimal listingFeeShare, LotPools pools)
+    {
+        var unitCost = row.UnitPrice > 0m ? row.UnitPrice - listingFeeShare / row.Quantity : (decimal?)null;
+        var id = "tx:" + row.TransactionId.ToString(CultureInfo.InvariantCulture);
+
+        return new Acquisition(id, row.TypeId, row.Quantity, unitCost, row.Date, LotOrigin.MarketPurchase) { Pool = pools.Of(row.OwnerCharacterId) };
     }
 
     private static Acquisition DropLot(DropCandidate drop)
@@ -78,13 +84,13 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         return new Acquisition(id, drop.TypeId, drop.Quantity, 0m, drop.FirstSeen, LotOrigin.Drop);
     }
 
-    private static Disposal MarketDisposal(WalletTransaction sale)
+    private static Disposal MarketDisposal(WalletTransaction sale, LotPools pools)
     {
-        return new Disposal(ProvenanceLedger.MarketSaleId(sale), sale.TypeId, sale.Quantity, sale.Date);
+        return new Disposal(ProvenanceLedger.MarketSaleId(sale), sale.TypeId, sale.Quantity, sale.Date) { Pool = pools.Of(sale.OwnerCharacterId) };
     }
 
     // A single-type purchase has a known unit cost; for mixed contracts the single prices are unknown.
-    private static IEnumerable<Acquisition> ContractPurchases(IEnumerable<ContractView> views)
+    private static IEnumerable<Acquisition> ContractPurchases(IEnumerable<ContractView> views, LotPools pools)
     {
         foreach (var view in ContractGoods.Purchases(views))
         {
@@ -95,20 +101,42 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
 
             foreach (var item in offered)
             {
-                yield return new Acquisition(ContractSourceId(view, item), item.TypeId, item.Quantity, unitCost, at, LotOrigin.ContractPurchase);
+                yield return new Acquisition(ContractGoods.SaleId(view.Contract.ContractId, item), item.TypeId, item.Quantity, unitCost, at, LotOrigin.ContractPurchase)
+                {
+                    Pool = pools.Of(view.Contract.AcceptorId),
+                };
             }
         }
     }
 
-    private static IEnumerable<Disposal> ContractDisposals(IEnumerable<ContractView> views)
+    private static IEnumerable<Disposal> ContractDisposals(IEnumerable<ContractView> views, LotPools pools)
     {
         return ContractGoods.Sales(views)
             .SelectMany(view => ContractGoods.Offered(view)
-                .Select(item => new Disposal(ContractSourceId(view, item), item.TypeId, item.Quantity, ContractGoods.SoldAt(view))));
+                .Select(item => new Disposal(ContractGoods.SaleId(view.Contract.ContractId, item), item.TypeId, item.Quantity, ContractGoods.SoldAt(view))
+                {
+                    Pool = pools.Of(view.Contract.IssuerId),
+                }));
     }
 
-    private static string ContractSourceId(ContractView view, ContractItem item)
+    // Offered items go from the issuer to the acceptor, requested items the other way; within one pool nothing moves.
+    private static IEnumerable<LotTransfer> Transfers(IEnumerable<ContractView> views, LotPools pools)
     {
-        return string.Create(CultureInfo.InvariantCulture, $"contract:{view.Contract.ContractId}:{item.RecordId}");
+        foreach (var view in ContractGoods.Internal(views))
+        {
+            var issuer = pools.Of(view.Contract.IssuerId);
+            var acceptor = pools.Of(view.Contract.AcceptorId);
+
+            if (issuer == acceptor)
+            {
+                continue;
+            }
+
+            foreach (var item in view.Items!)
+            {
+                var (from, to) = item.IsIncluded ? (issuer, acceptor) : (acceptor, issuer);
+                yield return new LotTransfer(ContractGoods.SaleId(view.Contract.ContractId, item), item.TypeId, item.Quantity, ContractGoods.PurchasedAt(view), from, to);
+            }
+        }
     }
 }

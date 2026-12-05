@@ -45,6 +45,10 @@ public static partial class UiText
 
     // Modules and permissions
     public static string Modules => T("Module", "Modules");
+    public static string TradingCharacter => T("Handelscharakter", "Trading character");
+    public static string TradingCharacterHint => T(
+        "Käufe aller Handelscharaktere bilden einen gemeinsamen Bestand. Andere Charaktere verkaufen nur, was sie selbst gekauft oder per Vertrag erhalten haben.",
+        "Purchases of all trading characters form one shared stock. Other characters sell only what they bought themselves or received by contract.");
     public static string ModuleComingLater => T("(kommt später)", "(coming later)");
     public static string GrantPermissions => T("Freigaben erteilen", "Grant permissions");
     public static string PermissionsCurrent => T("Freigaben aktuell", "Permissions up to date");

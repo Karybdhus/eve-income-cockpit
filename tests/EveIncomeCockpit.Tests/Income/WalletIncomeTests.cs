@@ -14,7 +14,7 @@ public sealed class WalletIncomeTests
         var summary = WalletIncome.Summarize([]);
 
         Assert.Empty(summary.Known);
-        Assert.Equal(9, summary.Unknown.Count());
+        Assert.Equal(10, summary.Unknown.Count());
     }
 
     [Fact]

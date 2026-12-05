@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -60,6 +61,13 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnS
             _services.Modules.Enable(toggle.CharacterId, toggle.Module);
         }
 
+        ReloadCharacters();
+    }
+
+    [RelayCommand]
+    private void ToggleTrader(CharacterRowViewModel character)
+    {
+        _services.Traders.Set(long.Parse(character.CharacterId, CultureInfo.InvariantCulture), !character.IsTrader);
         ReloadCharacters();
     }
 
@@ -131,12 +139,13 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnS
     private void ReloadCharacters()
     {
         var available = SyncSourceCatalog.AvailableModules(_services.SyncSources);
+        var traders = _services.Traders.All();
         Characters.Clear();
 
         foreach (var record in _services.Characters.List())
         {
             var lastSync = _services.SyncRuns.LastCompleteSync(record.CharacterId);
-            Characters.Add(new CharacterRowViewModel(record, available, lastSync));
+            Characters.Add(new CharacterRowViewModel(record, available, lastSync, traders.Contains(long.Parse(record.CharacterId, CultureInfo.InvariantCulture))));
         }
 
         OnPropertyChanged(nameof(HasNoCharacters));

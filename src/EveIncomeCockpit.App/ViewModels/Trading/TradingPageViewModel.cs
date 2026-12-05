@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Provenance;
@@ -10,7 +11,7 @@ namespace EveIncomeCockpit.App.ViewModels.Trading;
 
 /// <summary>
 /// The trading page: trading profit, revenue by origin, fees and tied capital; the course by day, the best
-/// and worst items, the sales grouped by item, and today's stock by origin, so what is left to sell is in view.
+/// and worst items, the sales grouped by item or listed by time, and today's stock by origin, so what is left to sell is in view.
 /// </summary>
 public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
 {
@@ -40,6 +41,10 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
     [ObservableProperty]
     private bool _hasTaxWarning;
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsByItem))]
+    private bool _isByTime;
+
     public TradingPageViewModel(TradingReport report, ProvenanceReport stock, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -50,6 +55,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
         FeeCalculator = feeCalculator;
         Stock = new StockSectionViewModel(layout);
         Table = new TradeTableViewModel(layout);
+        SalesTable = new TradeSalesTableViewModel(layout);
         Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
         Period.Changed += (_, _) => Load();
         Load();
@@ -63,6 +69,22 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
     public StockSectionViewModel Stock { get; }
 
     public TradeTableViewModel Table { get; }
+
+    public TradeSalesTableViewModel SalesTable { get; }
+
+    public bool IsByItem => !IsByTime;
+
+    [RelayCommand]
+    private void ShowByItem()
+    {
+        IsByTime = false;
+    }
+
+    [RelayCommand]
+    private void ShowByTime()
+    {
+        IsByTime = true;
+    }
 
     public void Refresh()
     {
@@ -94,13 +116,14 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
                 UiText.CapitalDetail(Ratio(balance.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))),
         ];
         Days = result.Days;
-        var ranked = result.Items.Where(row => row.Profit is not null).OrderByDescending(row => row.Profit).ToList();
+        var ranked = result.Items.Where(row => row.TradeProfit is not null).OrderByDescending(row => row.TradeProfit).ToList();
         var top = ranked.Take(RankedCount).ToList();
         TopItems = top.Select(row => new RankedItemViewModel(row)).ToList();
         FlopItems = ranked.AsEnumerable().Reverse().Except(top).Take(RankedCount).Select(row => new RankedItemViewModel(row)).ToList();
         HasTaxWarning = balance.SalesWithoutTax > 0;
         TaxWarning = UiText.SalesWithoutTax(balance.SalesWithoutTax);
         Table.SetRows(result.Items.Select(row => new TradeItemRowViewModel(row)).ToList());
+        SalesTable.SetRows(result.Sales.Select(row => new TradeSaleRowViewModel(row)).ToList());
     }
 
     private static decimal? Ratio(decimal value, decimal? capital)

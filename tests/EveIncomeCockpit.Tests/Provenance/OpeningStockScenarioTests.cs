@@ -2,6 +2,7 @@ using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Contracts;
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
@@ -91,12 +92,14 @@ public sealed class OpeningStockScenarioTests : IDisposable
         Assert.Equal(5m, bought.UnitCost);
     }
 
+    // FIFO: the resold laser is the older one from the opening stock; the laser bought on 2 Dec stays in stock.
     [Fact]
-    public void Reselling_goods_bought_by_contract_is_no_income_by_item_type()
+    public void A_contract_sale_counts_by_the_origin_of_its_units_not_by_item_type()
     {
-        var income = _contracts.Load(Own).IncomeByContract[12];
+        var covers = _provenance.Load(Own).CoverBySale;
+        var income = _contracts.Load(Own, covers.GetValueOrDefault).IncomeByContract[12];
 
-        Assert.Equal([new IncomeShare(null, 5_000m)], income.Shares);
+        Assert.Equal([new IncomeShare(IncomeCategory.OpeningStockSale, 5_000m)], income.Shares);
     }
 
     public void Dispose()

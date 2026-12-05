@@ -24,7 +24,7 @@ public sealed class FifoLedgerTests
         var result = FifoLedger.Allocate([Buy("late", 10, 5m, Day.AddDays(1))], [new Disposal("s", 34, 3, Day)]);
 
         Assert.Equal(3, result.Covers.Single().Uncovered);
-        Assert.Null(result.Covers.Single().ProfitCost);
+        Assert.Equal(0m, result.Covers.Single().ProfitCost);
     }
 
     [Fact]
@@ -53,6 +53,36 @@ public sealed class FifoLedgerTests
         Assert.Equal(3, lots.Single(lot => lot.TypeId == 36).Quantity);
         Assert.Null(lots.Single(lot => lot.TypeId == 36).UnitCost);
         Assert.DoesNotContain(lots, lot => lot.TypeId == 35);
+    }
+
+    // The trader bought 10 ore; the miner sells 8 ore of its own. Opening stock is shared by every character.
+    [Fact]
+    public void Purchases_cover_only_sales_of_their_pool_while_opening_stock_is_shared()
+    {
+        var opening = new Acquisition("o", 34, 3, null, Day, LotOrigin.OpeningStock);
+        var bought = Buy("b", 10, 5m, Day.AddHours(1)) with { Pool = "trading" };
+        var minerSale = new Disposal("m", 34, 8, Day.AddHours(2)) { Pool = "character:2" };
+
+        var cover = FifoLedger.Allocate([opening, bought], [minerSale]).Covers.Single();
+
+        Assert.Equal(3, cover.QuantityFrom(LotOrigin.OpeningStock));
+        Assert.Equal(0, cover.PurchasedQuantity);
+        Assert.Equal(5, cover.Uncovered);
+    }
+
+    // A contract hands 6 bought units from the trader to a ratter, who sells 4 later: they keep their cost.
+    [Fact]
+    public void A_transfer_between_own_characters_moves_purchased_lots_into_the_receivers_pool()
+    {
+        var bought = Buy("b", 10, 5m, Day) with { Pool = "trading" };
+        var transfer = new LotTransfer("t", 34, 6, Day.AddHours(1), "trading", "character:2");
+        var sale = new Disposal("s", 34, 4, Day.AddHours(2)) { Pool = "character:2" };
+
+        var result = FifoLedger.Allocate([bought], [sale], [transfer]);
+
+        Assert.Equal(4 * 5m, result.Covers.Single().ProfitCost);
+        Assert.Equal(4, result.Covers.Single().PurchasedQuantity);
+        Assert.Equal([2L, 4L], result.Remaining.OrderBy(lot => lot.Pool, StringComparer.Ordinal).Select(lot => lot.Quantity));
     }
 
     private static Acquisition Buy(string id, long quantity, decimal unitCost, DateTimeOffset at)

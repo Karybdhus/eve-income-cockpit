@@ -2,9 +2,11 @@ using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Wallet;
@@ -22,6 +24,7 @@ public sealed class IncomeReport(
     SyncRunStore syncRuns,
     ContractBook contracts,
     TradingBook trading,
+    ItemTypeStore types,
     TimeProvider clock)
 {
     public TimeProvider Clock => clock;
@@ -43,18 +46,22 @@ public sealed class IncomeReport(
         var decided = assignments.All();
         ManualAssignment? AssignmentOf(JournalEntry entry) => decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id));
 
-        var ledger = contracts.Load(ownIds);
+        var tradingLedger = trading.Load(ownIds);
+        var ledger = contracts.Load(ownIds, tradingLedger.CoverBySale.GetValueOrDefault);
+        var tradedItem = TradedItemNames(period);
         var entries = wallet.Journal(period.From, period.To)
             .Select(entry => new ClassifiedEntry(
-                entry, JournalClassifier.Classify(entry, ownIds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry)))
+                entry, JournalClassifier.Classify(entry, ownIds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
+            {
+                TradedItem = tradedItem.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)),
+            })
             .ToList();
         var shares = entries.Select(item => (item.Entry, item.Shares)).ToList();
 
-        var balance = trading.Load(ownIds).BalanceOf(period);
+        var balance = tradingLedger.BalanceOf(period);
 
-        return new IncomeReportResult(period, WithTradeMargin(WalletIncome.Summarize(shares), balance), entries)
+        return new IncomeReportResult(period, WithMarketSales(WalletIncome.Summarize(shares), balance), entries)
         {
-            ProfitFromOpeningStock = balance.ProfitFromOpeningStock,
             FeesAndTaxes = WalletCosts.FeesAndTaxes(entries.Select(item => (item.Entry, item.Classification))),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
@@ -63,27 +70,63 @@ public sealed class IncomeReport(
         };
     }
 
-    // Sale profits after tax, broker fees and cost basis, minus fees no sale carries and courier rewards. Drop
-    // sales are loot. Without any market sale in the period trade income stays unknown instead of becoming 0.
-    // Payments the user assigned to trading (such as a refunded fee) are added, never overwritten.
-    private static IncomeSummary WithTradeMargin(IncomeSummary summary, TradingBalance balance)
+    // Market sales by origin: trading profit of the purchased units minus running costs, opening stock as its own
+    // category, drops as loot and own production by item type (an unknown type stays unassigned). Without any market
+    // sale in the period trade income stays unknown instead of becoming 0. Payments the user assigned to trading (such
+    // as a refunded fee) are added, never overwritten.
+    private IncomeSummary WithMarketSales(IncomeSummary summary, TradingBalance balance)
     {
         if (balance.RevenueByKind.Count == 0)
         {
             return summary;
         }
 
-        var known = new Dictionary<IncomeCategory, decimal>(summary.Known)
-        {
-            [IncomeCategory.TradeProfit] = summary.Known.GetValueOrDefault(IncomeCategory.TradeProfit) + balance.TradeProfit,
-        };
+        var known = new Dictionary<IncomeCategory, decimal>(summary.Known);
+        var unassigned = summary.Unassigned;
 
-        if (balance.RevenueByKind.ContainsKey(SaleKind.Drop))
+        void Add(IncomeCategory category, decimal amount)
         {
-            known[IncomeCategory.Loot] = summary.Known.GetValueOrDefault(IncomeCategory.Loot) + balance.DropProfit;
+            known[category] = known.GetValueOrDefault(category) + amount;
         }
 
-        return summary with { Known = known };
+        Add(IncomeCategory.TradeProfit, balance.TradeProfit);
+        AddIfAny(balance.ProfitFromOpeningStock, amount => Add(IncomeCategory.OpeningStockSale, amount));
+        AddIfAny(balance.DropProfit, amount => Add(IncomeCategory.Loot, amount));
+
+        var typeOf = types.All();
+
+        foreach (var (typeId, amount) in balance.ProductionByType)
+        {
+            if (ContractIncomeCategories.Of(typeOf.GetValueOrDefault(typeId)) is { } category)
+            {
+                Add(category, amount);
+            }
+            else
+            {
+                unassigned += amount;
+            }
+        }
+
+        return summary with { Known = known, Unassigned = unassigned };
+    }
+
+    private static void AddIfAny(decimal amount, Action<decimal> add)
+    {
+        if (amount != 0m)
+        {
+            add(amount);
+        }
+    }
+
+    private Dictionary<(long OwnerCharacterId, long JournalRefId), string> TradedItemNames(ReportingPeriod period)
+    {
+        var known = types.All();
+
+        return wallet.TradedItems(period.From, period.To).ToDictionary(
+            pair => pair.Key,
+            pair => UiText.TradedItem(
+                known.TryGetValue(pair.Value.TypeId, out var type) ? type.Name(UiText.IsGerman) : pair.Value.TypeId.ToString(CultureInfo.InvariantCulture),
+                pair.Value.Quantity));
     }
 
     // Unknown when no character has a stored balance yet; a missing balance is never counted as 0.

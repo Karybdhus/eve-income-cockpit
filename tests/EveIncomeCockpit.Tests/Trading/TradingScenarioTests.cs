@@ -37,7 +37,8 @@ namespace EveIncomeCockpit.Tests.Trading;
 /// 5.2; the sell fee is 0.24 per unit (-28.8 and -7.2), the 50 unsold units leave -12 as running fee with the -5.
 /// Opening stock has no purchase price: its value is wealth only, so its sales cost nothing.
 /// Profits: 140 - 1 = 139; 960 - 30 - 28.8 - (0 + 104) = 797.2; 240 - 10 - 7.2 - 156 = 66.8; together 1003.
-/// Trading profit: 1003 - 17 - 100 = 886, of which 139 + 901.2 * 100 / 120 = 890 came from opening stock.
+/// Opening stock units are their own income: 139 + 901.2 * 100 / 120 = 890, with their tax and fees (-1 and -49).
+/// Trading profit: 1003 - 890 - 17 - 100 = -4; trading fees -194 + 50 = -144. Days by trading profit: 0, 46.2, 66.8.
 /// Ten bought units remain: capital 52. A second module appeared on 3 Dec.
 /// </summary>
 public sealed class TradingScenarioTests : IDisposable
@@ -86,7 +87,7 @@ public sealed class TradingScenarioTests : IDisposable
         _wallet = stores.Wallet;
         _assignments = new AssignmentStore(_database.FilePath, clock);
         _income = new IncomeReport(stores.Wallet, characters, _assignments,
-            new SyncRunStore(_database.FilePath, clock), contracts, trading, clock);
+            new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
     }
 
     [Fact]
@@ -94,13 +95,13 @@ public sealed class TradingScenarioTests : IDisposable
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
-        Assert.Equal(UiText.Isk(886m), _trading.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(-4m), _trading.Tiles[0].Value);
         Assert.Equal(UiText.Isk(1340m), _trading.Tiles[1].Value);
-        Assert.Equal(UiText.Isk(-194m), _trading.Tiles[2].Value);
+        Assert.Equal(UiText.Isk(-144m), _trading.Tiles[2].Value);
         Assert.Equal(UiText.Isk(52m), _trading.Tiles[3].Value);
-        Assert.Equal(UiText.CapitalDetail(886m / 52m, 5m), _trading.Tiles[3].Detail);
+        Assert.Equal(UiText.CapitalDetail(-4m / 52m, 5m), _trading.Tiles[3].Detail);
         Assert.False(_trading.HasTaxWarning);
-        Assert.StartsWith(UiText.FromOpeningStock(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
+        Assert.StartsWith(UiText.OpeningStockApart(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
         Assert.Equal(10, _trading.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
     }
 
@@ -145,7 +146,29 @@ public sealed class TradingScenarioTests : IDisposable
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
         Assert.Equal([140m, 960m, 240m], _trading.Days.Select(day => day.Revenue));
-        Assert.Equal([139m, 797.2m, 66.8m], _trading.Days.Select(day => day.Profit));
+        Assert.Equal([0m, 46.2m, 66.8m], _trading.Days.Select(day => day.Profit));
+    }
+
+    [Fact]
+    public void The_sales_by_time_list_every_sale_newest_first_with_units_and_profit()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+        _trading.ShowByTimeCommand.Execute(null);
+
+        Assert.True(_trading.IsByTime);
+        Assert.False(_trading.IsByItem);
+        Assert.Equal([30L, 120L, 20L], _trading.SalesTable.Rows.Select(row => row.QuantitySort));
+        Assert.Equal([UiText.Isk(66.8m), UiText.Isk(797.2m), UiText.Isk(139m)], _trading.SalesTable.Rows.Select(row => row.Profit));
+        Assert.Equal(UiText.Quantity(170) + UiText.UnitsMark, _trading.TopItems.Single().Quantity);
+    }
+
+    [Fact]
+    public void Market_entries_in_the_income_list_name_the_item_they_moved()
+    {
+        var entries = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Entries;
+
+        Assert.Contains(entries, entry => entry.TradedItem is { } traded && traded.EndsWith("× " + UiText.Quantity(30), StringComparison.Ordinal));
+        Assert.DoesNotContain(entries, entry => entry.Entry.RefType == "transaction_tax" && entry.TradedItem is not null);
     }
 
     [Fact]
@@ -153,8 +176,8 @@ public sealed class TradingScenarioTests : IDisposable
     {
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
 
-        Assert.Equal(886m, summary.Known[IncomeCategory.TradeProfit]);
-        Assert.Equal(890m, _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).ProfitFromOpeningStock);
+        Assert.Equal(-4m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(890m, summary.Known[IncomeCategory.OpeningStockSale]);
         Assert.False(summary.IsKnown(IncomeCategory.Loot));
     }
 
@@ -167,7 +190,7 @@ public sealed class TradingScenarioTests : IDisposable
 
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
 
-        Assert.Equal(891m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(1m, summary.Known[IncomeCategory.TradeProfit]);
     }
 
     [Fact]

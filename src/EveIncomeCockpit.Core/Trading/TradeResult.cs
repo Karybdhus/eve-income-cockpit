@@ -6,10 +6,11 @@ namespace EveIncomeCockpit.Core.Trading;
 /// <summary>
 /// One market sale with what it earned: revenue minus its linked sales tax and its share of the sell order's
 /// listing fee (<see cref="ListingFees"/>), minus the cost of the lots it used: the purchase price (with the buy
-/// order's listing fee share), 0 for a drop, and 0 for opening stock, whose estimated value is wealth, not a price
-/// paid (real sale figures win over estimates; manufacturing costs come with the industry module). The profit
-/// needs a known basis and the linked tax; without either it stays unknown, never a profit from a zero cost.
-/// Price changes and other broker fees are not part of a sale: they are running costs of the period.
+/// order's listing fee share), 0 for drops, own production and opening stock, whose estimated value is wealth, not
+/// a price paid (real sale figures win over estimates; manufacturing costs come with the industry module). The
+/// profit needs a known basis and the linked tax; without either it stays unknown, never a profit from a zero cost.
+/// Only the purchased units are trading; the units of every other origin earn their own income with their own
+/// share of tax and fees. Price changes and other broker fees are running costs of the period, not part of a sale.
 /// </summary>
 public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, decimal? Tax, decimal ListingFee = 0m)
 {
@@ -21,23 +22,39 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
 
     public decimal? Profit => Cost is { } cost && Tax is { } tax ? Revenue + tax + ListingFee - cost : null;
 
-    /// <summary>
-    /// The part of the profit that came from opening stock without a known purchase price: its units' share of the
-    /// revenue after tax. Shown separately, so old stock does not hide how the actual trading went.
-    /// </summary>
-    public decimal? ProfitFromOpeningStock => Profit is null || Cover is null || Sale.Quantity == 0
-        ? null
-        : (Revenue + Tax!.Value + ListingFee) * Cover.QuantityFrom(LotOrigin.OpeningStock) / Sale.Quantity;
+    /// <summary>Opening stock units' share of the revenue after tax and fees: its own income, not trading.</summary>
+    public decimal? ProfitFromOpeningStock => NetPart(Cover?.QuantityFrom(LotOrigin.OpeningStock));
+
+    /// <summary>Drop units' share of the revenue after tax and fees: loot.</summary>
+    public decimal? DropProceeds => NetPart(Cover?.QuantityFrom(LotOrigin.Drop));
+
+    /// <summary>Uncovered units' share of the revenue after tax and fees: income by item type.</summary>
+    public decimal? ProductionProceeds => NetPart(Cover?.Uncovered);
+
+    /// <summary>What trading itself earned: the profit of the purchased units; null while the profit is unknown.</summary>
+    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds;
+
+    /// <summary>The revenue of the purchased units.</summary>
+    public decimal TradeRevenue => TradePart(Revenue);
+
+    /// <summary>The purchased units' share of an amount of this sale; all of it while the cover is unknown.</summary>
+    public decimal TradePart(decimal amount) => Cover is null || Sale.Quantity == 0 ? amount : amount * Cover.PurchasedQuantity / Sale.Quantity;
+
+    private decimal? NetPart(long? units)
+    {
+        return Profit is null || units is not { } count || Sale.Quantity == 0 ? null : (Revenue + Tax!.Value + ListingFee) * count / Sale.Quantity;
+    }
 
     private static SaleKind KindOf(DisposalCover cover)
     {
-        var origins = cover.Uses.Select(use => use.Origin).Distinct().ToList();
+        var origins = cover.Uses.Select(use => use.Origin is LotOrigin.ContractPurchase ? LotOrigin.MarketPurchase : use.Origin).Distinct().ToList();
 
-        return origins switch
+        return (origins, cover.Uncovered > 0) switch
         {
-            [LotOrigin.OpeningStock] => SaleKind.OpeningStock,
-            [LotOrigin.Drop] => SaleKind.Drop,
-            _ when origins.TrueForAll(origin => origin is LotOrigin.MarketPurchase or LotOrigin.ContractPurchase) => SaleKind.Trade,
+            ([], true) => SaleKind.OwnProduction,
+            ([LotOrigin.OpeningStock], false) => SaleKind.OpeningStock,
+            ([LotOrigin.Drop], false) => SaleKind.Drop,
+            ([LotOrigin.MarketPurchase], false) => SaleKind.Trade,
             _ => SaleKind.Mixed,
         };
     }

@@ -53,6 +53,12 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
+              <CheckBox Content="{x:Static app:UiText.TradingCharacter}"
+                        ToolTip.Tip="{x:Static app:UiText.TradingCharacterHint}"
+                        IsChecked="{Binding IsTrader, Mode=OneWay}"
+                        Command="{Binding #Page.((vm:CharactersPageViewModel)DataContext).ToggleTraderCommand}"
+                        CommandParameter="{Binding}" />
+
               <DockPanel IsVisible="{Binding IsConnected}">
                 <Button DockPanel.Dock="Right" Classes="primary"
                         Content="{x:Static app:UiText.GrantPermissions}"
