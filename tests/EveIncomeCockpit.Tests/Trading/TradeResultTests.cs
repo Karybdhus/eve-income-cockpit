@@ -18,11 +18,37 @@ public sealed class TradeResultTests
             Entry("market_transaction", 100m, id: 10),
             Entry("transaction_tax", -4m, id: 11),
             Entry("market_transaction", 50m, id: 20),
+            Entry("brokers_fee", -1m, id: 21),
             Entry("transaction_tax", -2m, id: 22),
         ]);
 
         Assert.Equal(-4m, links[(1, 10)].Amount);
         Assert.False(links.ContainsKey((1, 20)));
+    }
+
+    // Journal ids are global: entries of other characters often lie between a sale and its tax (seen in real data).
+    [Fact]
+    public void Entries_of_other_characters_between_sale_and_tax_do_not_break_the_link()
+    {
+        var links = SalesTaxLinks.Link(
+        [
+            Entry("market_transaction", 100m, id: 10),
+            Entry("market_transaction", 70m, id: 11, owner: 2),
+            Entry("transaction_tax", -3m, id: 12, owner: 2),
+            Entry("transaction_tax", -4m, id: 13),
+        ]);
+
+        Assert.Equal(-4m, links[(1, 10)].Amount);
+        Assert.Equal(-3m, links[(2, 11)].Amount);
+    }
+
+    [Fact]
+    public void A_tax_in_another_second_is_not_linked()
+    {
+        var sale = Entry("market_transaction", 100m, id: 10);
+        var tax = Entry("transaction_tax", -4m, id: 12) with { Date = sale.Date.AddSeconds(1) };
+
+        Assert.Empty(SalesTaxLinks.Link([sale, tax]));
     }
 
     [Fact]
