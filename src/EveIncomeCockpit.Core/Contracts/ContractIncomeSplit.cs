@@ -3,8 +3,8 @@ using EveIncomeCockpit.Core.Income;
 namespace EveIncomeCockpit.Core.Contracts;
 
 /// <summary>
-/// Splits one contract receipt over the income categories of its items. A type an own character bought on
-/// the market before the contract is trade, whose margin is unknown here, so that part stays unassigned.
+/// Splits one contract receipt over the income categories of its items. A type an own character bought (market or
+/// contract) before the contract is trade, whose margin is unknown here, so that part stays unassigned.
 /// A single category gets the whole amount. Mixed contracts are weighted by item values when every line has
 /// a price, otherwise by quantity (visibly estimated). The parts add up to the receipt to the cent.
 /// </summary>

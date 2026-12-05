@@ -1,68 +1,105 @@
 using System.Globalization;
 
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Provenance;
-using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Provenance;
 
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
-/// Builds the opening stock of every character as of the start of the stored history. Items listed in sell
-/// orders at the first scan were owned too, although no asset scan shows them: units still listed on orders
-/// placed before the scan, and units those orders sold after it, count as owned at the scan. Each opening
-/// type is valued once and frozen; types without a value yet get today's price the first time they appear.
+/// Builds the opening stock of all characters as one whole, as of the start of the stored history. Units bought before the
+/// first scan, on the market or through a contract, keep their own lots; units sold before it were owned at the
+/// start. Items listed in sell orders at the first scan were owned too, although no asset scan shows them: units
+/// still listed on orders first placed before the scan, and units those orders sold after it, count as owned at
+/// the scan. Each opening type is valued once and frozen; types without a value yet get today's price the first
+/// time they appear.
 /// </summary>
 public sealed class OpeningLots(ProvenanceSources sources)
 {
-    public IReadOnlyList<Acquisition> Build(IReadOnlyList<CharacterQuantities> openingScans, IReadOnlyList<WalletTransaction> transactions, IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> placedOrders)
+    private const string Account = "account";
+
+    public IReadOnlyList<Acquisition> Build(IReadOnlyList<CharacterQuantities> openingScans, OpeningEvidence evidence)
     {
         ArgumentNullException.ThrowIfNull(openingScans);
-        ArgumentNullException.ThrowIfNull(transactions);
-        ArgumentNullException.ThrowIfNull(placedOrders);
+        ArgumentNullException.ThrowIfNull(evidence);
 
-        var historyStart = HistoryStart(openingScans, transactions);
-        var raw = openingScans.SelectMany(scan => LotsOf(scan, transactions, placedOrders, historyStart, new Dictionary<int, decimal>())).ToList();
+        var historyStart = HistoryStart(openingScans, evidence);
+        var owned = SumByType(openingScans.Select(scan => WithListedUnits(scan, OwnerOf(scan), evidence)));
+        var netBought = SumByType(openingScans.Select(scan => NetBoughtBeforeScan(scan, OwnerOf(scan), evidence)));
+        var raw = OpeningStock.Lots(Account, historyStart, owned, netBought, new Dictionary<int, decimal>());
         var values = FrozenValues(raw.Select(lot => lot.TypeId).ToHashSet());
 
-        return openingScans.SelectMany(scan => LotsOf(scan, transactions, placedOrders, historyStart, values)).ToList();
+        return OpeningStock.Lots(Account, historyStart, owned, netBought, values);
     }
 
     // Opening lots predate every stored sale, so FIFO lets a sale before the first scan use them.
-    private static DateTimeOffset HistoryStart(IReadOnlyList<CharacterQuantities> scans, IReadOnlyList<WalletTransaction> transactions)
+    private static DateTimeOffset HistoryStart(IReadOnlyList<CharacterQuantities> scans, OpeningEvidence evidence)
     {
-        var earliest = transactions.Select(row => row.Date).Concat(scans.Select(scan => scan.At)).DefaultIfEmpty(DateTimeOffset.UnixEpoch).Min();
+        var earliest = evidence.Transactions.Select(row => row.Date)
+            .Concat(evidence.ContractFlows.Select(flow => flow.At))
+            .Concat(scans.Select(scan => scan.At))
+            .DefaultIfEmpty(DateTimeOffset.UnixEpoch)
+            .Min();
 
         return earliest.AddSeconds(-1);
     }
 
-    private IReadOnlyList<Acquisition> LotsOf(
-        CharacterQuantities scan, IReadOnlyList<WalletTransaction> transactions, IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> placedOrders, DateTimeOffset historyStart, IReadOnlyDictionary<int, decimal> values)
+    private static long OwnerOf(CharacterQuantities scan)
     {
-        var owner = long.Parse(scan.CharacterId, CultureInfo.InvariantCulture);
-        var own = transactions.Where(row => row.OwnerCharacterId == owner).ToList();
-        var netBought = own
-            .Where(row => row.Date < scan.At)
-            .GroupBy(row => row.TypeId)
-            .ToDictionary(group => group.Key, group => group.Sum(row => row.IsBuy ? (long)row.Quantity : -row.Quantity));
-
-        return OpeningStock.Lots(scan.CharacterId, historyStart, WithListedUnits(scan, own, placedOrders), netBought, values);
+        return long.Parse(scan.CharacterId, CultureInfo.InvariantCulture);
     }
 
-    private Dictionary<int, long> WithListedUnits(CharacterQuantities scan, List<WalletTransaction> own, IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> placedOrders)
+    // Goods move between own characters without any record (a contract to an alt, a trade window): one character's
+    // purchase then shows up in another one's scan or sale. Only the account as a whole balances, so characters are
+    // summed before the opening quantity is clamped at zero.
+    private static Dictionary<int, long> SumByType(IEnumerable<Dictionary<int, long>> perCharacter)
+    {
+        var total = new Dictionary<int, long>();
+
+        foreach (var (typeId, quantity) in perCharacter.SelectMany(quantities => quantities))
+        {
+            total[typeId] = total.GetValueOrDefault(typeId) + quantity;
+        }
+
+        return total;
+    }
+
+    private static Dictionary<int, long> NetBoughtBeforeScan(CharacterQuantities scan, long owner, OpeningEvidence evidence)
+    {
+        var market = evidence.Transactions
+            .Where(row => row.OwnerCharacterId == owner && row.Date < scan.At)
+            .Select(row => (row.TypeId, Quantity: row.IsBuy ? (long)row.Quantity : -row.Quantity));
+        var contracts = evidence.ContractFlows
+            .Where(flow => flow.CharacterId == owner && flow.At < scan.At)
+            .Select(flow => (flow.TypeId, flow.Quantity));
+
+        return market.Concat(contracts)
+            .GroupBy(flow => flow.TypeId)
+            .ToDictionary(group => group.Key, group => group.Sum(flow => flow.Quantity));
+    }
+
+    private Dictionary<int, long> WithListedUnits(CharacterQuantities scan, long owner, OpeningEvidence evidence)
     {
         var owned = new Dictionary<int, long>(scan.ByType);
 
         void Add(int typeId, long quantity) => owned[typeId] = owned.GetValueOrDefault(typeId) + quantity;
 
-        foreach (var sale in own.Where(row => !row.IsBuy && row.Date >= scan.At
-            && placedOrders.TryGetValue((row.OwnerCharacterId, row.TransactionId), out var placed) && placed < scan.At))
+        foreach (var sale in evidence.Transactions.Where(row => row.OwnerCharacterId == owner && !row.IsBuy && row.Date >= scan.At
+            && evidence.OrderPlacedByTransaction.TryGetValue((row.OwnerCharacterId, row.TransactionId), out var placed) && placed < scan.At))
         {
             Add(sale.TypeId, sale.Quantity);
         }
 
-        foreach (var order in sources.Assets.Orders.Current(scan.CharacterId)?.Orders.Where(order => !order.IsBuyOrder && order.Issued < scan.At) ?? [])
+        foreach (var order in sources.Assets.Orders.Current(scan.CharacterId)?.Orders.Where(order => !order.IsBuyOrder) ?? [])
         {
-            Add(order.TypeId, order.VolumeRemain);
+            // The current issue time is the last price change; the archive knows when the order was listed.
+            var archived = evidence.OrderFirstPlaced.GetValueOrDefault((owner, order.OrderId), order.Issued);
+            var firstPlaced = archived < order.Issued ? archived : order.Issued;
+
+            if (firstPlaced < scan.At)
+            {
+                Add(order.TypeId, order.VolumeRemain);
+            }
         }
 
         return owned;
@@ -79,7 +116,7 @@ public sealed class OpeningLots(ProvenanceSources sources)
         }
 
         var prices = sources.Assets.Prices.Book();
-        sources.Valuations.Freeze(missing.Select(prices.Find).OfType<Core.Assets.UnitPrice>(), sources.Clock.GetUtcNow());
+        sources.Valuations.Freeze(missing.Select(prices.Find).OfType<UnitPrice>(), sources.Clock.GetUtcNow());
 
         return sources.Valuations.Values();
     }

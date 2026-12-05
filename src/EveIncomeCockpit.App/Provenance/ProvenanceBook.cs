@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
@@ -23,7 +24,8 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var transactions = sources.Scans.Transactions().Where(row => row.IsPersonal && !ownCharacterIds.Contains(row.ClientId)).ToList();
         var orders = sources.OrderArchive.All();
         var fills = OrderFills.Match(orders, transactions);
-        var placed = OrderFills.PlacedAt(orders, fills);
+        var firstPlaced = OrderFills.FirstPlaced(orders);
+        var placed = OrderFills.PlacedAt(firstPlaced, fills);
         var listingFees = ListingFees.Split(
             sources.Wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue), orders, fills, transactions, ExpectedBrokerRate());
         var marketSales = transactions.Where(row => !row.IsBuy).ToList();
@@ -33,8 +35,9 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var purchases = MarketPurchases(transactions, listingFees).Concat(ContractPurchases(contractViews)).ToList();
         var sales = marketSales.Select(MarketDisposal).Concat(ContractDisposals(contractViews)).ToList();
         var openingScans = sources.Scans.OpeningScans();
+        var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews));
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
-        var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, transactions, placed)).Concat(drops).ToList();
+        var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).ToList();
         var fifo = FifoLedger.Allocate(lots, sales);
         var candidates = withDrops ? new DropFinder(sources).Find(openingScans, purchases, sales) : [];
 
@@ -83,13 +86,12 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
     // A single-type purchase has a known unit cost; for mixed contracts the single prices are unknown.
     private static IEnumerable<Acquisition> ContractPurchases(IEnumerable<ContractView> views)
     {
-        foreach (var view in views.Where(view => view.Purpose == ContractPurpose.Purchase && view.Items is not null
-            && view.Contract.Status is ContractStatus.Finished or ContractStatus.FinishedContractor or ContractStatus.FinishedIssuer))
+        foreach (var view in ContractGoods.Purchases(views))
         {
-            var offered = view.Items!.Where(item => item.IsIncluded).ToList();
+            var offered = ContractGoods.Offered(view).ToList();
             var singleType = offered.Select(item => item.TypeId).Distinct().Count() == 1;
             var unitCost = singleType ? view.Contract.Price / offered.Sum(item => item.Quantity) : null;
-            var at = view.Contract.DateCompleted ?? view.Contract.DateIssued;
+            var at = ContractGoods.PurchasedAt(view);
 
             foreach (var item in offered)
             {
@@ -100,10 +102,9 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
 
     private static IEnumerable<Disposal> ContractDisposals(IEnumerable<ContractView> views)
     {
-        return views
-            .Where(view => view.Purpose is ContractPurpose.Sale or ContractPurpose.Buyback && view.Items is not null && view.Payment?.Entry is not null)
-            .SelectMany(view => view.Items!.Where(item => item.IsIncluded)
-                .Select(item => new Disposal(ContractSourceId(view, item), item.TypeId, item.Quantity, view.Payment!.Entry!.Date)));
+        return ContractGoods.Sales(views)
+            .SelectMany(view => ContractGoods.Offered(view)
+                .Select(item => new Disposal(ContractSourceId(view, item), item.TypeId, item.Quantity, ContractGoods.SoldAt(view))));
     }
 
     private static string ContractSourceId(ContractView view, ContractItem item)

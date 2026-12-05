@@ -38,7 +38,20 @@ public static class OrderFills
     {
         var versions = orders.ToList();
 
-        return PlacedAt(versions, Match(versions, transactions));
+        return PlacedAt(FirstPlaced(versions), Match(versions, transactions));
+    }
+
+    /// <summary>
+    /// When each order was first placed. A price change re-issues an order, so its current issue time is the
+    /// last change, not the listing.
+    /// </summary>
+    public static IReadOnlyDictionary<(long CharacterId, long OrderId), DateTimeOffset> FirstPlaced(IEnumerable<PlacedOrder> orders)
+    {
+        ArgumentNullException.ThrowIfNull(orders);
+
+        return orders
+            .GroupBy(order => (order.CharacterId, order.OrderId))
+            .ToDictionary(group => group.Key, group => group.Min(order => order.Issued));
     }
 
     /// <summary>
@@ -46,14 +59,11 @@ public static class OrderFills
     /// listed before it.
     /// </summary>
     public static IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> PlacedAt(
-        IEnumerable<PlacedOrder> orders, IReadOnlyDictionary<(long Owner, long TransactionId), PlacedOrder> fills)
+        IReadOnlyDictionary<(long CharacterId, long OrderId), DateTimeOffset> firstPlaced,
+        IReadOnlyDictionary<(long Owner, long TransactionId), PlacedOrder> fills)
     {
-        ArgumentNullException.ThrowIfNull(orders);
+        ArgumentNullException.ThrowIfNull(firstPlaced);
         ArgumentNullException.ThrowIfNull(fills);
-
-        var firstPlaced = orders
-            .GroupBy(order => (order.CharacterId, order.OrderId))
-            .ToDictionary(group => group.Key, group => group.Min(order => order.Issued));
 
         return fills.ToDictionary(fill => fill.Key, fill => firstPlaced[(fill.Value.CharacterId, fill.Value.OrderId)]);
     }
