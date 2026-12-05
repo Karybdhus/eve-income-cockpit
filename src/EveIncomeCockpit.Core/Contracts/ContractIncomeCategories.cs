@@ -12,6 +12,10 @@ public static class ContractIncomeCategories
 {
     private const int GroupIceProduct = 423;
     private const int GroupMoonMaterial = 427;
+
+    // Gas sits in the celestial category, not with ore and ice, so it needs its own groups to count as mining.
+    private const int GroupHarvestableCloud = 711;
+    private const int GroupCompressedGas = 4168;
     private const int GroupDatacore = 333;
     private const int GroupSalvagedMaterial = 754;
     private const int GroupAncientSalvage = 966;
@@ -22,6 +26,8 @@ public static class ContractIncomeCategories
     {
         [GroupIceProduct] = IncomeCategory.Mining,
         [GroupMoonMaterial] = IncomeCategory.Mining,
+        [GroupHarvestableCloud] = IncomeCategory.Mining,
+        [GroupCompressedGas] = IncomeCategory.Mining,
         [GroupSalvagedMaterial] = IncomeCategory.Salvage,
         [GroupAncientSalvage] = IncomeCategory.Hacking,
         [GroupDatacore] = IncomeCategory.Hacking,
