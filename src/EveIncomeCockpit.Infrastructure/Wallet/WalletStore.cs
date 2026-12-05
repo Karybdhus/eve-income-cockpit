@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.Core.Ratting;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Storage;
 
@@ -113,6 +114,24 @@ public sealed class WalletStore(string databasePath)
         }
 
         return items;
+    }
+
+    /// <summary>The NPC types the character's bounties paid for, so their names and groups can be looked up.</summary>
+    public IReadOnlyList<int> BountyNpcTypesOf(string characterId)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT reason FROM wallet_journal WHERE character_id = $character AND ref_type = 'bounty_prizes' AND reason IS NOT NULL;";
+        command.Parameters.AddWithValue("$character", characterId);
+        using var reader = command.ExecuteReader();
+        var typeIds = new HashSet<int>();
+
+        while (reader.Read())
+        {
+            typeIds.UnionWith(BountyKills.Parse(reader.GetString(0)).Select(kill => kill.TypeId));
+        }
+
+        return typeIds.ToList();
     }
 
     /// <summary>Oldest and newest stored journal date, or null without any entry.</summary>

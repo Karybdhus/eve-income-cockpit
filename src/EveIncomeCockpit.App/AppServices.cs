@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -78,6 +79,7 @@ public sealed class AppServices : IDisposable
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, timeProvider);
         ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
+        RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -132,6 +134,8 @@ public sealed class AppServices : IDisposable
     public TradingBook Trading { get; }
 
     public TradingReport TradingReport { get; }
+
+    public RattingReport RattingReport { get; }
 
     public ProvenanceReport ProvenanceReport { get; }
 

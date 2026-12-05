@@ -44,23 +44,42 @@ public sealed class ItemTypeStore(string databasePath)
         command.ExecuteNonQuery();
     }
 
+    /// <summary>The stored category of a group; a group read before its name was kept counts as unknown, so it is read again.</summary>
     public int? GroupCategory(int groupId)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT category_id FROM item_groups WHERE group_id = $group;";
+        command.CommandText = "SELECT category_id FROM item_groups WHERE group_id = $group AND name_en IS NOT NULL;";
         command.Parameters.AddWithValue("$group", groupId);
 
         return command.ExecuteScalar() is long category ? (int)category : null;
     }
 
-    public void SaveGroup(int groupId, int categoryId)
+    public void SaveGroup(int groupId, int categoryId, string nameEnglish)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "INSERT OR REPLACE INTO item_groups VALUES ($group, $category);";
+        command.CommandText = "INSERT OR REPLACE INTO item_groups (group_id, category_id, name_en) VALUES ($group, $category, $name);";
         command.Parameters.AddWithValue("$group", groupId);
         command.Parameters.AddWithValue("$category", categoryId);
+        command.Parameters.AddWithValue("$name", nameEnglish);
         command.ExecuteNonQuery();
+    }
+
+    /// <summary>English names of every group whose name is known.</summary>
+    public IReadOnlyDictionary<int, string> GroupNames()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT group_id, name_en FROM item_groups WHERE name_en IS NOT NULL;";
+        using var reader = command.ExecuteReader();
+        var names = new Dictionary<int, string>();
+
+        while (reader.Read())
+        {
+            names[reader.GetInt32(0)] = reader.GetString(1);
+        }
+
+        return names;
     }
 }

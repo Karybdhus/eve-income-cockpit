@@ -25,6 +25,7 @@ public static class EveIds
     /// </summary>
     public static readonly IReadOnlyList<int> HackingLoreGroups = [280, 283, 528, 530, 733, 880];
 
+    public const int MetaGroupStoryline = 3;
     public const int MetaGroupFaction = 4;
     public const int MetaGroupOfficer = 5;
     public const int MetaGroupDeadspace = 6;

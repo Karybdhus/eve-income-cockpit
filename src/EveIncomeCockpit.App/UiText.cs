@@ -20,7 +20,6 @@ public static partial class UiText
     public static string Contracts => T("Verträge", "Contracts");
     public static string Trading => T("Handel", "Trading");
     public static string Industry => T("Industrie", "Industry");
-    public static string Sessions => "Sessions";
     public static string PlanetaryIndustryShort => "PI";
     public static string CorporationShort => "Corp";
     public static string Characters => T("Charaktere", "Characters");

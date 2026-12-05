@@ -17,5 +17,6 @@ public static class MigrationCatalog
         V008Contracts.Migration,
         V009TradingEvidence.Migration,
         V010FeeBasis.Migration,
+        V011GroupNames.Migration,
     ];
 }

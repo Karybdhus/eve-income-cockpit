@@ -68,7 +68,7 @@ public sealed class AssetSourceTests : IDisposable
         _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.InStation(1, 587, 1)]);
         Reply(pages: 1, """{"type_id":587,"group_id":25,"name":"Rifter","dogma_attributes":[{"attribute_id":1692,"value":1}]}""");
         Reply(pages: 1, """{"type_id":587,"group_id":25,"name":"Rifter DE"}""");
-        Reply(pages: 1, """{"group_id":25,"category_id":6}""");
+        Reply(pages: 1, """{"group_id":25,"category_id":6,"name":"Frigate"}""");
         var source = new ItemTypeSource(_stores.Types, _stores.Assets, _stores.Orders);
 
         await source.RunAsync(_context, TestContext.Current.CancellationToken);

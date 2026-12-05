@@ -49,11 +49,13 @@ public static class EsiMarketJson
         return string.IsNullOrWhiteSpace(dto.Name) ? throw new SyncImportException("Location without name.") : dto.Name;
     }
 
-    public static int ParseGroupCategory(string body, int groupId)
+    public static (int CategoryId, string Name) ParseGroup(string body, int groupId)
     {
         var dto = Parse<GroupDto>(body, "group");
 
-        return dto.GroupId == groupId && dto.CategoryId > 0 ? dto.CategoryId : throw new SyncImportException("Item group without category.");
+        return dto.GroupId == groupId && dto.CategoryId > 0 && !string.IsNullOrWhiteSpace(dto.Name)
+            ? (dto.CategoryId, dto.Name)
+            : throw new SyncImportException("Item group without category or name.");
     }
 
     private static T Parse<T>(string body, string what)
@@ -85,7 +87,7 @@ public static class EsiMarketJson
 
     private sealed record DogmaAttributeDto(int AttributeId, decimal Value);
 
-    private sealed record GroupDto(int GroupId, int CategoryId);
+    private sealed record GroupDto(int GroupId, int CategoryId, string? Name);
 
     private sealed record NamedDto(string? Name);
 }

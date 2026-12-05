@@ -7,6 +7,7 @@
              xmlns:contracts="using:EveIncomeCockpit.App.ViewModels.Contracts"
              xmlns:provenance="using:EveIncomeCockpit.App.ViewModels.Provenance"
              xmlns:trading="using:EveIncomeCockpit.App.ViewModels.Trading"
+             xmlns:ratting="using:EveIncomeCockpit.App.ViewModels.Ratting"
              x:Class="EveIncomeCockpit.App.App"
              RequestedThemeVariant="Dark">
 
@@ -23,6 +24,7 @@
     <DataTemplate DataType="contracts:ContractsPageViewModel"><views:ContractsPageView /></DataTemplate>
     <DataTemplate DataType="provenance:ProvenancePageViewModel"><views:ProvenancePageView /></DataTemplate>
     <DataTemplate DataType="trading:TradingPageViewModel"><views:TradingPageView /></DataTemplate>
+    <DataTemplate DataType="ratting:RattingPageViewModel"><views:RattingPageView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

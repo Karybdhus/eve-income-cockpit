@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Ratting"
+             x:Class="EveIncomeCockpit.App.Views.RattingEntriesTableView"
+             x:DataType="vm:RattingEntriesTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnDate}" Binding="{Binding At}" SortMemberPath="AtSort" Width="1.1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnType}" Binding="{Binding Kind}" Width="0.9*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnAmount}" Binding="{Binding Amount}" SortMemberPath="AmountSort" Width="1*" MinWidth="100" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

@@ -86,8 +86,8 @@ public sealed class ItemTypeSource(ItemTypeStore types, string id, DataModule ow
 
         var path = "/universe/groups/" + groupId.ToString(CultureInfo.InvariantCulture);
         var response = await esi.GetAsync(new EsiRequest(path, AssetRoutes.Universe), cancellationToken).ConfigureAwait(false);
-        var categoryId = EsiMarketJson.ParseGroupCategory(response.Body, groupId);
-        types.SaveGroup(groupId, categoryId);
+        var (categoryId, name) = EsiMarketJson.ParseGroup(response.Body, groupId);
+        types.SaveGroup(groupId, categoryId, name);
 
         return categoryId;
     }

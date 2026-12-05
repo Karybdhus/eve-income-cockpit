@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.App.ViewModels.Ratting;
 using EveIncomeCockpit.App.ViewModels.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
@@ -25,7 +26,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
             Placeholder(UiText.Industry, NavigationIcons.Industry, "6"),
-            Placeholder(UiText.Sessions, NavigationIcons.Sessions, "7"),
+            new NavigationItem(UiText.Ratting, NavigationIcons.Sessions, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
             Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
