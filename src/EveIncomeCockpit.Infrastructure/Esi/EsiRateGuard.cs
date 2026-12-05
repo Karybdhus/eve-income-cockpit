@@ -8,6 +8,10 @@ public sealed class EsiRateGuard(EsiRateBlockStore blocks, TimeProvider clock)
 {
     public const string GlobalKey = "global";
 
+    // CCP allows about 100 errors per minute before every route answers 420; a fifth of it stays unused.
+    private const int ErrorBudgetReserve = 20;
+    private const int ErrorLimited = 420;
+
     private static readonly TimeSpan DefaultRetry = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan LongestBucketPause = TimeSpan.FromHours(24);
 
@@ -29,13 +33,19 @@ public sealed class EsiRateGuard(EsiRateBlockStore blocks, TimeProvider clock)
         ObserveBucket(response, rateKey);
     }
 
-    /// <summary>420/429: pause the group until Retry-After (60 s if missing or malformed).</summary>
+    /// <summary>
+    /// 429: pause the group until Retry-After (60 s if missing or malformed). 420 means the error limit was hit,
+    /// which CCP enforces on every route, so the whole app pauses.
+    /// </summary>
     public DateTimeOffset BlockAfterThrottle(HttpResponseMessage response, string rateKey)
     {
+        ArgumentNullException.ThrowIfNull(response);
+
         var now = clock.GetUtcNow();
         var retryAt = EsiHeaders.RetryAfter(response, now) ?? now + DefaultRetry;
+        var key = (int)response.StatusCode == ErrorLimited ? GlobalKey : rateKey;
 
-        return Block(rateKey, retryAt);
+        return Block(key, retryAt);
     }
 
     /// <summary>5xx: at least one minute pause, or longer if the server or the cache says so.</summary>
@@ -49,10 +59,10 @@ public sealed class EsiRateGuard(EsiRateBlockStore blocks, TimeProvider clock)
 
     private void ObserveErrorBudget(HttpResponseMessage response)
     {
-        if (EsiHeaders.Number(response, "X-ESI-Error-Limit-Remain") is <= 1)
+        if (EsiHeaders.Number(response, "X-ESI-Error-Limit-Remain") is <= ErrorBudgetReserve)
         {
             var reset = EsiHeaders.Number(response, "X-ESI-Error-Limit-Reset") ?? 60;
-            blocks.Block(GlobalKey, clock.GetUtcNow() + TimeSpan.FromSeconds(reset));
+            Block(GlobalKey, clock.GetUtcNow() + TimeSpan.FromSeconds(reset));
         }
     }
 

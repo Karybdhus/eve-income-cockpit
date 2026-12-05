@@ -59,6 +59,47 @@ public sealed class EsiRateLimitTests : IDisposable
         Assert.Single(_esi.Server.Requests);
     }
 
+    [Theory]
+    [InlineData("20", true)]
+    [InlineData("21", false)]
+    public async Task The_error_budget_pauses_while_a_fifth_of_it_is_still_left(string remain, bool pauses)
+    {
+        _esi.Server.Reply(() =>
+        {
+            var response = EsiFixture.Json("1");
+            response.Headers.Add("X-ESI-Error-Limit-Remain", remain);
+            response.Headers.Add("X-ESI-Error-Limit-Reset", "30");
+
+            return response;
+        });
+        _esi.Server.Reply(() => EsiFixture.Json("[]"));
+
+        await Get(EsiFixture.Wallet);
+        var next = await Record.ExceptionAsync(() => Get(Assets));
+
+        Assert.Equal(pauses, next is EsiException { IsLocalBlock: true });
+    }
+
+    [Fact]
+    public async Task A_420_pauses_every_group_because_the_error_limit_applies_to_all_routes()
+    {
+        _esi.Server.Reply(() =>
+        {
+            var response = EsiFixture.Json(string.Empty, (HttpStatusCode)420);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(45));
+
+            return response;
+        });
+
+        var limited = await Assert.ThrowsAsync<EsiException>(() => Get(EsiFixture.Wallet));
+        var blocked = await Assert.ThrowsAsync<EsiException>(() => Get(Assets));
+
+        Assert.Equal(EsiErrorKind.RateLimited, limited.Kind);
+        Assert.True(blocked.IsLocalBlock);
+        Assert.Equal(_esi.Clock.GetUtcNow().AddSeconds(45), blocked.RetryAt);
+        Assert.Single(_esi.Server.Requests);
+    }
+
     [Fact]
     public async Task A_nearly_empty_bucket_pauses_only_its_group_for_the_full_window()
     {
