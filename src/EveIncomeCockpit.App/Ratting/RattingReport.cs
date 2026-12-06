@@ -3,6 +3,7 @@ using System.Globalization;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Ratting;
@@ -55,6 +56,7 @@ public sealed class RattingReport(
         var contractLedger = contracts.Load(own, tradingLedger.CoverBySale.GetValueOrDefault);
         var incomes = entries.Select(entry => new RattingIncome(entry.Entry.Date, entry.Kind, entry.Entry.Amount!.Value))
             .Concat(RattingLoot.Of(tradingLedger, contractLedger, types, period))
+            .Concat(ConsumedGoods(tradingLedger, types, period))
             .ToList();
         var origin = provenance.Load(own, withDrops: true);
         var ranks = new NpcRanks(types, stores.Types.GroupNames());
@@ -65,6 +67,13 @@ public sealed class RattingReport(
             SpecialDrops(origin, period),
             ranks.CountByRank(entries.Where(entry => entry.Kind == RattingIncomeKind.Bounty).Select(entry => entry.Entry)),
             UnsoldDropValue(origin, known.Select(character => character.CharacterId)));
+    }
+
+    private static IEnumerable<RattingIncome> ConsumedGoods(TradingLedger ledger, IReadOnlyDictionary<int, ItemType> types, ReportingPeriod period)
+    {
+        return ledger.ConsumedCostsOf(period)
+            .Where(item => ConsumableGoods.CostCategoryOf(types.GetValueOrDefault(item.TypeId)) == IncomeCategory.Ratting)
+            .Select(item => new RattingIncome(period.To, RattingIncomeKind.ConsumedGoods, -item.Cost));
     }
 
     // Only entries the journal proves count; unvalidated bounties and ESS stay on the income page's review list.

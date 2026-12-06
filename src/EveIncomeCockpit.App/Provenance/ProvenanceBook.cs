@@ -47,7 +47,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
         var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
-        var fifo = FifoLedger.Allocate(lots, sales.Concat(industry.Consumption), Transfers(contractViews, pools));
+        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. Transfers(contractViews, pools)], openingScans);
         var candidates = withDrops
             ? new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence)
             : [];

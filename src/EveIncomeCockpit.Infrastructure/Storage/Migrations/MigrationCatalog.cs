@@ -20,5 +20,6 @@ public static class MigrationCatalog
         V011GroupNames.Migration,
         V012Industry.Migration,
         V013Mining.Migration,
+        V014Consumption.Migration,
     ];
 }

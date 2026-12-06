@@ -24,6 +24,7 @@ internal static class ProvenanceFixture
         {
             Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet),
             Mining = new MiningLedgerStore(databasePath),
+            Consumed = new ConsumedGoodsStore(databasePath),
         });
     }
 }

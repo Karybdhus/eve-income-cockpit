@@ -29,4 +29,7 @@ public sealed record ProvenanceSources(
 
     /// <summary>The mining ledger; without it mined ore stays uncovered and counts by its item type.</summary>
     public MiningLedgerStore? Mining { get; init; }
+
+    /// <summary>Recorded used-up units of watched types; without it nothing is ever counted as used up.</summary>
+    public ConsumedGoodsStore? Consumed { get; init; }
 }

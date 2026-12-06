@@ -84,7 +84,7 @@ public sealed partial class RattingPageViewModel : ViewModelBase, IRefreshOnShow
 
         return
         [
-            new(UiText.RattingTotal, Amount(balance.Total), UiText.RattingTotalNote),
+            new(UiText.RattingTotal, Amount(balance.Total), UiText.RattingTotalNote, UiText.ConsumedGoodsDetail(balance.ConsumedGoods)),
             new(UiText.Bounties, Amount(balance.NetBounties), UiText.BountiesNote, HasData ? UiText.BountiesDetail(balance) : ""),
             new(UiText.EssPayouts, Amount(balance.Ess), UiText.EssPayoutsNote),
             new(UiText.LootSales, Amount(balance.LootSales), UiText.LootSalesNote, UiText.UnsoldDrops(result.UnsoldDropValue)),

@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
+using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
@@ -65,7 +66,7 @@ public sealed class IncomeReport(
         var industryRunning = IndustryRunningCosts.Of(entries.Select(item => (item.Entry, item.Classification)), tradingLedger.ProductionJobIds)
             + tradingLedger.CancelledLossOf(period).Amount;
 
-        var summary = WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning) with
+        var summary = WithConsumedGoods(WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), tradingLedger.ConsumedCostsOf(period)) with
         {
             SharedCosts = balance.CourierRewards,
         };
@@ -139,6 +140,28 @@ public sealed class IncomeReport(
 
         var known = new Dictionary<IncomeCategory, decimal>(summary.Known);
         known[IncomeCategory.Industry] = known.GetValueOrDefault(IncomeCategory.Industry) + runningCosts;
+
+        return summary with { Known = known };
+    }
+
+    // Bought gate keys and filaments used up in sites are the cost of that activity, on the day the loss was seen.
+    private IncomeSummary WithConsumedGoods(IncomeSummary summary, IReadOnlyList<(int TypeId, decimal Cost)> consumed)
+    {
+        if (consumed.Count == 0)
+        {
+            return summary;
+        }
+
+        var typeOf = types.All();
+        var known = new Dictionary<IncomeCategory, decimal>(summary.Known);
+
+        foreach (var (typeId, cost) in consumed)
+        {
+            if (ConsumableGoods.CostCategoryOf(typeOf.GetValueOrDefault(typeId)) is { } category)
+            {
+                known[category] = known.GetValueOrDefault(category) - cost;
+            }
+        }
 
         return summary with { Known = known };
     }

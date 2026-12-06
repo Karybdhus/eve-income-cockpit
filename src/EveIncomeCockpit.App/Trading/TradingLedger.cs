@@ -3,6 +3,7 @@ using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
+using EveIncomeCockpit.Infrastructure.Provenance;
 
 namespace EveIncomeCockpit.App.Trading;
 
@@ -31,6 +32,18 @@ public sealed record TradingLedger(
     public CancelledJobLoss CancelledLossOf(ReportingPeriod period)
     {
         return CancelledJobLoss.Of(Industry.Jobs, Industry.Consumption, CoverBySale, period);
+    }
+
+    /// <summary>The purchase cost of watched goods used up in the period, by type; units from other lots cost nothing.</summary>
+    public IReadOnlyList<(int TypeId, decimal Cost)> ConsumedCostsOf(ReportingPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(period);
+
+        return CoverBySale.Values
+            .Where(cover => ConsumedGoodsStore.IsConsumption(cover.Disposal.SaleId) && period.Contains(cover.Disposal.At))
+            .Select(cover => (cover.Disposal.TypeId, Cost: (cover.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (cover.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
+            .Where(item => item.Cost != 0m)
+            .ToList();
     }
 
     public TradingBalance BalanceOf(ReportingPeriod period)

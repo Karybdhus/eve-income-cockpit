@@ -10,8 +10,15 @@ public static partial class UiText
     public static string Ratting => "Ratting";
     public static string RattingTotal => T("Ratting gesamt", "Ratting total");
     public static string RattingTotalNote => T(
-        "Kopfgelder nach Corp-Steuer, ESS-Auszahlungen ins eigene Wallet und verkaufter Loot. Ein Drop zählt erst, wenn er verkauft ist.",
-        "Bounties after corporation tax, ESS payouts into an own wallet and loot sold. A drop only counts once it is sold.");
+        "Kopfgelder nach Corp-Steuer, ESS-Auszahlungen ins eigene Wallet und verkaufter Loot, abzüglich gekaufter und verbrauchter Schlüssel (Cipher) und Filamente. Ein Drop zählt erst, wenn er verkauft ist.",
+        "Bounties after corporation tax, ESS payouts into an own wallet and loot sold, minus bought keys (ciphers) and filaments used up. A drop only counts once it is sold.");
+    public static string ConsumedGoodsDetail(decimal consumed)
+    {
+        return consumed != 0m
+            ? T($"darin verbrauchte Schlüssel und Filamente {ShortIsk(consumed)}", $"incl. keys and filaments used up {ShortIsk(consumed)}")
+            : "";
+    }
+
     public static string Bounties => T("Kopfgelder", "Bounties");
     public static string BountiesNote => T("Ausgezahlte Kopfgelder abzüglich der Steuer, die die Corp und CONCORD einbehalten.", "Paid bounties minus the tax kept by the corporation and CONCORD.");
     public static string EssPayouts => T("ESS-Auszahlungen", "ESS payouts");
