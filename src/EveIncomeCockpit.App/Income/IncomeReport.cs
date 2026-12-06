@@ -41,17 +41,41 @@ public sealed class IncomeReport(
     {
         ArgumentNullException.ThrowIfNull(period);
 
+        return Summarize(period, Prepare());
+    }
+
+    /// <summary>Several periods on one load of the books, such as a period and the one before it.</summary>
+    public IReadOnlyList<IncomeReportResult> Load(IReadOnlyList<ReportingPeriod> periods)
+    {
+        ArgumentNullException.ThrowIfNull(periods);
+
+        var inputs = Prepare();
+
+        return periods.Select(period => Summarize(period, inputs)).ToList();
+    }
+
+    private IncomeInputs Prepare()
+    {
         var known = characters.List();
         var ownIds = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
-        var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
+        var tradingLedger = trading.Load(ownIds);
 
-        var decided = assignments.All();
+        return new IncomeInputs(
+            known,
+            ownIds,
+            assignments.All(),
+            tradingLedger,
+            contracts.Load(ownIds, tradingLedger.CoverBySale.GetValueOrDefault),
+            tradingLedger.FeeRefunds.Select(refund => (refund.OwnerCharacterId, refund.JournalRefId)).ToHashSet());
+    }
+
+    private IncomeReportResult Summarize(ReportingPeriod period, IncomeInputs inputs)
+    {
+        var (known, ownIds, decided, tradingLedger, ledger, refunds) = inputs;
+        var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
         ManualAssignment? AssignmentOf(JournalEntry entry) => decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id));
 
-        var tradingLedger = trading.Load(ownIds);
-        var ledger = contracts.Load(ownIds, tradingLedger.CoverBySale.GetValueOrDefault);
         var tradedItem = TradedItemNames(period);
-        var refunds = tradingLedger.FeeRefunds.Select(refund => (refund.OwnerCharacterId, refund.JournalRefId)).ToHashSet();
         var entries = wallet.Journal(period.From, period.To)
             .Select(entry => new ClassifiedEntry(
                 entry, Classify(entry, ownIds, refunds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
@@ -212,4 +236,13 @@ public sealed class IncomeReport(
 
         return names.TryGetValue(id, out var name) ? name : id;
     }
+
+    // The books every period of one load shares: loading trading and contracts is the expensive part.
+    private sealed record IncomeInputs(
+        IReadOnlyList<CharacterRecord> Known,
+        HashSet<long> OwnIds,
+        IReadOnlyDictionary<(long CharacterId, long RefId), ManualAssignment> Decided,
+        TradingLedger Trading,
+        ContractLedger Contracts,
+        HashSet<(long, long)> Refunds);
 }

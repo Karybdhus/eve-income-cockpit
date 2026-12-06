@@ -7,6 +7,7 @@ using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Mining;
+using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Trading;
@@ -102,6 +103,7 @@ public sealed class AppServices : IDisposable
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
+        OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -177,6 +179,8 @@ public sealed class AppServices : IDisposable
     public MiningReport MiningReport { get; }
 
     public ColonyReport ColonyReport { get; }
+
+    public OverviewReport OverviewReport { get; }
 
     public ProvenanceReport ProvenanceReport { get; }
 

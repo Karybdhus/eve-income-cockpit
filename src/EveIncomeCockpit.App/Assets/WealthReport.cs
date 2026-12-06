@@ -28,6 +28,18 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         return characters.List().ToDictionary(character => character.CharacterId, character => character.Name);
     }
 
+    /// <summary>Today's wealth of all characters and how it changed in the period, without the asset list (for the overview).</summary>
+    public (WealthTotal Current, WealthChange Change) Summary(ReportingPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(period);
+
+        var until = period.To < clock.GetUtcNow() ? period.To : clock.GetUtcNow();
+        var atEnd = stores.Wealth.LatestPerCharacter(until);
+
+        return (WealthTotal.Combine(stores.Wealth.LatestPerCharacter(clock.GetUtcNow())),
+            WealthChange.Of(stores.Wealth.LatestPerCharacter(period.From), stores.Wealth.Between(period.From, until), atEnd));
+    }
+
     public WealthReportResult Load(ReportingPeriod period, decimal threshold, IReadOnlySet<string> included)
     {
         ArgumentNullException.ThrowIfNull(period);

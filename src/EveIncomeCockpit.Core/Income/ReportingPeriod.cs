@@ -11,6 +11,12 @@ public sealed record ReportingPeriod(DateTimeOffset From, DateTimeOffset To)
         return time >= From && time < To;
     }
 
+    /// <summary>The window of the same length right before this one; null for "all time", which has nothing before it.</summary>
+    public ReportingPeriod? Previous()
+    {
+        return From == DateTimeOffset.MinValue ? null : new ReportingPeriod(From - (To - From), From);
+    }
+
     /// <summary>The last <paramref name="days"/> calendar days including today.</summary>
     public static ReportingPeriod LastDays(int days, DateTimeOffset now, TimeZoneInfo zone)
     {

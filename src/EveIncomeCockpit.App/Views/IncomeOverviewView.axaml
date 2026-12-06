@@ -4,6 +4,7 @@
              xmlns:charts="using:EveIncomeCockpit.App.Charts"
              xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Income"
+             xmlns:overview="using:EveIncomeCockpit.App.Overview"
              x:Class="EveIncomeCockpit.App.Views.IncomeOverviewView"
              x:DataType="vm:IncomeOverviewViewModel">
   <StackPanel Spacing="24">
@@ -73,6 +74,54 @@
           </Grid>
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.UnknownHint}" TextWrapping="Wrap" />
         </Grid>
+      </Border>
+
+      <Border Grid.Column="1" Classes="panel">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.AreaComparison}" />
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding Areas}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ComparisonRowViewModel">
+                <Grid ColumnDefinitions="18,*,110,110,110" VerticalAlignment="Center">
+                  <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Marker}" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="2" Text="{Binding Current}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Previous}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                  <TextBlock Grid.Column="4" Text="{Binding Change}" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="{Binding !IsDrop}" />
+                  <TextBlock Grid.Column="4" Text="{Binding Change}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                             Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding IsDrop}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.AreaComparisonLegend}" IsVisible="{Binding HasPrevious}" TextWrapping="Wrap" />
+          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.NoComparison}" IsVisible="{Binding !HasPrevious}" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+      <Border Classes="panel">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.Hints}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoHints}" TextWrapping="Wrap" IsVisible="{Binding HasNoHints}" />
+          <ItemsControl ItemsSource="{Binding Hints}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="overview:OverviewHint">
+                <Panel>
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding !IsWarning}" />
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding IsWarning}" />
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
       </Border>
 
       <Border Grid.Column="1" Classes="panel">

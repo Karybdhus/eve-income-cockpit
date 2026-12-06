@@ -8,6 +8,18 @@ public sealed class ReportingPeriodTests
     private static readonly TimeZoneInfo NewYork = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
     [Fact]
+    public void The_previous_period_has_the_same_length_and_all_time_has_none()
+    {
+        var now = new DateTimeOffset(2026, 12, 2, 8, 0, 0, TimeSpan.Zero);
+
+        var previous = ReportingPeriod.LastDays(7, now, Berlin).Previous();
+
+        Assert.Equal(new DateTimeOffset(2026, 11, 19, 0, 0, 0, TimeSpan.FromHours(1)), previous!.From);
+        Assert.Equal(new DateTimeOffset(2026, 11, 26, 0, 0, 0, TimeSpan.FromHours(1)), previous.To);
+        Assert.Null(ReportingPeriod.AllTime(now, Berlin).Previous());
+    }
+
+    [Fact]
     public void Days_start_at_local_midnight_and_include_today()
     {
         var now = new DateTimeOffset(2026, 12, 2, 8, 0, 0, TimeSpan.Zero);
