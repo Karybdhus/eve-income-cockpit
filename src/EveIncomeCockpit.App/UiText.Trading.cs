@@ -87,7 +87,7 @@ public static partial class UiText
     }
 
     public static string DailyCourse => T("Verlauf nach Tagen", "Course by day");
-    public static string DailyCourseLegend => T("Grau: Umsatz · Farbe: Handelsgewinn der Verkäufe (ohne Startbestand)", "Grey: revenue · colour: trading profit of the sales (without opening stock)");
+    public static string DailyCourseLegend => T("Handelsgewinn der Verkäufe je Tag (ohne Startbestand); Verluste reichen unter die Nulllinie. Umsatz je Tag: Verkäufe \"Nach Zeit\".", "Trading profit of the sales per day (without opening stock); losses reach below the zero line. Revenue per day: sales \"By time\".");
     public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
     public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
     public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");

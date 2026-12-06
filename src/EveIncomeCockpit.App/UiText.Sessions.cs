@@ -15,6 +15,9 @@ public static partial class UiText
     public static string EndSession => T("Beenden", "End");
     public static string DeleteSession => T("Löschen", "Delete");
     public static string EnterSession => T("Nachtragen", "Enter afterwards");
+    public static string StartNowLabel => T("Jetzt", "Now");
+    public static string StartNowHint => T("Startet mit den gewählten Charakteren ab jetzt; beenden in der Liste darunter.", "Starts now with the chosen characters; end it in the list below.");
+    public static string EnterAfterwardsLabel => T("Nachträglich", "Afterwards");
     public static string SessionDay => T("Tag", "Day");
     public static string SessionFrom => T("von (HH:MM)", "from (HH:MM)");
     public static string SessionTo => T("bis (HH:MM)", "to (HH:MM)");

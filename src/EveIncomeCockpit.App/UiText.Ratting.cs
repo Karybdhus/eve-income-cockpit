@@ -8,7 +8,7 @@ namespace EveIncomeCockpit.App;
 public static partial class UiText
 {
     public static string Ratting => "Ratting";
-    public static string RattingTotal => T("Ratting gesamt", "Ratting total");
+    public static string RattingTotal => T("Ratting inkl. Loot", "Ratting incl. loot");
     public static string RattingTotalNote => T(
         "Kopfgelder nach Corp-Steuer, ESS-Auszahlungen ins eigene Wallet und verkaufter Loot, abzüglich gekaufter und verbrauchter Schlüssel (Cipher) und Filamente. Ein Drop zählt erst, wenn er verkauft ist.",
         "Bounties after corporation tax, ESS payouts into an own wallet and loot sold, minus bought keys (ciphers) and filaments used up. A drop only counts once it is sold.");

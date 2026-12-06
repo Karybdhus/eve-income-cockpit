@@ -46,7 +46,7 @@
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.DailyCourse}" />
-          <charts:DailyColumnsChart Grid.Row="1" MinHeight="220" Days="{Binding Days}" ProfitBrush="{DynamicResource Brush.Positive}"
+          <charts:DailyColumnsChart Grid.Row="1" MinHeight="220" Days="{Binding Days}" ProfitBrush="{DynamicResource Brush.Positive}" ShowRevenue="False"
                                     LossBrush="{DynamicResource Brush.Warning}" MutedBrush="{DynamicResource Brush.Muted}" />
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.DailyCourseLegend}" />
         </Grid>

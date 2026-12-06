@@ -44,14 +44,23 @@
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
-        <Grid ColumnDefinitions="2*,Auto,Auto,*,Auto,*,Auto" ColumnSpacing="12">
-          <TextBox Text="{Binding Name}" PlaceholderText="{x:Static app:UiText.SessionNameHint}" />
-          <Button Grid.Column="1" Classes="primary" Content="{x:Static app:UiText.StartSession}" Command="{Binding StartCommand}" />
-          <CalendarDatePicker Grid.Column="2" SelectedDate="{Binding Day}" Width="140" />
-          <TextBox Grid.Column="3" Text="{Binding FromTime}" PlaceholderText="{x:Static app:UiText.SessionFrom}" />
-          <TextBlock Grid.Column="4" Text="–" VerticalAlignment="Center" />
-          <TextBox Grid.Column="5" Text="{Binding ToTime}" PlaceholderText="{x:Static app:UiText.SessionTo}" />
-          <Button Grid.Column="6" Content="{x:Static app:UiText.EnterSession}" Command="{Binding EnterCommand}" />
+        <!-- The name belongs to both ways; starting now needs nothing else, entering afterwards needs day and window. -->
+        <Grid ColumnDefinitions="160,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
+          <TextBlock Text="{x:Static app:UiText.SessionName}" VerticalAlignment="Center" />
+          <TextBox Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Name}" PlaceholderText="{x:Static app:UiText.SessionNameHint}" />
+          <TextBlock Grid.Row="1" Text="{x:Static app:UiText.StartNowLabel}" VerticalAlignment="Center" />
+          <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.StartNowHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Row="1" Grid.Column="2" Classes="primary" MinWidth="140" HorizontalContentAlignment="Center"
+                  Content="{x:Static app:UiText.StartSession}" Command="{Binding StartCommand}" />
+          <TextBlock Grid.Row="2" Text="{x:Static app:UiText.EnterAfterwardsLabel}" VerticalAlignment="Center" />
+          <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="12">
+            <CalendarDatePicker SelectedDate="{Binding Day}" Width="150" />
+            <TextBox Grid.Column="1" Text="{Binding FromTime}" PlaceholderText="{x:Static app:UiText.SessionFrom}" />
+            <TextBlock Grid.Column="2" Text="–" VerticalAlignment="Center" />
+            <TextBox Grid.Column="3" Text="{Binding ToTime}" PlaceholderText="{x:Static app:UiText.SessionTo}" />
+          </Grid>
+          <Button Grid.Row="2" Grid.Column="2" MinWidth="140" HorizontalContentAlignment="Center"
+                  Content="{x:Static app:UiText.EnterSession}" Command="{Binding EnterCommand}" />
         </Grid>
         <TextBlock Text="{Binding Problem}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
         <TextBlock Classes="muted" Text="{x:Static app:UiText.SessionsNote}" TextWrapping="Wrap" />
