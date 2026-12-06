@@ -34,6 +34,8 @@ internal sealed class SyncFixture : IDisposable
 
     public ManualClock Clock { get; } = new();
 
+    public string DatabasePath => _database.FilePath;
+
     public CharacterStore Characters { get; }
 
     public SyncRunStore Store { get; }
@@ -55,6 +57,19 @@ internal sealed class SyncFixture : IDisposable
         {
             _database.Execute($"INSERT INTO character_modules VALUES ('{characterId}', '{module}', '2026-12-01T00:00:00Z');");
         }
+    }
+
+    /// <summary>Enables a module later, as the user does on the characters page.</summary>
+    public void EnableModule(string characterId, DataModule module)
+    {
+        _database.Execute($"INSERT INTO character_modules VALUES ('{characterId}', '{module}', '2026-12-02T00:00:00Z');");
+    }
+
+    /// <summary>Replaces the granted scopes, as a new login with more permissions does.</summary>
+    public void GrantScopes(string characterId, string[] scopes)
+    {
+        var scopeJson = JsonSerializer.Serialize(scopes).Replace("'", "''", StringComparison.Ordinal);
+        _database.Execute($"UPDATE characters SET granted_scopes = '{scopeJson}' WHERE character_id = '{characterId}';");
     }
 
     public Task<long> RunAsync()

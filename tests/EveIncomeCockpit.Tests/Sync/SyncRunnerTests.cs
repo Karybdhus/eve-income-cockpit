@@ -84,6 +84,29 @@ public sealed class SyncRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task A_module_enabled_while_a_run_waits_is_synced_by_the_next_start()
+    {
+        _sync.AddCharacter("1", connected: true, WalletScope, DataModule.Income);
+        var retryAt = _sync.Clock.GetUtcNow().AddHours(1);
+        _journal.Behaviour = (_, _) => throw new EsiException(EsiErrorKind.RateLimited, "limit", retryAt, 429);
+        var firstRun = await _sync.RunAsync();
+
+        _sync.EnableModule("1", DataModule.Mining);
+        var secondRun = await _sync.RunAsync();
+
+        Assert.Equal(firstRun, secondRun);
+        Assert.Equal(1, _journal.Calls);
+        Assert.Equal(SyncStepStatus.ScopeMissing, Step(secondRun, "mining-ledger").Status);
+
+        _sync.GrantScopes("1", [EsiScopes.Wallet, EsiScopes.Mining]);
+        await _sync.RunAsync();
+
+        Assert.Equal(1, _mining.Calls);
+        Assert.Equal(SyncStepStatus.Success, Step(secondRun, "mining-ledger").Status);
+        Assert.Equal(1, _journal.Calls);
+    }
+
+    [Fact]
     public async Task Each_failure_kind_keeps_its_own_status()
     {
         _sync.AddCharacter("1", connected: true, [EsiScopes.Wallet, EsiScopes.Mining], DataModule.Income, DataModule.Mining);

@@ -43,7 +43,7 @@ public sealed class SyncRunner(SyncRunnerServices services)
         // Let the caller's lock release before any work starts.
         await Task.Yield();
 
-        var runId = services.Store.OpenRunId() ?? services.Store.StartRun(services.Planner.Plan());
+        var runId = OpenOrStartRun();
         var due = DueSteps(runId);
         var options = new ParallelOptions { MaxDegreeOfParallelism = MaxParallelCharacters, CancellationToken = cancellationToken };
 
@@ -53,6 +53,20 @@ public sealed class SyncRunner(SyncRunnerServices services)
         Complete(runId);
 
         return runId;
+    }
+
+    // An open run waits for its retry times, but a module enabled meanwhile must not wait for them too.
+    private long OpenOrStartRun()
+    {
+        var plan = services.Planner.Plan();
+
+        if (services.Store.OpenRunId() is { } openRunId)
+        {
+            services.Store.MergePlan(openRunId, plan);
+            return openRunId;
+        }
+
+        return services.Store.StartRun(plan);
     }
 
     // Steps with a retry time in the future stay open for a later run instead of being called early.

@@ -42,6 +42,39 @@ public sealed class SyncRunStore(string databasePath, TimeProvider clock)
         return runId;
     }
 
+    /// <summary>
+    /// Brings an open run up to the current plan: modules and characters added since it started get their steps, and
+    /// a source whose scope was granted meanwhile becomes pending. Finished and waiting steps keep their state.
+    /// </summary>
+    public void MergePlan(long runId, IReadOnlyList<PlannedStep> steps)
+    {
+        ArgumentNullException.ThrowIfNull(steps);
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var transaction = connection.BeginTransaction();
+
+        foreach (var step in steps)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = """
+                INSERT INTO sync_steps (run_id, character_id, source_id, status, updated_at)
+                VALUES ($run, $character, $source, $status, $now)
+                ON CONFLICT (run_id, character_id, source_id) DO UPDATE SET status = excluded.status, updated_at = excluded.updated_at
+                WHERE sync_steps.status = $scopeMissing AND excluded.status = $pending;
+                """;
+            command.Parameters.AddWithValue("$run", runId);
+            command.Parameters.AddWithValue("$character", step.CharacterId);
+            command.Parameters.AddWithValue("$source", step.SourceId);
+            command.Parameters.AddWithValue("$status", step.Status.ToString());
+            command.Parameters.AddWithValue("$now", Format(clock.GetUtcNow()));
+            command.Parameters.AddWithValue("$scopeMissing", nameof(SyncStepStatus.ScopeMissing));
+            command.Parameters.AddWithValue("$pending", nameof(SyncStepStatus.Pending));
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
+    }
+
     public IReadOnlyList<SyncStep> Steps(long runId)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
