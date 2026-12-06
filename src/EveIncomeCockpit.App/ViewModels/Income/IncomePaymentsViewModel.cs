@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Preferences;
 
@@ -14,7 +15,7 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// </summary>
 public sealed partial class IncomePaymentsViewModel : ViewModelBase, IRefreshOnShow
 {
-    private static readonly IBrush AllMarker = new SolidColorBrush(Color.Parse("#8a96a6"));
+    private static readonly IBrush AllMarker = SeriesPalette.Grey;
 
     private readonly IncomeReport _report;
     private List<PaymentRowViewModel> _allRows = [];

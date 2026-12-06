@@ -11,21 +11,16 @@ public static class WealthColors
 {
     private static readonly Dictionary<WealthCategory, IBrush> Brushes = new()
     {
-        [WealthCategory.Wallet] = Brush("#3987e5"),
-        [WealthCategory.Ships] = Brush("#d95926"),
-        [WealthCategory.Modules] = Brush("#199e70"),
-        [WealthCategory.RawMaterials] = Brush("#c98500"),
-        [WealthCategory.BuyOrderEscrow] = Brush("#d55181"),
-        [WealthCategory.Other] = Brush("#8a96a6"),
+        [WealthCategory.Wallet] = SeriesPalette.Blue,
+        [WealthCategory.Ships] = SeriesPalette.Orange,
+        [WealthCategory.Modules] = SeriesPalette.Aqua,
+        [WealthCategory.RawMaterials] = SeriesPalette.Yellow,
+        [WealthCategory.BuyOrderEscrow] = SeriesPalette.Magenta,
+        [WealthCategory.Other] = SeriesPalette.Grey,
     };
 
     public static IBrush For(WealthCategory category)
     {
         return Brushes[category];
-    }
-
-    private static SolidColorBrush Brush(string hex)
-    {
-        return new SolidColorBrush(Color.Parse(hex));
     }
 }

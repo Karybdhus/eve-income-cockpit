@@ -23,10 +23,12 @@
       <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnKind}" Width="1.1*" MinWidth="90" SortMemberPath="Kind">
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
-            <Border HorizontalAlignment="Left" VerticalAlignment="Center" CornerRadius="999" BorderThickness="1"
-                    Padding="8,1" Margin="6,0" BorderBrush="{Binding BadgeBrush}">
-              <TextBlock Text="{Binding Kind}" Foreground="{Binding BadgeBrush}" FontSize="12" TextTrimming="CharacterEllipsis" />
-            </Border>
+            <!-- The colour marks the category; the text keeps the text colour so it stays readable on every theme. -->
+            <DockPanel VerticalAlignment="Center" Margin="12,0,6,0">
+              <Border DockPanel.Dock="Left" Width="10" Height="10" CornerRadius="3" Background="{Binding BadgeBrush}"
+                      VerticalAlignment="Center" Margin="0,0,8,0" />
+              <TextBlock Text="{Binding Kind}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
           </DataTemplate>
         </DataGridTemplateColumn.CellTemplate>
       </DataGridTemplateColumn>

@@ -12,7 +12,7 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// </summary>
 public sealed class PaymentRowViewModel(ClassifiedEntry item)
 {
-    private static readonly IBrush Neutral = new SolidColorBrush(Color.Parse("#8a96a6"));
+    private static readonly IBrush Neutral = SeriesPalette.Grey;
 
     public IncomeCategory? Category { get; } = item.Category;
 
