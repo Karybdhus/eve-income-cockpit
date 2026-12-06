@@ -18,6 +18,13 @@ public enum JournalCategory
     MarketEscrow,
     FreelanceReward,
     FreelanceTax,
+
+    /// <summary>ISK the game pays for an activity (daily goals, missions, milestones) or an insurance payout.</summary>
+    NpcReward,
+
+    /// <summary>Tax booked against an NPC reward, or an insurance premium.</summary>
+    NpcRewardTax,
+    RewardUnvalidated,
     FreelanceUnvalidated,
     MarketTransaction,
     BrokerFee,

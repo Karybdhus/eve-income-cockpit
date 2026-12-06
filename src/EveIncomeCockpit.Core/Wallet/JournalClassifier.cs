@@ -42,6 +42,7 @@ public static class JournalClassifier
         (entry, _) => ContractEscrow(entry),
         (entry, _) => MarketEscrow(entry),
         (entry, own) => Freelance(entry, own),
+        (entry, _) => NpcRewards.Classify(entry),
         (entry, own) => Market(entry, own),
         (entry, _) => ProductionFee(entry),
         (entry, _) => CorporationTax(entry),

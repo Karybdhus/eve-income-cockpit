@@ -142,6 +142,8 @@ public static partial class UiText
             JournalCategory.MarketEscrow => T("Kauforder-Escrow", "Buy-order escrow"),
             JournalCategory.FreelanceReward => T("Freelance-Belohnung", "Freelance reward"),
             JournalCategory.FreelanceTax => T("Freelance-Steuer", "Freelance tax"),
+            JournalCategory.NpcReward => T("NPC-Belohnung", "NPC reward"),
+            JournalCategory.NpcRewardTax => T("Steuer auf NPC-Belohnung", "NPC reward tax"),
             JournalCategory.MarketTransaction => T("Marktbuchung", "Market transaction"),
             JournalCategory.BrokerFee => T("Maklergebühr", "Broker fee"),
             JournalCategory.SalesTax => T("Verkaufssteuer", "Sales tax"),
