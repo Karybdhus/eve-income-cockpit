@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
+             x:Class="EveIncomeCockpit.App.Views.RecipeUpdateNoticeView"
+             x:DataType="vm:RecipeUpdateNoticeViewModel"
+             IsVisible="{Binding IsVisible}">
+  <Border Classes="panel">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" Margin="16,0,0,0">
+        <Button Classes="primary" Content="{x:Static app:UiText.RecipeUpdateDownload}" Command="{Binding DownloadCommand}"
+                IsVisible="{Binding CanDownload}" />
+        <Button Content="{x:Static app:UiText.Later}" Command="{Binding DismissCommand}"
+                IsVisible="{Binding CanDismiss}" />
+      </StackPanel>
+      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+  </Border>
+</UserControl>

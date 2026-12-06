@@ -1,0 +1,121 @@
+using EveIncomeCockpit.App;
+using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.App.ViewModels.Industry;
+using EveIncomeCockpit.Core.Industry;
+using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Settings;
+using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Storage.Migrations;
+using EveIncomeCockpit.Tests.Assets;
+using EveIncomeCockpit.Tests.Provenance;
+using EveIncomeCockpit.Tests.Storage;
+
+using static EveIncomeCockpit.Tests.Contracts.ContractSamples;
+
+namespace EveIncomeCockpit.Tests.Industry;
+
+/// <summary>
+/// The scenario of <see cref="IndustryScenarioTests"/> on the page: 4 units of the output sell on 4 Dec for 4000 with
+/// 80 sales tax. Their cost is 1600, so the market profit is 2320; a copying fee of 50 is a running cost.
+/// </summary>
+public sealed class IndustryPageScenarioTests : IDisposable
+{
+    private const long Alpha = 1;
+    private static readonly DateTimeOffset Day = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+
+    private readonly TemporaryDatabase _database = new();
+    private readonly IndustryPageViewModel _page;
+
+    public IndustryPageScenarioTests()
+    {
+        var clock = new FixedClock(Day.AddDays(5));
+        new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
+        _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
+            + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
+        var stores = AssetModuleFixture.Stores(_database.FilePath);
+        var industry = IndustryStores.Open(_database.FilePath, clock);
+
+        stores.Wallet.SaveTransactions(
+        [
+            new WalletTransaction(1, Alpha, Day, 38, 1_000, 5m, Stranger, IndustrySamples.NpcStation, IsBuy: true, IsPersonal: true, 10),
+            new WalletTransaction(2, Alpha, Day.AddDays(3), 165, 4, 1_000m, Stranger, IndustrySamples.NpcStation, IsBuy: false, IsPersonal: true, 20),
+        ]);
+        stores.Wallet.SaveJournal(
+        [
+            Entry(1, Day.AddDays(1), "manufacturing", -100m, 7, "industry_job_id"),
+            Entry(2, Day.AddDays(1), "industry_job_tax", -30m, 7, "industry_job_id"),
+            Entry(3, Day.AddDays(2), "copying", -50m, 8, "industry_job_id"),
+            Entry(4, Day.AddDays(3), "market_transaction", 4_000m, 2, "market_transaction_id"),
+            Entry(5, Day.AddDays(3), "transaction_tax", -80m, null, null),
+        ]);
+        industry.Blueprints.Replace("1", Day, [new OwnedBlueprint(507, 681, IndustrySamples.NpcStation, "Hangar", -1, 10, 20, -1)]);
+        var job = IndustrySamples.Job(7, Day.AddDays(1), station: IndustrySamples.NpcStation, product: 165) with { Blueprint = new JobBlueprint(507, 681, IndustrySamples.NpcStation) };
+        industry.Jobs.SaveObserved("1", Day.AddDays(2), [job]);
+
+        var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
+        var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
+        var report = new IndustryReport(stores.Wallet, new CharacterStore(_database.FilePath, clock), contracts, trading, industry, stores, clock);
+        _page = new IndustryPageViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
+    }
+
+    [Fact]
+    public void The_result_shows_profit_after_cost_and_running_fees()
+    {
+        Assert.Equal(UiText.Isk(2_320m - 50m), _page.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(4_000m), _page.Tiles[1].Value);
+        Assert.Equal(UiText.Isk(-130m), _page.Tiles[2].Value);
+        Assert.Equal(UiText.Isk(2_320m), _page.Products.Rows.Single().Profit);
+    }
+
+    [Fact]
+    public void Jobs_and_the_library_are_listed_with_the_output_cost()
+    {
+        var job = _page.Jobs.Rows.Single();
+
+        Assert.Equal(UiText.Isk(400m), job.UnitCost);
+        Assert.Equal(UiText.Isk(130m), job.Fee);
+        Assert.Equal(UiText.BlueprintOriginalShort, _page.Library.Rows.Single().Kind);
+    }
+
+    [Fact]
+    public void A_profile_with_an_invalid_factor_is_not_saved()
+    {
+        var editor = _page.Structures;
+        editor.Name = "Sotiyo";
+        editor.FactorText = "1,2";
+
+        editor.SaveCommand.Execute(null);
+        Assert.True(editor.HasError);
+
+        editor.FactorText = "0,94842";
+        editor.SaveCommand.Execute(null);
+        Assert.Equal(UiText.Factor(0.94842m), editor.Profiles.Single().Factor);
+    }
+
+    public void Dispose()
+    {
+        _database.Dispose();
+    }
+
+    private static JournalEntry Entry(long id, DateTimeOffset at, string refType, decimal amount, long? contextId, string? contextType)
+    {
+        return new JournalEntry(id, Alpha, at, refType, amount, null, null, null, contextId, contextType, "synthetic", null, null, null);
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return now;
+        }
+    }
+}

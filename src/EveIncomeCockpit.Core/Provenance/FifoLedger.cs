@@ -19,6 +19,7 @@ public static class FifoLedger
             .GroupBy(lot => lot.TypeId)
             .ToDictionary(group => group.Key, group => group.Select(lot => new OpenLot(lot)).ToList());
         var covers = new List<DisposalCover>();
+        var coverById = new Dictionary<string, DisposalCover>(StringComparer.Ordinal);
 
         foreach (var step in Steps(disposals, transfers ?? []))
         {
@@ -26,17 +27,19 @@ public static class FifoLedger
 
             if (step.Sale is { } sale)
             {
-                covers.Add(Cover(sale, lots));
+                var cover = Cover(sale, lots, coverById);
+                covers.Add(cover);
+                coverById[sale.SaleId] = cover;
             }
             else
             {
-                Move(step.Transfer!, lots);
+                Move(step.Transfer!, lots, coverById);
             }
         }
 
         var remaining = lotsByType.Values.SelectMany(lots => lots)
             .Where(lot => lot.Left > 0)
-            .Select(lot => lot.Lot with { Quantity = lot.Left })
+            .Select(lot => lot.Priced(coverById) with { Quantity = lot.Left })
             .ToList();
 
         return new FifoResult(covers, remaining);
@@ -61,17 +64,17 @@ public static class FifoLedger
         return lots;
     }
 
-    private static DisposalCover Cover(Disposal sale, List<OpenLot> lots)
+    private static DisposalCover Cover(Disposal sale, List<OpenLot> lots, Dictionary<string, DisposalCover> coverById)
     {
-        var uses = Take(lots, sale.Quantity, sale.At, lot => lot.Pool == LotPools.Shared || lot.Pool == sale.Pool, out var needed);
+        var uses = Take(lots, sale.Quantity, sale.At, lot => lot.Pool == LotPools.Shared || lot.Pool == sale.Pool, coverById, out var needed);
 
         return new DisposalCover(sale, uses.Select(use => use.Use).ToList(), needed);
     }
 
     // Only purchased lots of the giver move; shared lots are usable by the receiver anyway.
-    private static void Move(LotTransfer transfer, List<OpenLot> lots)
+    private static void Move(LotTransfer transfer, List<OpenLot> lots, Dictionary<string, DisposalCover> coverById)
     {
-        var uses = Take(lots, transfer.Quantity, transfer.At, lot => lot.Pool == transfer.FromPool, out _);
+        var uses = Take(lots, transfer.Quantity, transfer.At, lot => lot.Pool == transfer.FromPool, coverById, out _);
 
         foreach (var (lot, use) in uses)
         {
@@ -81,7 +84,7 @@ public static class FifoLedger
         }
     }
 
-    private static List<(Acquisition Lot, LotUse Use)> Take(List<OpenLot> lots, long quantity, DateTimeOffset at, Func<Acquisition, bool> usable, out long needed)
+    private static List<(Acquisition Lot, LotUse Use)> Take(List<OpenLot> lots, long quantity, DateTimeOffset at, Func<Acquisition, bool> usable, Dictionary<string, DisposalCover> coverById, out long needed)
     {
         needed = quantity;
         var uses = new List<(Acquisition, LotUse)>();
@@ -93,10 +96,11 @@ public static class FifoLedger
                 break;
             }
 
+            var priced = lot.Priced(coverById);
             var taken = Math.Min(needed, lot.Left);
             lot.Left -= taken;
             needed -= taken;
-            uses.Add((lot.Lot, new LotUse(lot.Lot.SourceId, lot.Lot.Origin, taken, lot.Lot.UnitCost)));
+            uses.Add((priced, new LotUse(priced.SourceId, priced.Origin, taken, priced.UnitCost)));
         }
 
         return uses;
@@ -106,8 +110,19 @@ public static class FifoLedger
 
     private sealed class OpenLot(Acquisition lot)
     {
-        public Acquisition Lot { get; } = lot;
+        public Acquisition Lot { get; private set; } = lot;
 
         public long Left { get; set; } = lot.Quantity;
+
+        // An industry lot is priced when first used: its job's materials were consumed at the job start, before delivery.
+        public Acquisition Priced(IReadOnlyDictionary<string, DisposalCover> coverById)
+        {
+            if (Lot.Production is { } production)
+            {
+                Lot = Lot with { UnitCost = production.Total(coverById) / Lot.Quantity, Production = null };
+            }
+
+            return Lot;
+        }
     }
 }

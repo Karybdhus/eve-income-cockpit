@@ -16,4 +16,7 @@ public enum LotOrigin
 
     /// <summary>A confirmed drop: it cost nothing, so its whole sale price minus fees is profit.</summary>
     Drop,
+
+    /// <summary>Delivered by an own manufacturing or reaction job; costs its consumed materials and job fees.</summary>
+    Industry,
 }

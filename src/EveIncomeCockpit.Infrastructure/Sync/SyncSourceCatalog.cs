@@ -1,6 +1,7 @@
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
@@ -14,10 +15,11 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, TimeProvider clock)
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
+        ArgumentNullException.ThrowIfNull(industry);
 
         return
         [
@@ -28,6 +30,9 @@ public static class SyncSourceCatalog
             new ItemTypeSource(stores.Types, "bounty-npc-types", DataModule.Income, stores.Wallet.BountyNpcTypesOf),
             new ContractSource(contracts, clock),
             new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf),
+            new IndustryJobSource(industry.Jobs, clock),
+            new BlueprintSource(industry.Blueprints, clock),
+            new ItemTypeSource(stores.Types, "industry-item-types", DataModule.Industry, characterId => industry.Jobs.TypesOf(characterId).Concat(industry.Blueprints.TypesOf(characterId))),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),

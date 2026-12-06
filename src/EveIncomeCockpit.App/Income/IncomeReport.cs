@@ -4,6 +4,7 @@ using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
@@ -60,7 +61,10 @@ public sealed class IncomeReport(
 
         var balance = tradingLedger.BalanceOf(period);
 
-        return new IncomeReportResult(period, WithMarketSales(WalletIncome.Summarize(shares), balance), entries)
+        var industryRunning = IndustryRunningCosts.Of(entries.Select(item => (item.Entry, item.Classification)), tradingLedger.ProductionJobIds)
+            + tradingLedger.CancelledLossOf(period).Amount;
+
+        return new IncomeReportResult(period, WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), entries)
         {
             FeesAndTaxes = WalletCosts.FeesAndTaxes(entries.Select(item => (item.Entry, item.Classification))),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
@@ -92,6 +96,7 @@ public sealed class IncomeReport(
         Add(IncomeCategory.TradeProfit, balance.TradeProfit);
         AddIfAny(balance.ProfitFromOpeningStock, amount => Add(IncomeCategory.OpeningStockSale, amount));
         AddIfAny(balance.DropProfit, amount => Add(IncomeCategory.Loot, amount));
+        AddIfAny(balance.IndustryProfit, amount => Add(IncomeCategory.Industry, amount));
 
         var typeOf = types.All();
 
@@ -108,6 +113,20 @@ public sealed class IncomeReport(
         }
 
         return summary with { Known = known, Unassigned = unassigned };
+    }
+
+    // Research, copying, invention and cancelled jobs (fees and lost materials) reduce industry income on their day, with or without a sale.
+    private static IncomeSummary WithIndustryRunningCosts(IncomeSummary summary, decimal runningCosts)
+    {
+        if (runningCosts == 0m)
+        {
+            return summary;
+        }
+
+        var known = new Dictionary<IncomeCategory, decimal>(summary.Known);
+        known[IncomeCategory.Industry] = known.GetValueOrDefault(IncomeCategory.Industry) + runningCosts;
+
+        return summary with { Known = known };
     }
 
     private static void AddIfAny(decimal amount, Action<decimal> add)

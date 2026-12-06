@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -8,7 +9,7 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Everything the origin rules read: scans and transactions, contracts, the order archive for broker fees,
-/// open orders, the fee basis for telling listing fees apart, frozen opening values, current prices for types not valued yet, drop decisions and which characters trade.
+/// open orders, the fee basis for telling listing fees apart, frozen opening values, current prices for types not valued yet, drop decisions, which characters trade and industry jobs.
 /// </summary>
 public sealed record ProvenanceSources(
     ProvenanceSourceStore Scans,
@@ -20,4 +21,8 @@ public sealed record ProvenanceSources(
     DropDecisionStore DropDecisions,
     FeeBasisStore FeeBasis,
     TradingCharacterStore Traders,
-    TimeProvider Clock);
+    TimeProvider Clock)
+{
+    /// <summary>Manufacturing and reaction jobs as FIFO steps; without it industry output stays uncovered.</summary>
+    public IndustryInputs? Industry { get; init; }
+}

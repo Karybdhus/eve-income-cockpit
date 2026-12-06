@@ -1,6 +1,8 @@
 using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -17,6 +19,9 @@ internal static class ProvenanceFixture
         return new ProvenanceBook(new ProvenanceSources(
             new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), stores,
             new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), new FeeBasisStore(databasePath, clock),
-            new TradingCharacterStore(new AppSettingsStore(databasePath, clock)), clock));
+            new TradingCharacterStore(new AppSettingsStore(databasePath, clock)), clock)
+        {
+            Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet),
+        });
     }
 }

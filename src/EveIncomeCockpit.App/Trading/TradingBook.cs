@@ -36,6 +36,7 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
         return new TradingLedger(sales, ledger.ListingFees.Running, CourierCosts.Of(contracts.Load(ownCharacterIds).Views, ownCharacterIds), ledger.Remaining)
         {
             CoverBySale = ledger.CoverBySale,
+            Industry = ledger.Industry,
         };
     }
 }

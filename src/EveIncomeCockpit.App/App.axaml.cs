@@ -26,6 +26,7 @@ public sealed partial class App : Application, IDisposable
     private readonly AppUpdater _updater = new();
     private UpdateResult _update = UpdateResult.NotInstalled;
     private UpdateNoticeViewModel? _startupNotice;
+    private RecipeUpdateNoticeViewModel? _recipeNotice;
     private string? _installedVersion;
     private Mutex? _singleInstance;
 
@@ -45,6 +46,7 @@ public sealed partial class App : Application, IDisposable
             if (_singleInstance is not null)
             {
                 _ = CheckForUpdatesAsync();
+                _ = CheckForRecipesAsync();
             }
 
             _ = SyncOnStartAsync();
@@ -92,6 +94,7 @@ public sealed partial class App : Application, IDisposable
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 
+        _recipeNotice = new RecipeUpdateNoticeViewModel(_services.RecipeUpdater.DownloadAsync);
         _preferences = new UserPreferences(_services.Settings);
         _installedVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
         UseLanguage(_preferences.Language);
@@ -106,6 +109,7 @@ public sealed partial class App : Application, IDisposable
         var shell = new ShellViewModel(_services!, _preferences!, callbacks)
         {
             UpdateNotice = new UpdateNoticeViewModel(RestartIntoUpdate),
+            RecipeNotice = _recipeNotice!,
         };
         ShowUpdate(shell.UpdateNotice);
 
@@ -137,6 +141,20 @@ public sealed partial class App : Application, IDisposable
         }
 
         _startupNotice?.ShowResult(_update, reportEveryOutcome: true);
+    }
+
+    // Only a check at startup; the download waits for the user's consent in the notice.
+    private async Task CheckForRecipesAsync()
+    {
+        if (_services is null || _recipeNotice is null)
+        {
+            return;
+        }
+
+        if (await _services.RecipeUpdater.NewerBuildAsync(CancellationToken.None) is { } build)
+        {
+            _recipeNotice.Offer(build);
+        }
     }
 
     // Only when the user switched it on; otherwise a sync starts from the button alone.

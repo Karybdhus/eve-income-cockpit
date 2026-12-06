@@ -7,6 +7,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Manufacturing and reaction recipes from CCP's static data, regenerated with tools/SdeRecipes.cs. -->
+    <EmbeddedResource Include="Industry/recipes.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Industry.recipes.tsv" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
   </ItemGroup>

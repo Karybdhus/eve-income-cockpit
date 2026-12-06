@@ -1,7 +1,7 @@
 namespace EveIncomeCockpit.Core.Income;
 
 /// <summary>
-/// The ten income categories. Unknown income is never put into <see cref="Misc"/> automatically.
+/// The income categories. Unknown income is never put into <see cref="Misc"/> automatically.
 /// </summary>
 public enum IncomeCategory
 {
@@ -12,6 +12,9 @@ public enum IncomeCategory
     Salvage,
     Hacking,
     TradeProfit,
+
+    /// <summary>Profit of sold manufacturing and reaction output: receipt minus fees minus material and job costs.</summary>
+    Industry,
     Service,
     Misc,
 

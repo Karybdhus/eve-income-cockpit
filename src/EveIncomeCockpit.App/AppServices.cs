@@ -4,6 +4,7 @@ using System.Reflection;
 using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Trading;
@@ -11,6 +12,7 @@ using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Esi;
+using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
@@ -28,6 +30,7 @@ namespace EveIncomeCockpit.App;
 public sealed class AppServices : IDisposable
 {
     private readonly HttpClient _httpClient;
+    private readonly HttpClient _downloadClient;
     private readonly SigningKeyCache _signingKeys;
 
     public AppServices(string databasePath, TimeProvider timeProvider)
@@ -66,13 +69,20 @@ public sealed class AppServices : IDisposable
         FeeBasis = new FeeBasisStore(databasePath, timeProvider);
         DropDecisions = new DropDecisionStore(databasePath, timeProvider);
         Traders = new TradingCharacterStore(Settings);
+        Industry = IndustryStores.Open(databasePath, timeProvider);
+        Recipes = new RecipeLibrary(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
+        _downloadClient = CreateDownloadClient();
+        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
         Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
-            Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, Traders, timeProvider));
+            Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, Traders, timeProvider)
+        {
+            Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet),
+        });
         Trading = new TradingBook(Provenance, Contracts, Wallet);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
@@ -80,6 +90,7 @@ public sealed class AppServices : IDisposable
         ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, timeProvider);
+        IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -121,6 +132,13 @@ public sealed class AppServices : IDisposable
 
     public DropDecisionStore DropDecisions { get; }
 
+    public IndustryStores Industry { get; }
+
+    /// <summary>The industry recipes in use: shipped, or a newer download the user agreed to.</summary>
+    public RecipeLibrary Recipes { get; }
+
+    public RecipeUpdater RecipeUpdater { get; }
+
     public ContractBook Contracts { get; }
 
     public IncomeReport IncomeReport { get; }
@@ -137,6 +155,8 @@ public sealed class AppServices : IDisposable
 
     public RattingReport RattingReport { get; }
 
+    public IndustryReport IndustryReport { get; }
+
     public ProvenanceReport ProvenanceReport { get; }
 
     public IReadOnlyList<ISyncSource> SyncSources { get; }
@@ -145,11 +165,21 @@ public sealed class AppServices : IDisposable
     {
         _signingKeys.Dispose();
         _httpClient.Dispose();
+        _downloadClient.Dispose();
     }
 
     private static HttpClient CreateHttpClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        EsiUserAgent.Apply(client.DefaultRequestHeaders, AppVersion());
+
+        return client;
+    }
+
+    // The static data export is about 100 MB, far beyond the API client's short timeout.
+    private static HttpClient CreateDownloadClient()
+    {
+        var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };
         EsiUserAgent.Apply(client.DefaultRequestHeaders, AppVersion());
 
         return client;

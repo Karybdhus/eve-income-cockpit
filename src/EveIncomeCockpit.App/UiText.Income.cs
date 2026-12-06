@@ -120,6 +120,7 @@ public static partial class UiText
             IncomeCategory.Salvage => "Salvage",
             IncomeCategory.Hacking => "Hacking",
             IncomeCategory.TradeProfit => T("Handelsgewinn", "Trade profit"),
+            IncomeCategory.Industry => T("Industrie", "Industry"),
             IncomeCategory.Service => T("Dienstleistung", "Services"),
             IncomeCategory.Misc => T("Sonstiges", "Miscellaneous"),
             IncomeCategory.OpeningStockSale => T("Verkauf von Startbestand", "Opening stock sales"),

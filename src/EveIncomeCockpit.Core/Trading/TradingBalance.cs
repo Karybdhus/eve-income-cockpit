@@ -6,7 +6,7 @@ namespace EveIncomeCockpit.Core.Trading;
 /// The market result of one period. Only purchased units are trading: their profit after tax, listing fee and cost
 /// basis, minus running costs (other broker fees and courier rewards, deducted once on the day they were paid).
 /// Units of every other origin earn their own income after their own share of tax and fees: opening stock (its own
-/// category; the estimate is only wealth), drops (loot) and own production (by item type). Sales tax and listing fees
+/// category; the estimate is only wealth), drops (loot), industry output (after its production cost) and own production (by item type). Sales tax and listing fees
 /// are the trading part; the rest is shown apart. Received courier collateral is shown, never counted as profit.
 /// </summary>
 public sealed record TradingBalance(
@@ -33,6 +33,9 @@ public sealed record TradingBalance(
 
     /// <summary>Drop units sold after tax and fees: loot.</summary>
     public decimal DropProfit { get; init; }
+
+    /// <summary>Industry output sold after tax, fees and its production cost.</summary>
+    public decimal IndustryProfit { get; init; }
 
     /// <summary>Own production sold after tax and fees, by item type, so it can be counted by what it is.</summary>
     public IReadOnlyDictionary<int, decimal> ProductionByType { get; init; } = new Dictionary<int, decimal>();
@@ -68,6 +71,7 @@ public sealed record TradingBalance(
             NonTradeCosts = inPeriod.Sum(sale => (sale.Tax ?? 0m) + sale.ListingFee - sale.TradePart((sale.Tax ?? 0m) + sale.ListingFee)),
             TradeSalesProfit = withProfit.Sum(sale => sale.TradeProfit!.Value),
             DropProfit = withProfit.Sum(sale => sale.DropProceeds!.Value),
+            IndustryProfit = withProfit.Sum(sale => sale.IndustryProfit!.Value),
             ProductionByType = withProfit
                 .Where(sale => sale.ProductionProceeds is not 0m)
                 .GroupBy(sale => sale.Sale.TypeId)

@@ -36,4 +36,8 @@ public static class EveIds
 
     public const int RegionTheForge = 10000002;
     public const long StationJita44 = 60003760;
+
+    // NPC station ids; player structures use ids far above.
+    public const long FirstNpcStationId = 60_000_000;
+    public const long LastNpcStationId = 63_999_999;
 }

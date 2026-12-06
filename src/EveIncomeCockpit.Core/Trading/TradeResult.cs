@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.Core.Trading;
 /// One market sale with what it earned: revenue minus its linked sales tax and its share of the sell order's
 /// listing fee (<see cref="ListingFees"/>), minus the cost of the lots it used: the purchase price (with the buy
 /// order's listing fee share), 0 for drops, own production and opening stock, whose estimated value is wealth, not
-/// a price paid (real sale figures win over estimates; manufacturing costs come with the industry module). The
+/// a price paid (real sale figures win over estimates), and the materials and fees of industry output. The
 /// profit needs a known basis and the linked tax; without either it stays unknown, never a profit from a zero cost.
 /// Only the purchased units are trading; the units of every other origin earn their own income with their own
 /// share of tax and fees. Price changes and other broker fees are running costs of the period, not part of a sale.
@@ -28,11 +28,14 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
     /// <summary>Drop units' share of the revenue after tax and fees: loot.</summary>
     public decimal? DropProceeds => NetPart(Cover?.QuantityFrom(LotOrigin.Drop));
 
+    /// <summary>Industry units' share of the revenue after tax and fees, minus their production cost: industry profit.</summary>
+    public decimal? IndustryProfit => NetPart(Cover?.QuantityFrom(LotOrigin.Industry)) - Cover?.CostFrom(LotOrigin.Industry);
+
     /// <summary>Uncovered units' share of the revenue after tax and fees: income by item type.</summary>
     public decimal? ProductionProceeds => NetPart(Cover?.Uncovered);
 
     /// <summary>What trading itself earned: the profit of the purchased units; null while the profit is unknown.</summary>
-    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds;
+    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit;
 
     /// <summary>The revenue of the purchased units.</summary>
     public decimal TradeRevenue => TradePart(Revenue);
@@ -54,6 +57,7 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
             ([], true) => SaleKind.OwnProduction,
             ([LotOrigin.OpeningStock], false) => SaleKind.OpeningStock,
             ([LotOrigin.Drop], false) => SaleKind.Drop,
+            ([LotOrigin.Industry], false) => SaleKind.Industry,
             ([LotOrigin.MarketPurchase], false) => SaleKind.Trade,
             _ => SaleKind.Mixed,
         };

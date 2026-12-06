@@ -20,6 +20,9 @@ public enum SaleKind
     /// <summary>The sale is not in the provenance or used a purchase without a unit price, so the profit is unknown.</summary>
     UnknownBasis,
 
+    /// <summary>Every unit came from an own manufacturing or reaction job.</summary>
+    Industry,
+
     /// <summary>No lot covers the units: they came in later without a receipt (mined, harvested, looted).</summary>
     OwnProduction,
 }

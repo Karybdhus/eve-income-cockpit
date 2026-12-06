@@ -9,4 +9,7 @@ namespace EveIncomeCockpit.Core.Provenance;
 public sealed record Acquisition(string SourceId, int TypeId, long Quantity, decimal? UnitCost, DateTimeOffset At, LotOrigin Origin)
 {
     public string Pool { get; init; } = LotPools.Shared;
+
+    /// <summary>For an industry lot: its cost is only known once FIFO has priced the materials its job consumed.</summary>
+    public ProductionCost? Production { get; init; }
 }

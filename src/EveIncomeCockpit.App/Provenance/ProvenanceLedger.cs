@@ -1,3 +1,4 @@
+using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
@@ -18,6 +19,9 @@ public sealed record ProvenanceLedger(
     ListingFeeSplit ListingFees,
     IReadOnlyList<DropCandidate> OpenDropCandidates)
 {
+    /// <summary>The industry jobs with their costing facts and the steps they added to FIFO.</summary>
+    public IndustrySteps Industry { get; init; } = IndustrySteps.None;
+
     public static string MarketSaleId(WalletTransaction sale)
     {
         ArgumentNullException.ThrowIfNull(sale);

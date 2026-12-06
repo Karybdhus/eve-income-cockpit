@@ -43,8 +43,8 @@ public static partial class UiText
         decimal Of(SaleKind kind) => balance.RevenueByKind.GetValueOrDefault(kind);
 
         return T(
-            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · eigene Produktion {ShortIsk(Of(SaleKind.OwnProduction))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
-            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
+            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · Industrie {ShortIsk(Of(SaleKind.Industry))} · eigene Produktion {ShortIsk(Of(SaleKind.OwnProduction))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
+            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · industry {ShortIsk(Of(SaleKind.Industry))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
     }
 
     public static string TradingFees => T("Gebühren und Kurier", "Fees and courier");
@@ -115,6 +115,7 @@ public static partial class UiText
             SaleKind.Trade => T("Handel", "Trade"),
             SaleKind.OpeningStock => T("Startbestand", "Opening stock"),
             SaleKind.Drop => T("Drop", "Drop"),
+            SaleKind.Industry => T("Industrie", "Industry"),
             SaleKind.Mixed => T("gemischt", "mixed"),
             SaleKind.OwnProduction => T("eigene Produktion", "own production"),
             _ => T("ohne Einstand", "no cost basis"),

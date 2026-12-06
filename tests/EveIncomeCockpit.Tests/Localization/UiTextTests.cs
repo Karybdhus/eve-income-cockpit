@@ -12,7 +12,9 @@ public sealed class UiTextTests : IDisposable
 {
     // Terms that are deliberately the same in both languages.
     private static readonly HashSet<string> SharedTerms =
-        [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.Theme)];
+        [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.Theme),
+        nameof(UiText.ColumnRuns), nameof(UiText.ColumnMe), nameof(UiText.ColumnTe), nameof(UiText.BlueprintOriginalShort), nameof(UiText.BlueprintCopyShort),
+        nameof(UiText.ColumnBlueprint), nameof(UiText.ProfileName), nameof(UiText.ProfileSystem), nameof(UiText.ProfileRigs)];
 
     private readonly UiLanguage _before = UiText.Language;
 

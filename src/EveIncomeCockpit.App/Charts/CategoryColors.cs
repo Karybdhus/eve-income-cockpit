@@ -22,6 +22,7 @@ public static class CategoryColors
         [IncomeCategory.TradeProfit] = Brush("#8a96a6"),
         [IncomeCategory.Hacking] = Brush("#8a96a6"),
         [IncomeCategory.Service] = Brush("#8a96a6"),
+        [IncomeCategory.Industry] = Brush("#8a96a6"),
         [IncomeCategory.OpeningStockSale] = Brush("#8a96a6"),
     };
 

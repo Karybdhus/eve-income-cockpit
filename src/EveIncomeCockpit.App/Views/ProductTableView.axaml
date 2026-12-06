@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Industry"
+             x:Class="EveIncomeCockpit.App.Views.ProductTableView"
+             x:DataType="vm:ProductTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProduct}" Binding="{Binding Name}" Width="2*" MinWidth="140" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnits}" Binding="{Binding Units}" SortMemberPath="UnitsSort" Width="0.7*" MinWidth="60" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnCost}" Binding="{Binding Cost}" SortMemberPath="CostSort" Width="1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1*" MinWidth="100" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

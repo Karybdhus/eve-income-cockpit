@@ -1,4 +1,6 @@
+using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 
@@ -15,6 +17,18 @@ public sealed record TradingLedger(
     IReadOnlyList<Acquisition> UnusedLots)
 {
     public IReadOnlyDictionary<string, DisposalCover> CoverBySale { get; init; } = new Dictionary<string, DisposalCover>();
+
+    /// <summary>The industry jobs with their costing facts and FIFO steps.</summary>
+    public IndustrySteps Industry { get; init; } = IndustrySteps.None;
+
+    /// <summary>Manufacturing and reaction jobs with output: their fees are part of its cost. A cancelled job has none, so its fees are running costs.</summary>
+    public IReadOnlySet<long> ProductionJobIds => Industry.Jobs.Where(job => IndustryJobLots.IsProduction(job) && !CancelledJobLoss.IsCancelledProduction(job)).Select(job => job.JobId).ToHashSet();
+
+    /// <summary>Materials lost in jobs cancelled during the period.</summary>
+    public CancelledJobLoss CancelledLossOf(ReportingPeriod period)
+    {
+        return CancelledJobLoss.Of(Industry.Jobs, Industry.Consumption, CoverBySale, period);
+    }
 
     public TradingBalance BalanceOf(ReportingPeriod period)
     {
