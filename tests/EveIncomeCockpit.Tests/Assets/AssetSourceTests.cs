@@ -81,6 +81,21 @@ public sealed class AssetSourceTests : IDisposable
     }
 
     [Fact]
+    public async Task Huge_dogma_values_like_the_mass_of_compressed_ore_are_accepted()
+    {
+        _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.InStation(1, 62532, 1)]);
+        Reply(pages: 1, """{"type_id":62532,"group_id":462,"name":"Compressed Omber","dogma_attributes":[{"attribute_id":4,"value":1e35}]}""");
+        Reply(pages: 1, """{"type_id":62532,"group_id":462,"name":"Komprimiertes Omber"}""");
+        Reply(pages: 1, """{"group_id":462,"category_id":25,"name":"Omber"}""");
+
+        var result = await new ItemTypeSource(_stores.Types, _stores.Assets, _stores.Orders)
+            .RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsComplete);
+        Assert.Equal("Compressed Omber", _stores.Types.All()[62532].NameEnglish);
+    }
+
+    [Fact]
     public async Task A_type_esi_does_not_know_is_skipped_and_reported()
     {
         _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.InStation(1, 999999, 1)]);

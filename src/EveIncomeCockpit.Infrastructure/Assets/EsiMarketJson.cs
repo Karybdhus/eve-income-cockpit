@@ -85,7 +85,8 @@ public static class EsiMarketJson
 
     private sealed record TypeDto(int TypeId, int GroupId, string Name, IReadOnlyList<DogmaAttributeDto>? DogmaAttributes);
 
-    private sealed record DogmaAttributeDto(int AttributeId, decimal Value);
+    // Dogma values are physical attributes, not ISK, and some exceed decimal (mass of compressed ore: 1e35).
+    private sealed record DogmaAttributeDto(int AttributeId, double Value);
 
     private sealed record GroupDto(int GroupId, int CategoryId, string? Name);
 
