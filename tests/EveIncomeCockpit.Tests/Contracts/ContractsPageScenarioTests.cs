@@ -205,7 +205,7 @@ public sealed class ContractsPageScenarioTests : IDisposable
     {
         return
         [
-            Receipt(1, 1, "contract_price_payment_corp", 900m, 101, Day.AddDays(8), firstParty: Corporation),
+            Receipt(1, 1, "contract_price_payment_corp", 900m, 101, Day.AddDays(8), firstParty: ContractSamples.Corporation),
             Receipt(2, 2, "contract_price", 250m, 103, Day.AddDays(1), firstParty: Stranger),
             Receipt(3, 2, "contract_reward", 5_000_000m, 104, Day.AddDays(8), firstParty: Stranger),
             Receipt(4, 1, "contract_price", 100m, 105, Day.AddDays(8), firstParty: 2),

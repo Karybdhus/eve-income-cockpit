@@ -10,6 +10,7 @@
              xmlns:ratting="using:EveIncomeCockpit.App.ViewModels.Ratting"
              xmlns:mining="using:EveIncomeCockpit.App.ViewModels.Mining"
              xmlns:colonies="using:EveIncomeCockpit.App.ViewModels.Colonies"
+             xmlns:corporation="using:EveIncomeCockpit.App.ViewModels.Corporation"
              xmlns:industry="using:EveIncomeCockpit.App.ViewModels.Industry"
              xmlns:sync="using:EveIncomeCockpit.App.ViewModels.Sync"
              x:Class="EveIncomeCockpit.App.App"
@@ -19,7 +20,6 @@
   <Application.DataTemplates>
     <DataTemplate DataType="vm:ShellViewModel"><views:ShellView /></DataTemplate>
     <DataTemplate DataType="vm:StartupErrorViewModel"><views:StartupErrorView /></DataTemplate>
-    <DataTemplate DataType="vm:PlaceholderPageViewModel"><views:PlaceholderPageView /></DataTemplate>
     <DataTemplate DataType="vm:CharactersPageViewModel"><views:CharactersPageView /></DataTemplate>
     <DataTemplate DataType="vm:SettingsPageViewModel"><views:SettingsPageView /></DataTemplate>
     <DataTemplate DataType="income:IncomeOverviewViewModel"><views:IncomeOverviewView /></DataTemplate>
@@ -31,6 +31,7 @@
     <DataTemplate DataType="ratting:RattingPageViewModel"><views:RattingPageView /></DataTemplate>
     <DataTemplate DataType="mining:MiningPageViewModel"><views:MiningPageView /></DataTemplate>
     <DataTemplate DataType="colonies:ColonyPageViewModel"><views:ColonyPageView /></DataTemplate>
+    <DataTemplate DataType="corporation:CorporationPageViewModel"><views:CorporationPageView /></DataTemplate>
     <DataTemplate DataType="industry:IndustryPageViewModel"><views:IndustryPageView /></DataTemplate>
     <DataTemplate DataType="sync:SyncPageViewModel"><views:SyncPageView /></DataTemplate>
   </Application.DataTemplates>

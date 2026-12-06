@@ -1,10 +1,9 @@
-using Avalonia.Media;
-
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.App.ViewModels.Colonies;
 using EveIncomeCockpit.App.ViewModels.Contracts;
+using EveIncomeCockpit.App.ViewModels.Corporation;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
 using EveIncomeCockpit.App.ViewModels.Mining;
@@ -16,7 +15,7 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// The sidebar entries in plan order. Modules that are not built yet show an honest placeholder.
+/// The sidebar entries in plan order.
 /// </summary>
 internal static class NavigationCatalog
 {
@@ -33,7 +32,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Ratting, NavigationIcons.Sessions, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)),
             new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)),
-            Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
+            new NavigationItem(UiText.CorporationShort, NavigationIcons.Corporation, () => new CorporationPageViewModel(services.CorporationReport)),
             new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters))),
@@ -46,10 +45,5 @@ internal static class NavigationCatalog
             character => long.Parse(character.CharacterId, System.Globalization.CultureInfo.InvariantCulture), character => character.Name);
 
         return new FeeCalculatorViewModel(services.FeeBasis, names);
-    }
-
-    private static NavigationItem Placeholder(string title, Geometry icon, string module)
-    {
-        return new NavigationItem(title, icon, () => new PlaceholderPageViewModel(title, UiText.ComingWithModule(module)));
     }
 }

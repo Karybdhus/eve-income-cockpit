@@ -2,6 +2,7 @@ using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -17,7 +18,7 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, TimeProvider clock)
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -41,6 +42,7 @@ public static class SyncSourceCatalog
             new ColonySource(colonies, clock),
             new ItemTypeSource(stores.Types, "colony-item-types", DataModule.PlanetaryIndustry, colonies.TypesOf),
             new ColonyNameSource(stores.Locations, colonies),
+            new CorporationSource(corporation, clock),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),

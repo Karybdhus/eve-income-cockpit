@@ -22,5 +22,6 @@ public static class MigrationCatalog
         V013Mining.Migration,
         V014Consumption.Migration,
         V015Colonies.Migration,
+        V016Corporation.Migration,
     ];
 }

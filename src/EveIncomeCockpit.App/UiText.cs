@@ -96,11 +96,6 @@ public static partial class UiText
             $"Warning: another database that this app does not use lies here: {path}");
     }
 
-    public static string ComingWithModule(string module)
-    {
-        return T($"Kommt mit Modul {module}.", $"Coming with module {module}.");
-    }
-
     public static string PermissionsMissing(IEnumerable<DataModule> modules)
     {
         return T("Freigabe nötig für: ", "Permission needed for: ") + string.Join(", ", modules.Select(ModuleName));
