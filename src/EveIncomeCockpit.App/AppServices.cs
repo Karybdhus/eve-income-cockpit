@@ -11,6 +11,7 @@ using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Ratting;
+using EveIncomeCockpit.App.Sessions;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -21,6 +22,7 @@ using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
+using EveIncomeCockpit.Infrastructure.Sessions;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -108,6 +110,7 @@ public sealed class AppServices : IDisposable
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
+        SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -189,6 +192,8 @@ public sealed class AppServices : IDisposable
     public OverviewReport OverviewReport { get; }
 
     public CorporationReport CorporationReport { get; }
+
+    public SessionReport SessionReport { get; }
 
     public ProvenanceReport ProvenanceReport { get; }
 

@@ -23,5 +23,6 @@ public static class MigrationCatalog
         V014Consumption.Migration,
         V015Colonies.Migration,
         V016Corporation.Migration,
+        V017Sessions.Migration,
     ];
 }

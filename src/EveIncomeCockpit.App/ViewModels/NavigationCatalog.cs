@@ -8,6 +8,7 @@ using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
 using EveIncomeCockpit.App.ViewModels.Mining;
 using EveIncomeCockpit.App.ViewModels.Ratting;
+using EveIncomeCockpit.App.ViewModels.Sessions;
 using EveIncomeCockpit.App.ViewModels.Sync;
 using EveIncomeCockpit.App.ViewModels.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
@@ -29,7 +30,8 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
             new NavigationItem(UiText.Industry, NavigationIcons.Industry, () => new IndustryPageViewModel(services.IndustryReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Ratting, NavigationIcons.Sessions, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
+            new NavigationItem(UiText.Ratting, NavigationIcons.Ratting, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
+            new NavigationItem(UiText.SessionsPage, NavigationIcons.Sessions, () => new SessionsPageViewModel(services.SessionReport)),
             new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)),
             new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)),
             new NavigationItem(UiText.CorporationShort, NavigationIcons.Corporation, () => new CorporationPageViewModel(services.CorporationReport)),
