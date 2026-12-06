@@ -1,0 +1,120 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Sync"
+             x:Class="EveIncomeCockpit.App.Views.SyncPageView"
+             x:DataType="vm:SyncPageViewModel">
+  <StackPanel Spacing="24">
+    <TextBlock Classes="h1" Text="{x:Static app:UiText.Sync}" />
+
+    <Border Classes="toolbar">
+      <UniformGrid Rows="1">
+        <Button Classes="segment" Classes.selected="{Binding IsRunTab}" Content="{x:Static app:UiText.SyncRunTab}"
+                Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SyncTab.Run}" />
+        <Button Classes="segment" Classes.selected="{Binding IsSourcesTab}" Content="{x:Static app:UiText.SyncSourcesTab}"
+                Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SyncTab.Sources}" />
+        <Button Classes="segment" Classes.selected="{Binding IsHistoryTab}" Content="{x:Static app:UiText.SyncHistoryTab}"
+                Command="{Binding ShowTabCommand}" CommandParameter="{x:Static vm:SyncTab.History}" />
+      </UniformGrid>
+    </Border>
+
+    <StackPanel Spacing="16" IsVisible="{Binding IsRunTab}">
+      <Border Classes="panel">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
+          <StackPanel Spacing="10" IsVisible="{Binding HasRun}">
+            <TextBlock Classes="h2" Text="{Binding RunState}" />
+            <TextBlock Text="{Binding RunTimes}" TextWrapping="Wrap" />
+            <ProgressBar Classes="sync" Maximum="{Binding ProgressTotal}" Value="{Binding ProgressDone}" />
+            <TextBlock Text="{Binding RunCounts}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{Binding RunningNow}" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Characters}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SyncCharacterViewModel">
+            <Border Classes="panel" Margin="0,0,0,16">
+              <StackPanel Spacing="10">
+                <ToggleButton IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
+                              Background="Transparent" BorderThickness="0" Padding="0">
+                  <StackPanel Orientation="Horizontal" Spacing="10">
+                    <TextBlock Text="▸" IsVisible="{Binding !IsExpanded}" VerticalAlignment="Center" />
+                    <TextBlock Text="▾" IsVisible="{Binding IsExpanded}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Classes.warning="{Binding HasProblems}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </ToggleButton>
+                <ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding IsExpanded}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SyncStepRowViewModel">
+                      <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16" Margin="0,3" ToolTip.Tip="{Binding Detail}">
+                        <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Spacing="16" IsVisible="{Binding IsSourcesTab}">
+      <TextBlock Classes="muted" Text="{x:Static app:UiText.SyncSourcesNote}" TextWrapping="Wrap" />
+      <ItemsControl ItemsSource="{Binding Sources}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:SyncSourceGroupViewModel">
+            <Border Classes="panel" Margin="0,0,0,16">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="h2" Text="{Binding Name}" />
+                <Grid ColumnDefinitions="2*,3*,2*,2*" ColumnSpacing="16">
+                  <TextBlock Classes="muted" Text="{x:Static app:UiText.ColumnDataSource}" />
+                  <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.ColumnStatus}" />
+                  <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.ColumnLastSuccess}" />
+                  <TextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.ColumnLastAttempt}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Rows}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:SyncSourceRowViewModel">
+                      <Grid ColumnDefinitions="2*,3*,2*,2*" ColumnSpacing="16" Margin="0,3" ToolTip.Tip="{Binding Detail}">
+                        <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+                        <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
+                        <TextBlock Grid.Column="2" Text="{Binding LastSuccess}" />
+                        <TextBlock Grid.Column="3" Text="{Binding LastAttempt}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <Border Classes="panel" IsVisible="{Binding IsHistoryTab}">
+      <StackPanel Spacing="12">
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
+        <ItemsControl ItemsSource="{Binding Runs}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SyncRunRowViewModel">
+              <StackPanel Spacing="2" Margin="0,6">
+                <TextBlock Text="{Binding State}" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding Times}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" Text="{Binding Counts}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Grid ColumnDefinitions="*,Auto,*">
+          <Button Content="{x:Static app:UiText.NewerRuns}" Command="{Binding NewerCommand}" HorizontalAlignment="Left" />
+          <TextBlock Grid.Column="1" Text="{Binding PageLabel}" VerticalAlignment="Center" />
+          <Button Grid.Column="2" Content="{x:Static app:UiText.OlderRuns}" Command="{Binding OlderCommand}" HorizontalAlignment="Right" />
+        </Grid>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

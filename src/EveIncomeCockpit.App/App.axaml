@@ -9,6 +9,7 @@
              xmlns:trading="using:EveIncomeCockpit.App.ViewModels.Trading"
              xmlns:ratting="using:EveIncomeCockpit.App.ViewModels.Ratting"
              xmlns:industry="using:EveIncomeCockpit.App.ViewModels.Industry"
+             xmlns:sync="using:EveIncomeCockpit.App.ViewModels.Sync"
              x:Class="EveIncomeCockpit.App.App"
              RequestedThemeVariant="Dark">
 
@@ -27,6 +28,7 @@
     <DataTemplate DataType="trading:TradingPageViewModel"><views:TradingPageView /></DataTemplate>
     <DataTemplate DataType="ratting:RattingPageViewModel"><views:RattingPageView /></DataTemplate>
     <DataTemplate DataType="industry:IndustryPageViewModel"><views:IndustryPageView /></DataTemplate>
+    <DataTemplate DataType="sync:SyncPageViewModel"><views:SyncPageView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

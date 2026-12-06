@@ -107,6 +107,24 @@ public sealed class SyncRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task The_history_shows_runs_newest_first_and_the_newest_state_of_every_source()
+    {
+        _sync.AddCharacter("1", connected: true, WalletScope, DataModule.Income);
+        await _sync.RunAsync();
+        _journal.Behaviour = (_, _) => throw new SyncImportException("not an array");
+        _sync.Clock.Advance(TimeSpan.FromHours(1));
+        var secondRun = await _sync.RunAsync();
+
+        var history = new SyncHistory(_sync.DatabasePath);
+        var state = Assert.Single(history.SourceStates());
+
+        Assert.Equal(2, history.RunCount());
+        Assert.Equal(secondRun, history.Latest()!.RunId);
+        Assert.Equal(SyncStepStatus.Error, state.Latest.Status);
+        Assert.Equal(_sync.Clock.GetUtcNow().AddHours(-1), state.LastSuccessAt);
+    }
+
+    [Fact]
     public async Task Each_failure_kind_keeps_its_own_status()
     {
         _sync.AddCharacter("1", connected: true, [EsiScopes.Wallet, EsiScopes.Mining], DataModule.Income, DataModule.Mining);

@@ -9,16 +9,18 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// The sync button in the header of every page, with a short result of the last run.
-/// After a run the shell reloads the visible page and the review footer, so new data appears without navigating.
+/// The sync button in the header of every page, with a progress bar while it runs and a short result of the last
+/// run. After a run the shell reloads the visible page and the review footer, so new data appears without navigating.
 /// </summary>
 public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
 {
     private static readonly TimeSpan CountdownInterval = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan ProgressInterval = TimeSpan.FromSeconds(1);
 
     private readonly AppServices _services;
     private readonly Action _dataChanged;
     private readonly DispatcherTimer _timer;
+    private readonly DispatcherTimer _progressTimer;
 
     [ObservableProperty]
     private string _countdown = "";
@@ -30,18 +32,29 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
     private bool _isSyncing;
 
+    [ObservableProperty]
+    private double _progressDone;
+
+    [ObservableProperty]
+    private double _progressTotal = 1;
+
     public SyncBarViewModel(AppServices services, Action dataChanged)
     {
         _services = services;
         _dataChanged = dataChanged;
         _timer = new DispatcherTimer(CountdownInterval, DispatcherPriority.Background, (_, _) => UpdateCountdown());
         _timer.Start();
+        _progressTimer = new DispatcherTimer(ProgressInterval, DispatcherPriority.Background, (_, _) => UpdateProgress());
         UpdateCountdown();
     }
+
+    /// <summary>Raised about every second while a sync runs and once when it ends, so the sync page can follow.</summary>
+    public event EventHandler? Progressed;
 
     public void Dispose()
     {
         _timer.Stop();
+        _progressTimer.Stop();
     }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
@@ -49,6 +62,7 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     {
         IsSyncing = true;
         Message = UiText.SyncRunning;
+        _progressTimer.Start();
 
         try
         {
@@ -57,10 +71,25 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
         }
         finally
         {
+            _progressTimer.Stop();
             IsSyncing = false;
+            Progressed?.Invoke(this, EventArgs.Empty);
             _dataChanged();
             UpdateCountdown();
         }
+    }
+
+    private void UpdateProgress()
+    {
+        if (_services.SyncHistory.Latest() is { } run)
+        {
+            var progress = SyncProgress.Of(run.Steps.Select(step => (step.Status, step.RetryAt is not null)));
+            ProgressTotal = Math.Max(1, progress.Total);
+            ProgressDone = progress.Done;
+            Message = UiText.SyncProgressShort(progress);
+        }
+
+        Progressed?.Invoke(this, EventArgs.Empty);
     }
 
     // Shows when new data can be expected; before that a sync only repeats cached answers.

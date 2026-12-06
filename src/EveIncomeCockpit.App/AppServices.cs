@@ -76,6 +76,7 @@ public sealed class AppServices : IDisposable
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
         SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
+        SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
         Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
@@ -113,6 +114,8 @@ public sealed class AppServices : IDisposable
     public EsiClient Esi { get; }
 
     public SyncRunStore SyncRuns { get; }
+
+    public SyncHistory SyncHistory { get; }
 
     public SyncReadiness SyncReadiness { get; }
 

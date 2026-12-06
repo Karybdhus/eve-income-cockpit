@@ -143,6 +143,12 @@ public sealed partial class ShellViewModel : ViewModelBase
         Navigate(Navigation[^1]);
     }
 
+    [RelayCommand]
+    private void OpenSync()
+    {
+        Navigate(Navigation[^3]);
+    }
+
     // After a sync: new payments may need review, and the visible page shows new numbers.
     private void DataChanged()
     {

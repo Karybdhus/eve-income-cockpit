@@ -7,6 +7,7 @@ using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
 using EveIncomeCockpit.App.ViewModels.Ratting;
+using EveIncomeCockpit.App.ViewModels.Sync;
 using EveIncomeCockpit.App.ViewModels.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
@@ -30,6 +31,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Ratting, NavigationIcons.Sessions, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
             Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
             Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
+            new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters))),
         ];

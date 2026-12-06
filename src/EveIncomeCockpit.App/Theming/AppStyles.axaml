@@ -102,6 +102,14 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
   </Style>
 
+  <Style Selector="ProgressBar.sync">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Line}" />
+    <Setter Property="MinHeight" Value="6" />
+    <Setter Property="Height" Value="6" />
+    <Setter Property="CornerRadius" Value="3" />
+  </Style>
+
   <Style Selector="Border.panel">
     <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />

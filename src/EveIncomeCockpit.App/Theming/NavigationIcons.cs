@@ -30,6 +30,8 @@ public static class NavigationIcons
 
     public static Geometry Characters { get; } = Parse("M12,4 A4,4 0 1,1 11.99,4 Z M4,21 C4,16 8,14 12,14 C16,14 20,16 20,21");
 
+    public static Geometry Sync { get; } = Parse("M20,12 A8,8 0 1,1 17.66,6.34 M20,3 V8 H15");
+
     public static Geometry Settings { get; } = Parse("M4,6 H20 M4,12 H20 M4,18 H20 M9,4 V8 M15,10 V14 M7,16 V20");
 
     private static Geometry Parse(string path)

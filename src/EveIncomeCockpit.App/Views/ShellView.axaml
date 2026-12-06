@@ -47,8 +47,12 @@
         <DockPanel DockPanel.Dock="Top" Margin="28,14,28,0">
           <Button DockPanel.Dock="Right" Classes="primary" Content="{x:Static app:UiText.SyncNow}"
                   Command="{Binding SyncBar.SyncNowCommand}" />
-          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0">
+          <Button DockPanel.Dock="Right" Margin="0,0,8,0" Content="{x:Static app:UiText.SyncDetails}"
+                  Command="{Binding OpenSyncCommand}" />
+          <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0" Spacing="2">
             <TextBlock Classes="muted" Text="{Binding SyncBar.Countdown}" HorizontalAlignment="Right" />
+            <ProgressBar Classes="sync" Width="260" HorizontalAlignment="Right" IsVisible="{Binding SyncBar.IsSyncing}"
+                         Maximum="{Binding SyncBar.ProgressTotal}" Value="{Binding SyncBar.ProgressDone}" />
             <TextBlock Classes="muted" Text="{Binding SyncBar.Message}" TextWrapping="Wrap" HorizontalAlignment="Right" />
           </StackPanel>
         </DockPanel>
