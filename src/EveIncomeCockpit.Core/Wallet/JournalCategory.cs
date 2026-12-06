@@ -26,5 +26,8 @@ public enum JournalCategory
     PocoTax,
     IndustryFee,
     CorporationTax,
+
+    /// <summary>A GM transfer that paid back an earlier broker fee: a cost correction, never income.</summary>
+    FeeRefund,
     Unclassified,
 }

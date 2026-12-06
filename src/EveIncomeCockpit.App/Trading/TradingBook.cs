@@ -1,15 +1,17 @@
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
+using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
 /// Every market sale of the own characters with its FIFO lots, its linked sales tax and listing fee share, plus
-/// the broker fees and courier rewards that are running costs of trading.
+/// the broker fees (less GM refunds) that are running costs of trading and the courier rewards, which are costs of the whole account.
 /// </summary>
-public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet)
+public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet, AssignmentStore? assignments = null)
 {
     public TradingLedger Load(IReadOnlySet<long> ownCharacterIds)
     {
@@ -37,6 +39,17 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
         {
             CoverBySale = ledger.CoverBySale,
             Industry = ledger.Industry,
+            FeeRefunds = AutomaticRefunds(journal, ownCharacterIds),
         };
+    }
+
+    // A payment the user already decided on keeps that decision, so a refund assigned by hand is not counted twice.
+    private List<FeeRefund> AutomaticRefunds(IReadOnlyList<JournalEntry> journal, IReadOnlySet<long> ownCharacterIds)
+    {
+        var decided = assignments?.All() ?? new Dictionary<(long CharacterId, long RefId), ManualAssignment>();
+
+        return FeeRefunds.Find(journal, ownCharacterIds)
+            .Where(refund => !decided.ContainsKey((refund.OwnerCharacterId, refund.JournalRefId)))
+            .ToList();
     }
 }

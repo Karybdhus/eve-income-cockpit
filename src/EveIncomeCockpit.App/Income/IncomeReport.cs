@@ -50,9 +50,10 @@ public sealed class IncomeReport(
         var tradingLedger = trading.Load(ownIds);
         var ledger = contracts.Load(ownIds, tradingLedger.CoverBySale.GetValueOrDefault);
         var tradedItem = TradedItemNames(period);
+        var refunds = tradingLedger.FeeRefunds.Select(refund => (refund.OwnerCharacterId, refund.JournalRefId)).ToHashSet();
         var entries = wallet.Journal(period.From, period.To)
             .Select(entry => new ClassifiedEntry(
-                entry, JournalClassifier.Classify(entry, ownIds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
+                entry, Classify(entry, ownIds, refunds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
             {
                 TradedItem = tradedItem.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)),
             })
@@ -64,7 +65,12 @@ public sealed class IncomeReport(
         var industryRunning = IndustryRunningCosts.Of(entries.Select(item => (item.Entry, item.Classification)), tradingLedger.ProductionJobIds)
             + tradingLedger.CancelledLossOf(period).Amount;
 
-        return new IncomeReportResult(period, WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), entries)
+        var summary = WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning) with
+        {
+            SharedCosts = balance.CourierRewards,
+        };
+
+        return new IncomeReportResult(period, summary, entries)
         {
             FeesAndTaxes = WalletCosts.FeesAndTaxes(entries.Select(item => (item.Entry, item.Classification))),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
@@ -74,7 +80,15 @@ public sealed class IncomeReport(
         };
     }
 
-    // Market sales by origin: trading profit of the purchased units minus running costs, opening stock as its own
+    // A GM refund of a broker fee corrects that fee; without the pairing it would wait for review as unexplained money.
+    private static JournalClassification Classify(JournalEntry entry, IReadOnlySet<long> ownIds, HashSet<(long, long)> refunds)
+    {
+        return refunds.Contains((entry.OwnerCharacterId, entry.Id))
+            ? JournalClassification.Measured(JournalCategory.FeeRefund)
+            : JournalClassifier.Classify(entry, ownIds);
+    }
+
+    // Market sales by origin: trading profit of the purchased units minus running broker fees, opening stock as its own
     // category, drops as loot and own production by item type (an unknown type stays unassigned). Without any market
     // sale in the period trade income stays unknown instead of becoming 0. Payments the user assigned to trading (such
     // as a refunded fee) are added, never overwritten.

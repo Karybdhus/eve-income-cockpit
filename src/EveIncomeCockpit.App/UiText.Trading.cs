@@ -9,8 +9,8 @@ public static partial class UiText
 {
     public static string TradeProfit => T("Handelsgewinn", "Trading profit");
     public static string TradeProfitNote => T(
-        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Kosten (Maklergebühren und Kurierlohn). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
-        "Profit of the sales after sales tax and cost basis, minus running costs (broker fees and courier rewards). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
+        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Maklergebühren (abzüglich GM-Erstattungen). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
+        "Profit of the sales after sales tax and cost basis, minus running broker fees (less GM refunds). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
 
     public static string TradeProfitDetail(TradingBalance balance)
     {
@@ -19,8 +19,16 @@ public static partial class UiText
         var opening = balance.ProfitFromOpeningStock != 0m ? OpeningStockApart(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
 
         return opening + T(
-            $"Verkäufe {ShortIsk(balance.TradeSalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}",
-            $"Sales {ShortIsk(balance.TradeSalesProfit)} · running fees {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}");
+            $"Verkäufe {ShortIsk(balance.TradeSalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}",
+            $"Sales {ShortIsk(balance.TradeSalesProfit)} · running fees {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}");
+    }
+
+    // Names a GM refund inside the running fees, so a fee that seems to vanish is explained.
+    private static string RefundNote(TradingBalance balance)
+    {
+        return balance.RefundedFees > 0m
+            ? T($" (darin GM-Erstattung {ShortIsk(balance.RefundedFees)})", $" (incl. GM refund {ShortIsk(balance.RefundedFees)})")
+            : "";
     }
 
     /// <summary>Names the opening stock sales that are not part of the trading profit.</summary>
@@ -47,24 +55,22 @@ public static partial class UiText
             $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · industry {ShortIsk(Of(SaleKind.Industry))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
     }
 
-    public static string TradingFees => T("Gebühren und Kurier", "Fees and courier");
+    public static string TradingFees => T("Gebühren", "Fees");
     public static string TradingFeesNote => T(
-        "Verkaufssteuer und Erstgebühr der gekauften Ware (nicht von Startbestand, Drops und eigener Produktion), laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag und bezahlte Kurierlöhne. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
-        "Sales tax and listing fee of bought goods (not of opening stock, drops or own production), running broker fees (price changes) including the SCC surcharge, and courier rewards paid. The listing fee of buy orders is part of the purchase price.");
+        "Verkaufssteuer und Erstgebühr der gekauften Ware (nicht von Startbestand, Drops und eigener Produktion), laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag, abzüglich GM-Erstattungen. Kurierlöhne zählen nicht zum Handel, sondern mindern das Gesamteinkommen. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
+        "Sales tax and listing fee of bought goods (not of opening stock, drops or own production), running broker fees (price changes) including the SCC surcharge, less GM refunds. Courier rewards are no trading cost; they reduce the overall income. The listing fee of buy orders is part of the purchase price.");
 
     public static string TradingFeesDetail(TradingBalance balance)
     {
         ArgumentNullException.ThrowIfNull(balance);
-
-        var collateral = balance.CollateralReceived > 0m ? T($" · Sicherheit erhalten {ShortIsk(balance.CollateralReceived)}", $" · collateral received {ShortIsk(balance.CollateralReceived)}") : "";
 
         var opening = balance.NonTradeCosts != 0m
             ? T($" · nicht gehandelte Ware {ShortIsk(balance.NonTradeCosts)} (nicht enthalten)", $" · goods not traded {ShortIsk(balance.NonTradeCosts)} (not included)")
             : "";
 
         return T(
-            $"Steuer {ShortIsk(balance.SalesTax)} · Erstgebühr {ShortIsk(balance.ListingFees)} · laufend {ShortIsk(balance.BrokerFees)} · Kurier {ShortIsk(balance.CourierRewards)}{collateral}{opening}",
-            $"Tax {ShortIsk(balance.SalesTax)} · listing {ShortIsk(balance.ListingFees)} · running {ShortIsk(balance.BrokerFees)} · courier {ShortIsk(balance.CourierRewards)}{collateral}{opening}");
+            $"Steuer {ShortIsk(balance.SalesTax)} · Erstgebühr {ShortIsk(balance.ListingFees)} · laufend {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}{opening}",
+            $"Tax {ShortIsk(balance.SalesTax)} · listing {ShortIsk(balance.ListingFees)} · running {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}{opening}");
     }
 
     public static string TiedCapital => T("Gebundenes Kapital", "Tied capital");

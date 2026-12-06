@@ -9,7 +9,7 @@ namespace EveIncomeCockpit.App.Provenance;
 /// <summary>
 /// Builds the opening stock of all characters as one whole, as of the start of the stored history. Units bought before the
 /// first scan, on the market or through a contract, keep their own lots; units sold before it were owned at the
-/// start. Items listed in sell orders at the first scan were owned too, although no asset scan shows them: units
+/// start, unless they are earned goods such as loot, which were gained in that time. Items listed in sell orders at the first scan were owned too, although no asset scan shows them: units
 /// still listed on orders first placed before the scan, and units those orders sold after it, count as owned at
 /// the scan. Each opening type is valued once and frozen; types without a value yet get today's price the first
 /// time they appear.
@@ -25,7 +25,10 @@ public sealed class OpeningLots(ProvenanceSources sources)
 
         var historyStart = HistoryStart(openingScans, evidence);
         var owned = SumByType(openingScans.Select(scan => WithListedUnits(scan, OwnerOf(scan), evidence)));
-        var netBought = SumByType(openingScans.Select(scan => NetBoughtBeforeScan(scan, OwnerOf(scan), evidence)));
+        var types = sources.Assets.Types.All();
+        var netBought = OpeningStock.WithoutEarnedSales(
+            SumByType(openingScans.Select(scan => NetBoughtBeforeScan(scan, OwnerOf(scan), evidence))),
+            typeId => EarnedGoods.IsEarned(types.GetValueOrDefault(typeId)));
         var raw = OpeningStock.Lots(Account, historyStart, owned, netBought, new Dictionary<int, decimal>());
         var values = FrozenValues(raw.Select(lot => lot.TypeId).ToHashSet());
 

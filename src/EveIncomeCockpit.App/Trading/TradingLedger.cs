@@ -7,7 +7,7 @@ using EveIncomeCockpit.Core.Trading;
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
-/// Every market sale with its result, all broker fees, the courier contracts that cost money, the lots no sale used
+/// Every market sale with its result, all broker fees and their GM refunds, the courier contracts that cost money, the lots no sale used
 /// yet and the lots every sale used, so contract sales can be split by origin too.
 /// </summary>
 public sealed record TradingLedger(
@@ -21,6 +21,9 @@ public sealed record TradingLedger(
     /// <summary>The industry jobs with their costing facts and FIFO steps.</summary>
     public IndustrySteps Industry { get; init; } = IndustrySteps.None;
 
+    /// <summary>GM refunds of broker fees: they reduce the running fees on the day they were paid back.</summary>
+    public IReadOnlyList<FeeRefund> FeeRefunds { get; init; } = [];
+
     /// <summary>Manufacturing and reaction jobs with output: their fees are part of its cost. A cancelled job has none, so its fees are running costs.</summary>
     public IReadOnlySet<long> ProductionJobIds => Industry.Jobs.Where(job => IndustryJobLots.IsProduction(job) && !CancelledJobLoss.IsCancelledProduction(job)).Select(job => job.JobId).ToHashSet();
 
@@ -32,6 +35,11 @@ public sealed record TradingLedger(
 
     public TradingBalance BalanceOf(ReportingPeriod period)
     {
-        return TradingBalance.Of(Sales, BrokerFees, Couriers, period);
+        var refunds = FeeRefunds.Select(refund => new BrokerFee(refund.At, refund.Amount));
+
+        return TradingBalance.Of(Sales, BrokerFees.Concat(refunds), Couriers, period) with
+        {
+            RefundedFees = FeeRefunds.Where(refund => period.Contains(refund.At)).Sum(refund => refund.Amount),
+        };
     }
 }

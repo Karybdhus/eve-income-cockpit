@@ -34,7 +34,11 @@ public static class IncomeBreakdown
         var unknown = summary.Unknown.Select(category => new LegendRowViewModel(
             UiText.CategoryName(category), UiText.Unknown, "", CategoryColors.For(category), IsUnknown: true));
 
-        return [.. known, .. unknown];
+        LegendRowViewModel[] shared = summary.SharedCosts != 0m
+            ? [new LegendRowViewModel(UiText.CourierCosts, UiText.Isk(summary.SharedCosts), "", CategoryColors.SharedCosts, IsUnknown: false)]
+            : [];
+
+        return [.. known, .. shared, .. unknown];
     }
 
     /// <summary>"All" first, then the nine categories in a fixed order so tiles never jump around.</summary>

@@ -37,7 +37,8 @@ public static partial class UiText
     public static string ColumnKind => T("Einkommensart", "Income type");
     public static string ColumnSource => T("Beleg", "Evidence");
     public static string AllPayments => T("Alle Transaktionen", "All transactions");
-    public static string IncomeTotalNote => T("belegte Einnahmen im Zeitraum", "proven income in the period");
+    public static string IncomeTotalNote => T("belegte Einnahmen im Zeitraum, abzüglich Kurierlöhne", "proven income in the period, less courier rewards");
+    public static string CourierCosts => T("Kurierlöhne", "Courier rewards");
     public static string WalletBalance => T("Wallet-Saldo", "Wallet balance");
     public static string WalletBalanceNote => T("letzter Stand aller Charaktere, kein Einkommen", "latest balance of all characters, not income");
     public static string FeesAndTaxes => T("Gebühren und Steuern", "Fees and taxes");
@@ -147,6 +148,7 @@ public static partial class UiText
             JournalCategory.PocoTax => T("POCO-Steuer", "POCO tax"),
             JournalCategory.IndustryFee => T("Industriegebühr", "Industry fee"),
             JournalCategory.CorporationTax => T("Corp-Steuer", "Corporation tax"),
+            JournalCategory.FeeRefund => T("Erstattete Maklergebühr", "Refunded broker fee"),
             JournalCategory.Unclassified => T("Nicht klassifiziert", "Unclassified"),
             _ => T("Nicht belegt", "Unvalidated"),
         };

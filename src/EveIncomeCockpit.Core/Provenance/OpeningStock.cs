@@ -4,7 +4,9 @@ namespace EveIncomeCockpit.Core.Provenance;
 /// Turns a character's first scan into opening stock as of the start of the cockpit's history. Everything owned
 /// then without a proven purchase is opening stock, so no origin stays unknown and nobody has to click
 /// through old items. Units sold in the history before the scan were owned at its start too; units bought
-/// there keep their own purchase lots. Opening = scanned − bought + sold before the scan, never below 0.
+/// there keep their own purchase lots. Opening = scanned − bought + sold before the scan, never below 0. Earned goods
+/// sold before the scan beyond what was bought were gained in that time (loot handed to the seller, ciphers turned into
+/// site loot), so they do not raise the opening stock; those sales have no lot and count by their item kind.
 /// </summary>
 public static class OpeningStock
 {
@@ -32,5 +34,14 @@ public static class OpeningStock
                 $"opening:{characterId}:{entry.TypeId}", entry.TypeId, entry.Opening,
                 unitValues.TryGetValue(entry.TypeId, out var value) ? value : null, historyStart, LotOrigin.OpeningStock))
             .ToList();
+    }
+
+    /// <summary>Drops the sold-beyond-bought part of earned goods from the net purchases before the scan.</summary>
+    public static IReadOnlyDictionary<int, long> WithoutEarnedSales(IReadOnlyDictionary<int, long> netBoughtBeforeScan, Func<int, bool> isEarned)
+    {
+        ArgumentNullException.ThrowIfNull(netBoughtBeforeScan);
+        ArgumentNullException.ThrowIfNull(isEarned);
+
+        return netBoughtBeforeScan.ToDictionary(pair => pair.Key, pair => pair.Value < 0 && isEarned(pair.Key) ? 0 : pair.Value);
     }
 }

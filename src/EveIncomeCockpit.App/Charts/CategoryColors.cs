@@ -26,6 +26,9 @@ public static class CategoryColors
         [IncomeCategory.OpeningStockSale] = Brush("#8a96a6"),
     };
 
+    /// <summary>Costs that belong to no category, such as courier rewards.</summary>
+    public static IBrush SharedCosts { get; } = Brush("#8a96a6");
+
     public static IBrush For(IncomeCategory category)
     {
         return Brushes[category];

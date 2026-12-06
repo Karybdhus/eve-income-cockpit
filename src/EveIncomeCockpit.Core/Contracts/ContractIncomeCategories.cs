@@ -22,6 +22,10 @@ public static class ContractIncomeCategories
     private const int GroupDecryptor = 1304;
     private const int CategoryCharge = 8;
 
+    // Commodities a ratter sells are mostly loot: insignias, data, databases, components; event items likewise.
+    private const int CategoryCommodity = 17;
+    private const int CategorySpecialEditionAssets = 63;
+
     private static readonly Dictionary<int, IncomeCategory> ByGroup = new Dictionary<int, IncomeCategory>()
     {
         [GroupIceProduct] = IncomeCategory.Mining,
@@ -46,6 +50,8 @@ public static class ContractIncomeCategories
         [EveIds.CategoryImplant] = IncomeCategory.Loot,
         [EveIds.CategorySubsystem] = IncomeCategory.Loot,
         [EveIds.CategoryFighter] = IncomeCategory.Loot,
+        [CategoryCommodity] = IncomeCategory.Loot,
+        [CategorySpecialEditionAssets] = IncomeCategory.Loot,
     };
 
     public static IncomeCategory? Of(ItemType? type)

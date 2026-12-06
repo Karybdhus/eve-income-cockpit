@@ -25,6 +25,7 @@ public static partial class UiText
         ["planetary_import_tax"] = ("POCO-Importsteuer", "POCO import tax"),
         ["insurance"] = ("Versicherung", "Insurance"),
         ["corporation_account_withdrawal"] = ("Corp-Auszahlung", "Corporation withdrawal"),
+        ["gm_cash_transfer"] = ("GM-Überweisung", "GM transfer"),
     };
 
     /// <summary>A readable journal type; a market transaction says whether it was a sale or a purchase.</summary>

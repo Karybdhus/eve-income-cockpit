@@ -84,7 +84,7 @@ public sealed class AppServices : IDisposable
         {
             Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet),
         });
-        Trading = new TradingBook(Provenance, Contracts, Wallet);
+        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, timeProvider);

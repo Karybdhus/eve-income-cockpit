@@ -33,12 +33,12 @@ namespace EveIncomeCockpit.Tests.Trading;
 /// Alpha sold 20 Tritanium at 7 on 30 Nov (tax -1), before the first scan on 1 Dec (100 Tritanium, 1 module):
 /// opening stock is 120 Tritanium at 6. Buy order (fee -12) bought 60 at 5 on 2 Dec. Sell order at 8 (fee -40,
 /// SCC -8, listed 200) sold 120 on 3 Dec (tax -30) and 30 on 4 Dec (tax -10). Another broker fee of -5 on 5 Dec.
-/// A courier job paid 100 on 7 Dec. Listing fees go to the traded units: the buy fee makes each bought unit cost
+/// A courier job paid 100 on 7 Dec: no trading cost, it reduces the overall income. Listing fees go to the traded units: the buy fee makes each bought unit cost
 /// 5.2; the sell fee is 0.24 per unit (-28.8 and -7.2), the 50 unsold units leave -12 as running fee with the -5.
 /// Opening stock has no purchase price: its value is wealth only, so its sales cost nothing.
 /// Profits: 140 - 1 = 139; 960 - 30 - 28.8 - (0 + 104) = 797.2; 240 - 10 - 7.2 - 156 = 66.8; together 1003.
 /// Opening stock units are their own income: 139 + 901.2 * 100 / 120 = 890, with their tax and fees (-1 and -49).
-/// Trading profit: 1003 - 890 - 17 - 100 = -4; trading fees -194 + 50 = -144. Days by trading profit: 0, 46.2, 66.8.
+/// Trading profit: 1003 - 890 - 17 = 96; trading fees -94 + 50 = -44. Days by trading profit: 0, 46.2, 66.8.
 /// Ten bought units remain: capital 52. A second module appeared on 3 Dec.
 /// </summary>
 public sealed class TradingScenarioTests : IDisposable
@@ -77,7 +77,8 @@ public sealed class TradingScenarioTests : IDisposable
         var characters = new CharacterStore(_database.FilePath, clock);
         var contracts = new ContractBook(contractStore, stores.Wallet, stores.Types, stores.Prices);
         var provenance = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock);
-        var trading = new TradingBook(provenance, contracts, stores.Wallet);
+        _assignments = new AssignmentStore(_database.FilePath, clock);
+        var trading = new TradingBook(provenance, contracts, stores.Wallet, _assignments);
         var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
 
         var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock));
@@ -85,7 +86,6 @@ public sealed class TradingScenarioTests : IDisposable
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
         _wallet = stores.Wallet;
-        _assignments = new AssignmentStore(_database.FilePath, clock);
         _income = new IncomeReport(stores.Wallet, characters, _assignments,
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
     }
@@ -95,11 +95,11 @@ public sealed class TradingScenarioTests : IDisposable
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
-        Assert.Equal(UiText.Isk(-4m), _trading.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(96m), _trading.Tiles[0].Value);
         Assert.Equal(UiText.Isk(1340m), _trading.Tiles[1].Value);
-        Assert.Equal(UiText.Isk(-144m), _trading.Tiles[2].Value);
+        Assert.Equal(UiText.Isk(-44m), _trading.Tiles[2].Value);
         Assert.Equal(UiText.Isk(52m), _trading.Tiles[3].Value);
-        Assert.Equal(UiText.CapitalDetail(-4m / 52m, 5m), _trading.Tiles[3].Detail);
+        Assert.Equal(UiText.CapitalDetail(96m / 52m, 5m), _trading.Tiles[3].Detail);
         Assert.False(_trading.HasTaxWarning);
         Assert.StartsWith(UiText.OpeningStockApart(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
         Assert.Equal(10, _trading.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
@@ -176,12 +176,14 @@ public sealed class TradingScenarioTests : IDisposable
     {
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
 
-        Assert.Equal(-4m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(96m, summary.Known[IncomeCategory.TradeProfit]);
         Assert.Equal(890m, summary.Known[IncomeCategory.OpeningStockSale]);
+        Assert.Equal(-100m, summary.SharedCosts);
+        Assert.Equal(summary.Known.Values.Sum() - 100m, summary.KnownTotal);
         Assert.False(summary.IsKnown(IncomeCategory.Loot));
     }
 
-    // A fee CCP refunded by hand arrives as an unexplained payment; assigned to trading it must offset the fee.
+    // A refund the user already assigned to trading by hand counts once, not again as an automatic refund.
     [Fact]
     public void A_payment_assigned_to_trading_is_added_to_the_trading_profit()
     {
@@ -190,7 +192,21 @@ public sealed class TradingScenarioTests : IDisposable
 
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
 
-        Assert.Equal(1m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(101m, summary.Known[IncomeCategory.TradeProfit]);
+    }
+
+    // A GM transfer paying back exactly the broker fee of 5 Dec offsets it; any other GM payment waits for review.
+    [Fact]
+    public void A_gm_refund_of_a_broker_fee_offsets_the_fee_and_is_no_income()
+    {
+        _wallet.SaveJournal([Entry(400, Day.AddDays(4).AddHours(1), "gm_cash_transfer", 5m), Entry(401, Day.AddDays(4).AddHours(2), "gm_cash_transfer", 6m)]);
+
+        var result = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc));
+
+        Assert.Equal(101m, result.Summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(6m, result.Summary.Unassigned);
+        Assert.False(result.Entries.Single(entry => entry.Entry.Id == 400).IsOpen);
+        Assert.True(result.Entries.Single(entry => entry.Entry.Id == 401).IsOpen);
     }
 
     [Fact]

@@ -4,10 +4,10 @@ namespace EveIncomeCockpit.Core.Trading;
 
 /// <summary>
 /// The market result of one period. Only purchased units are trading: their profit after tax, listing fee and cost
-/// basis, minus running costs (other broker fees and courier rewards, deducted once on the day they were paid).
+/// basis, minus running costs (other broker fees less GM refunds, deducted once on the day they were paid).
 /// Units of every other origin earn their own income after their own share of tax and fees: opening stock (its own
 /// category; the estimate is only wealth), drops (loot), industry output (after its production cost) and own production (by item type). Sales tax and listing fees
-/// are the trading part; the rest is shown apart. Received courier collateral is shown, never counted as profit.
+/// are the trading part; the rest is shown apart. Courier rewards are no trading cost: hauling also moves ships and fittings, so they reduce the overall income only. Received courier collateral is shown, never counted as profit.
 /// </summary>
 public sealed record TradingBalance(
     IReadOnlyDictionary<SaleKind, decimal> RevenueByKind,
@@ -40,10 +40,10 @@ public sealed record TradingBalance(
     /// <summary>Own production sold after tax and fees, by item type, so it can be counted by what it is.</summary>
     public IReadOnlyDictionary<int, decimal> ProductionByType { get; init; } = new Dictionary<int, decimal>();
 
-    /// <summary>Broker fees and courier rewards, negative.</summary>
-    public decimal RunningCosts => BrokerFees + CourierRewards;
+    /// <summary>GM refunds of broker fees in the period, positive; already part of <see cref="BrokerFees"/>.</summary>
+    public decimal RefundedFees { get; init; }
 
-    public decimal TradeProfit => TradeSalesProfit + RunningCosts;
+    public decimal TradeProfit => TradeSalesProfit + BrokerFees;
 
     public static TradingBalance Of(IReadOnlyList<TradeResult> sales, IEnumerable<BrokerFee> brokerFees, IEnumerable<CourierEvent> couriers, ReportingPeriod period)
     {
