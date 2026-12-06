@@ -1,0 +1,62 @@
+using System.Globalization;
+
+using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Mining;
+using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Mining;
+
+namespace EveIncomeCockpit.App.Mining;
+
+/// <summary>
+/// Loads the mining page of a period: what CCP's mining ledger says was mined, valued at today's price as an
+/// estimate, beside the mining income the sales of the period proved.
+/// </summary>
+public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock)
+{
+    public TimeProvider Clock => clock;
+
+    public (DateTimeOffset Oldest, DateTimeOffset Newest)? StoredRange()
+    {
+        return income.StoredRange();
+    }
+
+    public MiningReportResult Load(ReportingPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(period);
+
+        var entries = ledger.All();
+        var prices = stores.Prices.Book();
+        var summary = MiningSummary.Of(entries, period, typeId => prices.Find(typeId)?.Price);
+        var types = stores.Types.All();
+        var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var systems = stores.Locations.All();
+        var proven = income.Load(period).Summary;
+
+        return new MiningReportResult(
+            summary,
+            summary.ByType.Select(amount => new MinedRow(TypeName(types, (int)amount.Key), amount.Units, amount.Value)).ToList(),
+            summary.ByCharacter.Select(amount => new MinedRow(names.GetValueOrDefault(amount.Key, amount.Key.ToString(CultureInfo.InvariantCulture)), amount.Units, amount.Value)).ToList(),
+            Systems(entries, period, systems),
+            proven.Known.TryGetValue(IncomeCategory.Mining, out var sold) ? sold : null)
+        {
+            HasLedger = entries.Count > 0,
+        };
+    }
+
+    private static string TypeName(IReadOnlyDictionary<int, Core.Assets.ItemType> types, int typeId)
+    {
+        return types.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
+    }
+
+    private static List<MinedRow> Systems(IReadOnlyList<MiningEntry> entries, ReportingPeriod period, IReadOnlyDictionary<long, string> names)
+    {
+        return entries
+            .Where(entry => period.Contains(entry.DayStart))
+            .GroupBy(entry => entry.SolarSystemId)
+            .Select(group => new MinedRow(names.GetValueOrDefault(group.Key, group.Key.ToString(CultureInfo.InvariantCulture)), group.Sum(entry => entry.Quantity), null))
+            .OrderByDescending(row => row.Units)
+            .ToList();
+    }
+}

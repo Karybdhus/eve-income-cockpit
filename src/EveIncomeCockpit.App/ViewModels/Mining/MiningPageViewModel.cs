@@ -1,0 +1,97 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+using EveIncomeCockpit.App.Mining;
+using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.App.ViewModels.Ratting;
+
+namespace EveIncomeCockpit.App.ViewModels.Mining;
+
+/// <summary>
+/// The mining page: estimated value of what was mined, proven mining income, units and days; the mined value by day;
+/// the largest ore types, characters and systems.
+/// </summary>
+public sealed partial class MiningPageViewModel : ViewModelBase, IRefreshOnShow
+{
+    private const int ListCount = 10;
+
+    private readonly MiningReport _report;
+
+    [ObservableProperty]
+    private IReadOnlyList<KpiTileViewModel> _tiles = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<TradeDay> _days = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<HighlightRowViewModel> _types = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<HighlightRowViewModel> _characters = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<HighlightRowViewModel> _systems = [];
+
+    [ObservableProperty]
+    private bool _hasLedger;
+
+    [ObservableProperty]
+    private bool _hasData;
+
+    public MiningPageViewModel(MiningReport report)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+
+        _report = report;
+        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
+        Period.Changed += (_, _) => Load();
+        Load();
+    }
+
+    public PeriodSelectorViewModel Period { get; }
+
+    public bool ShowNothingMined => HasLedger && !HasData;
+
+    public void Refresh()
+    {
+        Period.UpdateStoredRange(_report.StoredRange());
+        Load();
+    }
+
+    private void Load()
+    {
+        var result = _report.Load(Period.Current());
+
+        HasLedger = result.HasLedger;
+        HasData = result.Summary.Days.Count > 0;
+        Tiles = TilesOf(result);
+        Days = result.Summary.Days.Select(day => new TradeDay(day.Date, 0m, day.EstimatedValue)).ToList();
+        Types = Rows(result.ByType, withValue: true);
+        Characters = Rows(result.ByCharacter, withValue: true);
+        Systems = Rows(result.BySystem, withValue: false);
+        OnPropertyChanged(nameof(ShowNothingMined));
+    }
+
+    private static List<HighlightRowViewModel> Rows(IReadOnlyList<MinedRow> rows, bool withValue)
+    {
+        return rows.Take(ListCount)
+            .Select(row => new HighlightRowViewModel(
+                UiText.Quantity(row.Units), row.Name, withValue ? (row.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown) : ""))
+            .ToList();
+    }
+
+    // Without ledger data every figure is unknown, not 0; proven income is unknown while no sale proves any.
+    private List<KpiTileViewModel> TilesOf(MiningReportResult result)
+    {
+        var summary = result.Summary;
+        string Known(string value) => HasData ? value : UiText.Unknown;
+
+        return
+        [
+            new(UiText.MinedValue, Known(UiText.Isk(summary.EstimatedValue)), UiText.MinedValueNote, HasData ? UiText.UnpricedUnits(summary.UnitsWithoutPrice) : ""),
+            new(UiText.MiningIncome, result.ProvenIncome is { } income ? UiText.Isk(income) : UiText.Unknown, UiText.MiningIncomeNote),
+            new(UiText.MinedUnits, Known(UiText.Quantity(summary.Units)), UiText.MinedUnitsNote),
+            new(UiText.MiningDays, Known(UiText.Quantity(summary.Days.Count)), UiText.MiningDaysNote, HasData ? UiText.MiningCharactersDetail(summary.CharacterCount) : ""),
+        ];
+    }
+}

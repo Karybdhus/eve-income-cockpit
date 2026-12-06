@@ -24,6 +24,9 @@ public static class NavigationIcons
 
     public static Geometry Sessions { get; } = Parse("M12,3 A9,9 0 1,1 11.99,3 Z M12,7 V12 L15,15");
 
+    // A pickaxe over a rock.
+    public static Geometry Mining { get; } = Parse("M4,20 L13,11 M9,6 C12,3 17,3 20,6 C17,5 13,6 11,8 Z M14,21 L17,15 L22,17 L21,21 Z");
+
     public static Geometry Planets { get; } = Parse("M12,5 A7,7 0 1,1 11.99,5 Z M2,15 C8,10 16,8 22,9");
 
     public static Geometry Corporation { get; } = Parse("M4,21 V5 H14 V21 M14,10 H20 V21 M2,21 H22 M7,9 H11 M7,13 H11 M7,17 H11");

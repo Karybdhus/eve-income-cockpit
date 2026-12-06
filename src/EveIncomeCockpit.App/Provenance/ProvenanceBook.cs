@@ -3,6 +3,7 @@ using System.Globalization;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Core.Contracts;
+using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
@@ -11,7 +12,7 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Builds the lots (opening stock, market and contract purchases, confirmed drops, industry output) and the sales
-/// (market and paid contracts, materials consumed by jobs) of all own characters and runs FIFO over them. A market purchase costs its price plus its
+/// (market and paid contracts, materials consumed by jobs), with mined ore as lots of its own, of all own characters and runs FIFO over them. A market purchase costs its price plus its
 /// share of the buy order's listing fee; other broker fees are running costs of the period, not part of any lot. Trades between own characters are neither purchases nor sales.
 /// </summary>
 public sealed class ProvenanceBook(ProvenanceSources sources)
@@ -37,10 +38,15 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var purchases = MarketPurchases(transactions, listingFees, pools).Concat(ContractPurchases(contractViews, pools)).ToList();
         var sales = marketSales.Select(sale => MarketDisposal(sale, pools)).Concat(ContractDisposals(contractViews, pools)).ToList();
         var openingScans = sources.Scans.OpeningScans();
-        var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews));
+        var mined = sources.Mining?.All() ?? [];
+        var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews))
+        {
+            MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
+        };
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
         var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
-        var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs).ToList();
+        var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
+            .Concat(MiningLots.Of(mined, pools)).ToList();
         var fifo = FifoLedger.Allocate(lots, sales.Concat(industry.Consumption), Transfers(contractViews, pools));
         var candidates = withDrops
             ? new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence)

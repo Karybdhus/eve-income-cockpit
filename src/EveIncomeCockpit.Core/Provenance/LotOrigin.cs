@@ -19,4 +19,7 @@ public enum LotOrigin
 
     /// <summary>Delivered by an own manufacturing or reaction job; costs its consumed materials and job fees.</summary>
     Industry,
+
+    /// <summary>Mined by an own character according to CCP's mining ledger; it cost nothing.</summary>
+    Mining,
 }

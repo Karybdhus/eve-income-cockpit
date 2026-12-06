@@ -5,10 +5,14 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// What tells an opening scan apart from the stock at the start of the history: market transactions and contract
-/// goods of the own characters, when the order each sale filled was first placed, and when each order was first placed.
+/// goods of the own characters, mined ore, when the order each sale filled was first placed, and when each order was first placed.
 /// </summary>
 public sealed record OpeningEvidence(
     IReadOnlyList<WalletTransaction> Transactions,
     IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> OrderPlacedByTransaction,
     IReadOnlyDictionary<(long CharacterId, long OrderId), DateTimeOffset> OrderFirstPlaced,
-    IReadOnlyList<CharacterItemFlow> ContractFlows);
+    IReadOnlyList<CharacterItemFlow> ContractFlows)
+{
+    /// <summary>Ore an own character mined, dated at the start of its day: proven own production, not opening stock.</summary>
+    public IReadOnlyList<CharacterItemFlow> MinedFlows { get; init; } = [];
+}

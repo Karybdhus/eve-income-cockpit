@@ -40,6 +40,7 @@ public sealed class OpeningLots(ProvenanceSources sources)
     {
         var earliest = evidence.Transactions.Select(row => row.Date)
             .Concat(evidence.ContractFlows.Select(flow => flow.At))
+            .Concat(evidence.MinedFlows.Select(flow => flow.At))
             .Concat(scans.Select(scan => scan.At))
             .DefaultIfEmpty(DateTimeOffset.UnixEpoch)
             .Min();
@@ -75,8 +76,11 @@ public sealed class OpeningLots(ProvenanceSources sources)
         var contracts = evidence.ContractFlows
             .Where(flow => flow.CharacterId == owner && flow.At < scan.At)
             .Select(flow => (flow.TypeId, flow.Quantity));
+        var mined = evidence.MinedFlows
+            .Where(flow => flow.CharacterId == owner && flow.At < scan.At)
+            .Select(flow => (flow.TypeId, flow.Quantity));
 
-        return market.Concat(contracts)
+        return market.Concat(contracts).Concat(mined)
             .GroupBy(flow => flow.TypeId)
             .ToDictionary(group => group.Key, group => group.Sum(flow => flow.Quantity));
     }

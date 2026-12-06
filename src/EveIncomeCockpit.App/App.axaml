@@ -8,6 +8,7 @@
              xmlns:provenance="using:EveIncomeCockpit.App.ViewModels.Provenance"
              xmlns:trading="using:EveIncomeCockpit.App.ViewModels.Trading"
              xmlns:ratting="using:EveIncomeCockpit.App.ViewModels.Ratting"
+             xmlns:mining="using:EveIncomeCockpit.App.ViewModels.Mining"
              xmlns:industry="using:EveIncomeCockpit.App.ViewModels.Industry"
              xmlns:sync="using:EveIncomeCockpit.App.ViewModels.Sync"
              x:Class="EveIncomeCockpit.App.App"
@@ -27,6 +28,7 @@
     <DataTemplate DataType="provenance:ProvenancePageViewModel"><views:ProvenancePageView /></DataTemplate>
     <DataTemplate DataType="trading:TradingPageViewModel"><views:TradingPageView /></DataTemplate>
     <DataTemplate DataType="ratting:RattingPageViewModel"><views:RattingPageView /></DataTemplate>
+    <DataTemplate DataType="mining:MiningPageViewModel"><views:MiningPageView /></DataTemplate>
     <DataTemplate DataType="industry:IndustryPageViewModel"><views:IndustryPageView /></DataTemplate>
     <DataTemplate DataType="sync:SyncPageViewModel"><views:SyncPageView /></DataTemplate>
   </Application.DataTemplates>

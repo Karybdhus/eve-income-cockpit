@@ -84,6 +84,7 @@ public static partial class UiText
             LotOrigin.MarketPurchase => T("Marktkauf", "Market purchase"),
             LotOrigin.Drop => T("Drop", "Drop"),
             LotOrigin.Industry => T("Industrie", "Industry"),
+            LotOrigin.Mining => T("Abbau", "Mining"),
             _ => T("Vertragskauf", "Contract purchase"),
         };
     }

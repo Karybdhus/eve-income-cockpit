@@ -49,7 +49,7 @@ public static class ContractIncomeSplit
                 (IncomeCategory.OpeningStockSale, cover.QuantityFrom(LotOrigin.OpeningStock), 0m),
                 (IncomeCategory.Loot, cover.QuantityFrom(LotOrigin.Drop), 0m),
                 (IncomeCategory.Industry, cover.QuantityFrom(LotOrigin.Industry), cover.CostFrom(LotOrigin.Industry)),
-                (byType, cover.Uncovered, 0m),
+                (byType, cover.Uncovered + cover.QuantityFrom(LotOrigin.Mining), 0m),
                 (IncomeCategory.TradeProfit, cover.PurchasedQuantity, PurchaseCost(cover)),
             }
             .Where(part => part.Quantity > 0)

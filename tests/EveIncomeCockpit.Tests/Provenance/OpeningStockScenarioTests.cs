@@ -3,10 +3,12 @@ using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -63,6 +65,18 @@ public sealed class OpeningStockScenarioTests : IDisposable
 
         Assert.Equal(140, OpeningQuantity(lots, Tritanium));
         Assert.Equal(1, OpeningQuantity(lots, LaserType));
+    }
+
+    // Ore mined before the scan is proven own production: it gets a mining lot and leaves the opening stock.
+    [Fact]
+    public void Ore_mined_before_the_first_scan_is_a_mining_lot_not_opening_stock()
+    {
+        new MiningLedgerStore(_database.FilePath).SaveObserved("1", Day, [new MiningEntry(Alpha, DateOnly.FromDateTime(Day.UtcDateTime.AddDays(-2)), 30000142, Tritanium, 30)]);
+
+        var lots = _provenance.Load(Own).Lots;
+
+        Assert.Equal(110, OpeningQuantity(lots, Tritanium));
+        Assert.Equal(30, lots.Where(lot => lot.Origin == LotOrigin.Mining).Sum(lot => lot.Quantity));
     }
 
     // Beta bought 10 lasers on the market and handed them to Alpha without a record; Alpha sold them before the scan.

@@ -11,7 +11,7 @@ public static class ModuleScopes
     {
         [DataModule.Income] = [EsiScopes.Wallet],
         [DataModule.Contracts] = [EsiScopes.Contracts, EsiScopes.Wallet],
-        [DataModule.Mining] = [Mining],
+        [DataModule.Mining] = [EsiScopes.Mining],
         [DataModule.Ratting] = [EsiScopes.Wallet, EsiScopes.Assets],
         [DataModule.Sales] = [EsiScopes.Wallet, EsiScopes.Contracts, MarketOrders],
         [DataModule.Industry] = [IndustryJobs, Blueprints, EsiScopes.Assets],

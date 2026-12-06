@@ -1,6 +1,7 @@
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
@@ -25,4 +26,7 @@ public sealed record ProvenanceSources(
 {
     /// <summary>Manufacturing and reaction jobs as FIFO steps; without it industry output stays uncovered.</summary>
     public IndustryInputs? Industry { get; init; }
+
+    /// <summary>The mining ledger; without it mined ore stays uncovered and counts by its item type.</summary>
+    public MiningLedgerStore? Mining { get; init; }
 }

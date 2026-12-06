@@ -31,8 +31,8 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
     /// <summary>Industry units' share of the revenue after tax and fees, minus their production cost: industry profit.</summary>
     public decimal? IndustryProfit => NetPart(Cover?.QuantityFrom(LotOrigin.Industry)) - Cover?.CostFrom(LotOrigin.Industry);
 
-    /// <summary>Uncovered units' share of the revenue after tax and fees: income by item type.</summary>
-    public decimal? ProductionProceeds => NetPart(Cover?.Uncovered);
+    /// <summary>Own production (uncovered units and mined ore) share of the revenue after tax and fees: income by item type.</summary>
+    public decimal? ProductionProceeds => NetPart(Cover?.Uncovered + Cover?.QuantityFrom(LotOrigin.Mining));
 
     /// <summary>What trading itself earned: the profit of the purchased units; null while the profit is unknown.</summary>
     public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit;
@@ -54,7 +54,7 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
 
         return (origins, cover.Uncovered > 0) switch
         {
-            ([], true) => SaleKind.OwnProduction,
+            ([], true) or ([LotOrigin.Mining], _) => SaleKind.OwnProduction,
             ([LotOrigin.OpeningStock], false) => SaleKind.OpeningStock,
             ([LotOrigin.Drop], false) => SaleKind.Drop,
             ([LotOrigin.Industry], false) => SaleKind.Industry,

@@ -3,6 +3,7 @@ using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -22,6 +23,7 @@ internal static class ProvenanceFixture
             new TradingCharacterStore(new AppSettingsStore(databasePath, clock)), clock)
         {
             Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet),
+            Mining = new MiningLedgerStore(databasePath),
         });
     }
 }
