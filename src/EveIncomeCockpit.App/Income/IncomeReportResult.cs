@@ -10,6 +10,15 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
 {
     public decimal FeesAndTaxes { get; init; }
 
+    /// <summary>POCO tax of the period (negative); already part of the planetary industry income.</summary>
+    public decimal PocoTaxes { get; init; }
+
+    /// <summary>Colony construction paid in the period (negative); already part of the planetary industry income.</summary>
+    public decimal PlanetaryConstruction { get; init; }
+
+    /// <summary>Market sales of own production by item type, after tax and fees.</summary>
+    public IReadOnlyDictionary<int, decimal> MarketProductionByType { get; init; } = new Dictionary<int, decimal>();
+
     public IReadOnlyList<UnassignedGroup> UnassignedByType { get; init; } = [];
 
     /// <summary>Sum of the latest stored balance of every character; null if none is known yet.</summary>

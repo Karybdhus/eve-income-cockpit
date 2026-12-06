@@ -23,6 +23,7 @@ public static partial class UiText
         ["daily_goal_payouts"] = ("Tagesziel", "Daily goal"),
         ["planetary_export_tax"] = ("POCO-Exportsteuer", "POCO export tax"),
         ["planetary_import_tax"] = ("POCO-Importsteuer", "POCO import tax"),
+        ["planetary_construction"] = ("Koloniebau", "Colony construction"),
         ["insurance"] = ("Versicherung", "Insurance"),
         ["corporation_account_withdrawal"] = ("Corp-Auszahlung", "Corporation withdrawal"),
         ["gm_cash_transfer"] = ("GM-Überweisung", "GM transfer"),

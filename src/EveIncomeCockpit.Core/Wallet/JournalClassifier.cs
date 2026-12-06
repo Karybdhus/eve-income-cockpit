@@ -177,6 +177,13 @@ public static class JournalClassifier
             return JournalClassification.Measured(JournalCategory.PocoTax);
         }
 
+        if (entry.RefType == "planetary_construction")
+        {
+            return IsPayment(entry)
+                ? JournalClassification.Measured(JournalCategory.PlanetaryConstruction)
+                : JournalClassification.Unknown(JournalCategory.FeeUnvalidated);
+        }
+
         return IndustryFees.Contains(entry.RefType) ? JournalClassification.Measured(JournalCategory.IndustryFee) : null;
     }
 

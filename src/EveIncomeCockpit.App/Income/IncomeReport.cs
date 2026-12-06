@@ -66,14 +66,21 @@ public sealed class IncomeReport(
         var industryRunning = IndustryRunningCosts.Of(entries.Select(item => (item.Entry, item.Classification)), tradingLedger.ProductionJobIds)
             + tradingLedger.CancelledLossOf(period).Amount;
 
-        var summary = WithConsumedGoods(WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), tradingLedger.ConsumedCostsOf(period)) with
+        var measured = entries.Select(item => (item.Entry, item.Classification)).ToList();
+        var pocoTaxes = WalletCosts.Measured(measured, JournalCategory.PocoTax);
+        var construction = WalletCosts.Measured(measured, JournalCategory.PlanetaryConstruction);
+        var summary = WithConsumedGoods(WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), tradingLedger.ConsumedCostsOf(period));
+        summary = WithCost(summary, IncomeCategory.PlanetaryIndustry, pocoTaxes + construction) with
         {
             SharedCosts = balance.CourierRewards,
         };
 
         return new IncomeReportResult(period, summary, entries)
         {
-            FeesAndTaxes = WalletCosts.FeesAndTaxes(entries.Select(item => (item.Entry, item.Classification))),
+            FeesAndTaxes = WalletCosts.FeesAndTaxes(measured),
+            PocoTaxes = pocoTaxes,
+            PlanetaryConstruction = construction,
+            MarketProductionByType = balance.ProductionByType,
             UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
             CharacterCount = known.Count(character => character.IsConnected),
@@ -133,13 +140,19 @@ public sealed class IncomeReport(
     // Research, copying, invention and cancelled jobs (fees and lost materials) reduce industry income on their day, with or without a sale.
     private static IncomeSummary WithIndustryRunningCosts(IncomeSummary summary, decimal runningCosts)
     {
-        if (runningCosts == 0m)
+        return WithCost(summary, IncomeCategory.Industry, runningCosts);
+    }
+
+    // A running cost of an activity (such as POCO tax for planetary industry) reduces that category on its day, with or without a sale.
+    private static IncomeSummary WithCost(IncomeSummary summary, IncomeCategory category, decimal cost)
+    {
+        if (cost == 0m)
         {
             return summary;
         }
 
         var known = new Dictionary<IncomeCategory, decimal>(summary.Known);
-        known[IncomeCategory.Industry] = known.GetValueOrDefault(IncomeCategory.Industry) + runningCosts;
+        known[category] = known.GetValueOrDefault(category) + cost;
 
         return summary with { Known = known };
     }

@@ -24,6 +24,9 @@ public enum JournalCategory
     SalesTax,
     FeeUnvalidated,
     PocoTax,
+
+    /// <summary>ISK paid to place or upgrade colony structures: a running cost of planetary industry.</summary>
+    PlanetaryConstruction,
     IndustryFee,
     CorporationTax,
 

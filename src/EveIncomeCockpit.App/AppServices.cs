@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 
 using EveIncomeCockpit.App.Assets;
+using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Industry;
@@ -11,6 +12,7 @@ using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Industry;
@@ -73,11 +75,12 @@ public sealed class AppServices : IDisposable
         Traders = new TradingCharacterStore(Settings);
         Industry = IndustryStores.Open(databasePath, timeProvider);
         Mining = new MiningLedgerStore(databasePath);
+        Colonies = new ColonyStore(databasePath);
         Recipes = new RecipeLibrary(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
         _downloadClient = CreateDownloadClient();
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
@@ -98,6 +101,7 @@ public sealed class AppServices : IDisposable
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider);
+        ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
     }
 
     public string DatabasePath { get; }
@@ -145,6 +149,8 @@ public sealed class AppServices : IDisposable
 
     public MiningLedgerStore Mining { get; }
 
+    public ColonyStore Colonies { get; }
+
     /// <summary>The industry recipes in use: shipped, or a newer download the user agreed to.</summary>
     public RecipeLibrary Recipes { get; }
 
@@ -169,6 +175,8 @@ public sealed class AppServices : IDisposable
     public IndustryReport IndustryReport { get; }
 
     public MiningReport MiningReport { get; }
+
+    public ColonyReport ColonyReport { get; }
 
     public ProvenanceReport ProvenanceReport { get; }
 

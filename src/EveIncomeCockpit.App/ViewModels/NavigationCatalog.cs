@@ -3,6 +3,7 @@ using Avalonia.Media;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Assets;
+using EveIncomeCockpit.App.ViewModels.Colonies;
 using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
@@ -31,7 +32,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Industry, NavigationIcons.Industry, () => new IndustryPageViewModel(services.IndustryReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Ratting, NavigationIcons.Sessions, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)),
-            Placeholder(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, "9"),
+            new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)),
             Placeholder(UiText.CorporationShort, NavigationIcons.Corporation, "8"),
             new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),

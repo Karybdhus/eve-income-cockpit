@@ -146,6 +146,7 @@ public static partial class UiText
             JournalCategory.BrokerFee => T("Maklergebühr", "Broker fee"),
             JournalCategory.SalesTax => T("Verkaufssteuer", "Sales tax"),
             JournalCategory.PocoTax => T("POCO-Steuer", "POCO tax"),
+            JournalCategory.PlanetaryConstruction => T("Koloniebau", "Colony construction"),
             JournalCategory.IndustryFee => T("Industriegebühr", "Industry fee"),
             JournalCategory.CorporationTax => T("Corp-Steuer", "Corporation tax"),
             JournalCategory.FeeRefund => T("Erstattete Maklergebühr", "Refunded broker fee"),

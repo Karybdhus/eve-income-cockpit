@@ -16,6 +16,8 @@ public sealed class JournalClassifierTests
     [InlineData("transaction_tax", -3, JournalCategory.SalesTax, EvidenceQuality.Measured)]
     [InlineData("market_transaction", 500, JournalCategory.MarketTransaction, EvidenceQuality.Partial)]
     [InlineData("planetary_export_tax", -20, JournalCategory.PocoTax, EvidenceQuality.Measured)]
+    [InlineData("planetary_construction", -50, JournalCategory.PlanetaryConstruction, EvidenceQuality.Measured)]
+    [InlineData("planetary_construction", 50, JournalCategory.FeeUnvalidated, EvidenceQuality.Unknown)]
     [InlineData("manufacturing", -20, JournalCategory.IndustryFee, EvidenceQuality.Measured)]
     [InlineData("freelance_jobs_reward", 300, JournalCategory.FreelanceReward, EvidenceQuality.Measured)]
     [InlineData("freelance_jobs_reward_corporation_tax", -30, JournalCategory.FreelanceTax, EvidenceQuality.Measured)]
