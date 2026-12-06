@@ -54,7 +54,7 @@
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*" RowSpacing="16">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.WealthComposition}" />
-          <Grid Grid.Row="1" ColumnDefinitions="5*,4*" ColumnSpacing="56" Margin="8,8,8,0">
+          <Grid Grid.Row="1" ColumnDefinitions="4*,5*" ColumnSpacing="32" Margin="8,8,8,0">
             <Viewbox Stretch="Uniform" MaxHeight="340" VerticalAlignment="Center">
               <Panel Width="240" Height="240">
                 <charts:PieChart Slices="{Binding Slices}" GapBrush="{DynamicResource Brush.Panel}"
@@ -71,7 +71,7 @@
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="income:LegendRowViewModel">
-                  <Grid ColumnDefinitions="18,*,Auto,56" VerticalAlignment="Center">
+                  <Grid ColumnDefinitions="18,*,Auto,56" ColumnSpacing="12" VerticalAlignment="Center">
                     <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Marker}"
                             IsVisible="{Binding !IsUnknown}" VerticalAlignment="Center" />
                     <Border Width="12" Height="12" CornerRadius="3" BorderBrush="{Binding Marker}" BorderThickness="1"

@@ -84,9 +84,12 @@ public static partial class UiText
         return T($"{days} Tage", $"{days} days");
     }
 
+    /// <summary>Cents only where they still matter: from 1,000 ISK on they are noise that makes figures harder to read.</summary>
     public static string Isk(decimal amount)
     {
-        return amount.ToString("N2", UiLanguages.Culture(Language)) + " ISK";
+        var format = Math.Abs(amount) >= 1_000m ? "N0" : "N2";
+
+        return amount.ToString(format, UiLanguages.Culture(Language)) + " ISK";
     }
 
     /// <summary>Whole ISK without the unit, for table columns whose header names the unit.</summary>

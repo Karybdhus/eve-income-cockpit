@@ -6,7 +6,11 @@ namespace EveIncomeCockpit.App;
 public static partial class UiText
 {
     public static string AreaComparison => T("Bereiche im Vergleich", "Areas compared");
-    public static string AreaComparisonLegend => T("Zeitraum · Vorzeitraum gleicher Länge · Veränderung", "Period · previous period of equal length · change");
+    public static string AreaComparisonLegend => T("Vorzeitraum: gleich lang, direkt davor. Ein Rückgang ist farbig markiert.", "Previous period: same length, right before. A drop is highlighted.");
+    public static string ColumnArea => T("Bereich", "Area");
+    public static string ColumnPeriod => T("Zeitraum", "Period");
+    public static string ColumnPreviousPeriod => T("Vorzeitraum", "Previous");
+    public static string ColumnChange => T("Veränderung", "Change");
     public static string Hints => T("Hinweise", "Notes");
     public static string NoHints => T("Nichts zu tun: Sync aktuell, keine offenen Punkte.", "Nothing to do: sync is current, nothing open.");
     public static string NoComparison => T("Kein Vorzeitraum", "No previous period");
