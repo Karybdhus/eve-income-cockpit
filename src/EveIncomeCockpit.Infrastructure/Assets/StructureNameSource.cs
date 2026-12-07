@@ -1,0 +1,66 @@
+using System.Globalization;
+
+using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Infrastructure.Esi;
+using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Sync;
+
+namespace EveIncomeCockpit.Infrastructure.Assets;
+
+/// <summary>
+/// Names the player structures the character has assets, industry jobs or market orders in. Only characters with
+/// docking access may read a structure, so a refused or unknown structure is noted for this character and asked again
+/// a week later at the earliest; a few lookups per run keep the requests spread out.
+/// </summary>
+public sealed class StructureNameSource(LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock) : ISyncSource
+{
+    private const int LookupsPerRun = 20;
+    private static readonly TimeSpan RetryAfter = TimeSpan.FromDays(7);
+
+    public string Id => "structure-names";
+
+    public DataModule OwningModule => DataModule.LocationNames;
+
+    public IReadOnlyList<string> RequiredScopes { get; } = [EsiScopes.Structures];
+
+    public async Task<SyncSourceResult> RunAsync(SyncSourceContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        var known = names.All();
+        var missed = names.MissedSince(context.CharacterId, clock.GetUtcNow() - RetryAfter);
+        var wanted = StructuresOf(context.CharacterId).Where(id => !known.ContainsKey(id) && !missed.Contains(id)).Take(LookupsPerRun).ToList();
+
+        foreach (var structureId in wanted)
+        {
+            await LookUpAsync(context, structureId, cancellationToken).ConfigureAwait(false);
+        }
+
+        return SyncSourceResult.Complete;
+    }
+
+    private async Task LookUpAsync(SyncSourceContext context, long structureId, CancellationToken cancellationToken)
+    {
+        var request = new EsiRequest($"/universe/structures/{structureId.ToString(CultureInfo.InvariantCulture)}", AssetRoutes.Universe, context.CharacterId);
+
+        try
+        {
+            var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);
+            names.Save(structureId, EsiMarketJson.ParseName(response.Body));
+        }
+        catch (EsiException error) when (error.StatusCode is 403 or 404)
+        {
+            names.SaveMiss(structureId, context.CharacterId, clock.GetUtcNow());
+        }
+    }
+
+    private IEnumerable<long> StructuresOf(string characterId)
+    {
+        var inAssets = AssetLocations.Resolve(assets.CurrentItems(characterId)).Values.Select(place => place.LocationId);
+        var inJobs = jobs.All().Where(stored => stored.CharacterId == characterId).Select(stored => stored.Job.Place.StationId);
+        var inOrders = orders.Current(characterId)?.Orders.Select(order => order.LocationId) ?? [];
+
+        return inAssets.Concat(inJobs).Concat(inOrders).Where(AssetLocations.IsStructure).Distinct();
+    }
+}

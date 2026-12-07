@@ -11,8 +11,7 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.Infrastructure.Sync;
 
 /// <summary>
-/// All sync sources the app has. Kept apart from the scope list on purpose: structure names, for example,
-/// need a scope but are a lookup service, not a sync step. Modules add their sources here.
+/// All sync sources the app has. Kept apart from the scope list on purpose. Modules add their sources here.
 /// The order matters: sources of one character run one after another in this order.
 /// </summary>
 public static class SyncSourceCatalog
@@ -52,6 +51,7 @@ public static class SyncSourceCatalog
             new StationOwnerSource(feeBasis, orderArchive),
             new ItemTypeSource(stores.Types, stores.Assets, stores.Orders),
             new LocationNameSource(stores.Locations, stores.Assets),
+            new StructureNameSource(stores.Locations, stores.Assets, stores.Orders, industry.Jobs, clock),
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
             new WealthSnapshotSource(stores, clock),
         ];

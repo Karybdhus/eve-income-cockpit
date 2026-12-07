@@ -10,6 +10,12 @@ public static class AssetLocations
     // Player structure ids start here; NPC stations, systems and ordinary items stay far below.
     private const long FirstStructureId = 1_000_000_000_000;
 
+    /// <summary>Player structures have ids far above every NPC station and solar system.</summary>
+    public static bool IsStructure(long locationId)
+    {
+        return locationId >= FirstStructureId;
+    }
+
     public static IReadOnlyDictionary<long, AssetPlace> Resolve(IReadOnlyCollection<AssetItem> items)
     {
         ArgumentNullException.ThrowIfNull(items);

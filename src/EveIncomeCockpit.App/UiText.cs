@@ -113,7 +113,7 @@ public static partial class UiText
             DataModule.Industry => Industry,
             DataModule.Assets => Assets,
             DataModule.FeeBasis => T("Gebührenbasis (Skills, Standings)", "Fee basis (skills, standings)"),
-            DataModule.LocationNames => T("Standortnamen", "Location names"),
+            DataModule.LocationNames => T("Namen von Spielerstrukturen", "Player structure names"),
             DataModule.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
             DataModule.SkillQueue => T("Skill-Warteschlange", "Skill queue"),
             DataModule.Implants => T("Implantate", "Implants"),

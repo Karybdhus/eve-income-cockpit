@@ -1,0 +1,69 @@
+using System.Net;
+
+using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Tests.Esi;
+using EveIncomeCockpit.Tests.Industry;
+
+namespace EveIncomeCockpit.Tests.Assets;
+
+public sealed class StructureNameSourceTests : IDisposable
+{
+    private const string Character = "90000001";
+    private const long Athanor = 1_035_000_000_001;
+    private const long Sotiyo = 1_035_000_000_002;
+
+    private readonly EsiFixture _esi = new();
+    private readonly AssetModuleStores _stores;
+    private readonly IndustryJobStore _jobs;
+    private readonly SyncSourceContext _context;
+
+    public StructureNameSourceTests()
+    {
+        _stores = AssetModuleFixture.Stores(_esi.DatabasePath);
+        _jobs = new IndustryJobStore(_esi.DatabasePath);
+        _context = new SyncSourceContext(Character, _esi.Client, _esi.Pages);
+    }
+
+    [Fact]
+    public async Task Structures_where_assets_or_jobs_are_get_their_name_with_the_characters_token()
+    {
+        _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.Inside(1, 34, Athanor, "Hangar", 10), AssetSamples.InStation(2, 34, 1)]);
+        _jobs.SaveObserved(Character, AssetSamples.At, [IndustrySamples.Job(7, AssetSamples.At, station: Sotiyo)]);
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Home - Athanor","owner_id":1,"solar_system_id":30000142}"""));
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Forge - Sotiyo","owner_id":1,"solar_system_id":30000142}"""));
+
+        await RunAsync();
+
+        Assert.Equal("Home - Athanor", _stores.Locations.All()[Athanor]);
+        Assert.Equal("Forge - Sotiyo", _stores.Locations.All()[Sotiyo]);
+        Assert.Equal(2, _esi.Server.Requests.Count);
+        Assert.NotNull(_esi.Server.Requests[0].Headers.Authorization);
+    }
+
+    [Fact]
+    public async Task A_refused_structure_is_asked_again_only_after_a_week()
+    {
+        _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.Inside(1, 34, Athanor, "Hangar", 10)]);
+        _esi.Server.Reply(() => EsiFixture.Json("""{"error":"Forbidden"}""", HttpStatusCode.Forbidden));
+
+        await RunAsync();
+        _esi.Clock.Advance(TimeSpan.FromDays(6));
+        await RunAsync();
+
+        Assert.Single(_esi.Server.Requests);
+        Assert.False(_stores.Locations.All().ContainsKey(Athanor));
+    }
+
+    public void Dispose()
+    {
+        _esi.Dispose();
+    }
+
+    private async Task RunAsync()
+    {
+        await new StructureNameSource(_stores.Locations, _stores.Assets, _stores.Orders, _jobs, _esi.Clock)
+            .RunAsync(_context, TestContext.Current.CancellationToken);
+    }
+}

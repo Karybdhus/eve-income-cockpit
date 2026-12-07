@@ -9,7 +9,7 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 
 /// <summary>
 /// Names the NPC stations and solar systems the character's assets are in (public routes, once per place).
-/// Player structures need their own scope and stay unnamed until the location names module exists.
+/// Player structures need their own scope: <see cref="StructureNameSource"/> names them.
 /// </summary>
 public sealed class LocationNameSource(LocationNameStore names, AssetStore assets) : ISyncSource
 {
