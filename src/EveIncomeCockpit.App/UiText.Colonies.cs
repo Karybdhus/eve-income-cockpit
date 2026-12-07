@@ -48,7 +48,9 @@ public static partial class UiText
 
         return status.State switch
         {
-            ColonyState.Expired => T($"{status.Expired} Extraktoren abgelaufen", $"{status.Expired} extractors expired"),
+            ColonyState.Expired => status.Expired == 1
+                ? T("Extraktor abgelaufen", "Extractor expired")
+                : T($"{status.Expired} Extraktoren abgelaufen", $"{status.Expired} extractors expired"),
             ColonyState.Extracting => T($"läuft noch {Duration(status.NextExpiry!.Value - now)}", $"runs {Duration(status.NextExpiry!.Value - now)} more"),
             _ => T("ohne Extraktor", "no extractor"),
         };

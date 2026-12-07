@@ -27,6 +27,11 @@ public static partial class UiText
         ["insurance"] = ("Versicherung", "Insurance"),
         ["corporation_account_withdrawal"] = ("Corp-Auszahlung", "Corporation withdrawal"),
         ["gm_cash_transfer"] = ("GM-Überweisung", "GM transfer"),
+        ["office_rental_fee"] = ("Büromiete", "Office rent"),
+        ["advertisement_listing_fee"] = ("Rekrutierungsanzeige", "Recruitment advert"),
+        ["contract_brokers_fee_corp"] = ("Vertragsgebühr (Corp)", "Contract fee (corporation)"),
+        ["project_discovery_reward"] = ("Project Discovery", "Project Discovery"),
+        ["campaign_objective_isk_reward"] = ("Kampagnenbelohnung", "Campaign reward"),
     };
 
     /// <summary>A readable journal type; a market transaction says whether it was a sale or a purchase.</summary>

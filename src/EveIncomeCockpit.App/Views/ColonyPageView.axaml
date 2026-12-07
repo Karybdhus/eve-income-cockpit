@@ -73,10 +73,10 @@
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.PiSold}" />
           <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoPiSales}" IsVisible="{Binding HasNoSales}" />
-          <!-- Ten fixed rows spread over the card height, so the list fills the card like the cards beside it. -->
+          <!-- Top-aligned: the colony list beside it can be far taller, and spread rows would drift apart. -->
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Sold}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
         </Grid>
@@ -86,7 +86,7 @@
           <TextBlock Classes="h2" Text="{x:Static app:UiText.PiStored}" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Stored}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiStoredLegend}" TextWrapping="Wrap" />
