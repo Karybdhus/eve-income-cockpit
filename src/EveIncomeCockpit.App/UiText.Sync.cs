@@ -126,6 +126,8 @@ public static partial class UiText
             "item-types" => T("Itemnamen", "Item names"),
             "location-names" => T("Standortnamen", "Location names"),
             "jita-prices" => T("Jita-Preise", "Jita prices"),
+            "mining-prices" => T("Jita-Preise der Erze", "Jita prices of ores"),
+            "colony-prices" => T("Jita-Preise der PI-Waren", "Jita prices of PI goods"),
             "wealth-snapshot" => T("Vermögensstand", "Wealth snapshot"),
             _ => sourceId,
         };

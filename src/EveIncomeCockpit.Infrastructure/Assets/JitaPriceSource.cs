@@ -8,15 +8,22 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.Infrastructure.Assets;
 
 /// <summary>
-/// Prices the character's asset types from the public ESI order book of The Forge, restricted to Jita 4-4,
+/// Prices item types from the public ESI order book of The Forge, restricted to Jita 4-4 (by default the
+/// character's assets; other modules pass the types they value, such as mined ore),
 /// plus CCP's average prices as a labelled fallback. Public requests carry no token and no inventory data
 /// beyond the type id; ESI's cache (about five minutes) is honoured, so a second character reuses it.
 /// </summary>
-public sealed class JitaPriceSource(PriceStore prices, AssetStore assets, TimeProvider clock) : ISyncSource
+public sealed class JitaPriceSource(PriceStore prices, string id, DataModule owningModule, Func<string, IEnumerable<int>> neededTypes, TimeProvider clock)
+    : ISyncSource
 {
-    public string Id => "jita-prices";
+    public JitaPriceSource(PriceStore prices, AssetStore assets, TimeProvider clock)
+        : this(prices, "jita-prices", DataModule.Assets, characterId => AssetTypes(assets, characterId), clock)
+    {
+    }
 
-    public DataModule OwningModule => DataModule.Assets;
+    public string Id => id;
+
+    public DataModule OwningModule => owningModule;
 
     public IReadOnlyList<string> RequiredScopes { get; } = [];
 
@@ -24,12 +31,7 @@ public sealed class JitaPriceSource(PriceStore prices, AssetStore assets, TimePr
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var typeIds = assets.CurrentItems(context.CharacterId)
-            .Where(item => !item.IsBlueprintCopy)
-            .Select(item => item.TypeId)
-            .Distinct()
-            .Order()
-            .ToList();
+        var typeIds = neededTypes(context.CharacterId).Distinct().Order().ToList();
 
         var skipped = 0;
 
@@ -51,6 +53,11 @@ public sealed class JitaPriceSource(PriceStore prices, AssetStore assets, TimePr
         return skipped == 0
             ? SyncSourceResult.Complete
             : SyncSourceResult.PartialCoverage($"{skipped} Jita prices kept from an earlier read.");
+    }
+
+    private static IEnumerable<int> AssetTypes(AssetStore assets, string characterId)
+    {
+        return assets.CurrentItems(characterId).Where(item => !item.IsBlueprintCopy).Select(item => item.TypeId);
     }
 
     private async Task<JitaQuote> ReadQuoteAsync(EsiPageReader pages, int typeId, CancellationToken cancellationToken)

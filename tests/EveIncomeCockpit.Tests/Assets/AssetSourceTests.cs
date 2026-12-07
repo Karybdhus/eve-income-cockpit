@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 
+using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Tests.Esi;
@@ -124,6 +125,20 @@ public sealed class AssetSourceTests : IDisposable
         Assert.Equal(5.005m, _stores.Prices.Book().Find(34)!.Price);
         Assert.Equal(2, _esi.Server.Requests.Count);
         Assert.Equal([34], _stores.Prices.Averages().Keys);
+    }
+
+    [Fact]
+    public async Task Other_modules_price_the_types_they_value_such_as_mined_ore()
+    {
+        Reply(pages: 1, """[{"order_id":1,"type_id":81975,"location_id":60003760,"is_buy_order":true,"price":300.00},{"order_id":2,"type_id":81975,"location_id":60003760,"is_buy_order":false,"price":302.00}]""");
+        Reply(pages: 1, """[{"type_id":34,"average_price":4.9,"adjusted_price":3.0}]""");
+        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [81975, 81975], _esi.Clock);
+
+        await source.RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.Contains("type_id=81975", _esi.Server.Requests[0].RequestUri!.Query, StringComparison.Ordinal);
+        Assert.Equal(301m, _stores.Prices.Book().Find(81975)!.Price);
+        Assert.Equal(2, _esi.Server.Requests.Count);
     }
 
     public void Dispose()
