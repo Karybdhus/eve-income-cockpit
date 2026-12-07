@@ -8,7 +8,7 @@ namespace EveIncomeCockpit.App;
 /// </summary>
 public static partial class UiText
 {
-    public static string Provenance => T("Herkunft", "Origin");
+    public static string StockPage => T("Lager", "Stock");
     public static string OpeningStockValue => T("Startbestand", "Opening stock");
     public static string OpeningStockValueNote => T(
         "Alles, was vor Beginn der Historie schon da war und heute noch da ist, zum heutigen Preis. Bewertet einmal beim ersten Sync; ein Verkauf bringt nur die Differenz dazu als Gewinn oder Verlust.",

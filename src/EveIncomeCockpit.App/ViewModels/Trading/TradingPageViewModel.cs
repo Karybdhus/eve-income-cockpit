@@ -2,23 +2,20 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Preferences;
-using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Income;
-using EveIncomeCockpit.App.ViewModels.Provenance;
 
 namespace EveIncomeCockpit.App.ViewModels.Trading;
 
 /// <summary>
 /// The trading page: trading profit, revenue by origin, fees and tied capital; the course by day, the best
-/// and worst items, the sales grouped by item or listed by time, and today's stock by origin, so what is left to sell is in view.
+/// and worst items and the sales grouped by item or listed by time. Today's stock has a page of its own.
 /// </summary>
 public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
 {
     private const int RankedCount = 10;
 
     private readonly TradingReport _report;
-    private readonly ProvenanceReport _stock;
 
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
@@ -45,28 +42,22 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
     [NotifyPropertyChangedFor(nameof(IsByItem))]
     private bool _isByTime;
 
-    public TradingPageViewModel(TradingReport report, ProvenanceReport stock, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
+    public TradingPageViewModel(TradingReport report, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
     {
         ArgumentNullException.ThrowIfNull(report);
-        ArgumentNullException.ThrowIfNull(stock);
 
         _report = report;
-        _stock = stock;
         FeeCalculator = feeCalculator;
-        Stock = new StockSectionViewModel(layout);
         Table = new TradeTableViewModel(layout);
         SalesTable = new TradeSalesTableViewModel(layout);
         Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
         Period.Changed += (_, _) => Load();
         Load();
-        LoadStock();
     }
 
     public PeriodSelectorViewModel Period { get; }
 
     public FeeCalculatorViewModel FeeCalculator { get; }
-
-    public StockSectionViewModel Stock { get; }
 
     public TradeTableViewModel Table { get; }
 
@@ -90,13 +81,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
     {
         Period.UpdateStoredRange(_report.StoredRange());
         Load();
-        LoadStock();
         FeeCalculator.Reload();
-    }
-
-    private void LoadStock()
-    {
-        Stock.Show(_stock.Load(withDrops: false).Stock);
     }
 
     private void Load()

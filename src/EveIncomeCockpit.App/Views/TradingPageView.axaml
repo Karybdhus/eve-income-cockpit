@@ -97,6 +97,5 @@
       </StackPanel>
     </Border>
 
-    <views:StockSectionView DataContext="{Binding Stock}" />
   </StackPanel>
 </UserControl>

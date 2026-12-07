@@ -7,7 +7,7 @@ using EveIncomeCockpit.App.ViewModels.Income;
 namespace EveIncomeCockpit.App.ViewModels.Provenance;
 
 /// <summary>
-/// The origin page: today's stock by item and origin, drops to confirm or reject, the latest drops and the best
+/// The stock page: today's stock by item and origin, drops to confirm or reject, the latest drops and the best
 /// drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
 /// </summary>
 public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnShow

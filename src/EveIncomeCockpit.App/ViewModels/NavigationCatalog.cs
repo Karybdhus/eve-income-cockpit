@@ -7,6 +7,7 @@ using EveIncomeCockpit.App.ViewModels.Corporation;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
 using EveIncomeCockpit.App.ViewModels.Mining;
+using EveIncomeCockpit.App.ViewModels.Provenance;
 using EveIncomeCockpit.App.ViewModels.Ratting;
 using EveIncomeCockpit.App.ViewModels.Sessions;
 using EveIncomeCockpit.App.ViewModels.Sync;
@@ -28,7 +29,8 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, services.ProvenanceReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
+            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
+            new NavigationItem(UiText.StockPage, NavigationIcons.Stock, () => new ProvenancePageViewModel(services.ProvenanceReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Industry, NavigationIcons.Industry, () => new IndustryPageViewModel(services.IndustryReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.Ratting, NavigationIcons.Ratting, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
             new NavigationItem(UiText.SessionsPage, NavigationIcons.Sessions, () => new SessionsPageViewModel(services.SessionReport)),

@@ -7,7 +7,7 @@
              x:Class="EveIncomeCockpit.App.Views.ProvenancePageView"
              x:DataType="vm:ProvenancePageViewModel">
   <StackPanel Spacing="24">
-    <TextBlock Classes="h1" Text="{x:Static app:UiText.Provenance}" />
+    <TextBlock Classes="h1" Text="{x:Static app:UiText.StockPage}" />
 
     <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
     <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">

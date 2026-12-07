@@ -82,7 +82,7 @@ public sealed class TradingScenarioTests : IDisposable
         var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
 
         var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock));
-        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, clock), provenanceReport, layout,
+        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, clock), layout,
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
         _wallet = stores.Wallet;
@@ -102,7 +102,6 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(UiText.CapitalDetail(96m / 52m, 5m), _trading.Tiles[3].Detail);
         Assert.False(_trading.HasTaxWarning);
         Assert.StartsWith(UiText.OpeningStockApart(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
-        Assert.Equal(10, _trading.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
     }
 
     [Fact]
