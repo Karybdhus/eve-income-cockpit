@@ -7,9 +7,13 @@ namespace EveIncomeCockpit.App.ViewModels;
 /// Offers newer recipes from CCP's static data above every page. Nothing is downloaded until the user agrees,
 /// because the export is about 100 MB. The message is read from the state each time, so it follows a language change.
 /// </summary>
-public sealed partial class RecipeUpdateNoticeViewModel(Func<long, CancellationToken, Task> download) : ViewModelBase
+public sealed partial class RecipeUpdateNoticeViewModel(Func<long, IProgress<int>, CancellationToken, Task> download) : ViewModelBase
 {
     private long _build;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Message))]
+    private int? _percent;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Message), nameof(IsVisible), nameof(CanDownload), nameof(CanDismiss))]
@@ -24,7 +28,7 @@ public sealed partial class RecipeUpdateNoticeViewModel(Func<long, CancellationT
     public string Message => State switch
     {
         RecipeUpdateState.Offered => UiText.RecipeUpdateOffered(_build),
-        RecipeUpdateState.Downloading => UiText.RecipeUpdateDownloading,
+        RecipeUpdateState.Downloading => UiText.RecipeUpdateDownloading(Percent),
         RecipeUpdateState.Done => UiText.RecipeUpdateDone(_build),
         RecipeUpdateState.Failed => UiText.RecipeUpdateFailed,
         _ => "",
@@ -39,11 +43,12 @@ public sealed partial class RecipeUpdateNoticeViewModel(Func<long, CancellationT
     [RelayCommand]
     private async Task DownloadAsync()
     {
+        Percent = null;
         State = RecipeUpdateState.Downloading;
 
         try
         {
-            await download(_build, CancellationToken.None);
+            await download(_build, new Progress<int>(percent => Percent = percent), CancellationToken.None);
             State = RecipeUpdateState.Done;
         }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)

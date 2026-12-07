@@ -9,9 +9,15 @@ public static partial class UiText
 
     public static string Later => T("Später", "Later");
 
-    public static string RecipeUpdateDownloading => T(
-        "Lade die neuen Industrie-Rezepte herunter (etwa 100 MB) …",
-        "Downloading the new industry recipes (about 100 MB) …");
+    public static string RecipeUpdateDownloading(int? percent)
+    {
+        return percent switch
+        {
+            null => T("Lade die neuen Industrie-Rezepte herunter (etwa 100 MB) …", "Downloading the new industry recipes (about 100 MB) …"),
+            < 100 => T($"Lade die neuen Industrie-Rezepte herunter (etwa 100 MB) … {percent} %", $"Downloading the new industry recipes (about 100 MB) … {percent} %"),
+            _ => T("Lese die Rezepte aus den Spieldaten …", "Reading the recipes from the game data …"),
+        };
+    }
 
     public static string RecipeUpdateFailed => T(
         "Das Laden der Industrie-Rezepte ist fehlgeschlagen. Die bisherigen Rezepte bleiben in Gebrauch.",

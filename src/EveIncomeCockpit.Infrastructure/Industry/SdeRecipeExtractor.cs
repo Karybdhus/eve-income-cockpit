@@ -14,7 +14,20 @@ public static class SdeRecipeExtractor
 {
     public const string HeaderPrefix = "# CCP static data build ";
 
+    /// <exception cref="InvalidDataException">The export is not in a shape the extractor knows.</exception>
     public static string Extract(Stream zip)
+    {
+        try
+        {
+            return ExtractRecipes(zip);
+        }
+        catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            throw new InvalidDataException("The static data export has an unknown shape.", error);
+        }
+    }
+
+    private static string ExtractRecipes(Stream zip)
     {
         using var archive = new ZipArchive(zip, ZipArchiveMode.Read);
         var build = ReadBuild(archive);
@@ -70,7 +83,7 @@ public static class SdeRecipeExtractor
     {
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        var blueprint = root.GetProperty("blueprintTypeID").GetInt32();
+        var blueprint = BlueprintIdOf(root);
 
         if (!root.TryGetProperty("activities", out var activities))
         {
@@ -85,6 +98,12 @@ public static class SdeRecipeExtractor
                 yield return string.Join('\t', blueprint.ToString(CultureInfo.InvariantCulture), activity, Pairs(products), Pairs(materials));
             }
         }
+    }
+
+    // Exports since December 2026 key a blueprint by "_key" only; older ones also had "blueprintTypeID".
+    private static int BlueprintIdOf(JsonElement root)
+    {
+        return root.TryGetProperty("blueprintTypeID", out var id) ? id.GetInt32() : root.GetProperty("_key").GetInt32();
     }
 
     private static string Pairs(JsonElement list)

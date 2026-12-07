@@ -48,7 +48,7 @@ public sealed class RecipeUpdateNoticeViewModelTests
     [Fact]
     public async Task A_failed_download_can_be_retried()
     {
-        var notice = new RecipeUpdateNoticeViewModel((_, _) => throw new HttpRequestException("offline"));
+        var notice = new RecipeUpdateNoticeViewModel((_, _, _) => throw new HttpRequestException("offline"));
         notice.Offer(3_772_124);
 
         await notice.DownloadCommand.ExecuteAsync(null);
@@ -58,7 +58,7 @@ public sealed class RecipeUpdateNoticeViewModelTests
         Assert.True(notice.CanDownload);
     }
 
-    private Task Record(long build, CancellationToken cancellationToken)
+    private Task Record(long build, IProgress<int> progress, CancellationToken cancellationToken)
     {
         _downloads.Add(build);
 

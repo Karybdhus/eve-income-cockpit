@@ -31,7 +31,7 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     /// <summary>Shown above every page when CCP published newer static data for the industry recipes.</summary>
     [ObservableProperty]
-    private RecipeUpdateNoticeViewModel _recipeNotice = new((_, _) => Task.CompletedTask);
+    private RecipeUpdateNoticeViewModel _recipeNotice = new((_, _, _) => Task.CompletedTask);
 
     public ShellViewModel(AppServices services, UserPreferences preferences, ShellCallbacks callbacks)
     {

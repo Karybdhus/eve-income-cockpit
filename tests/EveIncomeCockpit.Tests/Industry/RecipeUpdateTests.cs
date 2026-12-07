@@ -9,8 +9,9 @@ namespace EveIncomeCockpit.Tests.Industry;
 
 public sealed class RecipeUpdateTests : IDisposable
 {
+    // Exports since December 2026 key a blueprint by "_key" only.
     private const string Blueprint =
-        """{"blueprintTypeID": 681, "activities": {"manufacturing": {"products": [{"typeID": 165, "quantity": 1}], "materials": [{"typeID": 38, "quantity": 90}]}, "copying": {"time": 1}}}""";
+        """{"_key": 681, "activities": {"manufacturing": {"products": [{"typeID": 165, "quantity": 1}], "materials": [{"typeID": 38, "quantity": 90}]}, "copying": {"time": 1}}}""";
 
     private readonly string _folder = Directory.CreateTempSubdirectory("eic-recipes-").FullName;
 
@@ -26,6 +27,28 @@ public sealed class RecipeUpdateTests : IDisposable
 
         Assert.Equal(9_999_999, SdeRecipeExtractor.BuildOf(text));
         Assert.Equal(new RecipeLine(38, 90), RecipeCatalog.Parse(text).Find(681, IndustryActivity.Manufacturing)!.Materials.Single());
+    }
+
+    [Fact]
+    public void Older_exports_with_blueprint_type_ids_still_work_and_an_unknown_shape_is_invalid_data()
+    {
+        var older = Blueprint.Replace("\"_key\"", "\"blueprintTypeID\"", StringComparison.Ordinal);
+        var text = SdeRecipeExtractor.Extract(new MemoryStream(SdeZip(9_999_999, older)));
+
+        Assert.NotNull(RecipeCatalog.Parse(text).Find(681, IndustryActivity.Manufacturing));
+        Assert.Throws<InvalidDataException>(() => SdeRecipeExtractor.Extract(new MemoryStream(SdeZip(9_999_999, """{"activities": {}}"""))));
+    }
+
+    [Fact]
+    public async Task The_download_reports_its_progress_up_to_all()
+    {
+        var build = RecipeCatalog.ShippedBuild + 5;
+        var reported = new List<int>();
+
+        await new RecipeUpdater(new HttpClient(new FakeServer(HttpStatusCode.OK, SdeZip(build))), new RecipeLibrary(_folder))
+            .DownloadAsync(build, new SynchronousProgress(reported.Add), CancellationToken.None);
+
+        Assert.Equal(100, reported[^1]);
     }
 
     [Fact]
@@ -119,17 +142,25 @@ public sealed class RecipeUpdateTests : IDisposable
         return new FakeServer(HttpStatusCode.OK, Encoding.UTF8.GetBytes(body));
     }
 
-    private static byte[] SdeZip(long build)
+    private static byte[] SdeZip(long build, string blueprint = Blueprint)
     {
         using var buffer = new MemoryStream();
 
         using (var archive = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
         {
             Add(archive, "_sde.jsonl", $"{{\"_key\": \"sde\", \"buildNumber\": {build}}}\n");
-            Add(archive, "blueprints.jsonl", Blueprint + "\n");
+            Add(archive, "blueprints.jsonl", blueprint + "\n");
         }
 
         return buffer.ToArray();
+    }
+
+    private sealed class SynchronousProgress(Action<int> report) : IProgress<int>
+    {
+        public void Report(int value)
+        {
+            report(value);
+        }
     }
 
     private static void Add(ZipArchive archive, string name, string content)
