@@ -80,16 +80,17 @@ public sealed class IndustryScenarioTests : IDisposable
         Assert.DoesNotContain(ledger.Lots, lot => lot.TypeId == Product && lot.Origin == LotOrigin.OpeningStock);
     }
 
+    // Never seen in a library scan: ME 0, so 10 runs take 860 Nocxium (4300) and a unit costs (4300 + 130) / 10.
     [Fact]
-    public void Without_a_known_me_the_job_consumes_nothing_and_its_output_cost_is_unknown()
+    public void A_blueprint_never_seen_runs_with_me_zero()
     {
         _database.Execute("DELETE FROM blueprint_efficiencies;");
 
         var ledger = _provenance.Load(new HashSet<long> { Alpha });
 
-        Assert.False(ledger.CoverBySale.ContainsKey("job:7:in:38"));
-        Assert.Null(ledger.CoverBySale["tx:2"].ProfitCost);
-        Assert.Equal(6, ledger.Remaining.Single(lot => lot.TypeId == Product).Quantity);
+        Assert.Equal(860, ledger.CoverBySale["job:7:in:38"].PurchasedQuantity);
+        Assert.Equal(1_772m, ledger.CoverBySale["tx:2"].CostFrom(LotOrigin.Industry));
+        Assert.Equal(443m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
     }
 
     // Opening stock and own mining were never bought: as material they cost nothing.

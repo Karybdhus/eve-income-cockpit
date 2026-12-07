@@ -27,7 +27,12 @@ public sealed class BlueprintEfficiencyTests
 
         Assert.Null(BlueprintEfficiency.MaterialAt(sightings, Start, [Start.AddDays(1)]));
         Assert.Equal(10, BlueprintEfficiency.MaterialAt(sightings, Start, [Start.AddDays(-1)]));
-        Assert.Null(BlueprintEfficiency.MaterialAt([], Start, []));
+    }
+
+    [Fact]
+    public void A_blueprint_never_seen_counts_as_me_zero_like_a_dropped_copy()
+    {
+        Assert.Equal(0, BlueprintEfficiency.MaterialAt([], Start, []));
     }
 
     private static EfficiencySighting Sighting(int me, bool copy, DateTimeOffset seen)
