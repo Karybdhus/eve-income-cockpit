@@ -26,5 +26,6 @@ public static class MigrationCatalog
         V017Sessions.Migration,
         V018ConsumedBeforeTracking.Migration,
         V019StructureNameMisses.Migration,
+        V020StructureFacts.Migration,
     ];
 }

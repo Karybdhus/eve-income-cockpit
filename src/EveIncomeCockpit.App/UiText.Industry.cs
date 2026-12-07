@@ -67,7 +67,56 @@ public static partial class UiText
     public static string ProfileAutomatic => T("Automatisch auf Jobs dieser Anlage anwenden", "Apply to jobs at this facility automatically");
     public static string ProfileSystem => "System";
     public static string ProfileStructureType => T("Strukturtyp", "Structure type");
-    public static string ProfileRigs => "Rigs";
+    public static string ProfileRig => T("Material-Rig (wirkt nur auf seine Produktgruppen, dafür die Produktliste eingrenzen)", "Material rig (covers only its product groups; narrow the product list for that)");
+    public static string NpcStationNeedsNoProfile => T("NPC-Station: kein Bonus, Kosten werden ohne Profil mit Faktor 1 gerechnet.", "NPC station: no bonus, costs use factor 1 without a profile.");
+    public static string StructureSetupUnknown => T(
+        "Typ oder Sicherheit dieser Struktur sind noch nicht bekannt. Sie kommen mit der Freigabe „Namen von Spielerstrukturen“ für einen Charakter mit Andockrecht. Bis dahin den Faktor von Hand eintragen.",
+        "Type or security of this structure are not known yet. They come with the \"Player structure names\" permission for a character with docking access. Until then, enter the factor by hand.");
+
+    public static string RigLabel(RigTier rig)
+    {
+        return rig switch
+        {
+            RigTier.Tech1 => T("T1-Rig (2 %)", "T1 rig (2%)"),
+            RigTier.Tech2 => T("T2-Rig (2,4 %)", "T2 rig (2.4%)"),
+            _ => T("Kein Rig", "No rig"),
+        };
+    }
+
+    public static string SecurityBandName(SecurityBand band)
+    {
+        return band switch
+        {
+            SecurityBand.HighSec => "Highsec",
+            SecurityBand.LowSec => "Lowsec",
+            _ => T("Nullsec/Wurmloch", "Nullsec/wormhole"),
+        };
+    }
+
+    // EVE rounds to one decimal, but shows anything above 0.0 and below 0.05 as 0.1.
+    public static string SystemWithSecurity(string system, decimal? security)
+    {
+        if (security is not { } value)
+        {
+            return system;
+        }
+
+        var shown = value is > 0m and < 0.05m ? 0.1m : Math.Round(value, 1, MidpointRounding.AwayFromZero);
+
+        return $"{system} ({shown.ToString("0.0", UiLanguages.Culture(Language))})";
+    }
+
+    public static string FactorSuggestion(decimal roleBonus, RigTier rig, decimal? security, decimal factor)
+    {
+        var culture = UiLanguages.Culture(Language);
+        string Percent(decimal share) => (share * 100m).ToString("0.##", culture) + " %";
+        var role = T("Rollenbonus ", "Role bonus ") + Percent(roleBonus);
+        var rigPart = rig == RigTier.None || security is not { } known
+            ? T("kein Rig", "no rig")
+            : $"Rig {Percent(StructureBonus.RigBonus(rig))} × {StructureBonus.SecurityMultiplier(StructureBonus.BandOf(known)).ToString("0.0", culture)} ({SecurityBandName(StructureBonus.BandOf(known))})";
+
+        return T($"Vorschlag: {role}, {rigPart} = {Factor(factor)}", $"Suggested: {role}, {rigPart} = {Factor(factor)}");
+    }
     public static string ProfileNote => T("Notiz", "Note");
     public static string NewProfile => T("Neues Profil", "New profile");
     public static string SaveProfile => T("Speichern", "Save");

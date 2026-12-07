@@ -124,8 +124,17 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileRig}" TextWrapping="Wrap" />
+            <ComboBox ItemsSource="{Binding RigChoices}" SelectedItem="{Binding Rig}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:RigChoice">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
             <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileFactor}" />
             <TextBox Text="{Binding FactorText}" PlaceholderText="0,94842" />
+            <TextBlock Classes="muted" Text="{Binding FactorBasis}" IsVisible="{Binding HasFactorBasis}" TextWrapping="Wrap" />
             <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileProducts}" TextWrapping="Wrap" />
             <TextBox Text="{Binding ProductsText}" />
             <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileValidFrom}" />
@@ -141,8 +150,6 @@
                 <TextBox Text="{Binding StructureType}" />
               </StackPanel>
             </Grid>
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileRigs}" />
-            <TextBox Text="{Binding Rigs}" />
             <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileNote}" />
             <TextBox Text="{Binding Note}" />
             <TextBlock Classes="warning" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />

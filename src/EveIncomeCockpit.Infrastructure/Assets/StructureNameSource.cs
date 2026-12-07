@@ -9,9 +9,10 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.Infrastructure.Assets;
 
 /// <summary>
-/// Names the player structures the character has assets, industry jobs or market orders in. Only characters with
-/// docking access may read a structure, so a refused or unknown structure is noted for this character and asked again
-/// a week later at the earliest; a few lookups per run keep the requests spread out.
+/// Names the player structures the character has assets, industry jobs or market orders in, with their type and
+/// system, and reads the security of those systems from the public route. Only characters with docking access may
+/// read a structure, so a refused or unknown structure is noted for this character and asked again a week later at
+/// the earliest; a few lookups per run keep the requests spread out.
 /// </summary>
 public sealed class StructureNameSource(LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock) : ISyncSource
 {
@@ -28,7 +29,7 @@ public sealed class StructureNameSource(LocationNameStore names, AssetStore asse
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var known = names.All();
+        var known = names.StructureFacts();
         var missed = names.MissedSince(context.CharacterId, clock.GetUtcNow() - RetryAfter);
         var wanted = StructuresOf(context.CharacterId).Where(id => !known.ContainsKey(id) && !missed.Contains(id)).Take(LookupsPerRun).ToList();
 
@@ -37,7 +38,23 @@ public sealed class StructureNameSource(LocationNameStore names, AssetStore asse
             await LookUpAsync(context, structureId, cancellationToken).ConfigureAwait(false);
         }
 
+        await ReadSecuritiesAsync(context, cancellationToken).ConfigureAwait(false);
+
         return SyncSourceResult.Complete;
+    }
+
+    private async Task ReadSecuritiesAsync(SyncSourceContext context, CancellationToken cancellationToken)
+    {
+        var known = names.Securities();
+        var wanted = names.StructureFacts().Values.Select(facts => facts.SolarSystemId).Distinct().Where(id => !known.ContainsKey(id)).Take(LookupsPerRun).ToList();
+
+        foreach (var systemId in wanted)
+        {
+            var request = new EsiRequest($"/universe/systems/{systemId.ToString(CultureInfo.InvariantCulture)}", AssetRoutes.Universe);
+            var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);
+            var (name, security) = EsiMarketJson.ParseSystem(response.Body);
+            names.SaveSystem(systemId, name, security);
+        }
     }
 
     private async Task LookUpAsync(SyncSourceContext context, long structureId, CancellationToken cancellationToken)
@@ -47,7 +64,8 @@ public sealed class StructureNameSource(LocationNameStore names, AssetStore asse
         try
         {
             var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);
-            names.Save(structureId, EsiMarketJson.ParseName(response.Body));
+            var (name, typeId, systemId) = EsiMarketJson.ParseStructure(response.Body);
+            names.SaveStructure(structureId, name, typeId, systemId);
         }
         catch (EsiException error) when (error.StatusCode is 403 or 404)
         {

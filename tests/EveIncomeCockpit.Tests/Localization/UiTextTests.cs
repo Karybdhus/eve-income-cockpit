@@ -14,7 +14,7 @@ public sealed class UiTextTests : IDisposable
     private static readonly HashSet<string> SharedTerms =
         [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.MiningPage), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.CorporationPage), nameof(UiText.SessionsPage), nameof(UiText.SessionName), nameof(UiText.Theme),
         nameof(UiText.ColumnRuns), nameof(UiText.ColumnMe), nameof(UiText.ColumnTe), nameof(UiText.BlueprintOriginalShort), nameof(UiText.BlueprintCopyShort),
-        nameof(UiText.ColumnBlueprint), nameof(UiText.ProfileName), nameof(UiText.ProfileSystem), nameof(UiText.ProfileRigs)];
+        nameof(UiText.ColumnBlueprint), nameof(UiText.ProfileName), nameof(UiText.ProfileSystem)];
 
     private readonly UiLanguage _before = UiText.Language;
 

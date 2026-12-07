@@ -27,19 +27,40 @@ public sealed class StructureNameSourceTests : IDisposable
     }
 
     [Fact]
-    public async Task Structures_where_assets_or_jobs_are_get_their_name_with_the_characters_token()
+    public async Task Structures_where_assets_or_jobs_are_get_name_type_and_system_with_the_characters_token()
     {
         _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.Inside(1, 34, Athanor, "Hangar", 10), AssetSamples.InStation(2, 34, 1)]);
         _jobs.SaveObserved(Character, AssetSamples.At, [IndustrySamples.Job(7, AssetSamples.At, station: Sotiyo)]);
-        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Home - Athanor","owner_id":1,"solar_system_id":30000142}"""));
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Home - Athanor","owner_id":1,"solar_system_id":30000142,"type_id":35835}"""));
         _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Forge - Sotiyo","owner_id":1,"solar_system_id":30000142}"""));
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Jita","security_status":0.9459131360054016,"system_id":30000142}"""));
 
         await RunAsync();
 
         Assert.Equal("Home - Athanor", _stores.Locations.All()[Athanor]);
         Assert.Equal("Forge - Sotiyo", _stores.Locations.All()[Sotiyo]);
-        Assert.Equal(2, _esi.Server.Requests.Count);
+        Assert.Equal(new StructureFacts(35835, 30000142), _stores.Locations.StructureFacts()[Athanor]);
+        Assert.Equal(new StructureFacts(null, 30000142), _stores.Locations.StructureFacts()[Sotiyo]);
+        Assert.Equal(0.9459131360054016m, _stores.Locations.Securities()[30000142]);
+        Assert.Equal("Jita", _stores.Locations.All()[30000142]);
+        Assert.Equal(3, _esi.Server.Requests.Count);
         Assert.NotNull(_esi.Server.Requests[0].Headers.Authorization);
+        Assert.Null(_esi.Server.Requests[2].Headers.Authorization);
+    }
+
+    [Fact]
+    public async Task A_structure_named_before_types_were_kept_is_read_once_more_for_its_type_and_system()
+    {
+        _stores.Locations.Save(Sotiyo, "Forge - Sotiyo");
+        _stores.Locations.SaveSystem(30000142, "Jita", 0.9m);
+        _jobs.SaveObserved(Character, AssetSamples.At, [IndustrySamples.Job(7, AssetSamples.At, station: Sotiyo)]);
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Forge - Sotiyo","owner_id":1,"solar_system_id":30000142,"type_id":35827}"""));
+
+        await RunAsync();
+        await RunAsync();
+
+        Assert.Single(_esi.Server.Requests);
+        Assert.Equal(35827, _stores.Locations.StructureFacts()[Sotiyo].TypeId);
     }
 
     [Fact]

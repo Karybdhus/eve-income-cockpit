@@ -66,7 +66,7 @@ public sealed class StructureProfileStore(string databasePath, TimeProvider cloc
         using var command = connection.CreateCommand();
         command.CommandText = """
             INSERT INTO structure_profiles VALUES ($profile, $revision, $name, $facility, $factor, $products, $automatic, $archived, $from, $saved,
-                $system, $structureType, $rigs, $note);
+                $system, $structureType, $rigs, $note, $rig);
             """;
         StructureProfileRows.AddParameters(command, profile);
         command.ExecuteNonQuery();

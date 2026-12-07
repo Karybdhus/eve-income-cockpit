@@ -17,5 +17,11 @@ public sealed class StructureProfileRowViewModel(StructureProfile profile, strin
 
     public string ValidFrom { get; } = UiText.Date(profile.ValidFrom);
 
-    public string Details { get; } = string.Join(" · ", new[] { profile.Details.System, profile.Details.StructureType, profile.Details.Rigs, profile.Details.Note }.Where(text => text.Length > 0));
+    public string Details { get; } = string.Join(" · ", new[] { profile.Details.System, profile.Details.StructureType, RigText(profile), profile.Details.Note }.Where(text => text.Length > 0));
+
+    // Profiles from before the rig choice only have the free rig text.
+    private static string RigText(StructureProfile profile)
+    {
+        return profile.Rig == RigTier.None ? profile.Details.Rigs : UiText.RigLabel(profile.Rig);
+    }
 }

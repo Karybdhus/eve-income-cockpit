@@ -63,13 +63,33 @@ public sealed class IndustryReport(
     public IReadOnlyList<FacilityChoice> Facilities()
     {
         var places = stores.Locations.All();
+        var facts = stores.Locations.StructureFacts();
+        var securities = stores.Locations.Securities();
+        string PlaceName(long id) => places.TryGetValue(id, out var name) ? name : id.ToString(CultureInfo.InvariantCulture);
 
         return industry.Jobs.All()
             .OrderByDescending(stored => stored.Job.Schedule.Start)
             .Select(stored => stored.Job.Place.StationId)
             .Distinct()
-            .Select(id => new FacilityChoice(id, places.TryGetValue(id, out var name) ? name : id.ToString(CultureInfo.InvariantCulture)))
+            .Select(id => new FacilityChoice(id, PlaceName(id))
+            {
+                Setup = facts.TryGetValue(id, out var structure)
+                    ? new FacilitySetup(structure.TypeId, StructureTypeName(structure.TypeId), PlaceName(structure.SolarSystemId),
+                        securities.TryGetValue(structure.SolarSystemId, out var security) ? security : null)
+                    : null,
+            })
             .ToList();
+    }
+
+    private string StructureTypeName(int? typeId)
+    {
+        if (typeId is not { } id)
+        {
+            return UiText.Unknown;
+        }
+
+        return StructureBonus.TypeName(id)
+            ?? (stores.Types.All().TryGetValue(id, out var type) ? type.Name(UiText.IsGerman) : id.ToString(CultureInfo.InvariantCulture));
     }
 
     /// <summary>Product type ids for a comma list of English or German names; names no known type has are returned apart.</summary>

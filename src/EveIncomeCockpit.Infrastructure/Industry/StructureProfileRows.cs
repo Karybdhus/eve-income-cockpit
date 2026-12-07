@@ -29,6 +29,7 @@ internal static class StructureProfileRows
         parameters.AddWithValue("$structureType", profile.Details.StructureType);
         parameters.AddWithValue("$rigs", profile.Details.Rigs);
         parameters.AddWithValue("$note", profile.Details.Note);
+        parameters.AddWithValue("$rig", (int)profile.Rig);
     }
 
     public static List<StructureProfile> ReadAll(SqliteConnection connection)
@@ -36,7 +37,7 @@ internal static class StructureProfileRows
         using var command = connection.CreateCommand();
         command.CommandText = """
             SELECT profile_id, revision, name, facility_id, material_factor, product_type_ids, automatic, archived, valid_from, saved_at,
-                system, structure_type, rigs, note
+                system, structure_type, rigs, note, rig_tier
             FROM structure_profiles ORDER BY profile_id, revision;
             """;
         using var reader = command.ExecuteReader();
@@ -63,6 +64,7 @@ internal static class StructureProfileRows
             Automatic = reader.GetInt64(6) == 1,
             Archived = reader.GetInt64(7) == 1,
             Details = new StructureDetails(reader.GetString(10), reader.GetString(11), reader.GetString(12), reader.GetString(13)),
+            Rig = (RigTier)reader.GetInt32(14),
         };
     }
 }

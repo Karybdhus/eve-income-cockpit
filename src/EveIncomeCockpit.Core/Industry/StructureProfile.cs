@@ -20,6 +20,9 @@ public sealed record StructureProfile(
 
     public bool Archived { get; init; }
 
+    /// <summary>The material rig the user chose; with the structure facts it gives the suggested factor.</summary>
+    public RigTier Rig { get; init; } = RigTier.None;
+
     public StructureDetails Details { get; init; } = StructureDetails.None;
 
     /// <summary>A material factor is above 0, at most 1 and has at most eight decimals, as EVE shows bonuses.</summary>

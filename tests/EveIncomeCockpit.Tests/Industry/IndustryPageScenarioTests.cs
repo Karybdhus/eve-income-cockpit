@@ -6,6 +6,7 @@ using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Industry;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Industry;
@@ -30,6 +31,8 @@ public sealed class IndustryPageScenarioTests : IDisposable
     private static readonly DateTimeOffset Day = new(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
 
     private readonly TemporaryDatabase _database = new();
+    private readonly AssetModuleStores _stores;
+    private readonly IndustryStores _industry;
     private readonly IndustryPageViewModel _page;
 
     public IndustryPageScenarioTests()
@@ -38,8 +41,8 @@ public sealed class IndustryPageScenarioTests : IDisposable
         new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
         _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
             + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
-        var stores = AssetModuleFixture.Stores(_database.FilePath);
-        var industry = IndustryStores.Open(_database.FilePath, clock);
+        var stores = _stores = AssetModuleFixture.Stores(_database.FilePath);
+        var industry = _industry = IndustryStores.Open(_database.FilePath, clock);
 
         stores.Wallet.SaveTransactions(
         [
@@ -112,9 +115,50 @@ public sealed class IndustryPageScenarioTests : IDisposable
         Assert.Equal(UiText.Factor(0.94842m), editor.Profiles.Single().Factor);
     }
 
+    [Fact]
+    public void Choosing_a_known_structure_and_its_rig_fills_in_the_profile_and_suggests_the_factor()
+    {
+        AddLowSecSotiyoJob();
+        var editor = _page.Structures;
+        editor.Load();
+
+        editor.Facility = editor.Facilities.Single(choice => choice.FacilityId == IndustrySamples.Sotiyo);
+        editor.Rig = editor.RigChoices.Single(choice => choice.Tier == RigTier.Tech2);
+
+        Assert.Equal("Forge", editor.Name);
+        Assert.Equal(UiText.SystemWithSecurity("Amamake", 0.4m), editor.System);
+        Assert.Equal("Sotiyo", editor.StructureType);
+        Assert.Equal(UiText.Factor(0.99m * (1m - 0.024m * 1.9m)), editor.FactorText);
+    }
+
+    [Fact]
+    public void Editing_a_saved_profile_keeps_its_factor_even_if_the_suggestion_differs()
+    {
+        AddLowSecSotiyoJob();
+        var editor = _page.Structures;
+        editor.Load();
+        editor.Facility = editor.Facilities.Single(choice => choice.FacilityId == IndustrySamples.Sotiyo);
+        editor.Rig = editor.RigChoices.Single(choice => choice.Tier == RigTier.Tech1);
+        editor.FactorText = "0,95";
+        editor.SaveCommand.Execute(null);
+
+        editor.EditCommand.Execute(editor.Profiles.Single());
+
+        Assert.Equal(UiText.Factor(0.95m), editor.FactorText);
+        Assert.Equal(RigTier.Tech1, editor.Rig.Tier);
+        Assert.True(editor.HasFactorBasis);
+    }
+
     public void Dispose()
     {
         _database.Dispose();
+    }
+
+    private void AddLowSecSotiyoJob()
+    {
+        _industry.Jobs.SaveObserved("1", Day.AddDays(3), [IndustrySamples.Job(9, Day.AddDays(3), station: IndustrySamples.Sotiyo)]);
+        _stores.Locations.SaveStructure(IndustrySamples.Sotiyo, "Forge", 35827, 30002537);
+        _stores.Locations.SaveSystem(30002537, "Amamake", 0.4m);
     }
 
     private static JournalEntry Entry(long id, DateTimeOffset at, string refType, decimal amount, long? contextId, string? contextType)

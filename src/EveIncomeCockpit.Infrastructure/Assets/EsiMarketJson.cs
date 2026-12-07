@@ -49,6 +49,25 @@ public static class EsiMarketJson
         return string.IsNullOrWhiteSpace(dto.Name) ? throw new SyncImportException("Location without name.") : dto.Name;
     }
 
+    /// <summary>The name, type and solar system of a player structure; the type is optional in CCP's answer.</summary>
+    public static (string Name, int? TypeId, long SolarSystemId) ParseStructure(string body)
+    {
+        var dto = Parse<StructureDto>(body, "structure");
+
+        return string.IsNullOrWhiteSpace(dto.Name) || dto.SolarSystemId <= 0
+            ? throw new SyncImportException("Structure without name or solar system.")
+            : (dto.Name, dto.TypeId is > 0 ? dto.TypeId : null, dto.SolarSystemId);
+    }
+
+    public static (string Name, decimal Security) ParseSystem(string body)
+    {
+        var dto = Parse<SystemDto>(body, "solar system");
+
+        return string.IsNullOrWhiteSpace(dto.Name) || dto.SecurityStatus is not { } security
+            ? throw new SyncImportException("Solar system without name or security.")
+            : (dto.Name, security);
+    }
+
     public static (int CategoryId, string Name) ParseGroup(string body, int groupId)
     {
         var dto = Parse<GroupDto>(body, "group");
@@ -91,4 +110,8 @@ public static class EsiMarketJson
     private sealed record GroupDto(int GroupId, int CategoryId, string? Name);
 
     private sealed record NamedDto(string? Name);
+
+    private sealed record StructureDto(string? Name, int? TypeId, long SolarSystemId);
+
+    private sealed record SystemDto(string? Name, decimal? SecurityStatus);
 }

@@ -12,5 +12,11 @@ public sealed record BlueprintRow(OwnedBlueprint Blueprint, string Name, string 
 /// <summary>A product's market result with its name.</summary>
 public sealed record ProductRow(ProductResult Result, string Name);
 
-/// <summary>A facility seen in jobs, for choosing a structure profile's facility.</summary>
-public sealed record FacilityChoice(long FacilityId, string Name);
+/// <summary>A facility seen in jobs, for choosing a structure profile's facility; player structures a character could read carry their setup.</summary>
+public sealed record FacilityChoice(long FacilityId, string Name)
+{
+    public FacilitySetup? Setup { get; init; }
+}
+
+/// <summary>Type and system of a player structure; the type or the security of the system may still be unknown.</summary>
+public sealed record FacilitySetup(int? TypeId, string TypeName, string SystemName, decimal? Security);

@@ -4,19 +4,22 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Industry;
 
 namespace EveIncomeCockpit.App.ViewModels.Industry;
 
 /// <summary>
-/// The structure profile list and its form. Saving adds a revision; an empty factor keeps the profile as a planning
-/// note that never prices a job.
+/// The structure profile list and its form. Choosing a facility fills in name, type and system from CCP's structure
+/// data; with the chosen rig they suggest the factor, which the user may still change. Saving adds a revision; an empty
+/// factor keeps the profile as a planning note that never prices a job.
 /// </summary>
 public sealed partial class StructureEditorViewModel : ObservableObject
 {
     private readonly IndustryReport _report;
     private readonly Action _saved;
     private string _editingId = string.Empty;
+    private bool _filling;
 
     [ObservableProperty]
     private IReadOnlyList<StructureProfileRowViewModel> _profiles = [];
@@ -52,6 +55,12 @@ public sealed partial class StructureEditorViewModel : ObservableObject
     private string _rigs = "";
 
     [ObservableProperty]
+    private RigChoice _rig;
+
+    [ObservableProperty]
+    private string _factorBasis = "";
+
+    [ObservableProperty]
     private string _note = "";
 
     [ObservableProperty]
@@ -63,7 +72,13 @@ public sealed partial class StructureEditorViewModel : ObservableObject
 
         _report = report;
         _saved = saved;
+        RigChoices = Enum.GetValues<RigTier>().Select(tier => new RigChoice(tier, UiText.RigLabel(tier))).ToList();
+        _rig = RigChoices[0];
     }
+
+    public IReadOnlyList<RigChoice> RigChoices { get; }
+
+    public bool HasFactorBasis => FactorBasis.Length > 0;
 
     public bool HasError => Error.Length > 0;
 
@@ -139,11 +154,79 @@ public sealed partial class StructureEditorViewModel : ObservableObject
         {
             Automatic = Automatic,
             Details = new StructureDetails(System.Trim(), StructureType.Trim(), Rigs.Trim(), Note.Trim()),
+            Rig = Rig.Tier,
         };
+    }
+
+    partial void OnFacilityChanged(FacilityChoice? value)
+    {
+        if (_filling || value is null)
+        {
+            return;
+        }
+
+        if (Name.Trim().Length == 0)
+        {
+            Name = value.Name;
+        }
+
+        if (value.Setup is { } setup)
+        {
+            System = UiText.SystemWithSecurity(setup.SystemName, setup.Security);
+            StructureType = setup.TypeName;
+        }
+
+        Suggest(overwriteFactor: true);
+    }
+
+    partial void OnRigChanged(RigChoice value)
+    {
+        if (!_filling)
+        {
+            Suggest(overwriteFactor: true);
+        }
+    }
+
+    partial void OnFactorBasisChanged(string value)
+    {
+        OnPropertyChanged(nameof(HasFactorBasis));
+    }
+
+    // NPC stations give no bonus and need no profile; player structures need their type and, with a rig, the security.
+    private void Suggest(bool overwriteFactor)
+    {
+        if (Facility is not { } facility)
+        {
+            FactorBasis = "";
+            return;
+        }
+
+        if (!AssetLocations.IsStructure(facility.FacilityId))
+        {
+            FactorBasis = UiText.NpcStationNeedsNoProfile;
+            return;
+        }
+
+        var setup = facility.Setup;
+        var factor = setup?.TypeId is { } typeId ? StructureBonus.MaterialFactor(typeId, Rig.Tier, setup.Security) : null;
+
+        if (factor is not { } suggested)
+        {
+            FactorBasis = UiText.StructureSetupUnknown;
+            return;
+        }
+
+        FactorBasis = UiText.FactorSuggestion(StructureBonus.RoleBonus(setup!.TypeId!.Value), Rig.Tier, setup.Security, suggested);
+
+        if (overwriteFactor)
+        {
+            FactorText = UiText.Factor(suggested);
+        }
     }
 
     private void Fill(StructureProfile? profile)
     {
+        _filling = true;
         _editingId = profile?.ProfileId ?? string.Empty;
         Name = profile?.Name ?? "";
         Facility = Facilities.FirstOrDefault(choice => choice.FacilityId == profile?.FacilityId);
@@ -155,8 +238,11 @@ public sealed partial class StructureEditorViewModel : ObservableObject
         StructureType = profile?.Details.StructureType ?? "";
         Rigs = profile?.Details.Rigs ?? "";
         Note = profile?.Details.Note ?? "";
+        Rig = RigChoices.First(choice => choice.Tier == (profile?.Rig ?? RigTier.None));
         Error = "";
         OnPropertyChanged(nameof(HasError));
+        _filling = false;
+        Suggest(overwriteFactor: false);
     }
 
     private void Reload()
@@ -170,3 +256,6 @@ public sealed partial class StructureEditorViewModel : ObservableObject
         return profile.FacilityId is { } id ? names.GetValueOrDefault(id, id.ToString(CultureInfo.InvariantCulture)) : "";
     }
 }
+
+/// <summary>A material rig to choose in the profile form.</summary>
+public sealed record RigChoice(RigTier Tier, string Label);
