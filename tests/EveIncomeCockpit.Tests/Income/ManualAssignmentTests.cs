@@ -33,6 +33,19 @@ public sealed class ManualAssignmentTests : IDisposable
     }
 
     [Fact]
+    public void A_ship_replacement_makes_up_for_a_loss_and_is_no_income_and_stays_stored()
+    {
+        var srp = Entry("corporation_account_withdrawal", 450_000_000m, id: 1, firstParty: 99, secondParty: 1);
+        _store.Assign(1, 1, ManualAssignment.NotIncome(AssignmentKind.ShipReplacement));
+
+        var summary = Summarize([srp], ManualAssignment.NotIncome(AssignmentKind.ShipReplacement));
+
+        Assert.Equal(0m, summary.Unassigned);
+        Assert.Equal(0m, summary.KnownTotal);
+        Assert.Equal(AssignmentKind.ShipReplacement, Assert.Single(_store.All()).Value.Kind);
+    }
+
+    [Fact]
     public void A_payment_assigned_as_income_counts_in_its_category()
     {
         var buyback = Entry("contract_price_payment_corp", 4_000_000m, id: 1, firstParty: 99, secondParty: 1);

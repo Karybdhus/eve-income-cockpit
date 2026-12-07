@@ -13,7 +13,7 @@ public sealed record AssignmentOptionViewModel(string Label, ManualAssignment As
         var notIncome = new[]
         {
             AssignmentKind.LoanReceived, AssignmentKind.LoanRepayment, AssignmentKind.InternalTransfer,
-            AssignmentKind.Gift, AssignmentKind.Ignored,
+            AssignmentKind.ShipReplacement, AssignmentKind.Gift, AssignmentKind.Ignored,
         }.Select(kind => new AssignmentOptionViewModel(UiText.AssignmentName(kind), ManualAssignment.NotIncome(kind)));
 
         var income = Enum.GetValues<IncomeCategory>()

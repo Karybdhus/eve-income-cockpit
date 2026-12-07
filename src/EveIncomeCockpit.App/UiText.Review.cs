@@ -35,6 +35,7 @@ public static partial class UiText
             AssignmentKind.InternalTransfer => T("Eigener Alt (intern)", "Own alt (internal)"),
             AssignmentKind.Gift => T("Geschenk", "Gift"),
             AssignmentKind.Income => T("Einkommen", "Income"),
+            AssignmentKind.ShipReplacement => T("SRP (Schiffsersatz)", "SRP (ship replacement)"),
             _ => T("Ignorieren", "Ignore"),
         };
     }
