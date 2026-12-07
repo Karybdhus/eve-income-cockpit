@@ -26,6 +26,9 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
     private bool _hasProducts;
 
     [ObservableProperty]
+    private bool _hasUnknownProductCost;
+
+    [ObservableProperty]
     private bool _hasJobs;
 
     [ObservableProperty]
@@ -84,6 +87,7 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
         Jobs.SetRows(result.Jobs.Select(job => new IndustryJobRowViewModel(job)).ToList());
         Library.SetRows(result.Library.Select(blueprint => new BlueprintRowViewModel(blueprint)).ToList());
         HasProducts = result.Products.Count > 0;
+        HasUnknownProductCost = result.Products.Any(product => product.Result.Cost is null);
         HasJobs = result.Jobs.Count > 0;
         HasBlueprints = result.Library.Count > 0;
         Structures.Load();

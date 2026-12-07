@@ -75,6 +75,19 @@ public sealed class IndustryPageScenarioTests : IDisposable
     }
 
     [Fact]
+    public void A_sold_product_without_known_cost_is_listed_with_unknown_cost_and_profit()
+    {
+        _database.Execute("DELETE FROM wallet_journal WHERE ref_id IN (1, 2);");
+
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
+
+        var product = _page.Products.Rows.Single();
+        Assert.Equal((UiText.Isk(4_000m), UiText.Unknown, UiText.Unknown), (product.Revenue, product.Cost, product.Profit));
+        Assert.True(_page.HasUnknownProductCost);
+    }
+
+    [Fact]
     public void Jobs_and_the_library_are_listed_with_the_output_cost()
     {
         var job = _page.Jobs.Rows.Single();

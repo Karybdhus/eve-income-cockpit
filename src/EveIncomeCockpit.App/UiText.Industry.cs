@@ -27,7 +27,10 @@ public static partial class UiText
         "Manufacturing and reaction fees paid in the period. They are part of the output's cost and count when it sells.");
     public static string UnsoldOutput => T("Unverkaufte Produktion", "Unsold output");
     public static string UnsoldOutputNote => T("Jita-Wert der Produkte, die du noch besitzt: Vermögen, kein Gewinn.", "Jita value of output you still own: wealth, not profit.");
-    public static string IndustryProducts => T("Gewinn pro Produkt", "Profit per product");
+    public static string IndustryProducts => T("Verkäufe pro Produkt", "Sales per product");
+    public static string UnknownProductCost => T(
+        "Bei „unbekannt“ fehlt für mindestens einen verkauften Auftrag ein Teil der Kosten. Im Reiter Aufträge steht, was fehlt.",
+        "Where it says \"unknown\", part of the cost of at least one sold job is missing. The jobs tab shows what is missing.");
     public static string NoIndustryProducts => T("Keine verkaufte Produktion im Zeitraum.", "No output sold in this period.");
     public static string NoIndustryJobs => T(
         "Noch keine Jobs. Schalte Industrie auf der Charakterseite ein, dann werden die Jobs beim nächsten Abruf gespeichert.",

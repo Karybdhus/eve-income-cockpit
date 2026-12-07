@@ -39,12 +39,13 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var sales = marketSales.Select(sale => MarketDisposal(sale, pools)).Concat(ContractDisposals(contractViews, pools)).ToList();
         var openingScans = sources.Scans.OpeningScans();
         var mined = sources.Mining?.All() ?? [];
+        var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
         var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews))
         {
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
+            ProducedFlows = ProducedFlows(industry),
         };
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
-        var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
         var opening = new OpeningLots(sources);
         var lots = purchases.Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
@@ -75,6 +76,18 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         return order => bases.TryGetValue(order.CharacterId, out var basis) && owners.TryGetValue(order.LocationId, out var owner)
             ? basis.NpcBrokerRate(owner)
             : null;
+    }
+
+    // The output sits with the character who delivered the job, so a sale of it before the first scan is no opening stock.
+    private static List<CharacterItemFlow> ProducedFlows(IndustrySteps industry)
+    {
+        var deliveredBy = industry.Jobs.ToDictionary(
+            job => "job:" + job.JobId.ToString(CultureInfo.InvariantCulture), job => job.CompletedCharacterId ?? job.InstallerId, StringComparer.Ordinal);
+
+        return industry.Outputs
+            .Where(lot => deliveredBy.ContainsKey(lot.SourceId))
+            .Select(lot => new CharacterItemFlow(deliveredBy[lot.SourceId], lot.TypeId, lot.Quantity, lot.At))
+            .ToList();
     }
 
     // The listing fee share of the buy order is part of what the units cost.

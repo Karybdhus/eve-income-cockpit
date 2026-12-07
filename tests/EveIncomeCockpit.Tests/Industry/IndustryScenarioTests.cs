@@ -68,6 +68,18 @@ public sealed class IndustryScenarioTests : IDisposable
         Assert.Equal(400m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
     }
 
+    // The first scan on 5 Dec holds the 6 unsold units; the 4 sold on 4 Dec are own output, not opening stock.
+    [Fact]
+    public void Output_sold_before_the_first_scan_is_an_industry_sale()
+    {
+        _stores.Assets.SaveScan("1", Day.AddDays(4), [AssetSamples.InStation(1, Product, 6)]);
+
+        var ledger = _provenance.Load(new HashSet<long> { Alpha });
+
+        Assert.Equal(4, ledger.CoverBySale["tx:2"].QuantityFrom(LotOrigin.Industry));
+        Assert.DoesNotContain(ledger.Lots, lot => lot.TypeId == Product && lot.Origin == LotOrigin.OpeningStock);
+    }
+
     [Fact]
     public void Without_a_known_me_the_job_consumes_nothing_and_its_output_cost_is_unknown()
     {

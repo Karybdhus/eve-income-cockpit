@@ -50,6 +50,7 @@
         <StackPanel Spacing="12">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.IndustryProducts}" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.NoIndustryProducts}" IsVisible="{Binding !HasProducts}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.UnknownProductCost}" IsVisible="{Binding HasUnknownProductCost}" TextWrapping="Wrap" />
           <Panel IsVisible="{Binding HasProducts}">
             <views:ProductTableView DataContext="{Binding Products}" />
           </Panel>

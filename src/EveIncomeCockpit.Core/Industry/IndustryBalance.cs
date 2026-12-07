@@ -57,7 +57,7 @@ public sealed record IndustryBalance(
             fees.Sum(item => item.Entry.Amount ?? 0m) - running,
             running,
             output.Count - known.Count,
-            ProductsOf(known))
+            ProductsOf(output))
         {
             CancelledMaterials = cancelled.Amount,
             CancelledWithUnknownCost = cancelled.Unknown,
@@ -69,6 +69,7 @@ public sealed record IndustryBalance(
         return sale.Revenue * sale.Cover!.QuantityFrom(LotOrigin.Industry) / sale.Sale.Quantity;
     }
 
+    // Every sold product is listed; one sale without a known production cost makes the product's cost and profit unknown.
     private static List<ProductResult> ProductsOf(List<TradeResult> sales)
     {
         return sales
@@ -77,12 +78,23 @@ public sealed record IndustryBalance(
                 group.Key,
                 group.Sum(sale => sale.Cover!.QuantityFrom(LotOrigin.Industry)),
                 group.Sum(IndustryRevenue),
-                group.Sum(sale => sale.Cover!.CostFrom(LotOrigin.Industry)!.Value),
-                group.Sum(sale => sale.IndustryProfit!.Value)))
-            .OrderByDescending(product => product.Profit)
+                SumOrUnknown(group.Select(sale => sale.Cover!.CostFrom(LotOrigin.Industry))),
+                SumOrUnknown(group.Select(sale => sale.IndustryProfit))))
+            .OrderBy(product => product.Profit is null)
+            .ThenByDescending(product => product.Profit ?? product.Revenue)
             .ToList();
+    }
+
+    private static decimal? SumOrUnknown(IEnumerable<decimal?> amounts)
+    {
+        var list = amounts.ToList();
+
+        return list.TrueForAll(amount => amount is not null) ? list.Sum(amount => amount!.Value) : null;
     }
 }
 
-/// <summary>What one product earned on the market in the period: units, revenue, production cost and profit.</summary>
-public sealed record ProductResult(int TypeId, long Units, decimal Revenue, decimal Cost, decimal Profit);
+/// <summary>
+/// What one product earned on the market in the period: units, revenue, production cost and profit. Cost and profit
+/// are null while the cost of a sold unit is unknown.
+/// </summary>
+public sealed record ProductResult(int TypeId, long Units, decimal Revenue, decimal? Cost, decimal? Profit);
