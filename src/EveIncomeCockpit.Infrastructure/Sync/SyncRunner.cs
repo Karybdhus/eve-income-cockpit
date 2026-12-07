@@ -70,12 +70,16 @@ public sealed class SyncRunner(SyncRunnerServices services)
     }
 
     // Steps with a retry time in the future stay open for a later run instead of being called early.
+    // The catalog lists a source after the data it looks up (item names after transactions, ledger, colonies);
+    // the store returns steps by id, which would run every lookup before its data on a first sync.
     private List<SyncStep> DueSteps(long runId)
     {
         var now = services.Clock.GetUtcNow();
+        var position = services.Sources.Select((source, index) => (source.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
 
         return services.Store.Steps(runId)
             .Where(step => step.IsResumable && (step.RetryAt is null || step.RetryAt <= now))
+            .OrderBy(step => position.GetValueOrDefault(step.SourceId, int.MaxValue))
             .ToList();
     }
 
