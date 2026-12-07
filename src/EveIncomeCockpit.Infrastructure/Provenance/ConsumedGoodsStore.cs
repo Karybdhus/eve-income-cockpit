@@ -7,10 +7,11 @@ namespace EveIncomeCockpit.Infrastructure.Provenance;
 
 /// <summary>
 /// Used-up units of watched types, each with the moment a scan first showed them missing. Records are only added.
+/// Units used before tracking started are disposals too, but no consumption cost: their sale ids differ.
 /// </summary>
 public sealed class ConsumedGoodsStore(string databasePath)
 {
-    public void Add(IReadOnlyCollection<ConsumedUnits> consumed, DateTimeOffset detectedAt)
+    public void Add(IReadOnlyCollection<ConsumedUnits> consumed, DateTimeOffset detectedAt, bool beforeTracking = false)
     {
         ArgumentNullException.ThrowIfNull(consumed);
 
@@ -20,11 +21,15 @@ public sealed class ConsumedGoodsStore(string databasePath)
         foreach (var units in consumed)
         {
             using var command = connection.CreateCommand();
-            command.CommandText = "INSERT INTO consumed_goods (type_id, pool, quantity, detected_at) VALUES ($type, $pool, $quantity, $at);";
+            command.CommandText = """
+                INSERT INTO consumed_goods (type_id, pool, quantity, detected_at, before_tracking)
+                VALUES ($type, $pool, $quantity, $at, $before);
+                """;
             command.Parameters.AddWithValue("$type", units.TypeId);
             command.Parameters.AddWithValue("$pool", units.Pool);
             command.Parameters.AddWithValue("$quantity", units.Quantity);
             command.Parameters.AddWithValue("$at", StoredValues.Format(detectedAt));
+            command.Parameters.AddWithValue("$before", beforeTracking ? 1 : 0);
             command.ExecuteNonQuery();
         }
 
@@ -36,13 +41,13 @@ public sealed class ConsumedGoodsStore(string databasePath)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT record_id, type_id, pool, quantity, detected_at FROM consumed_goods ORDER BY record_id;";
+        command.CommandText = "SELECT record_id, type_id, pool, quantity, detected_at, before_tracking FROM consumed_goods ORDER BY record_id;";
         using var reader = command.ExecuteReader();
         var disposals = new List<Disposal>();
 
         while (reader.Read())
         {
-            disposals.Add(new Disposal(SaleId(reader.GetInt64(0)), reader.GetInt32(1), reader.GetInt64(3), StoredValues.ParseDate(reader.GetString(4)))
+            disposals.Add(new Disposal(SaleId(reader.GetInt64(0), reader.GetInt64(5) == 1), reader.GetInt32(1), reader.GetInt64(3), StoredValues.ParseDate(reader.GetString(4)))
             {
                 Pool = reader.GetString(2),
             });
@@ -59,9 +64,10 @@ public sealed class ConsumedGoodsStore(string databasePath)
     }
 
     private const string Prefix = "consumed:";
+    private const string BeforeTrackingPrefix = "consumed-before-tracking:";
 
-    private static string SaleId(long recordId)
+    private static string SaleId(long recordId, bool beforeTracking)
     {
-        return Prefix + recordId.ToString(CultureInfo.InvariantCulture);
+        return (beforeTracking ? BeforeTrackingPrefix : Prefix) + recordId.ToString(CultureInfo.InvariantCulture);
     }
 }

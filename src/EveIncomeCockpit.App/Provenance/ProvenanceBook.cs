@@ -45,9 +45,10 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         };
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
         var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
-        var lots = purchases.Concat(new OpeningLots(sources).Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
+        var opening = new OpeningLots(sources);
+        var lots = purchases.Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
-        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. Transfers(contractViews, pools)], openingScans);
+        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. Transfers(contractViews, pools)], openingScans, opening.OwnedAtOpening(openingScans, evidence));
         var candidates = withDrops
             ? new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence)
             : [];

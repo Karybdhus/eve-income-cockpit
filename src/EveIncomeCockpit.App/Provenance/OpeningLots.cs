@@ -24,7 +24,7 @@ public sealed class OpeningLots(ProvenanceSources sources)
         ArgumentNullException.ThrowIfNull(evidence);
 
         var historyStart = HistoryStart(openingScans, evidence);
-        var owned = SumByType(openingScans.Select(scan => WithListedUnits(scan, OwnerOf(scan), evidence)));
+        var owned = OwnedAtOpening(openingScans, evidence);
         var types = sources.Assets.Types.All();
         var netBought = OpeningStock.WithoutEarnedSales(
             SumByType(openingScans.Select(scan => NetBoughtBeforeScan(scan, OwnerOf(scan), evidence))),
@@ -33,6 +33,15 @@ public sealed class OpeningLots(ProvenanceSources sources)
         var values = FrozenValues(raw.Select(lot => lot.TypeId).ToHashSet());
 
         return OpeningStock.Lots(Account, historyStart, owned, netBought, values);
+    }
+
+    /// <summary>What all characters held at their first scans, units listed in sell orders included.</summary>
+    public Dictionary<int, long> OwnedAtOpening(IReadOnlyList<CharacterQuantities> openingScans, OpeningEvidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(openingScans);
+        ArgumentNullException.ThrowIfNull(evidence);
+
+        return SumByType(openingScans.Select(scan => WithListedUnits(scan, OwnerOf(scan), evidence)));
     }
 
     // Opening lots predate every stored sale, so FIFO lets a sale before the first scan use them.

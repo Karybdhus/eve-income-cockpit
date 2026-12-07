@@ -24,5 +24,6 @@ public static class MigrationCatalog
         V015Colonies.Migration,
         V016Corporation.Migration,
         V017Sessions.Migration,
+        V018ConsumedBeforeTracking.Migration,
     ];
 }
