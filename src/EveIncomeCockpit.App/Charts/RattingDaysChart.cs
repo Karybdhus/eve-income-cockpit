@@ -54,7 +54,7 @@ public sealed class RattingDaysChart : Control
 
         var first = days[0].Day;
         var count = days[^1].Day.DayNumber - first.DayNumber + 1;
-        var top = Math.Max(1m, days.Max(day => Math.Max(day.Bounties, 0m) + day.Ess + day.Loot));
+        var top = Math.Max(1m, days.Max(day => Math.Max(day.Bounties, 0m) + day.Ess + day.Loot + day.Escalations));
         var bottom = Math.Min(0m, days.Min(day => day.Bounties));
         var area = new Rect(0, LabelSpace, Bounds.Width, Bounds.Height - LabelSpace * 2);
         double Y(decimal value) => area.Bottom - area.Height * (double)((value - bottom) / (top - bottom));
@@ -70,7 +70,7 @@ public sealed class RattingDaysChart : Control
         DrawLabels(context, top, first, days[^1].Day);
     }
 
-    // Bounties sit on the zero line (or hang below it), ESS and loot stack on top of the positive part.
+    // Bounties sit on the zero line (or hang below it), ESS, loot and escalations stack on top of the positive part.
     private static void DrawDay(DrawingContext context, RattingDay day, double left, double width, Func<decimal, double> y)
     {
         var bounties = day.Bounties;
@@ -79,6 +79,9 @@ public sealed class RattingDaysChart : Control
         context.FillRectangle(RattingColors.Bounties, Column(left, width, y(0m), y(bounties)));
         context.FillRectangle(RattingColors.Ess, Column(left, width, y(stackBase), y(stackBase + day.Ess)));
         context.FillRectangle(RattingColors.Loot, Column(left, width, y(stackBase + day.Ess), y(stackBase + day.Ess + day.Loot)));
+
+        var escalationBase = stackBase + day.Ess + day.Loot;
+        context.FillRectangle(RattingColors.Escalations, Column(left, width, y(escalationBase), y(escalationBase + day.Escalations)));
     }
 
     private static Rect Column(double left, double width, double from, double to)

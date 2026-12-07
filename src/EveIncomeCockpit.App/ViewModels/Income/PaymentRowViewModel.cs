@@ -22,7 +22,7 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
 
     public string Character { get; } = item.CharacterName;
 
-    public string Kind => item.Assignment is { CountsAsIncome: false } decision
+    public string Kind => item.Assignment is { Kind: not AssignmentKind.Income } decision
         ? UiText.AssignmentName(decision.Kind)
         : Category is { } category ? UiText.CategoryName(category) + (item.IsContractAssumption ? UiText.AssumedMark : "")
         : UiText.JournalCategoryName(item.Classification.Category);

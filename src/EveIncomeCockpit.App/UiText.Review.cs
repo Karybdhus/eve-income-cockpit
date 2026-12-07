@@ -36,6 +36,7 @@ public static partial class UiText
             AssignmentKind.Gift => T("Geschenk", "Gift"),
             AssignmentKind.Income => T("Einkommen", "Income"),
             AssignmentKind.ShipReplacement => T("SRP (Schiffsersatz)", "SRP (ship replacement)"),
+            AssignmentKind.EscalationSale => T("Eskalation-Verkauf (Ratting)", "Escalation sale (ratting)"),
             _ => T("Ignorieren", "Ignore"),
         };
     }

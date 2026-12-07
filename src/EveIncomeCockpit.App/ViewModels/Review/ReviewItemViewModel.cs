@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.ViewModels.Review;
 
@@ -20,6 +21,6 @@ public sealed class ReviewItemViewModel(ClassifiedEntry item)
     public string Amount { get; } = item.Entry.Amount is { } amount ? UiText.Isk(amount) : UiText.Unknown;
 
     public string Decision { get; } = item.Assignment is { } assignment
-        ? assignment.Category is { } category ? UiText.CategoryName(category) : UiText.AssignmentName(assignment.Kind)
+        ? assignment.Kind == AssignmentKind.Income && assignment.Category is { } category ? UiText.CategoryName(category) : UiText.AssignmentName(assignment.Kind)
         : "";
 }

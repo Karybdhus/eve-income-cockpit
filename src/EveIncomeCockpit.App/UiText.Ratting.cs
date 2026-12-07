@@ -10,8 +10,8 @@ public static partial class UiText
     public static string Ratting => "Ratting";
     public static string RattingTotal => T("Ratting inkl. Loot", "Ratting incl. loot");
     public static string RattingTotalNote => T(
-        "Kopfgelder nach Corp-Steuer, ESS-Auszahlungen ins eigene Wallet und verkaufter Loot, abzüglich gekaufter und verbrauchter Schlüssel (Cipher) und Filamente. Ein Drop zählt erst, wenn er verkauft ist.",
-        "Bounties after corporation tax, ESS payouts into an own wallet and loot sold, minus bought keys (ciphers) and filaments used up. A drop only counts once it is sold.");
+        "Kopfgelder nach Corp-Steuer, ESS-Auszahlungen ins eigene Wallet, verkaufter Loot und verkaufte Eskalationen, abzüglich gekaufter und verbrauchter Schlüssel (Cipher) und Filamente. Ein Drop zählt erst, wenn er verkauft ist.",
+        "Bounties after corporation tax, ESS payouts into an own wallet, loot sold and escalations sold, minus bought keys (ciphers) and filaments used up. A drop only counts once it is sold.");
     public static string ConsumedGoodsDetail(decimal consumed)
     {
         return consumed != 0m
@@ -27,8 +27,12 @@ public static partial class UiText
     public static string LootSalesNote => T(
         "Verkaufte Drops auf dem Markt und per Vertrag, nach Steuern und Gebühren, egal welcher Charakter verkauft. Startbestand ist nie Loot.",
         "Drops sold on the market and by contract, after taxes and fees, whichever character sold them. Opening stock is never loot.");
+    public static string EscalationSales => T("Eskalationsverkäufe", "Escalation sales");
+    public static string EscalationSalesNote => T(
+        "Eskalationen, die du an andere Spieler verkauft hast. Sie zählen, sobald du die Zahlung unter „Zu prüfen“ als Eskalation-Verkauf zuweist.",
+        "Escalations you sold to other players. They count once you assign the payment as escalation sale under \"To review\".");
     public static string RattingCourse => T("Verlauf nach Tagen", "Course by day");
-    public static string RattingCourseLegend => T("Blau: Kopfgelder netto · Gelb: ESS · Rosa: Loot", "Blue: net bounties · Yellow: ESS · Pink: loot");
+    public static string RattingCourseLegend => T("Blau: Kopfgelder netto · Gelb: ESS · Rosa: Loot · Violett: Eskalationen", "Blue: net bounties · Yellow: ESS · Pink: loot · Violet: escalations");
     public static string SpecialDrops => T("Besondere Drops", "Special drops");
     public static string SpecialKills => T("Besondere Kills", "Special kills");
     public static string NoSpecialDrops => T("Keine besonderen Drops im Zeitraum.", "No special drops in this period.");
@@ -58,6 +62,7 @@ public static partial class UiText
             RattingIncomeKind.Bounty => T("Kopfgeld", "Bounty"),
             RattingIncomeKind.BountyTax => T("Kopfgeldsteuer", "Bounty tax"),
             RattingIncomeKind.Ess => T("ESS-Auszahlung", "ESS payout"),
+            RattingIncomeKind.EscalationSale => T("Eskalation-Verkauf", "Escalation sale"),
             _ => T("Lootverkauf", "Loot sale"),
         };
     }

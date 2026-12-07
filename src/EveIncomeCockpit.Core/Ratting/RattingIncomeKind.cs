@@ -9,4 +9,7 @@ public enum RattingIncomeKind
 
     /// <summary>Bought gate keys and filaments used up in sites, negative.</summary>
     ConsumedGoods,
+
+    /// <summary>An escalation sold to another player, assigned by hand.</summary>
+    EscalationSale,
 }

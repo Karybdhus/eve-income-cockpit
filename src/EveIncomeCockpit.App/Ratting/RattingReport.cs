@@ -15,7 +15,8 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.Ratting;
 
 /// <summary>
-/// Loads the ratting page of a period: bounties, their tax and ESS payouts proven by the journal, loot sold on the
+/// Loads the ratting page of a period: bounties, their tax and ESS payouts proven by the journal, escalation sales
+/// assigned by hand, loot sold on the
 /// market or by contract, the special drops of the period, the special kills by rank and the value of drops still owned.
 /// </summary>
 public sealed class RattingReport(
@@ -25,6 +26,7 @@ public sealed class RattingReport(
     TradingBook trading,
     ProvenanceBook provenance,
     AssetModuleStores stores,
+    AssignmentStore assignments,
     TimeProvider clock)
 {
     private static readonly Dictionary<JournalCategory, RattingIncomeKind> Kinds = new()
@@ -76,16 +78,32 @@ public sealed class RattingReport(
             .Select(item => new RattingIncome(period.To, RattingIncomeKind.ConsumedGoods, -item.Cost));
     }
 
-    // Only entries the journal proves count; unvalidated bounties and ESS stay on the income page's review list.
+    // Only entries the journal proves count, plus the escalation sales the user assigned; unvalidated bounties and ESS
+    // stay on the income page's review list.
     private List<(JournalEntry Entry, RattingIncomeKind Kind)> RattingEntries(ReportingPeriod period, IReadOnlySet<long> own)
     {
+        var decided = assignments.All();
+
         return wallet.Journal(period.From, period.To)
-            .Select(entry => (Entry: entry, Classification: JournalClassifier.Classify(entry, own)))
-            .Where(item => item.Classification.Quality == EvidenceQuality.Measured && Kinds.ContainsKey(item.Classification.Category))
-            .Where(item => item.Entry.Amount is not null)
+            .Where(entry => entry.Amount is not null)
+            .Select(entry => (Entry: entry, Kind: KindOf(entry, own, decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)))))
+            .Where(item => item.Kind is not null)
             .OrderByDescending(item => item.Entry.Date)
-            .Select(item => (item.Entry, Kinds[item.Classification.Category]))
+            .Select(item => (item.Entry, item.Kind!.Value))
             .ToList();
+    }
+
+    // A decision of the user replaces the journal's evidence, as on the income page.
+    private static RattingIncomeKind? KindOf(JournalEntry entry, IReadOnlySet<long> own, ManualAssignment? assignment)
+    {
+        if (assignment is not null)
+        {
+            return assignment.Kind == AssignmentKind.EscalationSale ? RattingIncomeKind.EscalationSale : null;
+        }
+
+        var classification = JournalClassifier.Classify(entry, own);
+
+        return classification.Quality == EvidenceQuality.Measured && Kinds.TryGetValue(classification.Category, out var kind) ? kind : null;
     }
 
     // Drops that appeared in the period and are not rejected: detected ones count without confirmation.

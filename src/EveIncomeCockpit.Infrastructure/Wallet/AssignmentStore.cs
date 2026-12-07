@@ -69,6 +69,11 @@ public sealed class AssignmentStore(string databasePath, TimeProvider clock)
             return null;
         }
 
+        if (parsedKind == AssignmentKind.EscalationSale)
+        {
+            return ManualAssignment.EscalationSale();
+        }
+
         if (parsedKind != AssignmentKind.Income)
         {
             return ManualAssignment.NotIncome(parsedKind);

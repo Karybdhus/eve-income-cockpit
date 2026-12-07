@@ -57,9 +57,23 @@ public sealed class ManualAssignmentTests : IDisposable
     }
 
     [Fact]
+    public void An_escalation_sale_counts_as_ratting_and_stays_stored_as_its_own_kind()
+    {
+        var sale = Entry("player_donation", 250_000_000m, id: 1, firstParty: 99, secondParty: 1);
+        _store.Assign(1, 1, ManualAssignment.EscalationSale());
+
+        var summary = Summarize([sale], ManualAssignment.EscalationSale());
+
+        Assert.Equal(250_000_000m, summary.Known[IncomeCategory.Ratting]);
+        Assert.Equal(0m, summary.Unassigned);
+        Assert.Equal(ManualAssignment.EscalationSale(), Assert.Single(_store.All()).Value);
+    }
+
+    [Fact]
     public void Income_always_needs_a_category()
     {
         Assert.Throws<ArgumentException>(() => ManualAssignment.NotIncome(AssignmentKind.Income));
+        Assert.Throws<ArgumentException>(() => ManualAssignment.NotIncome(AssignmentKind.EscalationSale));
     }
 
     [Fact]

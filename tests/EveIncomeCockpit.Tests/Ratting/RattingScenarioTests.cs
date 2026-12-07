@@ -6,12 +6,14 @@ using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Ratting;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Contracts;
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
+using EveIncomeCockpit.Infrastructure.Wallet;
 using EveIncomeCockpit.Tests.Assets;
 using EveIncomeCockpit.Tests.Provenance;
 using EveIncomeCockpit.Tests.Storage;
@@ -23,6 +25,7 @@ namespace EveIncomeCockpit.Tests.Ratting;
 /// <summary>
 /// One ratting day of Alpha on 2 Dec: a bounty of 1000 for two officers and one ordinary rat, 100 bounty tax and an ESS
 /// payout of 300. On 3 Dec a buyback of one laser (a loot type, no receipt) paid 500. Ratting total: 900 + 300 + 500.
+/// A player donation of 200 on 3 Dec stays open until it is assigned, for example as an escalation sale.
 /// </summary>
 public sealed class RattingScenarioTests : IDisposable
 {
@@ -33,6 +36,7 @@ public sealed class RattingScenarioTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly RattingPageViewModel _page;
+    private readonly AssignmentStore _assignments;
 
     public RattingScenarioTests()
     {
@@ -56,7 +60,7 @@ public sealed class RattingScenarioTests : IDisposable
         var characters = new CharacterStore(_database.FilePath, clock);
         var contracts = new ContractBook(contractStore, stores.Wallet, stores.Types, stores.Prices);
         var provenance = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock);
-        var report = new RattingReport(stores.Wallet, characters, contracts, new TradingBook(provenance, contracts, stores.Wallet), provenance, stores, clock);
+        var report = new RattingReport(stores.Wallet, characters, contracts, new TradingBook(provenance, contracts, stores.Wallet), provenance, stores, _assignments = new AssignmentStore(_database.FilePath, clock), clock);
         _page = new RattingPageViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
     }
 
@@ -70,6 +74,21 @@ public sealed class RattingScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(300m), _page.Tiles[2].Value);
         Assert.Equal(UiText.Isk(500m), _page.Tiles[3].Value);
         Assert.Equal([1_200m, 500m], _page.Days.Select(day => day.Total));
+    }
+
+    [Fact]
+    public void An_escalation_sale_assigned_by_hand_counts_as_ratting_of_its_own_kind()
+    {
+        _assignments.Assign(Alpha, 5, ManualAssignment.EscalationSale());
+
+        // The page loaded on creation; choosing another period first makes it read the assignment.
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
+
+        Assert.Equal(UiText.Isk(1_900m), _page.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(200m), _page.Tiles[4].Value);
+        Assert.Equal([1_200m, 700m], _page.Days.Select(day => day.Total));
+        Assert.Equal(4, _page.Entries.Rows.Count);
     }
 
     [Fact]
@@ -110,6 +129,7 @@ public sealed class RattingScenarioTests : IDisposable
             Entry(2, "bounty_prize_corporation_tax", -100m, Day),
             Entry(3, "ess_escrow_transfer", 300m, Day, contextId: 30000142, contextType: "system_id"),
             Entry(4, "contract_price_payment_corp", 500m, Day.AddDays(1), contextId: 11, contextType: "contract_id"),
+            Entry(5, "player_donation", 200m, Day.AddDays(1)) with { FirstPartyId = 99 },
         ];
     }
 
