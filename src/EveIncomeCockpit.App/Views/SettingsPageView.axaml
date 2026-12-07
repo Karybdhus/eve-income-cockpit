@@ -77,6 +77,19 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="panel" DataContext="{Binding Janice}" x:DataType="vm:JaniceKeySettingsViewModel">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.JaniceKey}" />
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.JaniceKeyHint}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Status}" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <TextBox Text="{Binding KeyText}" PasswordChar="•" MinWidth="320" AutomationProperties.Name="{x:Static app:UiText.JaniceKey}" />
+          <Button Content="{x:Static app:UiText.SaveKey}" Command="{Binding SaveCommand}" />
+          <Button Content="{x:Static app:UiText.RemoveKey}" Command="{Binding RemoveCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <!-- Only shown when old data could not be moved, so a second database never goes unnoticed. -->
     <Border Classes="panel" IsVisible="{Binding HasLeftoverDatabase}">
       <StackPanel Spacing="8">

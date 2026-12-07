@@ -1,5 +1,6 @@
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
@@ -17,11 +18,12 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, TimeProvider clock)
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, TimeProvider clock)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
         ArgumentNullException.ThrowIfNull(industry);
+        ArgumentNullException.ThrowIfNull(buyback);
 
         return
         [
@@ -44,6 +46,8 @@ public static class SyncSourceCatalog
             new ColonyNameSource(stores.Locations, colonies),
             new JitaPriceSource(stores.Prices, "colony-prices", DataModule.PlanetaryIndustry, colonies.TypesOf, clock),
             new CorporationSource(corporation, clock),
+            new CorporationContractSource(buyback.Contracts, corporation, buyback.Names, stores.Locations, clock),
+            new ItemTypeSource(stores.Types, "corporation-contract-item-types", DataModule.Corporation, _ => buyback.Contracts.ItemTypes()),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),

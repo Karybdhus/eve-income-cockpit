@@ -11,6 +11,7 @@
              xmlns:mining="using:EveIncomeCockpit.App.ViewModels.Mining"
              xmlns:colonies="using:EveIncomeCockpit.App.ViewModels.Colonies"
              xmlns:corporation="using:EveIncomeCockpit.App.ViewModels.Corporation"
+             xmlns:buyback="using:EveIncomeCockpit.App.ViewModels.Buyback"
              xmlns:sessions="using:EveIncomeCockpit.App.ViewModels.Sessions"
              xmlns:industry="using:EveIncomeCockpit.App.ViewModels.Industry"
              xmlns:sync="using:EveIncomeCockpit.App.ViewModels.Sync"
@@ -33,6 +34,7 @@
     <DataTemplate DataType="mining:MiningPageViewModel"><views:MiningPageView /></DataTemplate>
     <DataTemplate DataType="colonies:ColonyPageViewModel"><views:ColonyPageView /></DataTemplate>
     <DataTemplate DataType="corporation:CorporationPageViewModel"><views:CorporationPageView /></DataTemplate>
+    <DataTemplate DataType="buyback:BuybackPageViewModel"><views:BuybackPageView /></DataTemplate>
     <DataTemplate DataType="sessions:SessionsPageViewModel"><views:SessionsPageView /></DataTemplate>
     <DataTemplate DataType="industry:IndustryPageViewModel"><views:IndustryPageView /></DataTemplate>
     <DataTemplate DataType="sync:SyncPageViewModel"><views:SyncPageView /></DataTemplate>

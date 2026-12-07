@@ -1,0 +1,139 @@
+using EveIncomeCockpit.App.Buyback;
+using EveIncomeCockpit.Core.Buyback;
+using EveIncomeCockpit.Core.Corporation;
+using EveIncomeCockpit.Infrastructure.Buyback;
+using EveIncomeCockpit.Infrastructure.Characters;
+using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Corporation;
+using EveIncomeCockpit.Infrastructure.Settings;
+using EveIncomeCockpit.Infrastructure.Sso;
+using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Storage.Migrations;
+using EveIncomeCockpit.Tests.Assets;
+using EveIncomeCockpit.Tests.Esi;
+using EveIncomeCockpit.Tests.Storage;
+
+using static EveIncomeCockpit.Tests.Contracts.ContractSamples;
+
+namespace EveIncomeCockpit.Tests.Buyback;
+
+/// <summary>
+/// Alpha (1) sent 1000 Tritanium for 900,000 ISK to corporation 500, a member (5) another contract with the same
+/// appraisal. The appraisal's raw Jita buy value is 1,000,000.5 ISK, so 90 % allows 900,000 ISK.
+/// </summary>
+public sealed class BuybackReportTests : IDisposable
+{
+    private const long Corp = Contracts.ContractSamples.Corporation;
+    private const long Member = 5;
+    private const string Title = "Buyback https://janice.e-351.com/a/abc";
+
+    private readonly TemporaryDatabase _database = new();
+    private readonly ScriptedServer _janice = new();
+    private readonly HttpClient _http;
+    private readonly CorporationStore _corporation;
+    private readonly BuybackStores _buyback;
+    private readonly BuybackReport _report;
+
+    public BuybackReportTests()
+    {
+        var clock = new FixedClock(Issued.AddDays(1));
+        new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
+        _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
+            + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
+        var stores = AssetModuleFixture.Stores(_database.FilePath);
+        stores.Types.Save(Mineral);
+        stores.Types.SaveGroup(Mineral.GroupId, Mineral.CategoryId, "Mineral");
+
+        var contracts = new ContractStore(_database.FilePath);
+        contracts.SaveObserved("1", Issued, [ItemExchange(id: 10, price: 900_000m) with { Title = Title }]);
+        contracts.SaveItems(10, Issued, [Offered(Mineral.TypeId, 1_000)]);
+
+        _buyback = BuybackStores.Open(_database.FilePath, clock);
+        _buyback.Contracts.Save(Corp, [ItemExchange(id: 11, issuer: Member, price: 900_001m) with { Title = Title }], Issued);
+        _buyback.Contracts.SaveItems(11, [Offered(Mineral.TypeId, 1_000)]);
+
+        _corporation = new CorporationStore(_database.FilePath);
+        Grant([]);
+
+        var keys = new JaniceKeyStore(new AppSettingsStore(_database.FilePath, clock), new PlainCipher());
+        keys.Save("test-key");
+        _http = new HttpClient(_janice);
+        _report = new BuybackReport(_buyback, contracts, new CharacterStore(_database.FilePath, clock), _corporation, stores,
+            new JaniceClient(_http, keys, _buyback.Appraisals), clock);
+    }
+
+    [Fact]
+    public void Without_a_finance_role_only_the_own_contracts_show()
+    {
+        var result = _report.Load(null, openOnly: true);
+
+        Assert.False(result.Selected!.SeesAll);
+        var row = Assert.Single(result.Rows);
+        Assert.Equal((10L, "Alpha", BuybackIssue.NotReadYet), (row.ContractId, row.Issuer, row.Verdict.Issues.Single()));
+    }
+
+    [Fact]
+    public async Task With_a_finance_role_every_member_contract_is_checked_against_one_read_of_the_appraisal()
+    {
+        Grant(["Accountant"]);
+        _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
+
+        var unreadable = await _report.CheckAsync(Corp, TestContext.Current.CancellationToken);
+        var rows = _report.Load(Corp, openOnly: true).Rows.ToDictionary(row => row.ContractId);
+
+        Assert.Equal(0, unreadable);
+        Assert.Single(_janice.Requests);
+        Assert.Equal("test-key", _janice.Requests[0].Headers.GetValues("X-ApiKey").Single());
+        Assert.Equal((BuybackOutcome.Passed, 900_000m), (rows[10].Verdict.Outcome, rows[10].Verdict.Allowed));
+        Assert.Equal([BuybackIssue.PriceTooHigh], rows[11].Verdict.Issues);
+    }
+
+    [Fact]
+    public async Task A_corp_rule_with_a_blocked_group_refuses_the_contract_and_unknown_groups_are_not_saved()
+    {
+        _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
+        await _report.CheckAsync(Corp, TestContext.Current.CancellationToken);
+
+        Assert.NotEmpty(_report.RuleText.Save(Corp, new BuybackRuleFields("95", "", "Spaceship")));
+        Assert.Empty(_report.RuleText.Save(Corp, new BuybackRuleFields("95", "", "mineral")));
+
+        var row = Assert.Single(_report.Load(Corp, openOnly: true).Rows);
+        Assert.Equal([BuybackIssue.GroupNotTaken], row.Verdict.Issues);
+        Assert.Equal(new BuybackRuleFields("95", "", "Mineral"), _report.RuleText.Of(Corp));
+    }
+
+    public void Dispose()
+    {
+        _http.Dispose();
+        _janice.Dispose();
+        _database.Dispose();
+    }
+
+    private void Grant(IReadOnlyList<string> roles)
+    {
+        _corporation.SaveAccess(new CorporationAccess(1, Corp, "Corp", roles, CorporationRoles.OpensFinances(roles), Issued));
+    }
+
+    private sealed class PlainCipher : ITokenCipher
+    {
+        public byte[] Protect(byte[] plain, byte[] context)
+        {
+            return plain;
+        }
+
+        public byte[] Unprotect(byte[] cipher, byte[] context)
+        {
+            return cipher;
+        }
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
+
+        public override DateTimeOffset GetUtcNow()
+        {
+            return now;
+        }
+    }
+}

@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reflection;
 
 using EveIncomeCockpit.App.Assets;
+using EveIncomeCockpit.App.Buyback;
 using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Corporation;
@@ -14,6 +15,7 @@ using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Sessions;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
@@ -82,11 +84,13 @@ public sealed class AppServices : IDisposable
         Mining = new MiningLedgerStore(databasePath);
         Colonies = new ColonyStore(databasePath);
         Corporation = new CorporationStore(databasePath);
+        Buyback = BuybackStores.Open(databasePath, timeProvider);
+        JaniceKeys = new JaniceKeyStore(Settings);
         Recipes = new RecipeLibrary(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
         _downloadClient = CreateDownloadClient();
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
@@ -110,6 +114,7 @@ public sealed class AppServices : IDisposable
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
+        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals), timeProvider);
         SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);
     }
 
@@ -162,6 +167,10 @@ public sealed class AppServices : IDisposable
 
     public CorporationStore Corporation { get; }
 
+    public BuybackStores Buyback { get; }
+
+    public JaniceKeyStore JaniceKeys { get; }
+
     /// <summary>The industry recipes in use: shipped, or a newer download the user agreed to.</summary>
     public RecipeLibrary Recipes { get; }
 
@@ -192,6 +201,8 @@ public sealed class AppServices : IDisposable
     public OverviewReport OverviewReport { get; }
 
     public CorporationReport CorporationReport { get; }
+
+    public BuybackReport BuybackReport { get; }
 
     public SessionReport SessionReport { get; }
 
@@ -261,7 +272,7 @@ public sealed class AppServices : IDisposable
         return version.Split('+')[0];
     }
 
-    private static void OpenInBrowser(Uri url)
+    internal static void OpenInBrowser(Uri url)
     {
         using var process = Process.Start(new ProcessStartInfo(url.ToString()) { UseShellExecute = true });
     }

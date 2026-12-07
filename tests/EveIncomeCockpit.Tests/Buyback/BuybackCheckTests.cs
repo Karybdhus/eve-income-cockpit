@@ -58,6 +58,14 @@ public sealed class BuybackCheckTests
     }
 
     [Fact]
+    public void Asking_items_from_the_corporation_fails()
+    {
+        var verdict = Check(new BuybackContract(1m, Link, [Ore]) { RequestsItems = true });
+
+        Assert.Equal([BuybackIssue.RequestsItems], verdict.Issues);
+    }
+
+    [Fact]
     public void Unknown_items_keep_a_fitting_price_open_instead_of_green()
     {
         var verdict = Check(new BuybackContract(1m, Link, null));

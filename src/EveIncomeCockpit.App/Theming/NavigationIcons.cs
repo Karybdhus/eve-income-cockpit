@@ -35,6 +35,9 @@ public static class NavigationIcons
 
     public static Geometry Corporation { get; } = Parse("M4,21 V5 H14 V21 M14,10 H20 V21 M2,21 H22 M7,9 H11 M7,13 H11 M7,17 H11");
 
+    // A clipboard with a check mark: contracts that were checked.
+    public static Geometry Buyback { get; } = Parse("M8,4 H16 V7 H8 Z M6,5 H4 V21 H20 V5 H18 M8,14 L11,17 L16,11");
+
     public static Geometry Characters { get; } = Parse("M12,4 A4,4 0 1,1 11.99,4 Z M4,21 C4,16 8,14 12,14 C16,14 20,16 20,21");
 
     public static Geometry Sync { get; } = Parse("M20,12 A8,8 0 1,1 17.66,6.34 M20,3 V8 H15");

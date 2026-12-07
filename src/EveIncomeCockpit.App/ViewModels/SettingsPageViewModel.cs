@@ -35,10 +35,11 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     private string _importStatus = "";
 
-    public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport)
+    public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice)
     {
         _shell = shell;
         _walletImport = walletImport;
+        Janice = janice;
         Themes = ThemeCatalog.All.Select(theme => new ThemeOptionViewModel(theme)).ToList();
         _selectedTheme = Themes.First(option => option.Id == shell.ThemeId);
         Languages = Enum.GetValues<UiLanguage>()
@@ -54,6 +55,8 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     public IReadOnlyList<LanguageOptionViewModel> Languages { get; }
 
     public ShellViewModel Shell => _shell;
+
+    public JaniceKeySettingsViewModel Janice { get; }
 
     public string VersionText { get; } = UiText.AppVersion(AppServices.Version);
 

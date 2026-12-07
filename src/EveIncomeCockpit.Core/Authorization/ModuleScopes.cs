@@ -23,8 +23,7 @@ public static class ModuleScopes
         [DataModule.Implants] = [Implants],
         [DataModule.Clones] = [Clones, Implants],
         [DataModule.StructureMarkets] = [StructureMarkets, Structures],
-        // Corporation contracts (esi-contracts.read_corporation_contracts.v1) join with the buyback check, not before.
-        [DataModule.Corporation] = [CorporationRoles, CorporationWallets, CorporationDivisions],
+        [DataModule.Corporation] = [CorporationRoles, CorporationWallets, CorporationDivisions, CorporationContracts],
     };
 
     public static IReadOnlyList<string> For(DataModule module)

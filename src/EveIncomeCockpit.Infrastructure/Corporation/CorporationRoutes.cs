@@ -9,4 +9,5 @@ internal static class CorporationRoutes
     public const string Corporation = "corp-detail";
     public const string Wallet = "corp-wallet";
     public const string Divisions = "corp-divisions";
+    public const string Contracts = "corp-contract";
 }

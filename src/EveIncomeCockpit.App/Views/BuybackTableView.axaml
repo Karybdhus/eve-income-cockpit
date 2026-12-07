@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Buyback"
+             x:Class="EveIncomeCockpit.App.Views.BuybackTableView"
+             x:DataType="vm:BuybackTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssuer}" Binding="{Binding Issuer}" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnLocation}" Binding="{Binding Location}" Width="1.6*" MinWidth="110" />
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnExpires}" Width="1*" MinWidth="100" SortMemberPath="ExpiresSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:BuybackRowViewModel">
+              <TextBlock Text="{Binding Expires}" Classes.warning="{Binding IsUrgent}" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractPrice}" Width="1*" MinWidth="100" SortMemberPath="PriceSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:BuybackRowViewModel">
+              <TextBlock Text="{Binding Price}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAllowed}" Width="1*" MinWidth="100" SortMemberPath="AllowedSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:BuybackRowViewModel">
+              <TextBlock Text="{Binding Allowed}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnResult}" Width="0.8*" MinWidth="90" SortMemberPath="ResultSort">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:BuybackRowViewModel">
+              <TextBlock Text="{Binding Result}" Classes.positive="{Binding IsPassed}" Classes.warning="{Binding IsFailed}" VerticalAlignment="Center" Margin="6,0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssues}" Binding="{Binding Issues}" Width="2*" MinWidth="120" />
+        <DataGridTemplateColumn Header="Janice" Width="0.8*" MinWidth="90">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:BuybackRowViewModel">
+              <Button Content="{x:Static app:UiText.OpenAppraisal}" IsVisible="{Binding HasAppraisal}" Margin="4,2"
+                      Command="{Binding OpenAppraisalCommand}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

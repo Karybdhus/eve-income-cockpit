@@ -29,4 +29,5 @@ public static class EsiScopes
     public const string CorporationRoles = "esi-characters.read_corporation_roles.v1";
     public const string CorporationWallets = "esi-wallet.read_corporation_wallets.v1";
     public const string CorporationDivisions = "esi-corporations.read_divisions.v1";
+    public const string CorporationContracts = "esi-contracts.read_corporation_contracts.v1";
 }

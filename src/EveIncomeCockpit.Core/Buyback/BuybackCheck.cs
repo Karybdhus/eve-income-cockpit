@@ -22,10 +22,15 @@ public enum BuybackIssue
     PriceTooHigh,
     ItemsUnknown,
     GroupNotTaken,
+    RequestsItems,
 }
 
 /// <summary>What the check needs to know about one contract; the item groups are null while items or their types are unknown.</summary>
-public sealed record BuybackContract(decimal? Price, AppraisalLink Link, IReadOnlyList<int>? ItemGroups);
+public sealed record BuybackContract(decimal? Price, AppraisalLink Link, IReadOnlyList<int>? ItemGroups)
+{
+    /// <summary>A buyback only hands items to the corporation; asking items back from it is never one.</summary>
+    public bool RequestsItems { get; init; }
+}
 
 /// <summary>The outcome with every issue found and the most the rule allows to pay, in whole ISK.</summary>
 public sealed record BuybackVerdict(BuybackOutcome Outcome, IReadOnlyList<BuybackIssue> Issues, decimal? Allowed);
@@ -101,6 +106,11 @@ public static class BuybackCheck
         else if (!groups.All(rules.Takes))
         {
             issues.Add(BuybackIssue.GroupNotTaken);
+        }
+
+        if (contract.RequestsItems)
+        {
+            issues.Add(BuybackIssue.RequestsItems);
         }
 
         return issues;

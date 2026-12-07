@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Buyback"
+             xmlns:buyback="using:EveIncomeCockpit.App.Buyback"
+             x:Class="EveIncomeCockpit.App.Views.BuybackPageView"
+             x:DataType="vm:BuybackPageViewModel">
+  <StackPanel Spacing="24">
+    <StackPanel Orientation="Horizontal" Spacing="16">
+      <TextBlock Classes="h1" Text="{x:Static app:UiText.BuybackPage}" />
+      <ComboBox ItemsSource="{Binding Corporations}" SelectedItem="{Binding SelectedCorporation}" MinWidth="220"
+                VerticalAlignment="Center" IsVisible="{Binding HasChoice}">
+        <ComboBox.ItemTemplate>
+          <DataTemplate x:DataType="buyback:BuybackCorporation">
+            <TextBlock Text="{Binding Name}" />
+          </DataTemplate>
+        </ComboBox.ItemTemplate>
+      </ComboBox>
+    </StackPanel>
+
+    <Border Classes="panel" IsVisible="{Binding !HasCorporation}">
+      <TextBlock Text="{x:Static app:UiText.NoBuybackContracts}" TextWrapping="Wrap" />
+    </Border>
+
+    <Grid ColumnDefinitions="3*,1*" ColumnSpacing="16" IsVisible="{Binding HasCorporation}">
+      <Border Classes="panel">
+        <StackPanel Spacing="12">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.BuybackCheckNow}" Command="{Binding CheckCommand}" />
+            <CheckBox Content="{x:Static app:UiText.BuybackShowClosed}" IsChecked="{Binding ShowClosed}" />
+          </DockPanel>
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackNote}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackOwnOnly}" TextWrapping="Wrap" IsVisible="{Binding SeesOnlyOwn}" />
+          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackNoKey}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
+          <TextBlock Text="{Binding CheckStatus}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoBuybackContracts}" IsVisible="{Binding !HasRows}" />
+          <Panel IsVisible="{Binding HasRows}">
+            <views:BuybackTableView DataContext="{Binding Table}" />
+          </Panel>
+        </StackPanel>
+      </Border>
+
+      <Border Grid.Column="1" Classes="panel">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" />
+          <TextBox Text="{Binding Percent}" PlaceholderText="90" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" TextWrapping="Wrap" />
+          <TextBox Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
+          <TextBox Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackGroupsHint}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" />
+          <Button Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" HorizontalAlignment="Right" />
+        </StackPanel>
+      </Border>
+    </Grid>
+  </StackPanel>
+</UserControl>
