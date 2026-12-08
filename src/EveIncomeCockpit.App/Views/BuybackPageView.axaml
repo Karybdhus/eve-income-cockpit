@@ -24,6 +24,10 @@
       <Setter Property="Opacity" Value="1" />
       <Setter Property="IsHitTestVisible" Value="True" />
     </Style>
+    <Style Selector="ListBox.groups ListBoxItem">
+      <Setter Property="Padding" Value="8,2" />
+      <Setter Property="MinHeight" Value="0" />
+    </Style>
   </UserControl.Styles>
   <Panel>
   <StackPanel Spacing="24">
@@ -44,7 +48,7 @@
     </Border>
 
     <Grid ColumnDefinitions="3*,1*" ColumnSpacing="16" IsVisible="{Binding HasCorporation}">
-      <Border x:Name="TablePanel" Classes="panel" VerticalAlignment="Top">
+      <Border x:Name="TablePanel" Classes="panel" VerticalAlignment="Top" MinHeight="480">
         <StackPanel Spacing="12">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.BuybackCheckNow}" Command="{Binding CheckCommand}" />
@@ -104,7 +108,7 @@
     </Grid>
   </StackPanel>
 
-  <Border Classes="panel drawer" Classes.open="{Binding IsOpen}" Width="460" HorizontalAlignment="Right" VerticalAlignment="Top"
+  <Border Classes="panel drawer" Classes.open="{Binding IsOpen}" IsVisible="{Binding IsOpen}" Width="460" HorizontalAlignment="Right" VerticalAlignment="Top"
           DataContext="{Binding Groups}" x:DataType="vm:GroupPickerViewModel">
     <DockPanel>
       <StackPanel DockPanel.Dock="Top" Spacing="8">
@@ -117,19 +121,23 @@
         <Button Content="{x:Static app:UiText.CancelChoice}" Command="{Binding CloseCommand}" />
         <Button Content="{x:Static app:UiText.ApplyChoice}" Command="{Binding ApplyCommand}" />
       </StackPanel>
-      <ScrollViewer MaxHeight="560" Margin="0,8,0,0">
-        <ItemsControl ItemsSource="{Binding Visible}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="vm:GroupChoiceViewModel">
-              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,2,16,2">
-                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                <CheckBox Grid.Column="1" Content="{x:Static app:UiText.GroupAllowed}" IsChecked="{Binding Allowed}" />
-                <CheckBox Grid.Column="2" Content="{x:Static app:UiText.GroupBlocked}" IsChecked="{Binding Blocked}" />
-              </Grid>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-      </ScrollViewer>
+      <!-- A plain stack panel: a virtualizing one realizes only one row inside the sliding drawer. -->
+      <ListBox Classes="groups" ItemsSource="{Binding Visible}" Height="560" Margin="0,8,0,0" Background="Transparent" SelectionMode="Single">
+        <ListBox.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel />
+          </ItemsPanelTemplate>
+        </ListBox.ItemsPanel>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:GroupChoiceViewModel">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,0,8,0">
+              <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              <CheckBox Grid.Column="1" Content="{x:Static app:UiText.GroupAllowed}" IsChecked="{Binding Allowed}" />
+              <CheckBox Grid.Column="2" Content="{x:Static app:UiText.GroupBlocked}" IsChecked="{Binding Blocked}" />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
     </DockPanel>
   </Border>
   </Panel>

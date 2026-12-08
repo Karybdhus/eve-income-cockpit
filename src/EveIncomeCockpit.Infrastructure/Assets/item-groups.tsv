@@ -1,1 +1,919 @@
-# CCP static data build 0. group, category, English name, German name
+# CCP static data build 3586130. group, category, English name, German name
+12	2	Cargo Container	Frachtcontainer
+14	2	Biomass	Biomasse
+17	4	Money	Geld
+18	4	Mineral	Mineralien
+25	6	Frigate	Fregatte
+26	6	Cruiser	Kreuzer
+27	6	Battleship	Schlachtschiff
+28	6	Hauler	Transporter
+29	6	Capsule	Kapsel
+30	6	Titan	Titan
+31	6	Shuttle	Shuttle
+38	7	Shield Extender	Schilderweiterung
+39	7	Shield Recharger	Schildauflader
+40	7	Shield Booster	Schild-Booster
+41	7	Remote Shield Booster	Remote Shield Booster
+43	7	Capacitor Recharger	Energiespeicher-Auflader
+46	7	Propulsion Module	Schiffsantrieb-Module
+47	7	Cargo Scanner	Frachtscanner
+48	7	Ship Scanner	Schiffsscanner
+49	7	Mining Survey Chipset	Bergbauvermessungs-Chipsatz
+52	7	Warp Scrambler	Warp-Störer
+53	7	Energy Weapon	Energiewaffe
+54	7	Mining Laser	Bergbaulaser
+55	7	Projectile Weapon	Projektilwaffe
+57	7	Shield Power Relay	Schildenergie-Relais
+59	7	Gyrostabilizer	Kreiselregler
+60	7	Damage Control	Schadenskontrolle
+61	7	Capacitor Battery	Energiespeicher-Batterie
+62	7	Armor Repair Unit	Panzerungsreparatureinheit
+63	7	Hull Repair Unit	Hüllenreparatureinheit
+65	7	Stasis Web	Stasis Web
+67	7	Remote Capacitor Transmitter	Remote Capacitor Transmitter
+68	7	Energy Nosferatu	Energie-Nosferatu
+71	7	Energy Neutralizer	Energieneutralisierer
+72	7	Smart Bomb	Smart Bomb
+74	7	Hybrid Weapon	Hybridwaffe
+76	7	Capacitor Booster	Energiespeicher-Booster
+77	7	Shield Hardener	Schildhärter
+78	7	Reinforced Bulkhead	Verstärkte Schotten
+80	7	Burst Jammer	Burst-Störsender
+82	7	Passive Targeting System	Passives Aufschaltungssystem
+83	8	Projectile Ammo	Projektilmunition
+85	8	Hybrid Charge	Hybrid-Ladung
+86	8	Frequency Crystal	Frequenzkristall
+87	8	Capacitor Booster Charge	Energiespeicher-Boosterladung
+88	8	Defender Missiles	Abfangraketen
+89	8	Torpedo	Torpedo
+90	8	Bomb	Bombe
+96	7	Automated Targeting System	Automatisiertes Aufschaltungssystem
+98	7	Armor Coating	Panzerungsbeschichtung
+100	18	Combat Drone	Kampfdrohne
+101	18	Mining Drone	Bergbaudrohne
+104	9	Clone Blueprint	Klon-Blueprint
+105	9	Frigate Blueprint	Fregatten-Blueprint
+106	9	Cruiser Blueprint	Kreuzer-Blueprint
+107	9	Battleship Blueprint	Schlachtschiff-Blueprint
+108	9	Hauler Blueprint	Transporter-Blaupause
+109	9	Capsule Blueprint	Kapsel-Blueprint
+110	9	Titan Blueprint	Titan-Blueprint
+111	9	Shuttle Blueprint	Shuttle-Blueprint
+118	9	Shield Extender Blueprint	Schilderweiterungs-Blueprint
+119	9	Shield Recharger Blueprint	Schildauflader-Blueprint
+120	9	Shield Booster Blueprint	Schild-Booster-Blueprint
+121	9	Remote Shield Booster Blueprint	Remote Shield Booster Blueprint
+123	9	Capacitor Recharger Blueprint	Energiespeicherauflader-Blueprint
+126	9	Propulsion Module Blueprint	Propulsion Module Blueprint
+127	9	Cargo Scanner Blueprint	Frachtscanner-Blueprint
+128	9	Ship Scanner Blueprint	Schiffsscanner-Blueprint
+129	9	Mining Survey Chipset Blueprint	Bauplan für Bergbauvermessungs-Chipsatz
+130	9	ECM Blueprint	ECM-Blueprint
+131	9	ECCM Blueprint	ECCM-Blueprint
+132	9	Warp Scrambler Blueprint	Warp-Störer-Blueprint
+133	9	Energy Weapon Blueprint	Energiewaffen-Blueprint
+134	9	Mining Laser Blueprint	Bergbaulaser-Blueprint
+135	9	Projectile Weapon Blueprint	Projektilwaffen-Blueprint
+136	9	Missile Launcher Blueprint	Raketenwerfer-Blueprint
+137	9	Power Manager Blueprint	Energiemanager-Blueprint
+139	9	Gunnery Upgrade Blueprint	Waffenkunde Upgrade Blaupause
+140	9	Damage Control Blueprint	Schadenskontrolle-Blueprint
+141	9	Capacitor Battery Blueprint	Energiespeicher-Batterie-Blueprint
+142	9	Armor Repair Unit Blueprint	Panzerungsreparatureinheit-Blueprint
+143	9	Hull Repair Unit Blueprint	Hüllenreparatureinheit-Blueprint
+145	9	Stasis Web Blueprint	Stasis-Web-Blueprint
+147	9	Remote Capacitor Transmitter Blueprint	Remote Capacitor Transmitter Blueprint
+148	9	Energy Nosferatu Blueprint	Nosferatu-Blaupause
+151	9	Energy Neutralizer Blueprint	EEnergieneutralisierer-Blaupause
+152	9	Smart Bomb Blueprint	Smart-Bomb-Blueprint
+154	9	Hybrid Weapon Blueprint	Hybridwaffen-Blueprint
+156	9	Capacitor Booster Blueprint	Energiespeicher-Booster-Blueprint
+157	9	Shield Hardener Blueprint	Schildhärter-Blueprint
+158	9	Hull Mods Blueprint	Hüllenmodifikationen-Blueprint
+160	9	Burst Jammer Blueprint	Burst-Störsender Blaupause
+161	9	Passive Targeting System Blueprint	Passives-Aufschaltungssystem-Blueprint
+162	9	Automated Targeting System Blueprint	Automatisiertes-Aufschaltungssystem-Blueprint
+163	9	Armor Coating Blueprint	Panzerungsbeschichtung-Blueprint
+165	9	Projectile Ammo Blueprint	Projektilmunition-Blueprint
+166	9	Missile Blueprint	Raketen-Blueprint
+167	9	Hybrid Charge Blueprint	Blueprint einer Hybrid-Ladung
+168	9	Frequency Crystal Blueprint	Frequenzkristall-Blueprint
+169	9	Capacitor Booster Charge Blueprint	Energiespeicher-Boosterladungs-Blueprint
+170	9	Defender Missile Blueprint	Verteidigungsraketen-Blueprint
+172	9	Bomb Blueprint	Bomben-Blueprint
+174	9	Mine Blueprint	Minen-Blueprint
+175	9	Proximity Drone Blueprint	Nähe-Drohnen-Blueprint
+176	9	Combat Drone Blueprint	Kampfdrohnen-Blueprint
+177	9	Mining Drone Blueprint	Bergbaudrohnen-Blueprint
+178	9	Drug Blueprint	Drogen-Blueprint
+201	7	ECM	ECM
+202	7	ECCM	ECCM
+203	7	Sensor Backup Array	Sensor-Sicherungssystem
+205	7	Heat Sink	Kühlkörper
+208	7	Sensor Dampener	Sensordämpfer
+209	7	Remote Tracking Computer	Remote Tracking Computer
+210	7	Signal Amplifier	Signalverstärker
+211	7	Tracking Enhancer	Nachführverbesserung
+212	7	Sensor Booster	Sensor-Booster
+213	7	Tracking Computer	Nachführcomputer
+218	9	Heat Sink Blueprint	Kühlkörper-Blueprint
+223	9	Sensor Booster Blueprint	Sensor-Booster-Blueprint
+224	9	Tracking Computer Blueprint	Nachführcomputer-Blueprint
+237	6	Corvette	Corvette
+255	16	Gunnery	Waffenkunde
+256	16	Missiles	Lenkwaffen
+257	16	Spaceship Command	Raumschiff-Kommando
+258	16	Fleet Support	Flottenunterstützung
+266	16	Corporation Management	Corporation-Management
+268	16	Production	Produktion
+269	16	Rigging	Rigging
+270	16	Science	Wissenschaft
+272	16	Electronic Systems	Elektronische Systeme
+273	16	Drones	Drohnen
+274	16	Trade	Handel
+275	16	Navigation	Navigation
+278	16	Social	Sozial
+280	17	General	Allgemein
+281	17	Frozen	Eingefroren
+282	17	Radioactive	Radioaktiv
+283	17	Livestock	Viehbestand
+284	17	Biohazard	Biologisches Risiko
+285	7	CPU Enhancer	CPU-Verbesserung
+289	7	Projected ECCM	Projiziertes ECCM
+290	7	Remote Sensor Booster	Fern-Sensoren-Booster
+291	7	Weapon Disruptor	Waffenstörer
+295	7	Shield Resistance Amplifier	Schildresistenzverstärker
+296	9	Shield Resistance Amplifier Blueprint	Schildresistenzverstärker Blaupause
+300	20	Cyberimplant	Cyberimplantat
+302	7	Magnetic Field Stabilizer	Magnetischer-Feld-Stabilisator
+303	20	Booster	Booster
+307	2	Construction Platform	Konstruktionsplattform
+311	23	Reprocessing Array	Aufbereitungsanlage
+313	17	Drugs	Drogen
+314	17	Miscellaneous	Diverse
+315	7	Warp Core Stabilizer	Warpkern-Stabilisator
+321	7	Shield Disruptor	Schildunterbrecher
+324	6	Assault Frigate	Angriffsfregatte
+325	7	Remote Armor Repairer	Remote Armor Repairer
+326	7	Energized Armor Membrane	Energized Armor Membrane
+328	7	Armor Hardener	Panzerungshärtemittel
+329	7	Armor Plate	Panzerplatte
+330	7	Cloaking Device	Tarnvorrichtung
+332	17	Tool	Werkzeug
+333	17	Datacores	Datenkerne
+334	17	Construction Components	Konstruktionskomponenten
+338	7	Shield Boost Amplifier	Schildboostverstärker
+339	7	Auxiliary Power Core	Zusätzlicher Energiekern
+340	2	Secure Cargo Container	Sicherer Frachtcontainer
+342	9	Anti Warp Scrambler Blueprint	Anti-Warp-Störer-Blueprint
+343	9	Weapon Disruptor Blueprint	Waffenstörer-Blaupause
+344	9	Tracking Enhancer Blueprint	Nachführverbesserung-Blueprint
+345	9	Remote Tracking Computer Blueprint	Remote Tracking Computer Blueprint
+346	9	Co-Processor Blueprint	Co-Prozessor-Blueprint
+347	9	Signal Amplifier Blueprint	Signalverstärker-Blueprint
+348	9	Armor Hardener Blueprint	Panzerungshärtemittel-Blueprint
+349	9	Armor Plate Blueprint	Panzerplatten-Blaupause
+350	9	Remote Armor Repairer Blueprint	Remote Armor Repairer Blueprint
+352	9	Auxiliary Power Core Blueprint	Zusätzlicher-Energiekern-Blueprint
+355	17	Refinables	Aufbereitbare Materialien
+356	9	Tool Blueprint	Werkzeug-Blueprint
+358	6	Heavy Assault Cruiser	Schwerer Angriffskreuzer
+360	9	Shield Boost Amplifier Blueprint	Schildboostverstärker-Blueprint
+361	22	Mobile Warp Disruptor	Mobiler Warp-Unterbrecher
+363	23	Ship Maintenance Array	Schiffwartungsanlage
+365	23	Control Tower	Kontrollturm
+367	7	Ballistic Control System	Ballistikkontrollsystem
+369	17	Ship Logs	Schiffslogbücher
+370	17	Criminal Tags	Erkennungsmarke eines Kriminellen
+371	9	Mobile Warp Disruptor Blueprint	Mobiler-Warp-Unterbrecher-Blueprint
+372	8	Advanced Autocannon Ammo	Fortgeschrittene Maschinenkanonenmunition
+373	8	Advanced Railgun Charge	Fortgeschrittene Railgun-Ladung
+374	8	Advanced Beam Laser Crystal	Fortgeschrittener Strahllaser-Kristall
+375	8	Advanced Pulse Laser Crystal	Fortgeschrittener Impulslaser-Kristall
+376	8	Advanced Artillery Ammo	Fortgeschrittene Artilleriemunition
+377	8	Advanced Blaster Charge	Fortgeschrittene Blaster-Ladung
+379	7	Target Painter	Zielmarkierer
+380	6	Deep Space Transport	Deep Space Transport
+384	8	Light Missile	Leichte Rakete
+385	8	Heavy Missile	Schwere Rakete
+386	8	Cruise Missile	Cruise Missile
+387	8	Rocket	Rakete
+394	8	Auto-Targeting Light Missile	Lenkwaffe mit Auto-Zielerfassung (Leicht)
+395	8	Auto-Targeting Heavy Missile	Lenkwaffe mit Auto-Zielerfassung (Schwer)
+396	8	Auto-Targeting Cruise Missile	Lenkwaffe mit Auto-Zielerfassung (Marschflugkörper)
+397	23	Assembly Array	Fertigungsanlage
+400	9	Ballistic Control System Blueprint	Ballistisches-Kontrollsystem-Blueprint
+401	9	Cloaking Device Blueprint	Tarnvorrichtung-Blueprint
+404	23	Silo	Silo
+407	7	Fighter Support Unit	Jäger-Unterstützungseinheit
+408	9	Drone Upgrade Blueprint	Drohnenupgrade-Blaupause
+409	17	Empire Insignia Drops	Imperiumsabzeichen-Vergabe
+413	23	Laboratory	Labor
+416	23	Moon Mining	Mond-Bergbau
+417	23	Mobile Missile Sentry	Mobiler Raketen-Wachposten
+419	6	Combat Battlecruiser	Kampf-Schlachtkreuzer
+420	6	Destroyer	Destroyer
+423	4	Ice Product	Eisprodukt
+426	23	Mobile Projectile Sentry	Mobiler Projektil-Wachposten
+427	4	Moon Materials	Mondmaterialien
+428	4	Intermediate Materials	Mittlere Materialien
+429	4	Composite	Verbundstoff
+430	23	Mobile Laser Sentry	Mobiler Laser-Wachposten
+436	24	Simple Reaction	Einfache Reaktion
+438	23	Mobile Reactor	Mobiler Reaktor
+439	23	Electronic Warfare Battery	Batterie zur elektronischen Kriegsführung
+440	23	Sensor Dampening Battery	Sensordämpfungsbatterie
+441	23	Stasis Webification Battery	Stasisnetz-Batterie
+443	23	Warp Scrambling Battery	Warpstörbatterie
+444	23	Shield Hardening Array	Schildhärtungsanlage
+447	9	Construction Component Blueprints	Konstruktionskomponenten-Blueprints
+448	2	Audit Log Secure Container	Audit-Log-Sicherheitscontainer
+449	23	Mobile Hybrid Sentry	Mobiler Hybrid-Wachposten
+450	25	Arkonor	Arkonor
+451	25	Bistot	Bistot
+452	25	Crokite	Crokite
+453	25	Dark Ochre	Dark Ochre
+454	25	Hedbergite	Hedbergite
+455	25	Hemorphite	Hemorphite
+456	25	Jaspet	Jaspet
+457	25	Kernite	Kernite
+458	25	Plagioclase	Plagioclase
+459	25	Pyroxeres	Pyroxeres
+460	25	Scordite	Scordite
+461	25	Spodumain	Spodumain
+462	25	Veldspar	Veldspar
+463	6	Mining Barge	Bergbaubarkasse
+464	7	Strip Miner	Strip-Miner
+465	25	Ice	Eis
+467	25	Gneiss	Gneiss
+468	25	Mercoxit	Mercoxit
+469	25	Omber	Omber
+471	23	Corporate Hangar Array	Corporation-Hangar-Struktur
+472	7	System Scanner	Systemscanner
+473	23	Tracking Array	Nachführarray
+474	17	Acceleration Gate Keys	Beschleunigungstor-Schlüssel
+476	8	XL Torpedo	XL Torpedo
+477	9	Mining Barge Blueprint	Bergbaubarkasse-Blueprint
+478	9	System Scanner Blueprint	Systemscanner-Blueprint
+479	8	Scanner Probe	Scansonde
+481	7	Scan Probe Launcher	Startvorrichtung für Scansonden
+482	8	Mining Crystal	Bergbaukristall
+483	7	Frequency Mining Laser	Frequenz-Bergbaulaser
+484	24	Complex Reactions	Komplexreaktionen
+485	6	Dreadnought	Dreadnought
+486	9	Scan Probe Blueprint	Scansonde-Blueprint
+487	9	Destroyer Blueprint	Zerstörer-Blueprint
+489	9	Battlecruiser Blueprint	Schlachtkreuzer-Blueprint
+490	9	Strip Miner Blueprint	Strip-Miner-Blueprint
+492	8	Survey Probe	Überwachungssonde
+493	17	Overseer Personal Effects	Persönliche Rangabzeichen eines Overseer
+500	8	Festival Charges	Festivalladungen
+501	7	Festival Launcher	Festivalwerfer
+503	9	Elite Hauler Blueprint	Elite-Transporter-Blaupause
+504	9	Target Painter Blueprint	Zielmarkierung-Blueprint
+506	7	Missile Launcher Cruise	Raketenwerfer: Cruise
+507	7	Missile Launcher Rocket	Raketenwerfer: Rocket
+508	7	Missile Launcher Torpedo	Missile Launcher Torpedo
+509	7	Missile Launcher Light	Missile Launcher Light
+510	7	Missile Launcher Heavy	Raketenwerfer: Schwer
+511	7	Missile Launcher Rapid Light	Missile Launcher Rapid Light
+512	7	Missile Launcher Defender	Raketenwerfer: Verteidiger
+513	6	Freighter	Frachter
+514	7	ECM Stabilizer	ECM-Stabilisator
+515	7	Siege Module	Belagerungsmodul
+516	9	Siege Module Blueprint	Belagerungsmodul-Blueprint
+521	17	Identification	Identifikation
+524	7	Missile Launcher XL Torpedo	Lenkwaffenwerfer: XL Torpedo
+525	9	Freighter Blueprint	Frachter-Blueprint
+526	17	Commodities	Güter
+528	17	Artifacts and Prototypes	Artefakte und Prototypen
+530	17	Materials and Compounds	Materialien und Verbundstoffe
+532	9	Gang Coordinator Blueprint	Gruppen-Koordinator-Blueprint
+535	9	Construction Platform Blueprint	Konstruktionsplattform-Blueprint
+536	17	Structure Components	Strukturkomponenten
+537	9	Dreadnought Blueprint	Dreadnought-Blueprint
+538	7	Data Miners	Datensammler
+540	6	Command Ship	Kommandoschiff
+541	6	Interdictor	Interdictor
+543	6	Exhumer	Ausgrabungsschiff
+544	18	Energy Neutralizer Drone	Energie neutralisierende Drohne
+546	7	Mining Upgrade	Bergbau-Upgrade
+547	6	Carrier	Trägerschiffe
+548	8	Interdiction Probe	Unterbrechungssonde
+585	7	Remote Hull Repairer	Fern-Hüllenreparierer
+588	7	Super Weapon	Superwaffe
+589	7	Interdiction Sphere Launcher	Interdiction-Sphere-Launcher
+590	7	Jump Portal Generator	Sprungtorgenerator
+639	18	Electronic Warfare Drone	Drohne zur elektronischen Kriegsführung
+640	18	Logistic Drone	Versorgungsdrohne
+641	18	Stasis Webifying Drone	Stasisnetzdrohne
+643	9	Carrier Blueprint	Trägerschiff-Blaupause
+644	7	Drone Navigation Computer	Drohnen-Navigationscomputer
+645	7	Drone Damage Modules	Drohnenschadensmodule
+646	7	Drone Tracking Modules	Drohnenmodule zur Nachführung
+647	7	Drone Control Range Module	Kontrollreichweitenmodul für Drohnen
+648	8	Advanced Rocket	Fortgeschrittene Rakete
+649	2	Freight Container	Frachtcontainer
+650	7	Tractor Beam	Traktorstrahl
+651	9	Super Weapon Blueprint	Superwaffen-Blueprint
+652	17	Lease	Mietvertrag
+653	8	Advanced Light Missile	Verbesserte leichte Rakete
+654	8	Advanced Heavy Assault Missile	Fortgeschrittene schwere Angriffsrakete
+655	8	Advanced Heavy Missile	Fortgeschrittene schwere Rakete
+656	8	Advanced Cruise Missile	Fortgeschrittene Cruise Missile
+657	8	Advanced Torpedo	Fortgeschrittener Torpedo
+658	7	Cynosural Field Generator	Cynosural Field Generator
+659	6	Supercarrier	Supercarrier
+661	24	Simple Biochemical Reactions	Einfache Biochemische Reaktionen
+662	24	Complex Biochemical Reactions	Komplexe Biochemische Reaktionen
+663	8	Mercoxit Mining Crystal	Mercoxit-Bergbaukristall
+707	23	Jump Portal Array	Sprungportalbereich
+709	23	Scanner Array	Scanner-Array
+711	2	Harvestable Cloud	Abbaubare Wolke
+712	4	Biochemical Material	Biochemisches Material
+716	17	Data Interfaces	Datenschnittstellen
+718	9	Booster Blueprints	Booster-Blueprints
+722	9	Advanced Hybrid Charge Blueprint	Blueprint einer Fortgeschrittenen Hybrid-Ladung
+723	9	Tractor Beam Blueprint	Traktorstrahl-Blueprint
+724	9	Implant Blueprints	Implantat-Blueprints
+725	9	Advanced Projectile Ammo Blueprint	Fortgeschrittene-Projektilmunition-Blueprint
+726	9	Advanced Frequency Crystal Blueprint	Fortgeschrittener-Frequenzkristall-Blueprint
+727	9	Mining Crystal Blueprint	Bergbaukristall-Blueprint
+728	35	Decryptors - Amarr	Decoder - Amarr
+729	35	Decryptors - Minmatar	Decoder - Minmatar
+730	35	Decryptors - Gallente	Decoder - Gallente
+731	35	Decryptors - Caldari	Decorder - Caldari
+732	17	Decryptors - Sleepers	Decoder - Sleepers
+733	17	Decryptors - Yan Jung	Decoder - Yan Jung
+734	17	Decryptors - Takmahl	Decoder - Takmahl
+735	17	Decryptors - Talocan	Decoder - Talocan
+737	7	Gas Cloud Scoops	Gaswolken-Schaufeln
+738	20	Cyber Armor	Cyber-Panzerung
+739	20	Cyber Drones	Cyber-Drohnen
+740	20	Cyber Electronic Systems	Cyber Electronic Systems
+741	20	Cyber Engineering	Cyber-Ingenieurwesen
+742	20	Cyber Gunnery	Cyber-Waffenkunde
+743	20	Cyber Production	Cyber Production
+744	20	Cyber Leadership	Cyber-Führung
+745	20	Cyber Learning	Cyber-Bildung
+746	20	Cyber Missile	Cyber-Rakete
+747	20	Cyber Navigation	Cyber-Navigation
+748	20	Cyber Science	Cyber-Wissenschaft
+749	20	Cyber Shields	Cyber-Schilde
+750	20	Cyber Social	Cyber-Ereignis
+751	20	Cyber Trade	Cyber-Handel
+754	4	Salvaged Materials	Geborgene Materialien
+762	7	Inertial Stabilizer	Trägheitsstabilisator
+763	7	Nanofiber Internal Structure	Struktur aus Nanofaser
+764	7	Overdrive Injector System	Turboladersystem
+765	7	Expanded Cargohold	Erweiterter Frachtraum
+766	7	Power Diagnostic System	System zur Leistungsdiagnose
+767	7	Capacitor Power Relay	Energiespeicher-Stromrelais
+768	7	Capacitor Flux Coil	Energiespeicher-Durchflussmengenspule
+769	7	Reactor Control Unit	Reaktor-Kontrolleinheiten
+770	7	Shield Flux Coil	Schild-Durchflussmengenspule
+771	7	Missile Launcher Heavy Assault	Missile Launcher Heavy Assault
+772	8	Heavy Assault Missile	Schwere Angriffslenkwaffe
+773	7	Rig Armor	Rigg-Panzerung
+774	7	Rig Shield	Rigg-Schild
+775	7	Rig Energy Weapon	Rigg-Energiewaffe
+776	7	Rig Hybrid Weapon	Rigg-Hybridwaffe
+777	7	Rig Projectile Weapon	Rigg-Projektilwaffe
+778	7	Rig Drones	Rigg-Drohnen
+779	7	Rig Launcher	Riggwerfer
+781	7	Rig Core	Rig Core
+782	7	Rig Navigation	Rig Navigation
+783	20	Cyber X Specials	Cyber-Kreuz-Besonderheiten
+786	7	Rig Electronic Systems	Rig Electronic Systems
+787	9	Rig Blueprint	Rigg-Blueprint
+815	7	Clone Vat Bay	Hangar für Klonbehältnis
+830	6	Covert Ops	Verdeckte Operationen
+831	6	Interceptor	Abfangjäger
+832	6	Logistics	Logistik
+833	6	Force Recon Ship	Flottenaufklärer
+834	6	Stealth Bomber	Tarnkappenbomber
+835	2	Station Upgrade Platform	Stations-Upgrade-Plattform
+836	2	Station Improvement Platform	Stationsverbesserungsplattform
+837	23	Energy Neutralizing Battery	Energieneutralisierungsbatterie
+838	23	Cynosural Generator Array	Anziehungsgeneratoranlage
+839	23	Cynosural System Jammer	Anziehungssystem-Störsender
+841	9	Starbase - Control Tower Blueprints	Sternenbasis - Kontrollturm-Blaupause
+842	7	Burst Projectors	Pulsprojektoren
+853	9	Starbase - Laser Battery Blueprints	Sternenbasis - Laserbatterie-Blaupausen
+854	9	Starbase - Projectile Battery Blueprints	Sternenbasis - Projektilbatterie-Blaupausen
+855	9	Starbase - Hybrid Battery Blueprints	Sternenbasis - Hybridbatterie-Blaupausen
+856	9	Starbase - ECM Jamming Array Blueprints	Sternenbasis - ECM-Störsender-Blaupausen
+857	9	Starbase - Warp Scrambling Battery Blueprints	Sternenbasis - Warpstörer-Batterie-Blaupausen
+858	9	Starbase - Stasis Webification Battery Blueprints	Sternenbasis - Btasisnetzbatterie-Blaupausen
+859	9	Starbase - Sensor Dampening Array Blueprints	Sternenbasis - Sensordämpfungsanlage-Blaupausen
+860	9	Starbase - Energy Neutralizing Battery Blueprints	Sternenbasis - Energieneutralisierungsbatterie-Blaupausen
+862	7	Missile Launcher Bomb	Raketenwerfer: Bomb
+863	8	Bomb ECM	ECM-Bombe
+864	8	Bomb Energy	Energiebombe
+870	9	Remote Hull Repairer Blueprint	Fern-Hüllenreparierer-Blueprint
+871	9	Starbase - Missile Battery Blueprints	Sternenbasis - Lenkwaffenbatterie-Blaupausen
+872	5	Outpost Improvements	Verbesserungen für Außenposten
+873	17	Capital Construction Components	Capital-Konstruktionskomponenten
+876	5	Outpost Upgrades	Außenposten-Upgrades
+879	17	Slave Reception	Aufnahme von Sklaven
+880	17	Sleeper Components	Sleeper-Geräte
+883	6	Capital Industrial Ship	Capital-Industrial-Schiff
+886	4	Rogue Drone Components	Raubdrohnenkomponenten
+888	9	Ore Compression Blueprints	Erzverdichtung-Blueprints
+890	9	Ice Compression Blueprints	Blueprints zur Eiskomprimierung
+891	9	Starbase - Mobile Laboratory Blueprints	Sternenbasis - Mobiles Labor-Blaupause
+893	6	Electronic Attack Ship	Elektronisches Angriffsschiff
+894	6	Heavy Interdiction Cruiser	Schwerer Unterbrechungskreuzer
+898	6	Black Ops	Black Ops
+899	7	Warp Disrupt Field Generator	Warp-Unterbrecher-Feldgenerator
+900	6	Marauder	Marauder
+902	6	Jump Freighter	Sprung-Frachter
+906	6	Combat Recon Ship	Kampfaufklärer
+907	8	Tracking Script	Nachführscript
+908	8	Warp Disruption Script	Warpunterbrechungsskript
+909	8	Tracking Disruption Script	Nachführungsstörerskript
+910	8	Sensor Booster Script	Sensor-Booster-Skript
+911	8	Sensor Dampener Script	Sensorunterdrückerscript
+912	9	Script Blueprint	Script-Blueprint
+913	17	Advanced Capital Construction Components	Fortschrittliche Capital-Konstruktionskomponenten
+914	9	Advanced Capital Construction Component Blueprints	Fortschrittliche Capital-Konstruktionskomponenten-Blueprints
+915	9	Capital Construction Blueprints	Capital-Konstruktionsblueprints
+916	8	Nanite Repair Paste	Nanobot-Reparaturpaste
+917	9	Data Miner Blueprint	Datensammler-Blueprint
+918	9	Scan Probe Launcher Blueprint	Scansonden-Launcher-Blueprint
+941	6	Industrial Command Ship	Industrial-Kommandoschiff
+943	5	Legacy Currency	Veraltete Währung
+944	9	Capital Industrial Ship Blueprint	Blueprint eines Capital-Industrial-Schiffs
+945	9	Industrial Command Ship Blueprint	Blueprint eines Industrial-Kommandoschiffs
+954	32	Defensive Subsystem	Verteidigungssubsystem
+956	32	Offensive Subsystem	Angriffssubsystem
+957	32	Propulsion Subsystem	Antriebssubsystem
+958	32	Core Subsystem	Kernsubsystem
+963	6	Strategic Cruiser	Strategischer Kreuzer
+964	17	Hybrid Tech Components	Hybrid-Tech-Komponenten
+965	9	Hybrid Component Blueprints	Hybridkomponenten-Blueprints
+966	4	Ancient Salvage	Uraltes Bergungsgut
+971	34	Sleeper Propulsion Relics	Sleeper-Antriebsüberreste
+973	9	Subsystem Blueprints	Subsystem-Blueprints
+974	4	Hybrid Polymers	Hybrid Polymers
+976	63	Festival Charges Expired	Festivalladungen abgelaufen
+977	24	Hybrid Reactions	Hybrid-Reaktionen
+979	35	Decryptors - Hybrid	Decryptors - Hybrid
+990	34	Sleeper Electronics Relics	Elektronische Relikte der Sleeper
+991	34	Sleeper Offensive Relics	Überreste von Sleeper-Angriffssystemen
+992	34	Sleeper Engineering Relics	Überreste des Ingenieurwesens der Sleeper
+993	34	Sleeper Defensive Relics	Sleeper-Verteidigungsüberreste
+996	9	Strategic Cruiser Blueprints	Strategischer-Kreuzer-Blueprints
+997	34	Sleeper Hull Relics	Sleeper-Hüllenüberreste
+1003	40	Territorial Claim Unit	Gebietsansprucheinheit
+1012	40	Sovereignty Hub	SOUVERÄNITÄTSHUB
+1013	9	Supercarrier Blueprints	Supercarrier-Blueprints
+1016	39	Infrastructure Hub Strategic Upgrades	Infrastrukturzentrum Strategische Upgrades
+1019	8	XL Cruise Missile	XL Marschflugkörper
+1020	39	Infrastructure Hub Industrial Upgrades	Infrastrukturzentrum Industrielle Upgrades
+1021	39	Infrastructure Hub Military Upgrades	Infrastrukturzentrum Militärupgrades
+1022	6	Prototype Exploration Ship	Prototype Exploration Ship
+1026	41	Extractors	Extraktoren
+1027	41	Command Centers	Kommandozentralen
+1028	41	Processors	Prozessoren
+1029	41	Storage Facilities	Lagereinrichtungen
+1030	41	Spaceports	Raumhafen
+1031	17	Planetary Resources	Planetary Resources
+1032	42	Planet Solid - Raw Resource	Planet (solide) – Rohmaterialien
+1033	42	Planet Liquid-Gas - Raw Resource	Planet (flüssig-gasförmig) – Rohmaterialien
+1034	43	Refined Commodities - Tier 2	Raffinierte Güter – Rang 2
+1035	42	Planet Organic - Raw Resource	Planet (organisch) – Rohmaterialien
+1036	41	Planetary Links	Planetarische Verbindungen
+1040	43	Specialized Commodities - Tier 3	Spezialisierte Güter – Rang 3
+1041	43	Advanced Commodities - Tier 4	Weiterentwickelte Güter – Rang 4
+1042	43	Basic Commodities - Tier 1	Grundlegende Güter – Rang 1
+1045	9	Sovereignty Structure Blueprint	Sovereignty Structure Blueprint
+1046	9	Nanite Repair Paste Blueprint	Nanobot-Reparaturpaste-Blueprint
+1048	9	Starbase Blueprint	Sternenbasenblaupause
+1063	41	Extractor Control Units	Extraktor-Kontrolleinheiten
+1071	2	Flashpoint	Flammpunkt
+1081	41	Mercenary Bases	Söldnerbasis
+1082	41	Capsuleer Bases	Kapselpilotenbasis
+1083	30	Eyewear	Augen
+1084	30	Tattoos	Tattoos
+1088	30	Outer	Außen
+1089	30	Tops	Oberteile
+1090	30	Bottoms	Unterkörper
+1091	30	Footwear	Schuhe
+1092	30	Headwear	Kopfgegenstände
+1106	46	Orbital Construction Platform	Orbitale Bauplattform
+1122	7	Salvager	Bergungsmodul
+1123	9	Salvager Blueprint	Bergungsmodul-Blueprint
+1136	4	Fuel Block	Treibstoffblock
+1137	9	Fuel Block Blueprint	Treibstoffblock Blaupause
+1139	9	Mining Laser Upgrade Blueprint	Bergbaulaser Upgrade Blaupause
+1141	17	Research Data	Forschungsdaten
+1142	9	Energy Neutralizer Drone Blueprint	Energieneutralisierer-Drohnen-Blaupause
+1143	9	Electronic Warfare Drone Blueprint	Electronic Warfare Drone Blueprint
+1144	9	Logistic Drone Blueprint	Logistic Drone Blueprint
+1145	9	Heavy Fighter Blueprint	Schwerer Jäger Blaupause
+1146	9	Light Fighter Blueprint	Leichter Jäger Blaupause
+1147	9	Stasis Webifying Drone Blueprint	Stasis Webifying Drone Blueprint
+1150	7	Armor Resistance Shift Hardener	Panzerungsverstärker mit Beständigkeitsanpassung
+1151	9	Armor Resistance Shift Hardener Blueprint	Blueprint für Panzerungsverstärker mit Beständigkeitsanpassung
+1152	9	Drone Damage Module Blueprint	Blueprint für Drohnenschadensmodul
+1154	7	Signature Suppressor	Signatursuppressor
+1155	9	Signature Suppressor Blueprint	Blaupause für einen Signatursuppressor
+1156	7	Ancillary Shield Booster	Ancillary-Schildbooster
+1157	9	Fueled Shield Booster Blueprint	Blueprint für Fueled Shield Booster
+1159	18	Salvage Drone	Bergungsdrohne
+1160	9	Survey Probe Blueprints	Blueprints für Überwachungssonden
+1162	9	Container Blueprints	Blueprints für Container
+1165	2	Satellite	Satellit
+1189	7	Micro Jump Drive	Mikrosprungantrieb
+1190	9	Salvage Drone Blueprint	Blueprint für Bergungsdrohne
+1191	9	Micro Jump Drive Blueprint	Blueprint für Microsprungantrieb
+1194	63	Special Edition Commodities	Sonderversionen: Handelsgüter
+1195	63	Tournament Cards: New Eden Open YC 114	Turnierkarten: New Eden Open YC 114
+1197	9	Special Edition Commodity Blueprints	Sonderversionen: Blueprints
+1198	2	Orbital Target	Orbitalziel
+1199	7	Ancillary Armor Repairer	Ancillary-Panzerungsreperatursystem
+1200	9	Fueled Armor Repairer Blueprint	Fueled Armor Repairer Blueprint
+1201	6	Attack Battlecruiser	Angriff-Schlachtkreuzer
+1202	6	Blockade Runner	Blockade Runner
+1206	17	Security Tags	Sicherheitsmarken
+1209	16	Shields	Schilde
+1210	16	Armor	Panzerung
+1212	23	Personal Hangar	Persönlicher Hangar
+1213	16	Targeting	Zielaufschaltung
+1216	16	Engineering	Ingenieurwesen
+1217	16	Scanning	Scannen
+1218	16	Resource Processing	Ressourcenverarbeitung
+1220	16	Neural Enhancement	Neuralverbesserung
+1222	9	ECM Stabilizer Blueprint	Blueprint für ECM-Stabilisator
+1223	7	Scanning Upgrade	Scannen des Upgrades
+1224	9	Scanning Upgrade Blueprint	Blueprint für das Scannen von Upgrades
+1225	63	Tournament Cards: Alliance Tournament All Stars	Turnierkarten: Allianzturnier-Bestenmannschaften
+1226	7	Survey Probe Launcher	Vermessungssondenwerfer
+1227	9	Survey Probe Launcher Blueprint	Blaupause für Vermessungssondenwerfer
+1228	20	Cyber Targeting	Cyber-Zielaufschaltung
+1229	20	Cyber Resource Processing	Cyber-Ressourcenverarbeitung
+1230	20	Cyber Scanning	Cyber-Scannen
+1231	20	Cyber Biology	Cyber-Biologie
+1232	7	Rig Resource Processing	Ressourcenverarbeitung unter Verwendung von Ausrüstungsgegenständen
+1233	7	Rig Scanning	Scannen unter Verwendung von Ausrüstungsgegenständen
+1234	7	Rig Targeting	Zielerfassung unter Verwendung von Ausrüstungsgegenständen
+1238	7	Scanning Upgrade Time	Scannen von Upgrade-Zeit
+1239	9	Scanning Upgrade Time Blueprint	Scannen von Blueprints für Upgrade-Zeit
+1240	16	Subsystems	Subsystems
+1241	16	Planet Management	Planet Management
+1245	7	Missile Launcher Rapid Heavy	Schnelle, schwere Lenkwaffenwerfer
+1246	22	Mobile Depot	Mobiles Depot
+1247	22	Mobile Siphon Unit	Mobile Absaugeinheit
+1248	17	Bounty Encrypted Bonds	Verschlüsselte Kopfgeldwertpapiere
+1249	22	Mobile Cyno Inhibitor	Mobiler Anziehungsblocker
+1250	22	Mobile Tractor Unit	Mobile Traktorstrahl-Einheit
+1267	9	Mobile Siphon Unit Blueprint	Blueprint für mobile Absaugeinheit
+1268	9	Mobile Cynosural Inhibitor Blueprint	Blueprint für mobile Anziehungsblocker
+1269	9	Mobile Depot Blueprint	Blueprint für mobile Depots
+1270	9	Mobile Tractor Unit Blueprint	Blueprint für mobile Traktorstrahl-Einheit
+1271	30	Prosthetics	Prothetik
+1273	22	Encounter Surveillance System	Gefechtsüberwachungssystem
+1275	22	Mobile Scan Inhibitor	Mobiler Scanblockierer
+1276	22	Mobile Micro Jump Unit	Mobile Mikrosprungeinheit
+1277	9	Encounter Surveillance System Blueprint	Blaupausen für Gefechtsüberwachungssysteme
+1282	23	Compression Array	Kompressionsanlage
+1283	6	Expedition Frigate	Expeditionsfregatte
+1289	7	Warp Accelerator	Warpbeschleuniger
+1292	7	Drone Tracking Enhancer	Drohnen-Nachführungsverbesserungen
+1293	9	Mobile Scan Inhibitor Blueprint	Blaupause für mobilen Scanblockierer
+1294	9	Mobile Micro Jump Unit Blueprint	Blaupause für mobile Mikrosprungeinheit
+1295	9	Mobile Decoy Unit Blueprint	Blaupause für mobile Scheinanlage
+1297	22	Mobile Vault	Mobiler Tresor
+1299	7	Jump Drive Economizer	Sprungantrieb-Vorwärmer
+1301	5	Services	Dienste
+1304	35	Generic Decryptor	Allgemeiner Dekodierer
+1305	6	Tactical Destroyer	Taktische Zerstörer
+1306	7	Ship Modifiers	Schiffsmodifizierer
+1308	7	Rig Anchor	Modifikationsanker
+1309	9	Tactical Destroyer Blueprint	Tactical Destroyer Blueprint
+1311	5	Super Kerr-Induced Nanocoatings	Super Kerr-induzierten Nanobeschichtungen
+1312	22	Observatory Structures	Beobachtungsstrukturen
+1313	7	Entosis Link	Entosis-Netzwerk
+1314	17	Unknown Components	Unbekannte Komponenten
+1317	9	Infrastructure Upgrade Blueprint	Infrastruktur-Upgrade-Blaupause
+1318	9	Entosis Link Blueprint	Entosis-Netzwerk-Blaupause
+1321	66	Structure Citadel Service Module	Struktur: Zitadellendienstmodul
+1322	66	Structure Resource Processing Service Module	Struktur: Ressourcenverarbeitung-Dienstmodul
+1327	66	Structure XL Missile Launcher	Struktur: XL-Lenkwaffenwerfer
+1328	66	Structure Guided Bomb Launcher	Struktur: Lenkbombenwerfer
+1329	66	Structure Energy Neutralizer	Struktur: Energieneutralisierer
+1330	66	Structure Area Denial Module	Struktur: Gebietsverweigerungsmodul
+1331	66	Structure Burst Projector	Struktur-Pulsprojektor
+1332	66	Structure ECM Battery	Struktur: ECM-Batterie
+1333	66	Structure Doomsday Weapon	Structure Doomsday Weapon
+1395	7	Missile Guidance Enhancer	Lenkwaffen-Leitverbesserung
+1396	7	Missile Guidance Computer	Lenkwaffen-Leitcomputer
+1397	9	Missile Guidance Enhancer Blueprint	Lenkwaffen-Leitverbesserungsblaupause
+1399	9	Missile Guidance Computer Blueprint	Lenkwaffen-Leitcomputerblaupause
+1400	8	Missile Guidance Script	Lenkwaffen-Leitverbesserung
+1404	65	Engineering Complex	Ingenieurskomplex
+1406	65	Refinery	Raffinerie
+1408	65	Upwell Jump Bridge	Upwell-Sprungbrücke
+1415	66	Structure Engineering Service Module	Struktur: Industriedienstmodul
+1429	66	Structure Weapon Upgrade	Struktur: Waffenupgrade
+1430	66	Structure Fitting Module	Struktur: Ausrüstungsmodul
+1441	66	Structure Stasis Webifier	Struktur-Stasisnetz
+1442	66	Structure Warp Scrambler	Struktur-Warpunterbrecher
+1462	9	Structure Blueprints	Struktur-Blaupausen
+1527	6	Logistics Frigate	Logistik-Fregatte
+1533	7	Micro Jump Field Generators	Mikrosprungfeldgeneratoren
+1534	6	Command Destroyer	Kommandozerstörer
+1535	66	Structure Signal Amplifier	Struktur: Signalverstärker
+1537	87	Support Fighter	Unterstützungsjäger
+1538	6	Force Auxiliary	Truppenunterstützer
+1542	9	Command Destroyer Blueprint	Kommandozerstörer-Blaupause
+1543	9	Micro Jump Field Generator Blueprint	Mikrosprungfeldgenerator-Blaupause
+1545	16	Structure Management	Strukturverwaltung
+1546	8	Structure Anti-Capital Missile	Struktur: Anti-Capital-Lenkwaffe
+1547	8	Structure Anti-Subcapital Missile	Struktur: Anti-Subcapital-Lenkwaffe
+1548	8	Guided Bomb	Lenkbombe
+1549	8	Structure ECM script	Struktur-ECM-Skript
+1551	8	Structure Warp Disruptor Script	Struktur-Warpstörer-Skript
+1562	66	Structure Multirole Missile Launcher	Struktur: Mehrzweck-Lenkwaffenwerfer
+1569	8	Guidance Disruption Script	Leitstörskript
+1613	66	Structure Combat Rig M - Missile Application	Struktur: Kampfmodifikation M - Lenkwaffenanwendung
+1614	66	Structure Combat Rig M - Missile Projection	Struktur: Kampfmodifikation M - Lenkwaffenprojektion
+1615	66	Structure Combat Rig M - Energy Neutralizer Projection	Struktur: Kampfmodifikation M - Energieneutralisiererprojektion
+1616	66	Structure Combat Rig M - Energy Neutralizer Cap Reduction	Struktur: Kampfmodifikation M - Energieneutralisierer-Energiespeicherreduktion
+1619	66	Structure Combat Rig M - EW projection	Struktur: Kampfmodifikation M - EW-Projektion
+1620	66	Structure Combat Rig M - EW Cap Reduction	Struktur: Kampfmodifikation M - EW-Energiespeicherreduktion
+1621	66	Structure Combat Rig M - Max Targets	Struktur: Kampfmodifikation M - Max. Ziele
+1622	66	Structure Combat Rig M - Boosted Sensors	Struktur: Kampfmodifikation M - Sensorverstärkung
+1629	66	Structure Combat Rig L - Missile Application and Projection	Struktur: Kampfmodifikation L - Lenkwaffenanwendung und -projektion
+1630	66	Structure Combat Rig L - Energy Neutralizer Projection and Cap Reduction	Struktur: Kampfmodifikation L - Energieneutralisierer-Projektion und Energiespeicherreduktion
+1632	66	Structure Combat Rig L - EW Projection and Cap Reduction	Struktur: Kampfmodifikation L - EW-Projektion und Energiespeicherreduktion
+1633	66	Structure Combat Rig L - AoE Launcher Application and Projection	Struktur: Kampfmodifikation L - AoE-Werferanwendung und -projektion
+1634	66	Structure Combat Rig L - Point Defense Battery Application and Projection	Struktur: Kampfmodifikation L - Verteidigungsbatterie Anwendung und Projektion
+1635	66	Structure Combat Rig L - Max Targets and Sensor Boosting	Struktur: Kampfmodifikation L - Max. Ziele und Sensorverstärkung
+1639	66	Structure Combat Rig XL - Missile and AoE Missile	Struktur: Kampfmodifikation XL - Lenkwaffe und AoE-Lenkwaffe
+1641	66	Structure Combat Rig XL - Energy Neutralizer and EW	Struktur: Kampfmodifikation XL - Energieneutralisierer und EW
+1642	66	Structure Combat Rig XL - Doomsday and Targeting	Struktur: Kampfmodifikation XL - Doomsday und Zielerfassung
+1652	87	Light Fighter	Leichter Jäger
+1653	87	Heavy Fighter	Schwerer Jäger
+1657	65	Citadel	Zitadelle
+1670	30	Augmentations	Verbesserungen
+1672	7	Stasis Grappler	Stasisgreifarm
+1673	7	Missile Launcher Rapid Torpedo	Lenkwaffenwerfer: Schneller Torpedo
+1674	7	Missile Launcher XL Cruise	Lenkwaffenwerfer: XL Marschflugkörper
+1676	4	Named Components	Benannte Komponenten
+1677	8	Advanced XL Torpedo	Fortschrittlicher XL Torpedo
+1678	8	Advanced XL Cruise Missile	Fortschrittlicher XL Marschflugkörper
+1679	9	Support Fighter Blueprint	Unterstützungsjäger-Blaupause
+1697	7	Ancillary Remote Shield Booster	Ancillary-Schildfernbooster
+1698	7	Ancillary Remote Armor Repairer	Ancillary-Panzerungs-Fernreparatursystem
+1699	7	Flex Armor Hardener	Flex-Panzerungshärter
+1700	7	Flex Shield Hardener	Flex-Schildhärter
+1701	8	Flex Armor Hardener Script	Flex-Panzerungshärter-Skript
+1702	8	Flex Shield Hardener Script	Flex-Schildhärter-Skript
+1703	9	Burst Projector Blueprint	Pulsprojektor-Blaupause
+1706	7	Capital Sensor Array	Capital-Sensoranlage
+1707	9	Structure Module Blueprint	Struktur: Modul-Blaupause
+1708	9	Structure Rig Blueprint	Struktur: Modifikation-Blaupause
+1718	9	Force Auxiliary Blueprint	Truppenunterstützer-Blaupause
+1719	66	Structure Disruption Battery	Struktur: Störbatterie
+1723	9	Shield Resistance Shift Hardener Blueprint	Blaupause für Schildresistenz mit Beständigkeitsanpassung
+1730	20	Special Edition Implant	Sonderversion-Implantat
+1739	5	Skill Injectors	Skill-Injektoren
+1769	8	Shield Command Burst Charges	Schild-Kommandosalven
+1770	7	Command Burst	Kommandosalven
+1771	8	Mining Foreman Burst Charges	Bergbauvorarbeiter-Salven
+1772	8	Skirmish Command Burst Charges	Kampf-Kommandosalven
+1773	8	Information Command Burst Charges	Informations-Kommandosalven
+1774	8	Armor Command Burst Charges	Kommandostrahlenmunition: Panzerung
+1810	9	Command Burst Charge Blueprint	Kommandosalven Blaupause
+1812	9	Command Burst Blueprint	Kommandostrahlen Blaupause
+1815	7	Titan Phenomena Generator	Titan-Phänomengenerator
+1816	66	Structure Engineering Rig M - Equipment ME	Struktur: Ingenieursanlage M - Ausrüstung ME
+1818	17	Strong Boxes	Tresore
+1819	66	Structure Engineering Rig M - Equipment TE	Struktur: Ingenieursanlage M - Ausrüstung ZE
+1820	66	Structure Engineering Rig M - Ammunition ME	Struktur: Ingenieursanlage M - Munition ME
+1821	66	Structure Engineering Rig M - Ammunition TE	Struktur: Ingenieursanlage M - Munition ZE
+1822	66	Structure Engineering Rig M - Drone and Fighter ME	Struktur: Ingenieursanlage L - Drohnen- und Jäger ME
+1823	66	Structure Engineering Rig M - Drone and Fighter TE	Struktur: Ingenieursanlage L - Drohnen- und Jäger ZE
+1824	66	Structure Engineering Rig M - Basic Small Ship ME	Struktur: Ingenieursanlage M - Kleines Standardschiff ME
+1825	66	Structure Engineering Rig M - Basic Small Ship TE	Struktur: Ingenieursanlage M - Kleines Standardschiff ZE
+1826	66	Structure Engineering Rig M - Basic Medium Ship ME	Struktur: Ingenieursanlage M - Mittelgroßes Standardschiff ME
+1827	66	Structure Engineering Rig M - Basic Medium Ship TE	Struktur: Ingenieursanlage M - Mittelgroßes Standardschiff ZE
+1828	66	Structure Engineering Rig M - Basic Large Ship ME	Struktur: Ingenieursanlage M - Großes Standardschiff ME
+1829	66	Structure Engineering Rig M - Basic Large Ship TE	Struktur: Ingenieursanlage M - Großes Standardschiff ZE
+1830	66	Structure Engineering Rig M - Advanced Small Ship ME	Struktur: Ingenieursanlage M - Fortschrittliches kleines Schiff ME
+1831	66	Structure Engineering Rig M - Advanced Small Ship TE	Struktur: Ingenieursanlage M - Fortschrittliches kleines Schiff ZE
+1832	66	Structure Engineering Rig M - Advanced Medium Ship ME	Struktur: Ingenieursanlage M - Fortschrittliches mittelgroßes Schiff ME
+1833	66	Structure Engineering Rig M - Advanced Medium Ship TE	Struktur: Ingenieursanlage M - Fortschrittliches mittelgroßes Schiff ZE
+1834	66	Structure Engineering Rig M - Advanced Large Ship ME	Struktur: Ingenieursanlage M - Fortschrittliches großes Schiff ME
+1835	66	Structure Engineering Rig M - Advanced Large Ship TE	Struktur: Ingenieursanlage M - Fortschrittliches großes Schiff ZE
+1836	66	Structure Engineering Rig M - Advanced Component ME	Struktur: Ingenieursanlage M - Hochentwickelte Komponente ME
+1837	66	Structure Engineering Rig M - Advanced Component TE	Struktur: Ingenieursanlage M - Hochentwickelte Komponente ZE
+1838	66	Structure Engineering Rig M - Basic Capital Component TE	Struktur: Ingenieursanlage M - Standard-Capital-Komponente ZE
+1839	66	Structure Engineering Rig M - Basic Capital Component ME	Struktur: Ingenieursanlage M - Standard-Capital-Komponente ME
+1840	66	Structure Engineering Rig M - Structure ME	Struktur: Ingenieursanlage M - Struktur ME
+1841	66	Structure Engineering Rig M - Structure TE	Struktur: Ingenieursanlage M - Struktur ZE
+1842	66	Structure Engineering Rig M - Invention Cost Optimization	Struktur: Ingenieursanlage M - Erfindungskostenoptimierung
+1843	66	Structure Engineering Rig M - Invention Accelerator	Struktur: Ingenieursanlage M - Erfindungsbeschleuniger
+1844	66	Structure Engineering Rig M - ME Research Cost Optimization	Struktur: Ingenieursanlage M - ME Forschungskostenoptimierung
+1845	66	Structure Engineering Rig M - ME Research Accelerator	Struktur: Ingenieursanlage M - ME Forschungsbeschleuniger
+1846	66	Structure Engineering Rig M - TE Research Cost Optimization	Struktur: Ingenieursanlage M - ZE Forschungskostenoptimierung
+1847	66	Structure Engineering Rig M - TE Research Accelerator	Struktur: Ingenieursanlage M - TE Forschungsbeschleuniger
+1848	66	Structure Engineering Rig M - Blueprint Copy Cost Optimization	Struktur: Ingenieursanlage M - Blaupausenkopie-Kostenoptimierung
+1849	66	Structure Engineering Rig M - Blueprint Copy Accelerator	Struktur: Ingenieursanlage M - Blaupausenkopie-Beschleuniger
+1850	66	Structure Engineering Rig L - Equipment Efficiency	Struktur: Ingenieursanlage L - Ausrüstungseffizienz
+1851	66	Structure Engineering Rig L - Ammunition Efficiency	Struktur: Ingenieursanlage L - Munitionseffizienz
+1852	66	Structure Engineering Rig L - Drone and Fighter Efficiency	Struktur: Ingenieursanlage L - Drohnen- und Jägereffizienz
+1853	66	Structure Engineering Rig L - Basic Small Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz kleiner Standardschiffe
+1854	66	Structure Engineering Rig L - Basic Medium Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz mittelgroßer Standardschiffe
+1855	66	Structure Engineering Rig L - Basic Large Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz großer Standardschiffe
+1856	66	Structure Engineering Rig L - Advanced Small Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz kleiner fortschrittlicher Schiffe
+1857	66	Structure Engineering Rig L - Advanced Medium Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz mittelgroßer fortschrittlicher Schiffe
+1858	66	Structure Engineering Rig L - Advanced Large Ship Efficiency	Struktur: Ingenieursanlage L - Effizienz großer fortschrittlicher Schiffe
+1859	66	Structure Engineering Rig L - Capital Ship Efficiency	Struktur: Ingenieursanlage L - Capital-Schiffseffizienz
+1860	66	Structure Engineering Rig L - Advanced Component Efficiency	Struktur: Ingenieursanlage L - Effizienz hochentwickelter Komponenten
+1861	66	Structure Engineering Rig L - Basic Capital Component Efficiency	Struktur: Ingenieursanlage L - Effizienz von Standard-Capital-Komponenten
+1862	66	Structure Engineering Rig L - Structure Efficiency	Struktur: Ingenieursanlage L - Struktureffizienz
+1863	66	Structure Engineering Rig L - Invention Optimization	Struktur: Ingenieursanlage L - Erfindungsoptimierung
+1864	66	Structure Engineering Rig L - ME Research Optimization	Struktur: Ingenieursanlage L - ME Forschungsoptimierung
+1865	66	Structure Engineering Rig L - TE Research Optimization	Struktur: Ingenieursanlage L - ZE Forschungsoptimierung
+1866	66	Structure Engineering Rig L - Blueprint Copy Optimization	Struktur: Ingenieursanlage L - Blaupausenkopie-Optimierung
+1867	66	Structure Engineering Rig XL - Equipment and Consumable Efficiency	Struktur: Ingenieursanlage XL - Ausrüstungs- und Kosumgütereffizienz
+1868	66	Structure Engineering Rig XL - Ship Efficiency	Struktur: Ingenieursanlage XL - Schiffseffizienz
+1869	66	Structure Engineering Rig XL - Structure and Component Efficiency	Struktur: Ingenieursanlage XL - Ausrüstungs- und Komponenteneffizienz
+1870	66	Structure Engineering Rig XL - Laboratory Optimization	Struktur: Ingenieursanlage XL - Laboroptimierung
+1875	5	PLEX	PLEX
+1884	25	Ubiquitous Moon Asteroids	Verbreitete Mondasteroiden
+1886	17	Technical Data Chips	Technische Datenchips
+1887	66	Structure Moon Drilling Service Module	Struktur - Mond-Bohrdienstmodul
+1888	9	Composite Reaction Formulas	Komposit-Reaktionsformeln
+1889	9	Polymer Reaction Formulas	Polymer-Reaktionsformeln
+1890	9	Biochemical Reaction Formulas	Biochemische Reaktionsformeln
+1912	66	Structure Drilling Rig M - Efficiency	Struktur - Bohranlage M - Effizienz
+1913	66	Structure Drilling Rig M - Stability	Struktur - Bohranlage M - Stabilität
+1914	66	Structure Drilling Rig L - Proficiency	Struktur - Bohranlage L - Fertigkeit
+1920	25	Common Moon Asteroids	Gewöhnliche Mondasteroiden
+1921	25	Uncommon Moon Asteroids	Ungewöhnliche Mondasteroiden
+1922	25	Rare Moon Asteroids	Seltene Mondasteroiden
+1923	25	Exceptional Moon Asteroids	Außerordentliche Mondasteroiden
+1933	66	Structure Composite Reactor Rig M - TE	Struktur: Komposit-Reaktoranlage M - Zeiteffizienz
+1934	66	Structure Composite Reactor Rig M - ME	Struktur: Komposit-Reaktoranlage M - Materialeffizienz
+1935	66	Structure Hybrid Reactor Rig M - TE	Struktur: Hybridreaktoranlage M - Zeiteffizienz
+1936	66	Structure Hybrid Reactor Rig M - ME	Struktur: Hybridreaktoranlage M - Materialeffizienz
+1937	66	Structure Biochemical Reactor Rig M - TE	Struktur: Biochemische Reaktoranlage M - Zeiteffizienz
+1938	66	Structure Biochemical Reactor Rig M - ME	Struktur: Biochemische Reaktoranlage M - Materialeffizienz
+1939	66	Structure Reactor Rig L - Efficiency	Struktur: Reaktoranlage L - Effizienz
+1941	66	Structure Resource Rig M - Asteroid Ore Reprocessing	Struktur: Ressourcenmodifikation M - Asteroidenerzaufbereitung
+1942	66	Structure Resource Rig M - Ice Reprocessing	Struktur: Ressourcenmodifikation M - Eisaufbereitung
+1943	66	Structure Resource Rig M - Moon Ore Reprocessing	Struktur: Ressourcenmodifikation M - Monderzaufbereitung
+1944	66	Structure Resource Rig L - Reprocessing	Struktur: Ressourcenmodifikation L - Aufbereitung
+1945	66	Structure Resource Rig XL - Reprocessing	Struktur: Ressourcenmodifikation XL - Aufbereitung
+1948	9	Cyber Scanning Implant Blueprints	Blaupausen für Cyberscanimplantate
+1950	91	Permanent SKIN	Permanenter SKIN
+1951	91	Volatile SKIN	Vergänglicher SKIN
+1952	91	7-Day SKIN	SKIN 7 Tage
+1953	91	30-Day SKIN	SKIN 30 Tage
+1954	91	90-Day SKIN	SKIN 90 Tage
+1955	91	1-Year SKIN	SKIN 1 Jahr
+1964	17	Mutaplasmids	Mutaplasmide
+1966	66	Structure Capacitor Battery	Struktur: Energiespeicher-Batterie
+1967	66	Structure Capacitor Power Relay	Struktur: Energiespeicher-Stromrelais
+1968	66	Structure Armor Reinforcer	Struktur: Panzerungsverstärker
+1972	6	Flag Cruiser	Flaggenkreuzer
+1974	66	Structure Festival Launcher	Struktur-Festivalwerfer
+1976	8	Structure Festival Charges	Struktur-Festivalladungen
+1979	17	Abyssal Filaments	Abgrundfilamente
+1984	66	Outpost Conversion Rigs	Outpost Conversion Rigs
+1986	7	Precursor Weapon	Precursor-Waffe
+1987	8	Exotic Plasma Charge	Exotische Plasmaladung
+1988	7	Entropic Radiation Sink	Entropischer Strahlungskühler
+1989	8	Advanced Exotic Plasma Charge	Fortgeschrittene exotische Plasmaladung
+1990	9	Precursor Weapon Blueprint	Blaupause für Precursor-Waffen
+1992	9	Entropic Radiation Sink Blueprint	Blaupause für entropische Strahlungskühler
+1993	9	Exotic Plasma Charge Blueprint	Blaupause für exotische Plasmaladungen
+1994	9	Advanced Exotic Plasma Charge Blueprint	Blaupause für fortgeschrittene exotische Plasmaladungen
+1995	17	Triglavian Data	Triglavianische Daten
+1996	4	Abyssal Materials	Materialien des Abgrunds
+2002	17	Triglavian Datastreams	Triglavia-Datenströme
+2005	22	Deployable Advertisement	Stationierbare Werbung
+2008	7	Mass Entanglers	Massenumschließer
+2010	9	Mass Entangler Blueprints	Blaupausen für Massenumschließer
+2013	7	Stasis Nullifiers	Antistasis
+2016	65	Upwell Cyno Jammer	Upwell-Anziehungsstörsender
+2017	65	Upwell Cyno Beacon	Upwell-Anziehungssignalfeuer
+2018	7	Mutadaptive Remote Armor Repairer	Mutadaptive Panzerungs-Fernreparatursysteme
+2019	9	Mutadaptive Remote Armor Repairer Blueprint	Mutadaptive Panzerungs-Fernreparatursysteme Blaupause
+2023	9	Cyber Electronics Implant Blueprints	Cyber Electronics Implant Blueprints
+4029	25	Talassonite	Talassonit
+4030	25	Rakovene	Rakovene
+4031	25	Bezdnacine	Bezdnazin
+4040	91	180-Day SKIN	180-Tage-SKIN
+4041	17	Jump Filaments	Sprungfilamente
+4050	17	Abyssal Proving Filaments	Testfilamente des Abgrunds
+4052	9	Jump Filament Blueprint	Sprungfilament-Blaupause
+4057	30	Masks	Masken
+4060	7	Vorton Projector	Vorton-Projektor
+4061	8	Advanced Condenser Pack	Fortschrittliches Kondensator-Paket
+4062	8	Condenser Pack	Kondensator-Paket
+4064	9	Vorton Projector Blueprint	Vorton-Projektor-Blaupause
+4065	9	Condenser Pack Blueprint	Blaupause für Kondensator-Paket
+4066	9	Advanced Condenser Pack Blueprint	Blaupause für fortschrittliches Kondensator-Paket
+4067	7	Vorton Projector Upgrade	Vorton-Projektor-Upgrade
+4069	9	Vorton Projector Upgrade Blueprints	Blaupausen für Vorton-Projektor-Upgrade
+4070	2	Exotic Artefact	Exotisches Artefakt
+4072	17	Expired Jump Filaments	Abgelaufene Sprungfilamente
+4079	2	Encounter Surveillance System	Gefechtsüberwachungssystem
+4086	66	Quantum Cores	Quantumkerne
+4087	17	Triglavian Space Filaments	Triglavia-Weltraum-Filamente
+4088	8	Interdiction Burst Probes	Burst-Unterbrechungssonden
+4091	2100	Standard Expert Systems	Standard-Expertensysteme
+4093	22	Mobile Cynosural Beacon	Mobiles Anziehungssignalfeuer
+4095	9	Mobile Cynosural Beacon Blueprint	Blaupause für mobile Anziehungssignalfeuer
+4096	4	Molecular-Forged Materials	Molekulargeschmiedete Materialien
+4097	9	Molecular-Forged Reaction Formulas	Molekulargeschmiedete Reaktionsformeln
+4098	2100	Promotional Expert Systems	Expertensysteme im Angebot
+4102	17	ESS Reserve Bank Keys	ESS-Reservebank-Schlüssel
+4107	22	Mobile Observatory	Mobile Observatory
+4108	9	Mobile Observatory Blueprint	Mobile Observatory Blueprint
+4117	7	Interdiction Nullifier	Anti-Unterbrecher
+4118	9	Interdiction Nullifier Blueprint	Anti-Unterbrecher-Blaupause
+4127	7	Covert Jump Portal Generator	Generator für getarnte Sprungtore
+4137	22	Mobile Analysis Beacon	Mobiles Analysesignalfeuer
+4138	7	Gas Cloud Harvesters	Gaswolken-Extraktoren
+4139	9	Gas Harvester Blueprint	Gas-Extraktor-Blaupause
+4141	9	Mobile Analysis Beacon Blueprint	Blaupause für mobile Analysesignalfeuer
+4142	17	Rogue Drone Analysis Data	Raubdrohnen-Analysedaten
+4145	17	Warp Matrix Filaments	Warp-Matrix-Filamente
+4165	17	Peculiar Materials	Eigenartige Materialien
+4168	2	Compressed Gas	Komprimiertes Gas
+4174	7	Compressors	Kompressoren
+4175	9	Compressors Blueprints	Kompressor-Blaupausen
+4184	7	Industrial Jump Portal Generator	Industrieller Sprungtorgenerator
+4186	8	Structure Area Denial Ammunition	Struktur: Flächenverteidigungsmunition
+4188	9	Structure Area Denial Ammo Blueprint	Blaupause für Struktur: Flächenverteidigungsmunition
+4471	2118	Ship Emblems	Schiffsembleme
+4477	22	FW Propaganda Broadcast Structure	FK-Propaganda-Sendeanlage
+4493	9	Mobile Objective Blueprint	Blaupause für mobile Ziele
+4499	22	FW Listening Outpost	FK-Horchaußenposten
+4513	25	Mordunium	Mordunium
+4514	25	Ytirium	Ytirium
+4515	25	Eifyrium	Eifyrium
+4516	25	Ducinium	Ducinium
+4568	25	Mutanite	Mutanite
+4575	17	Homefront Operations Commodity	Heimatfront-Operationen – Ressource
+4594	6	Lancer Dreadnought	Lancer-Dreadnought
+4599	17	Warp Vector Data	Warpvektor-Daten
+4716	17	Abyssal Battlefield Filament Materials	Schlachtfeld-Filament-Materialien des Abgrunds
+4717	17	CD Filaments	CD-Filamente
+4725	2118	Sequence Binders	Sequence Binders
+4726	2118	Ship SKIN Design Element	Ship SKIN Design Element
+4729	2143	Colony Reagents	Kolonialreagenzien
+4734	16	Sequencing	Sequencing
+4736	46	Skyhook	Skyhook
+4743	17	Abyssal Battlefield Filaments	Schlachtfeld-Filamente des Abgrunds
+4744	65	Upwell Moon Drill	Upwell Moon Drill
+4755	25	Kylixium	Kylixium
+4756	25	Nocxite	Nocxite
+4757	25	Ueganite	Ueganite
+4758	25	Hezorime	Hezorime
+4759	25	Griemeer	Griemeer
+4768	39	Sovereignty Hub Site Detection Upgrades	Sovereignty Hub Site Detection Upgrades
+4769	7	Capital Mobility Modules	Capital-Mobilitätsmodule
+4772	39	Sovereignty Hub Service Infrastructure Upgrade	Souveränitätshub-Serviceinfrastruktur-Upgrade
+4776	17	Expired Abyssal Battlefields Filaments	Abgelaufene Schlachtfeld-Filamente des Abgrunds
+4777	87	Structure Light Fighter	Struktur Leichte Jäger
+4778	87	Structure Support Fighter	Struktur Unterstützungsjäger
+4779	87	Structure Heavy Fighter	Struktur Schwere Jäger
+4807	7	Breacher Pod Launchers	Kapselbrecher-Werfer
+4808	8	SCARAB Breacher Pods	SCARAB-Kapselbrecher
+4810	22	Mercenary Den	Mercenary Den
+4811	9	Mercenary Den Blueprint	Mercenary Den Blueprint
+4820	9	Mutaplasmid Blueprint	Mutaplasmid-Blaupause
+4821	17	Atavum	Atavum
+4824	17	Infomorph Systems	Infomorph-Systeme
+4827	17	EDENCOM Data	EDENCOM-Daten
+4838	39	Sovereignty Hub Colony Resources Management Upgrades	Sovereignty Hub Colony Resources Management Upgrades
+4839	39	Sovereignty Hub System Effect Generator Upgrades	Sovereignty Hub System Effect Generator Upgrades
+4843	17	Limited Rarities	Begrenzte Seltenheitsgrade
+4857	25	Tyranite	Tyranite
+4900	17	Stability Telemetry	Stability Telemetry
+4902	6	Expedition Command Ship	Expeditionskommandoschiff
+4905	8	Expedition Command Burst Charges	Expeditionskommandostrahlenladungen
+4906	9	Expedition Command Ship Blueprint	Bauplan für Expeditionskommandoschiff
+4913	22	Mobile Phase Anchor	Mobiler Phasenanker
+4914	9	Mobile Phase Anchor Blueprint	Bauplan für mobilen Phasenanker
+4915	4	Prismaticite	Prismatizit
+4924	9	Erratic Ore Formula	Erratische Erzformel
+4932	4	Unrefined Mineral	Unraffiniertes Mineral
+4972	17	Verity Cryo Tech	Verity-Kryo-Technologie
+5067	17	Fabricator Data	Fertigerdaten
+5068	17	Vigilance Point Data	Vigilanzpunktdaten
+5082	30	Portrait Backgrounds	Porträthintergründe
+5083	25	Raspite	Raspit
+5084	25	Polycrase	Polykras
+5085	25	Moissanite	Moissanit
+5086	25	Kangite	Kangit
+5087	6	Special Edition Yachts	Sonderversion Yachten
+5120	6	Command Carrier	Kommandoträgerschiff
+5239	18	Hybrid Drone	Hybriddrohne
