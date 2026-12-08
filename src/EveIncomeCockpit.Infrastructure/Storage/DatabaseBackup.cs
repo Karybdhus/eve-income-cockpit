@@ -6,10 +6,13 @@ namespace EveIncomeCockpit.Infrastructure.Storage;
 
 /// <summary>
 /// Creates a consistent copy of the database (including committed WAL content) through SQLite's
-/// online backup API and verifies it before anyone relies on it. Existing files are never overwritten.
+/// online backup API and verifies it before anyone relies on it. Existing files are never overwritten. Only the newest
+/// backups are kept: each is a full copy of the database, taken before every schema change.
 /// </summary>
 public sealed class DatabaseBackup(TimeProvider timeProvider)
 {
+    public const int Kept = 3;
+
     private const string BackupFolder = "backups";
 
     public string Create(string databasePath, string reason)
@@ -17,6 +20,7 @@ public sealed class DatabaseBackup(TimeProvider timeProvider)
         var backupPath = BackupPathFor(databasePath, reason);
         CopyDatabase(databasePath, backupPath);
         Verify(databasePath, backupPath);
+        RemoveOlderThanKept(databasePath, Path.GetDirectoryName(backupPath)!);
 
         return backupPath;
     }
@@ -50,6 +54,21 @@ public sealed class DatabaseBackup(TimeProvider timeProvider)
 
         target.Open();
         source.BackupDatabase(target);
+    }
+
+    // The timestamp in the name sorts the backups by age; SQLite's side files go with their backup.
+    private static void RemoveOlderThanKept(string databasePath, string folder)
+    {
+        var older = Directory.GetFiles(folder, Path.GetFileNameWithoutExtension(databasePath) + "-*.sqlite")
+            .Order(StringComparer.Ordinal)
+            .SkipLast(Kept);
+
+        foreach (var backup in older)
+        {
+            File.Delete(backup);
+            File.Delete(backup + "-shm");
+            File.Delete(backup + "-wal");
+        }
     }
 
     private static void Verify(string databasePath, string backupPath)

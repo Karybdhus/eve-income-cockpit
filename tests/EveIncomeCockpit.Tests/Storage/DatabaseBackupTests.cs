@@ -30,4 +30,18 @@ public sealed class DatabaseBackupTests
 
         Assert.Throws<IOException>(() => backup.Create(database.FilePath, "manual"));
     }
+
+    [Fact]
+    public void Only_the_newest_backups_are_kept()
+    {
+        using var database = new TemporaryDatabase();
+        TestMigrations.Migrator(TestMigrations.Notes).Migrate(database.FilePath);
+        var backup = new DatabaseBackup(new FixedTimeProvider());
+
+        var paths = Enumerable.Range(1, DatabaseBackup.Kept + 1).Select(version => backup.Create(database.FilePath, $"before-v{version}")).ToList();
+
+        Assert.False(File.Exists(paths[0]));
+        Assert.All(paths.Skip(1), path => Assert.True(File.Exists(path)));
+        Assert.Equal(DatabaseBackup.Kept, Directory.GetFiles(database.BackupFolder, "*.sqlite").Length);
+    }
 }
