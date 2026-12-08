@@ -37,21 +37,27 @@ public sealed class EsiPagingAndPacingTests : IDisposable
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task A_page_confirmed_with_304_belongs_to_the_version_of_its_freshly_read_siblings(bool namesVersion)
+    [InlineData(2)]
+    [InlineData(1)]
+    [InlineData(0)]
+    public async Task A_page_confirmed_with_304_belongs_to_the_version_of_its_freshly_read_siblings(int namedVersion)
     {
+        DateTimeOffset? unchangedVersion = namedVersion switch { 2 => Version2, 1 => Version1, _ => null };
         _esi.Server.Reply(() => Page("[1]", pages: 2, Version1));
         _esi.Server.Reply(() => Page("[2]", pages: 2, Version1));
-        _esi.Server.Reply(() => Unchanged(namesVersion ? Version2 : null));
+        _esi.Server.Reply(() => Unchanged(unchangedVersion));
         _esi.Server.Reply(() => Page("[2b]", pages: 2, Version2));
+        _esi.Server.Reply(() => Unchanged(unchangedVersion));
+        _esi.Server.Reply(() => Unchanged(Version2));
 
         await _esi.Pages.ReadAllAsync(Orders, TestContext.Current.CancellationToken);
         _esi.Clock.Advance(TimeSpan.FromMinutes(10));
         var pages = await _esi.Pages.ReadAllAsync(Orders, TestContext.Current.CancellationToken);
+        var confirmed = await _esi.Pages.ReadAllAsync(Orders, TestContext.Current.CancellationToken);
 
         Assert.Equal(["[1]", "[2b]"], pages.Select(page => page.Body));
-        Assert.Equal(4, _esi.Server.Requests.Count);
+        Assert.Equal(["[1]", "[2b]"], confirmed.Select(page => page.Body));
+        Assert.Equal(6, _esi.Server.Requests.Count);
     }
 
     [Fact]

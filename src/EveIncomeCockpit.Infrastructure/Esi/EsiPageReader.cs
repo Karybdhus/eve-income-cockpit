@@ -2,7 +2,8 @@ namespace EveIncomeCockpit.Infrastructure.Esi;
 
 /// <summary>
 /// Reads every page of a paginated route. The page count must stay the same. By default all pages must
-/// also share one Last-Modified (a snapshot such as assets); a mixed set is rejected instead of imported.
+/// also share one Last-Modified (a snapshot such as assets) among the freshly delivered pages; a mixed set is
+/// rejected instead of imported.
 /// Append-only histories (wallet journal, corporation contracts) may have pages with their own cache times;
 /// the caller then merges by record id and rejects contradicting duplicates.
 /// </summary>
@@ -33,13 +34,22 @@ public sealed class EsiPageReader(EsiClient client)
     {
         var first = pages[0];
         var pageCountChanged = pages.Exists(page => page.Pages != first.Pages);
-        var versionChanged = versioning == PageVersioning.SingleSnapshot && pages.Exists(page =>
-            first.LastModified is not null && page.LastModified is not null && page.LastModified != first.LastModified);
+        var versionChanged = versioning == PageVersioning.SingleSnapshot && FreshVersions(pages).Count > 1;
 
         if (pageCountChanged || versionChanged)
         {
             var retryAt = pages.Max(page => page.ExpiresAt);
             throw new EsiException(EsiErrorKind.InconsistentPages, "ESI pages belong to different data versions; retry later.", retryAt);
         }
+    }
+
+    // Only freshly delivered pages name a data version. ESI answers a 304 with the Last-Modified of the day the page
+    // last changed, so an unchanged or still cached page keeps an older date although its body is current.
+    private static HashSet<DateTimeOffset> FreshVersions(List<EsiResponse> pages)
+    {
+        return pages
+            .Where(page => page.Outcome == EsiOutcome.Updated && page.LastModified is not null)
+            .Select(page => page.LastModified!.Value)
+            .ToHashSet();
     }
 }
