@@ -22,7 +22,8 @@ public static partial class UiText
     {
         ArgumentNullException.ThrowIfNull(lines);
 
-        return string.Join(" · ", lines.Select(line => line.Running is { } running && running < line.Count
+        // One product per line: a run-on line of many factory kinds is hard to scan.
+        return string.Join(Environment.NewLine, lines.Select(line => line.Running is { } running && running < line.Count
             ? T($"{line.Count}× {line.Product} ({line.Count - running} stehen)", $"{line.Count}× {line.Product} ({line.Count - running} idle)")
             : $"{line.Count}× {line.Product}"));
     }

@@ -98,7 +98,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
     {
         var overview = result.Overview;
         string Known(string value) => HasColonies ? value : UiText.Unknown;
-        var next = overview.NextExpiry is { } expiry ? $"{UiText.DateTime(expiry)}" : UiText.Unknown;
+        var next = overview.NextExpiry is { } expiry ? UiText.DateTime(expiry) : UiText.NoExtractorRunning;
 
         return
         [

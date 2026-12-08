@@ -7,6 +7,7 @@ namespace EveIncomeCockpit.App;
 /// </summary>
 public static partial class UiText
 {
+    public static string NoExtractorRunning => T("kein Extraktor läuft", "no extractor running");
     public static string ColonyPage => T("Planetare Industrie", "Planetary industry");
     public static string PiIncome => T("PI-Einnahmen", "PI income");
     public static string PiIncomeNote => T(
