@@ -57,10 +57,10 @@
         </ScrollViewer>
       </DockPanel>
 
-      <!-- Sheet and popup lie over the page; the footer below is always visible. -->
+      <!-- Sheet and popup lie over the page; the footer below shows while payments are open. -->
       <views:ReviewView DataContext="{Binding Review}" />
 
-      <Button Grid.Row="1" Classes="footer" Command="{Binding Review.ToggleSheetCommand}">
+      <Button Grid.Row="1" Classes="footer" Command="{Binding Review.ToggleSheetCommand}" IsVisible="{Binding Review.ShowsFooter}">
         <DockPanel>
           <TextBlock DockPanel.Dock="Right" Text="{Binding Review.Chevron}" />
           <TextBlock Text="{Binding Review.Summary}" />

@@ -6,8 +6,9 @@ using EveIncomeCockpit.Core.Income;
 namespace EveIncomeCockpit.App.ViewModels.Review;
 
 /// <summary>
-/// The "to review" footer on every page. It counts payments without evidence; a click slides up a sheet
-/// with those payments, and each one opens a popup where the user decides what it is. Decisions can be undone.
+/// The "to review" footer, shown on every page while payments without evidence are open; a click slides up a sheet
+/// with those payments, and each one opens a popup where the user decides what it is. Decisions can be undone; with
+/// nothing open the settings page opens the sheet for them.
 /// </summary>
 public sealed partial class ReviewViewModel : ViewModelBase
 {
@@ -50,6 +51,8 @@ public sealed partial class ReviewViewModel : ViewModelBase
 
     public string Chevron => IsSheetOpen ? "▾" : "▴";
 
+    public bool ShowsFooter => HasOpen || IsSheetOpen;
+
     /// <summary>Reads all stored payments again, e.g. after a sync.</summary>
     public void Reload()
     {
@@ -58,6 +61,12 @@ public sealed partial class ReviewViewModel : ViewModelBase
         Open = all.Where(item => item.IsOpen).OrderByDescending(item => item.Entry.Amount).Select(item => new ReviewItemViewModel(item)).ToList();
         Decided = all.Where(item => item.Assignment is not null).Select(item => new ReviewItemViewModel(item)).ToList();
         Summary = UiText.ReviewSummary(Open.Count, Open.Sum(item => item.Item.Entry.Amount ?? 0m));
+    }
+
+    [RelayCommand]
+    private void OpenSheet()
+    {
+        IsSheetOpen = true;
     }
 
     [RelayCommand]
@@ -99,6 +108,7 @@ public sealed partial class ReviewViewModel : ViewModelBase
     partial void OnOpenChanged(IReadOnlyList<ReviewItemViewModel> value)
     {
         OnPropertyChanged(nameof(HasOpen));
+        OnPropertyChanged(nameof(ShowsFooter));
     }
 
     partial void OnDecidedChanged(IReadOnlyList<ReviewItemViewModel> value)
@@ -109,6 +119,7 @@ public sealed partial class ReviewViewModel : ViewModelBase
     partial void OnIsSheetOpenChanged(bool value)
     {
         OnPropertyChanged(nameof(Chevron));
+        OnPropertyChanged(nameof(ShowsFooter));
     }
 
     partial void OnSelectedChanged(ReviewItemViewModel? value)

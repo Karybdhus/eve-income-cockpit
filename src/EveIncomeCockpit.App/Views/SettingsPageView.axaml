@@ -65,6 +65,14 @@
       </StackPanel>
     </Border>
 
+    <Border Classes="panel">
+      <StackPanel Spacing="10">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.ReviewAssignments}" />
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.ReviewAssignmentsHint}" TextWrapping="Wrap" />
+        <Button Content="{x:Static app:UiText.ShowAssignments}" Command="{Binding Shell.Review.OpenSheetCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </Border>
+
     <Border Classes="panel" DataContext="{Binding Janice}" x:DataType="vm:JaniceKeySettingsViewModel">
       <StackPanel Spacing="10">
         <TextBlock Classes="h2" Text="{x:Static app:UiText.JaniceKey}" />
