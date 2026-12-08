@@ -13,6 +13,7 @@ using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Sessions;
+using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Buyback;
@@ -62,7 +63,7 @@ public sealed class AppServices : IDisposable
         Modules = new CharacterModuleStore(databasePath, timeProvider);
         Login = new CharacterLogin(new CharacterLoginServices(
             options,
-            new LoopbackCallback(options),
+            new LoopbackCallback(options, () => LoginDonePage.Html(ThemeApplier.Current)),
             OpenInBrowser,
             tokens,
             _signingKeys.GetAsync,

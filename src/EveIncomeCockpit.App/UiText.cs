@@ -158,6 +158,11 @@ public static partial class UiText
         return T($"Neue Daten ab {Format(at, "t")} (in {minutes} min)", $"New data from {Format(at, "t")} (in {minutes} min)");
     }
 
+    public static string LoginDoneTitle => T("Anmeldung abgeschlossen", "Login complete");
+    public static string LoginDoneHint => T(
+        "Du kannst dieses Fenster schließen und zu Eve Income Cockpit zurückkehren.",
+        "You can close this window and return to Eve Income Cockpit.");
+
     public static string LoginSucceeded(string name)
     {
         return T($"{name} ist verbunden.", $"{name} is connected.");

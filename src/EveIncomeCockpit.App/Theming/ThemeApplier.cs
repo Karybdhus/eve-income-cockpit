@@ -10,8 +10,15 @@ namespace EveIncomeCockpit.App.Theming;
 /// </summary>
 public static class ThemeApplier
 {
+    /// <summary>The theme last applied, for content outside the window such as the login page in the browser.</summary>
+    public static ThemePalette Current { get; private set; } = ThemeCatalog.Find(null);
+
     public static void Apply(Application application, ThemePalette theme)
     {
+        ArgumentNullException.ThrowIfNull(application);
+        ArgumentNullException.ThrowIfNull(theme);
+
+        Current = theme;
         var resources = application.Resources;
 
         resources["Brush.Background"] = new SolidColorBrush(theme.Background);

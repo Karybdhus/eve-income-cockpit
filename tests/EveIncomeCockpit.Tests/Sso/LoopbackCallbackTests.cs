@@ -24,6 +24,20 @@ public sealed class LoopbackCallbackTests
     }
 
     [Fact]
+    public async Task The_browser_gets_the_page_the_app_supplies()
+    {
+        var options = new SsoOptions("test-client-id", FreePort());
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        var waiting = new LoopbackCallback(options, () => "<p>themed</p>").WaitForCodeAsync("state", timeout.Token);
+        using var http = new HttpClient();
+
+        var page = await http.GetStringAsync(new Uri(options.CallbackUri + "?code=real&state=state"), timeout.Token);
+
+        Assert.Equal("<p>themed</p>", page);
+        Assert.Equal("real", await waiting);
+    }
+
+    [Fact]
     public async Task Waiting_stops_when_cancelled()
     {
         var options = new SsoOptions("test-client-id", FreePort());

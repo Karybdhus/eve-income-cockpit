@@ -5,11 +5,12 @@ namespace EveIncomeCockpit.Infrastructure.Sso;
 
 /// <summary>
 /// Receives the single SSO redirect on localhost and returns the authorization code.
-/// Requests with a wrong path or state are rejected and the listener keeps waiting.
+/// Requests with a wrong path or state are rejected and the listener keeps waiting. The app supplies the page shown
+/// after the login, so it can follow the active theme and language.
 /// </summary>
-public sealed class LoopbackCallback(SsoOptions options) : IAuthorizationCodeSource
+public sealed class LoopbackCallback(SsoOptions options, Func<string>? donePage = null) : IAuthorizationCodeSource
 {
-    private const string DonePage =
+    private const string PlainDonePage =
         "<!doctype html><meta charset=\"utf-8\"><title>Eve Income Cockpit</title>"
         + "<p>Login complete. You can close this window and return to the app.</p>";
 
@@ -63,9 +64,10 @@ public sealed class LoopbackCallback(SsoOptions options) : IAuthorizationCodeSou
             : null;
     }
 
-    private static async Task RespondAsync(HttpListenerResponse response, HttpStatusCode status)
+    private async Task RespondAsync(HttpListenerResponse response, HttpStatusCode status)
     {
-        var body = Encoding.UTF8.GetBytes(status == HttpStatusCode.OK ? DonePage : "Invalid login callback.");
+        var page = donePage?.Invoke() ?? PlainDonePage;
+        var body = Encoding.UTF8.GetBytes(status == HttpStatusCode.OK ? page : "Invalid login callback.");
         response.StatusCode = (int)status;
         response.ContentType = status == HttpStatusCode.OK ? "text/html; charset=utf-8" : "text/plain; charset=utf-8";
         response.ContentLength64 = body.Length;
