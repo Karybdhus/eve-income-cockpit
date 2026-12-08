@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Buyback;
+using EveIncomeCockpit.App.ViewModels.Contracts;
 using EveIncomeCockpit.Core.Buyback;
 
 namespace EveIncomeCockpit.App.ViewModels.Buyback;
@@ -8,6 +9,10 @@ namespace EveIncomeCockpit.App.ViewModels.Buyback;
 /// <summary>One buyback contract with its check; an open contract expiring within 48 hours is marked.</summary>
 public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowser)
 {
+    public ContractSummaryViewModel Summary { get; } = new($"{UiText.StatusName(row.Contract.Status)} · {row.Issuer}", row.Contract, row.Items, row.Quote?.PriceShare);
+
+    public long ContractId { get; } = row.ContractId;
+
     public string Issuer { get; } = row.Issuer;
 
     public string Location { get; } = row.Location;

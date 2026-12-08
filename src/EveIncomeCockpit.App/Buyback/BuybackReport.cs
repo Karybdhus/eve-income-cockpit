@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Buyback;
 using EveIncomeCockpit.Core.Contracts;
@@ -38,7 +39,7 @@ public sealed class BuybackReport(
         }
 
         var rules = buyback.Rules.For(selected.CorporationId);
-        var lookup = new RowLookup(rules, own, buyback.Appraisals.All(), buyback.Names.All(), stores.Locations.All(), stores.Types.All(), JitaBuy());
+        var lookup = new RowLookup(rules, own, buyback.Appraisals.All(), buyback.Names.All(), stores.Locations.All(), stores.Types.All(), JitaBuy(), stores.Prices.Book());
         var rows = candidates.Where(candidate => candidate.CorporationId == selected.CorporationId && (!openOnly || candidate.Contract.IsOpen))
             .Select(candidate => RowOf(candidate, lookup))
             .OrderBy(row => row.Expires)
@@ -128,6 +129,8 @@ public sealed class BuybackReport(
             contract.DateExpired, urgent, contract.IsOpen, contract.Price, link, quote, verdict)
         {
             JitaPricesAt = verdict.Basis == BuybackBasis.JitaBuyNow ? lookup.OldestPrice(candidate.Items) : null,
+            Contract = contract,
+            Items = ContractDetailItem.Of(candidate.Items ?? [], lookup.Types, lookup.Book),
         };
     }
 
@@ -146,7 +149,7 @@ public sealed class BuybackReport(
     // Read once per load, so a long list does not ask the database for every row.
     private sealed record RowLookup(
         BuybackRules Rules, Dictionary<long, string> Own, IReadOnlyDictionary<string, AppraisalQuote> Quotes, IReadOnlyDictionary<long, string> Names,
-        IReadOnlyDictionary<long, string> Places, IReadOnlyDictionary<int, ItemType> Types, Dictionary<int, JitaQuote> Prices)
+        IReadOnlyDictionary<long, string> Places, IReadOnlyDictionary<int, ItemType> Types, Dictionary<int, JitaQuote> Prices, PriceBook Book)
     {
         public DateTimeOffset? OldestPrice(IReadOnlyList<ContractItem>? items)
         {

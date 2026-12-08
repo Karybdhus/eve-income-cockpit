@@ -11,7 +11,7 @@
       <TextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
       <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
     </StackPanel>
-    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}" IsReadOnly="True" CanUserResizeColumns="True"
               CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
               HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
               HorizontalScrollBarVisibility="Disabled">

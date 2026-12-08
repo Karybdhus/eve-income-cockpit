@@ -18,6 +18,7 @@ public static partial class UiText
     public static string BuybackOwnOnly => T(
         "Ohne Director-, Accountant- oder Junior-Accountant-Rolle siehst du nur die Verträge deiner eigenen Charaktere.",
         "Without a Director, Accountant or Junior Accountant role you only see your own characters' contracts.");
+    public static string SelectBuybackContract => T("Vertrag in der Liste wählen, um Inhalt und Appraisal zu sehen.", "Choose a contract in the list to see its items and appraisal.");
     public static string NoBuybackContracts => T("Keine passenden Verträge.", "No matching contracts.");
     public static string BuybackCheckNow => T("Appraisals prüfen", "Check appraisals");
     public static string BuybackShowClosed => T("Auch erledigte und abgelaufene", "Also finished and expired");

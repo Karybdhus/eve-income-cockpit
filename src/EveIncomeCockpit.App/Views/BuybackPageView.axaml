@@ -44,7 +44,7 @@
     </Border>
 
     <Grid ColumnDefinitions="3*,1*" ColumnSpacing="16" IsVisible="{Binding HasCorporation}">
-      <Border Classes="panel">
+      <Border x:Name="TablePanel" Classes="panel" VerticalAlignment="Top">
         <StackPanel Spacing="12">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.BuybackCheckNow}" Command="{Binding CheckCommand}" />
@@ -63,23 +63,44 @@
         </StackPanel>
       </Border>
 
-      <Border Grid.Column="1" Classes="panel">
-        <StackPanel Spacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" />
-          <TextBox Text="{Binding Percent}" PlaceholderText="90" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackTolerance}" />
-          <TextBox Text="{Binding Tolerance}" PlaceholderText="2" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
-          <TextBlock Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
-          <TextBlock Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
-          <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}" />
-          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" />
-          <Button Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" HorizontalAlignment="Right" />
-        </StackPanel>
-      </Border>
+      <!-- The contract summary takes the height the table leaves above the compact rule card and scrolls inside. -->
+      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="16" Height="{Binding #TablePanel.Bounds.Height}">
+        <Border Classes="panel">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{x:Static app:UiText.ContractDetailTitle}" Margin="0,0,0,12" />
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+              <Panel>
+                <TextBlock Classes="muted" Text="{x:Static app:UiText.SelectBuybackContract}" IsVisible="{Binding !HasSummary}" TextWrapping="Wrap" />
+                <views:ContractSummaryView DataContext="{Binding Summary}" IsVisible="{Binding $parent[UserControl].((vm:BuybackPageViewModel)DataContext).HasSummary}" Margin="0,0,16,0" />
+              </Panel>
+            </ScrollViewer>
+          </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="panel">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+              <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.BuybackTolerance}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <TextBox Grid.Row="1" Text="{Binding Percent}" PlaceholderText="90" />
+              <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Tolerance}" PlaceholderText="2" />
+            </Grid>
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+              <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
+              <TextBlock Grid.Column="1" Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
+              <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
+              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
+            </Grid>
+            <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" IsVisible="{Binding RuleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" />
+              <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+      </Grid>
     </Grid>
   </StackPanel>
 

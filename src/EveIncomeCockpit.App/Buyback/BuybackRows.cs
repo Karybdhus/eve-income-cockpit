@@ -1,4 +1,6 @@
+using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Buyback;
+using EveIncomeCockpit.Core.Contracts;
 
 namespace EveIncomeCockpit.App.Buyback;
 
@@ -12,6 +14,11 @@ public sealed record BuybackRow(
 {
     /// <summary>When the oldest Jita buy price this check used was read; null when Janice was the basis.</summary>
     public DateTimeOffset? JitaPricesAt { get; init; }
+
+    /// <summary>The contract itself and its item lines with today's value, for the summary next to the table.</summary>
+    public required Contract Contract { get; init; }
+
+    public required IReadOnlyList<ContractDetailItem> Items { get; init; }
 }
 
 /// <summary>The buyback page of the chosen corporation.</summary>

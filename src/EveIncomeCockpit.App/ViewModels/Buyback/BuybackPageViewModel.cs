@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Buyback;
 using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.ViewModels.Contracts;
 
 namespace EveIncomeCockpit.App.ViewModels.Buyback;
 
@@ -62,6 +63,10 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
     private string _blockedGroups = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSummary))]
+    private ContractSummaryViewModel? _summary;
+
+    [ObservableProperty]
     private bool _rulesChanged;
 
     [ObservableProperty]
@@ -74,6 +79,13 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         _report = report;
         _openInBrowser = openInBrowser;
         Table = new BuybackTableViewModel(layout);
+        Table.PropertyChanged += (_, args) =>
+        {
+            if (args.PropertyName == nameof(BuybackTableViewModel.SelectedRow))
+            {
+                Summary = Table.SelectedRow?.Summary;
+            }
+        };
         Groups = new GroupPickerViewModel(TakeGroups);
         Load();
     }
@@ -83,6 +95,8 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
     public GroupPickerViewModel Groups { get; }
 
     public bool HasChoice => Corporations.Count > 1;
+
+    public bool HasSummary => Summary is not null;
 
     public void Refresh()
     {
@@ -165,7 +179,10 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         CanCheck = result.HasKey && result.Unchecked > 0;
         HasRows = result.Rows.Count > 0;
         JitaPricesAt = result.JitaPricesAt is { } observedAt ? UiText.BuybackJitaPricesAt(observedAt) : "";
-        Table.SetRows(result.Rows.Select(row => new BuybackRowViewModel(row, _openInBrowser)).ToList());
+        var shownId = Table.SelectedRow?.ContractId;
+        var rows = result.Rows.Select(row => new BuybackRowViewModel(row, _openInBrowser)).ToList();
+        Table.SetRows(rows);
+        Table.SelectedRow = rows.FirstOrDefault(row => row.ContractId == shownId);
         FillRules(result.Selected);
         OnPropertyChanged(nameof(HasChoice));
     }
