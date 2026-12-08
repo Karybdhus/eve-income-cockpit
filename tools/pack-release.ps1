@@ -18,6 +18,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $root 'publish'
 $releaseDir = Join-Path $root 'Releases'
 $mainExe = if ($Runtime -eq 'win-x64') { 'EveIncomeCockpit.exe' } else { 'EveIncomeCockpit' }
+$icon = Join-Path $root $(if ($Runtime -eq 'win-x64') { 'src/EveIncomeCockpit.App/Resources/app.ico' } else { 'src/EveIncomeCockpit.App/Resources/app.png' })
 
 Push-Location $root
 try {
@@ -41,6 +42,7 @@ try {
         --mainExe $mainExe `
         --packTitle 'Eve Income Cockpit' `
         --packAuthors 'Karybdhus' `
+        --icon $icon `
         --outputDir $releaseDir
     if ($LASTEXITCODE -ne 0) { throw 'vpk pack failed.' }
 }

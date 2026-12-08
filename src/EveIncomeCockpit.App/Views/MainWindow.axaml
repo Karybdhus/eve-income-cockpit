@@ -3,6 +3,7 @@
         x:Class="EveIncomeCockpit.App.Views.MainWindow"
         x:DataType="x:Object"
         Title="Eve Income Cockpit"
+        Icon="/Resources/app.ico"
         Width="1280"
         Height="820"
         MinWidth="720"
