@@ -38,11 +38,12 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
 
         var purchases = MarketPurchases(transactions, listingFees, pools).Concat(ContractPurchases(contractViews, pools)).ToList();
         var typeOf = sources.Assets.Types.All();
-        var planetary = purchases.Where(lot => PlanetaryGoods.Is(typeOf.GetValueOrDefault(lot.TypeId))).ToList();
+        var planetaryLots = new PlanetaryLots(typeId => PlanetaryGoods.Is(typeOf.GetValueOrDefault(typeId)));
+        var planetary = purchases.Where(planetaryLots.Holds).ToList();
         var sales = marketSales.Select(sale => MarketDisposal(sale, pools)).Concat(ContractDisposals(contractViews, pools)).ToList();
         var openingScans = sources.Scans.OpeningScans();
         var mined = sources.Mining?.All() ?? [];
-        var industry = sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None;
+        var industry = planetaryLots.ForJobs(sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None);
         var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews))
         {
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
@@ -50,25 +51,28 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         };
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
         var opening = new OpeningLots(sources);
-        // Bought planetary goods are a cost of planetary industry, so their sold units count as own production.
-        var lots = purchases.Except(planetary).Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
+        // Bought planetary goods only feed jobs; their sold units count as own production.
+        var lots = purchases.Except(planetary).Concat(planetary.Select(PlanetaryLots.Reserve)).Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
-        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. Transfers(contractViews, pools)], openingScans, opening.OwnedAtOpening(openingScans, evidence));
+        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. planetaryLots.ForTransfers(Transfers(contractViews, pools))], openingScans, opening.OwnedAtOpening(openingScans, evidence));
         var candidates = withDrops
             ? new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence)
             : [];
 
+        var coverBySale = fifo.Covers.ToDictionary(cover => cover.Disposal.SaleId, StringComparer.Ordinal);
+
+        // What is left of bought planetary goods is already a planetary cost, so it is no stock of the other areas.
         return new ProvenanceLedger(
-            lots,
-            fifo.Covers.ToDictionary(cover => cover.Disposal.SaleId, StringComparer.Ordinal),
-            fifo.Remaining,
+            lots.Where(lot => !PlanetaryLots.IsReserved(lot)).ToList(),
+            coverBySale,
+            fifo.Remaining.Where(lot => !PlanetaryLots.IsReserved(lot)).ToList(),
             marketSales,
             placed,
             listingFees,
             candidates.Where(candidate => !decisions.ContainsKey((candidate.TypeId, candidate.FirstSeen))).ToList())
         {
             Industry = industry,
-            PlanetaryPurchases = PlanetaryPurchases.Of(planetary, contractViews, sources.Assets.Prices.Book()),
+            PlanetaryPurchases = PlanetaryPurchases.Of(planetary, PlanetaryLots.UsedByJobs(coverBySale, industry), contractViews, sources.Assets.Prices.Book()),
         };
     }
 

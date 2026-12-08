@@ -1,5 +1,6 @@
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
@@ -103,6 +104,24 @@ public sealed class IndustryScenarioTests : IDisposable
 
         Assert.Equal(774, ledger.CoverBySale["job:7:in:38"].Uncovered);
         Assert.Equal(13m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
+    }
+
+    // Planetary goods bought for a job carry their price into it, and only jobs may use them: the 100 units sold on
+    // 3 Dec are own production. The 226 units no job used stay a planetary cost and no stock of the other areas.
+    [Fact]
+    public void Bought_planetary_goods_are_material_cost_of_jobs_and_never_cover_a_sale()
+    {
+        _stores.Types.Save(new ItemType(Nocxium, 1042, EveIds.CategoryPlanetaryCommodities, null, "Test commodity", "Testware"));
+        _stores.Wallet.SaveTransactions([new WalletTransaction(3, Alpha, Day.AddDays(2), Nocxium, 100, 6m, Stranger, IndustrySamples.NpcStation, IsBuy: false, IsPersonal: true, 30)]);
+
+        var ledger = _provenance.Load(new HashSet<long> { Alpha });
+
+        Assert.Equal(774, ledger.CoverBySale["job:7:in:38"].PurchasedQuantity);
+        Assert.Equal(400m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
+        Assert.Equal(100, ledger.CoverBySale["tx:3"].Uncovered);
+        Assert.DoesNotContain(ledger.Remaining, lot => lot.TypeId == Nocxium);
+        var left = Assert.Single(ledger.PlanetaryPurchases);
+        Assert.Equal((226L, (decimal?)1_130m), (left.Quantity, left.Cost));
     }
 
     [Fact]

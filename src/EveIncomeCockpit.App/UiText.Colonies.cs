@@ -14,8 +14,8 @@ public static partial class UiText
         "P0 to P4 products sold in the period after taxes and fees (market and contracts), less POCO tax, colony construction and purchases.");
     public static string PiCosts => T("PI-Kosten", "PI costs");
     public static string PiCostsNote => T(
-        "Import- und Exportsteuer der Zollstationen, Koloniebau und zugekaufte PI im Zeitraum; schon in den PI-Einnahmen abgezogen.",
-        "Import and export tax of the customs offices, colony construction and bought PI in the period; already deducted from PI income.");
+        "Import- und Exportsteuer der Zollstationen, Koloniebau und zugekaufte PI im Zeitraum, soweit sie keine Industrie verbraucht hat; schon in den PI-Einnahmen abgezogen.",
+        "Import and export tax of the customs offices, colony construction and bought PI in the period that no industry job used; already deducted from PI income.");
     public static string ColonyCount => T("Kolonien", "Colonies");
     public static string ColonyCountNote => T("Laut letztem Abruf aller Charaktere.", "According to the latest read of all characters.");
     public static string NextExpiry => T("Nächster Extraktor endet", "Next extractor ends");

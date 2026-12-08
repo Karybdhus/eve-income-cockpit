@@ -4,7 +4,8 @@ namespace EveIncomeCockpit.Core.Colonies;
 
 /// <summary>
 /// Planetary resources and commodities (P0 to P4). Bought units of them feed the user's own factories or top up a
-/// short extraction, so they are a cost of planetary industry when bought, never trade stock.
+/// short extraction, so they are never trade stock: what industry jobs use is their material cost, the rest a cost of
+/// planetary industry when bought.
 /// </summary>
 public static class PlanetaryGoods
 {

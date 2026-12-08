@@ -7,14 +7,16 @@ using EveIncomeCockpit.Core.Provenance;
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
-/// Prices the planetary goods taken out of the purchase lots. A market buy and a single-type contract know their unit
+/// Prices the bought planetary goods no industry job used: the used units are material cost of their jobs. A market buy and a single-type contract know their unit
 /// cost; a mixed contract's price is split over its items by today's value, and stays unknown when an item has no price.
 /// </summary>
 public static class PlanetaryPurchases
 {
-    public static IReadOnlyList<PlanetaryPurchase> Of(IReadOnlyList<Acquisition> planetary, IReadOnlyList<ContractView> views, PriceBook prices)
+    public static IReadOnlyList<PlanetaryPurchase> Of(
+        IReadOnlyList<Acquisition> planetary, IReadOnlyDictionary<string, long> usedByJobs, IReadOnlyList<ContractView> views, PriceBook prices)
     {
         ArgumentNullException.ThrowIfNull(planetary);
+        ArgumentNullException.ThrowIfNull(usedByJobs);
         ArgumentNullException.ThrowIfNull(prices);
 
         var contractOf = ContractGoods.Purchases(views)
@@ -22,7 +24,10 @@ public static class PlanetaryPurchases
             .ToDictionary(entry => entry.Id, entry => entry.View, StringComparer.Ordinal);
 
         return planetary
-            .Select(lot => new PlanetaryPurchase(lot.TypeId, lot.Quantity, CostOf(lot, contractOf.GetValueOrDefault(lot.SourceId), prices), lot.At))
+            .Select(lot => (Lot: lot, Left: lot.Quantity - Math.Min(lot.Quantity, usedByJobs.GetValueOrDefault(lot.SourceId))))
+            .Where(entry => entry.Left > 0)
+            .Select(entry => new PlanetaryPurchase(
+                entry.Lot.TypeId, entry.Left, CostOf(entry.Lot, contractOf.GetValueOrDefault(entry.Lot.SourceId), prices) * entry.Left / entry.Lot.Quantity, entry.Lot.At))
             .ToList();
     }
 
