@@ -54,6 +54,11 @@ public sealed class EsiCacheTests : IDisposable
         Assert.Equal(EsiOutcome.Unchanged, revalidated.Outcome);
         Assert.Equal("1000.5", revalidated.Body);
         Assert.Equal(_esi.Clock.GetUtcNow().AddSeconds(60), revalidated.ExpiresAt);
+
+        // The 304 only moved the expiry on; the stored body still answers until then.
+        _esi.Clock.Advance(TimeSpan.FromSeconds(30));
+        var reused = await _esi.Client.GetAsync(EsiFixture.Wallet, TestContext.Current.CancellationToken);
+        Assert.Equal((EsiOutcome.CacheValid, "1000.5"), (reused.Outcome, reused.Body));
     }
 
     [Fact]

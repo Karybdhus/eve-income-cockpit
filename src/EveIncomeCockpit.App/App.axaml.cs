@@ -91,6 +91,8 @@ public sealed partial class App : Application, IDisposable
             return NewerDatabaseScreen();
         }
 
+        _services.KeepDatabaseOpen();
+
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 

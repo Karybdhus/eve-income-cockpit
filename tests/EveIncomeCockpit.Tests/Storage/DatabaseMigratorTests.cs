@@ -21,6 +21,24 @@ public sealed class DatabaseMigratorTests
         Assert.Equal((long)migrator.LatestVersion, database.Scalar("PRAGMA user_version;"));
     }
 
+    // Answers cached before the bodies moved apart keep their body; read item types and groups are dropped.
+    [Fact]
+    public void Cached_esi_answers_keep_their_body_when_it_moves_to_its_own_table()
+    {
+        using var database = new TemporaryDatabase();
+        new DatabaseMigrator(MigrationCatalog.All.Take(23).ToList(), new DatabaseBackup(new FixedTimeProvider())).Migrate(database.FilePath);
+        database.Execute("""
+            INSERT INTO esi_cache VALUES ('1:/characters/1/wallet', '1000.5', '"v1"', '2026-12-01T00:00:00Z', NULL, 1, '2026-12-01T00:00:00Z');
+            INSERT INTO esi_cache VALUES ('public:/universe/types/34?language=en', '{}', NULL, '2026-12-01T00:00:00Z', NULL, 1, '2026-12-01T00:00:00Z');
+            """);
+
+        new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(new FixedTimeProvider())).Migrate(database.FilePath);
+
+        Assert.Equal("1000.5", database.Scalar("SELECT body FROM esi_cache_bodies WHERE cache_key = '1:/characters/1/wallet';"));
+        Assert.Equal("\"v1\"", database.Scalar("SELECT etag FROM esi_cache WHERE cache_key = '1:/characters/1/wallet';"));
+        Assert.Equal(1L, database.Scalar("SELECT COUNT(*) FROM esi_cache;"));
+    }
+
     [Fact]
     public void Existing_data_is_backed_up_and_kept_when_a_migration_is_added()
     {

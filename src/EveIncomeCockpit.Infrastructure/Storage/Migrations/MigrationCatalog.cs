@@ -30,5 +30,6 @@ public static class MigrationCatalog
         V021Buyback.Migration,
         V022BuybackTolerance.Migration,
         V023ColonyCycles.Migration,
+        V024EsiCacheBodies.Migration,
     ];
 }

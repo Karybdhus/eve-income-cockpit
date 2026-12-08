@@ -43,6 +43,7 @@ public sealed class AppServices : IDisposable
     private readonly HttpClient _httpClient;
     private readonly HttpClient _downloadClient;
     private readonly SigningKeyCache _signingKeys;
+    private OpenDatabase? _openDatabase;
 
     public AppServices(string databasePath, TimeProvider timeProvider)
     {
@@ -213,8 +214,15 @@ public sealed class AppServices : IDisposable
 
     public IReadOnlyList<ISyncSource> SyncSources { get; }
 
+    /// <summary>Called once the database is migrated; from then on writes are checkpointed in batches.</summary>
+    public void KeepDatabaseOpen()
+    {
+        _openDatabase ??= new OpenDatabase(DatabasePath);
+    }
+
     public void Dispose()
     {
+        _openDatabase?.Dispose();
         _signingKeys.Dispose();
         _httpClient.Dispose();
         _downloadClient.Dispose();

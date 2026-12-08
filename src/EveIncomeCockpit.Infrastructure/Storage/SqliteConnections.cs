@@ -37,10 +37,12 @@ public static class SqliteConnections
         }.ToString();
     }
 
+    // In WAL mode NORMAL syncs only at checkpoints: a power loss can undo the last commits but never corrupts the
+    // file, and the synced data comes back with the next sync.
     private static void ApplyDefaults(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();
-        command.CommandText = "PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;";
+        command.CommandText = "PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;";
         command.ExecuteNonQuery();
     }
 }
