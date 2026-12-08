@@ -16,9 +16,9 @@
               HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
               HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssuer}" Binding="{Binding Issuer}" Width="1.2*" MinWidth="100" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnLocation}" Binding="{Binding Location}" Width="1.6*" MinWidth="110" />
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnExpires}" Width="1*" MinWidth="100" SortMemberPath="ExpiresSort">
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssuer}" Binding="{Binding Issuer}" Width="1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnLocation}" Binding="{Binding Location}" Width="1.9*" MinWidth="110" />
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnExpires}" Width="1.1*" MinWidth="130" SortMemberPath="ExpiresSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BuybackRowViewModel">
               <TextBlock Text="{Binding Expires}" Classes.warning="{Binding IsUrgent}" VerticalAlignment="Center" Margin="6,0" />
@@ -39,7 +39,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnBasis}" Binding="{Binding Basis}" Width="0.8*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnBasis}" Binding="{Binding Basis}" Width="0.8*" MinWidth="95" />
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnResult}" Width="0.8*" MinWidth="90" SortMemberPath="ResultSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BuybackRowViewModel">
@@ -47,11 +47,11 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssues}" Binding="{Binding Issues}" Width="2*" MinWidth="120" />
-        <DataGridTemplateColumn Header="Janice" Width="0.8*" MinWidth="90">
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnIssues}" Binding="{Binding Issues}" Width="1.6*" MinWidth="140" />
+        <DataGridTemplateColumn Header="Janice" Width="0.6*" MinWidth="80">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BuybackRowViewModel">
-              <Button Content="{x:Static app:UiText.OpenAppraisal}" IsVisible="{Binding HasAppraisal}" Margin="4,2"
+              <Button Content="{x:Static app:UiText.OpenAppraisal}" IsVisible="{Binding HasAppraisal}" Margin="4,2" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                       Command="{Binding OpenAppraisalCommand}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
