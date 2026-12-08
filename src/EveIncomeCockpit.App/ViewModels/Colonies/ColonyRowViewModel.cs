@@ -4,7 +4,7 @@ using EveIncomeCockpit.Core.Colonies;
 namespace EveIncomeCockpit.App.ViewModels.Colonies;
 
 /// <summary>
-/// One colony line: planet, owner and type, extraction state and when the game last updated it; for a colony with
+/// One colony line: planet and type, extraction state and when the game last updated it; for a colony with
 /// factories also their recipes and how long their stock lasts.
 /// </summary>
 public sealed record ColonyRowViewModel(string Planet, string Detail, string State, string Updated, bool IsExpired)
@@ -21,7 +21,7 @@ public sealed record ColonyRowViewModel(string Planet, string Detail, string Sta
 
         return new ColonyRowViewModel(
             row.Planet,
-            UiText.ColonyDetail(row.Character, row.PlanetType, row.UpgradeLevel),
+            UiText.ColonyDetail(row.PlanetType, row.UpgradeLevel),
             UiText.ColonyStateText(row.Status, now),
             UiText.ColonyUpdated(row.LastUpdate),
             row.Status.State == ColonyState.Expired)

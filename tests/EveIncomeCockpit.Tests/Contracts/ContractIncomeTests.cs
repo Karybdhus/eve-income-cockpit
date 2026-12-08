@@ -27,6 +27,7 @@ public sealed class ContractIncomeTests
 
         Assert.Equal([new IncomeShare(IncomeCategory.Mining, 33.33m), new IncomeShare(IncomeCategory.Loot, 66.67m)], split.Shares);
         Assert.False(split.ByQuantity);
+        Assert.Equal([new ContractLineAmount(1230, 1, 33.33m), new ContractLineAmount(3001, 1, 66.67m)], split.Lines);
     }
 
     [Fact]

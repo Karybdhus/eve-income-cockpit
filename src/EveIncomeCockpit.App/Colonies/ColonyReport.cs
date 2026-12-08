@@ -45,8 +45,8 @@ public sealed class ColonyReport(
         return new ColonyReportResult(
             overview,
             Rows(overview, production, stores.Locations.All(), types),
-            Sold(proven.MarketProductionByType, types),
-            Stored(overview, types),
+            Sold(proven.MarketProductionByType, proven.ContractSales, types),
+            Stored(types),
             ColonyFactoryReport.Daily(production.Values, now, types, stores.Prices.Book()),
             proven.Summary.Known.TryGetValue(IncomeCategory.PlanetaryIndustry, out var amount) ? amount : null,
             proven.PocoTaxes,
@@ -78,20 +78,33 @@ public sealed class ColonyReport(
             .ToList();
     }
 
-    private static List<ProductRow> Sold(IReadOnlyDictionary<int, decimal> byType, IReadOnlyDictionary<int, ItemType> types)
+    // Market sales of own production after tax and fees plus contract receipts per line; units are only known
+    // when every sale of the type went by contract.
+    private static List<ProductRow> Sold(IReadOnlyDictionary<int, decimal> market, IReadOnlyList<ContractLineAmount> contracts, IReadOnlyDictionary<int, ItemType> types)
     {
-        return byType
-            .Where(pair => ContractIncomeCategories.Of(types.GetValueOrDefault(pair.Key)) == IncomeCategory.PlanetaryIndustry)
-            .Select(pair => new ProductRow(NameOf(types, pair.Key), null, pair.Value))
+        var sales = market.Select(pair => (TypeId: pair.Key, Units: (long?)null, Amount: pair.Value))
+            .Concat(contracts.Select(line => (line.TypeId, Units: (long?)line.Quantity, line.Amount)))
+            .Where(sale => ContractIncomeCategories.Of(types.GetValueOrDefault(sale.TypeId)) == IncomeCategory.PlanetaryIndustry);
+
+        return sales.GroupBy(sale => sale.TypeId)
+            .Select(group => new ProductRow(NameOf(types, group.Key),
+                group.All(sale => sale.Units is not null) ? group.Sum(sale => sale.Units!.Value) : null, group.Sum(sale => sale.Amount)))
             .OrderByDescending(row => row.Value)
             .ToList();
     }
 
-    private List<ProductRow> Stored(ColonyOverview overview, IReadOnlyDictionary<int, ItemType> types)
+    // What the latest asset scans of all characters hold of planetary goods. A colony's own storage is left out:
+    // ESI only reports it as of the colony's last update, which is far from what lies there now.
+    private List<ProductRow> Stored(IReadOnlyDictionary<int, ItemType> types)
     {
         var prices = stores.Prices.Book();
+        var held = characters.List()
+            .SelectMany(character => stores.Assets.CurrentItems(character.CharacterId))
+            .Where(item => ContractIncomeCategories.Of(types.GetValueOrDefault(item.TypeId)) == IncomeCategory.PlanetaryIndustry)
+            .GroupBy(item => item.TypeId)
+            .ToDictionary(group => group.Key, group => group.Sum(item => item.Quantity));
 
-        return overview.StoredByType
+        return held
             .Select(pair => new ProductRow(NameOf(types, pair.Key), pair.Value, prices.Find(pair.Key)?.Price * pair.Value))
             .OrderByDescending(row => row.Value ?? -1m)
             .ThenByDescending(row => row.Units)

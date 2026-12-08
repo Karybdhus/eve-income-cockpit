@@ -23,14 +23,15 @@ public static partial class UiText
         "Frühestes Ende eines laufenden Extraktors. Abgelaufene Extraktoren fördern nichts mehr.",
         "Earliest end of a running extractor. Expired extractors produce nothing.");
     public static string ColonyList => T("Kolonien", "Colonies");
-    public static string PiSold => T("Marktverkäufe nach Produkt", "Market sales by product");
-    public static string PiStored => T("Lager in den Kolonien", "Stored in the colonies");
-    public static string PiStoredLegend => T("Stand der letzten Kolonie-Aktualisierung, Schätzwert zum heutigen Preis, kein Einkommen",
-        "As of the last colony update, estimate at today's price, not income");
+    public static string PiSold => T("Verkäufe nach Produkt", "Sales by product");
+    public static string PiSoldLegend => T("Markt nach Steuern und Gebühren, Verträge anteilig nach Wert", "Market after taxes and fees, contracts split by value");
+    public static string PiStored => T("PI-Bestand in den Assets", "PI goods in the assets");
+    public static string PiStoredLegend => T("Letzter Asset-Abruf aller Charaktere, Schätzwert zum heutigen Preis, kein Einkommen",
+        "Latest asset read of all characters, estimate at today's price, not income");
     public static string NoColonies => T(
         "Noch keine Kolonien gelesen. Aktiviere das Modul \"Planetare Industrie\" auf der Charakterseite und gib die Berechtigung frei.",
         "No colonies read yet. Enable the \"Planetary industry\" module on the characters page and grant the permission.");
-    public static string NoPiSales => T("Keine PI-Marktverkäufe im Zeitraum.", "No PI market sales in this period.");
+    public static string NoPiSales => T("Keine PI-Verkäufe im Zeitraum.", "No PI sales in this period.");
 
     public static string PiCostsDetail(decimal pocoTaxes, decimal construction)
     {
@@ -56,9 +57,17 @@ public static partial class UiText
         };
     }
 
-    public static string ColonyDetail(string character, string planetType, int upgradeLevel)
+    public static string ColonyDetail(string planetType, int upgradeLevel)
     {
-        return T($"{character} · {PlanetTypeName(planetType)} · Stufe {upgradeLevel}", $"{character} · {PlanetTypeName(planetType)} · level {upgradeLevel}");
+        return T($"{PlanetTypeName(planetType)} · Stufe {upgradeLevel}", $"{PlanetTypeName(planetType)} · level {upgradeLevel}");
+    }
+
+    public static string ColonySectionSummary(int colonies, int running, int expired, TimeSpan? nextEnd)
+    {
+        var counts = T($"{colonies} Kolonien · {running} Extraktoren laufen · {expired} abgelaufen",
+            $"{colonies} colonies · {running} extractors running · {expired} expired");
+
+        return nextEnd is { } left ? T($"{counts} · nächstes Ende in {Duration(left)}", $"{counts} · next end in {Duration(left)}") : counts;
     }
 
     public static string ColonyUpdated(DateTimeOffset lastUpdate)

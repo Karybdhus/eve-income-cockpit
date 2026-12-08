@@ -50,6 +50,7 @@ public sealed class ColonyPageScenarioTests : IDisposable
         stores.Locations.Save(Planet, "Jita IV");
         stores.Types.Save(new ItemType(Water, 1042, EveIds.CategoryPlanetaryCommodities, null, "Water", "Wasser"));
         stores.Prices.SaveQuote(new JitaQuote(Water, 400m, 600m, Now));
+        stores.Assets.SaveScan("1", Now, [AssetSamples.InStation(1, Water, 300)]);
         var schematics = new PlanetSchematicLibrary(_database.Folder);
         var colonies = new ColonyStore(_database.FilePath, schematics);
         colonies.Replace("1", Now, [new Colony(1, Planet, 30000142, "barren", 4, Now.AddHours(-2),
@@ -83,19 +84,20 @@ public sealed class ColonyPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(-900m), _page.Tiles[1].Value);
         Assert.Equal(UiText.Quantity(1), _page.Tiles[2].Value);
         Assert.Equal(UiText.DateTime(Now.AddHours(20)), _page.Tiles[3].Value);
-        var colony = Assert.Single(_page.Colonies);
+        var section = Assert.Single(_page.Characters);
+        Assert.Equal("Alpha", section.Name);
+        var colony = Assert.Single(section.Colonies);
         Assert.Equal("Jita IV", colony.Planet);
         Assert.False(colony.IsExpired);
         Assert.Equal(UiText.ShortIsk(9_900m), Assert.Single(_page.Sold).Value);
-        Assert.Equal(UiText.ShortIsk(40_000m), _page.Stored[0].Value);
-        Assert.Equal(UiText.Unknown, _page.Stored[1].Value);
+        Assert.Equal((UiText.Quantity(300), UiText.ShortIsk(150_000m)), (Assert.Single(_page.Stored).At, _page.Stored[0].Value));
     }
 
     // One of two water factories ran at the update; 30,000 aqueous liquids feed 3,000 per half hour for five hours.
     [Fact]
     public void Running_factories_show_their_recipes_their_stock_and_the_daily_output()
     {
-        var colony = Assert.Single(_page.Colonies);
+        var colony = Assert.Single(Assert.Single(_page.Characters).Colonies);
 
         Assert.Equal(UiText.FactoryLines([new FactoryRow(UiText.IsGerman ? "Wasser" : "Water", 2, 1)]), colony.Factories);
         Assert.Contains(UiText.FactoryCounts(1, 2), colony.FactoryState, StringComparison.Ordinal);
@@ -112,7 +114,7 @@ public sealed class ColonyPageScenarioTests : IDisposable
 
         Assert.Equal(UiText.Unknown, _page.Tiles[0].Value);
         Assert.True(_page.HasNoSales);
-        Assert.Single(_page.Colonies);
+        Assert.Single(_page.Characters);
     }
 
     public void Dispose()

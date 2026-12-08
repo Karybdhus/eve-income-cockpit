@@ -32,7 +32,10 @@ public static class ContractIncomeSplit
             .Select(group => new IncomeShare(group.Key, group.Sum(share => share.Amount)))
             .ToList();
 
-        return new ContractIncome(shares, ByQuantity: !byValue && shares.Count > 1);
+        return new ContractIncome(shares, ByQuantity: !byValue && shares.Count > 1)
+        {
+            Lines = lines.Select((line, index) => new ContractLineAmount(line.TypeId, line.Quantity, lineAmounts[index])).ToList(),
+        };
     }
 
     private static IEnumerable<IncomeShare> SharesOf(ContractItem line, decimal amount, ItemFacts facts, DisposalCover? cover)

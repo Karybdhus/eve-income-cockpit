@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.Income;
@@ -18,6 +19,12 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
 
     /// <summary>Market sales of own production by item type, after tax and fees.</summary>
     public IReadOnlyDictionary<int, decimal> MarketProductionByType { get; init; } = new Dictionary<int, decimal>();
+
+    /// <summary>
+    /// What each item type brought in the period's paid sale and buyback contracts, by the income split's weights.
+    /// Payments the user assigned by hand are left out.
+    /// </summary>
+    public IReadOnlyList<ContractLineAmount> ContractSales { get; init; } = [];
 
     public IReadOnlyList<UnassignedGroup> UnassignedByType { get; init; } = [];
 

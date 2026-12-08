@@ -105,6 +105,7 @@ public sealed class IncomeReport(
             PocoTaxes = pocoTaxes,
             PlanetaryConstruction = construction,
             MarketProductionByType = balance.ProductionByType,
+            ContractSales = entries.Where(item => item.Assignment is null && item.Contract is not null).SelectMany(item => item.Contract!.Lines).ToList(),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
             CharacterCount = known.Count(character => character.IsConnected),

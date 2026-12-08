@@ -7,8 +7,8 @@ using EveIncomeCockpit.App.ViewModels.Ratting;
 namespace EveIncomeCockpit.App.ViewModels.Colonies;
 
 /// <summary>
-/// The planetary industry page: proven PI income, PI costs, colonies and the next extractor end; every colony with its
-/// state; the largest PI market sales and what the colonies hold.
+/// The planetary industry page: proven PI income, PI costs, colonies and the next extractor end; the colonies in one
+/// section per character; the largest PI sales by market and contract, the factory output and the PI goods in the assets.
 /// </summary>
 public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 {
@@ -20,7 +20,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<ColonyRowViewModel> _colonies = [];
+    private IReadOnlyList<ColonyCharacterViewModel> _characters = [];
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _sold = [];
@@ -63,7 +63,9 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 
         HasColonies = result.HasColonies;
         Tiles = TilesOf(result, now);
-        Colonies = result.Colonies.Select(row => ColonyRowViewModel.Of(row, now)).ToList();
+        // Opened sections stay open when the page loads again.
+        var expanded = Characters.Where(section => section.IsExpanded).Select(section => section.Name).ToHashSet();
+        Characters = ColonyCharacterViewModel.Of(result.Colonies, now, expanded);
         Sold = Rows(result.Sold);
         Stored = Rows(result.Stored);
         Production = Rows(result.DailyProduction);
