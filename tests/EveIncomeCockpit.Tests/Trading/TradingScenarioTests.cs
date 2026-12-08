@@ -179,7 +179,18 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(890m, summary.Known[IncomeCategory.OpeningStockSale]);
         Assert.Equal(-100m, summary.SharedCosts);
         Assert.Equal(summary.Known.Values.Sum() - 100m, summary.KnownTotal);
-        Assert.False(summary.IsKnown(IncomeCategory.Loot));
+        Assert.Equal(0m, summary.Known[IncomeCategory.Loot]);
+    }
+
+    // The journal starts on 30 Nov: a quiet day after it earned 0 in every category, a day before it is unknown.
+    [Fact]
+    public void A_quiet_day_the_journal_covers_is_zero_and_a_day_before_it_is_unknown()
+    {
+        var quiet = _income.Load(ReportingPeriod.Days(new DateOnly(2026, 12, 9), new DateOnly(2026, 12, 9), TimeZoneInfo.Utc)).Summary;
+        var before = _income.Load(ReportingPeriod.Days(new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 1), TimeZoneInfo.Utc)).Summary;
+
+        Assert.All(Enum.GetValues<IncomeCategory>(), category => Assert.Equal(0m, quiet.Known[category]));
+        Assert.Empty(before.Known);
     }
 
     // A refund the user already assigned to trading by hand counts once, not again as an automatic refund.

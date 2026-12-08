@@ -72,7 +72,7 @@ public static class WalletIncome
     }
 
     /// <summary>
-    /// Sums a period. Without any journal entry every category stays unknown instead of becoming 0.
+    /// Sums a period. Without any journal entry every category stays unknown; the report decides whether the wallet covers it.
     /// </summary>
     public static IncomeSummary Summarize(IReadOnlyList<(JournalEntry Entry, IReadOnlyList<IncomeShare> Shares)> period)
     {

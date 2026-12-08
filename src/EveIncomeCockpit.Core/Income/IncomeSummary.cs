@@ -19,5 +19,13 @@ public sealed record IncomeSummary(IReadOnlyDictionary<IncomeCategory, decimal> 
         return Known.ContainsKey(category);
     }
 
+    /// <summary>Every category that had nothing in a period the wallet covers earned 0, not an unknown amount.</summary>
+    public IncomeSummary WithEveryCategory()
+    {
+        var known = Enum.GetValues<IncomeCategory>().ToDictionary(category => category, category => Known.GetValueOrDefault(category));
+
+        return this with { Known = known };
+    }
+
     public IEnumerable<IncomeCategory> Unknown => Enum.GetValues<IncomeCategory>().Where(category => !IsKnown(category));
 }

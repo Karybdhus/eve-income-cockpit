@@ -91,10 +91,10 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
         OnPropertyChanged(nameof(HasNoHints));
     }
 
-    // A synced journal without entries in the period earned 0; only before the first complete sync is income unknown.
+    // A period the synced journal covers earned 0 when nothing happened; only before the stored journal is income unknown.
     private static bool IsSynced(OverviewResult result)
     {
-        return result.HasIncome || result.Income.LastCompleteSync is not null;
+        return result.Income.Summary.Known.Count > 0;
     }
 
     // No snapshot means no wealth figure.

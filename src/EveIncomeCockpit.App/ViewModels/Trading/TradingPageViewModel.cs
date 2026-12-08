@@ -98,7 +98,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
             new(UiText.MarketRevenue, UiText.Isk(balance.Revenue), UiText.MarketRevenueNote, UiText.RevenueDetail(balance)),
             new(UiText.TradingFees, UiText.Isk(fees), UiText.TradingFeesNote, UiText.TradingFeesDetail(balance)),
             new(UiText.TiedCapital, capital is { } total ? UiText.Isk(total) : UiText.Unknown, UiText.TiedCapitalNote,
-                UiText.CapitalDetail(Ratio(balance.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))),
+                capital == 0m ? "" : UiText.CapitalDetail(Ratio(balance.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))),
         ];
         Days = result.Days;
         var ranked = result.Items.Where(row => row.TradeProfit is not null).OrderByDescending(row => row.TradeProfit).ToList();
