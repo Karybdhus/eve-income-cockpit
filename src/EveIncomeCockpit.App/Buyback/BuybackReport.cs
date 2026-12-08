@@ -14,7 +14,8 @@ namespace EveIncomeCockpit.App.Buyback;
 /// <summary>
 /// Loads the buyback check. A connected character with a finance role shows every item exchange members sent to its
 /// corporation; otherwise only the user's own characters' item exchanges to their corporation appear. Appraisals are
-/// read from Janice only when the user asks.
+/// read from Janice only when the user asks; until then, and for contracts without a link, the offered items are valued
+/// at the stored best Jita buy orders.
 /// </summary>
 public sealed class BuybackReport(
     BuybackStores buyback, ContractStore contracts, CharacterStore characters, CorporationStore corporation, AssetModuleStores stores, JaniceClient janice, TimeProvider clock)
@@ -37,7 +38,7 @@ public sealed class BuybackReport(
         }
 
         var rules = buyback.Rules.For(selected.CorporationId);
-        var lookup = new RowLookup(rules, own, buyback.Appraisals.All(), buyback.Names.All(), stores.Locations.All(), stores.Types.All());
+        var lookup = new RowLookup(rules, own, buyback.Appraisals.All(), buyback.Names.All(), stores.Locations.All(), stores.Types.All(), JitaBuy());
         var rows = candidates.Where(candidate => candidate.CorporationId == selected.CorporationId && (!openOnly || candidate.Contract.IsOpen))
             .Select(candidate => RowOf(candidate, lookup))
             .OrderBy(row => row.Expires)
@@ -61,6 +62,11 @@ public sealed class BuybackReport(
         _failedCodes.UnionWith(failed);
 
         return failed.Count;
+    }
+
+    private Dictionary<int, JitaQuote> JitaBuy()
+    {
+        return stores.Prices.Quotes().Where(quote => quote.BestBid is not null).ToDictionary(quote => quote.TypeId);
     }
 
     // Access counts only from connected characters, like the corporation page.
@@ -108,7 +114,8 @@ public sealed class BuybackReport(
         var contract = candidate.Contract;
         var link = AppraisalLink.Find(contract.Title);
         var quote = link.Code is { } code ? lookup.Quotes.GetValueOrDefault(code) : null;
-        var check = new BuybackContract(contract.Price, link, ItemGroups(candidate.Items, lookup.Types))
+        var lines = Lines(candidate.Items, lookup);
+        var check = new BuybackContract(contract.Price, link, lines)
         {
             RequestsItems = candidate.Items?.Any(item => !item.IsIncluded) == true,
         };
@@ -116,24 +123,36 @@ public sealed class BuybackReport(
         var urgent = contract.IsOpen && contract.DateExpired - clock.GetUtcNow() < UrgentBefore;
 
         return new BuybackRow(contract.ContractId, candidate.CorporationId, lookup.IssuerName(contract.IssuerId), lookup.LocationName(contract.StartLocationId),
-            contract.DateExpired, urgent, contract.IsOpen, contract.Price, link, quote, verdict);
+            contract.DateExpired, urgent, contract.IsOpen, contract.Price, link, quote, verdict)
+        {
+            JitaPricesAt = verdict.Basis == BuybackBasis.JitaBuyNow ? lookup.OldestPrice(candidate.Items) : null,
+        };
     }
 
-    private static List<int>? ItemGroups(IReadOnlyList<ContractItem>? items, IReadOnlyDictionary<int, ItemType> types)
+    private static List<BuybackLine>? Lines(IReadOnlyList<ContractItem>? items, RowLookup lookup)
     {
-        if (items is null || items.Any(item => !types.ContainsKey(item.TypeId)))
+        if (items is null || items.Any(item => !lookup.Types.ContainsKey(item.TypeId)))
         {
             return null;
         }
 
-        return items.Where(item => item.IsIncluded).Select(item => types[item.TypeId].GroupId).Distinct().ToList();
+        return items.Where(item => item.IsIncluded)
+            .Select(item => new BuybackLine(lookup.Types[item.TypeId].GroupId, item.Quantity, lookup.Prices.GetValueOrDefault(item.TypeId)?.BestBid))
+            .ToList();
     }
 
     // Read once per load, so a long list does not ask the database for every row.
     private sealed record RowLookup(
         BuybackRules Rules, Dictionary<long, string> Own, IReadOnlyDictionary<string, AppraisalQuote> Quotes, IReadOnlyDictionary<long, string> Names,
-        IReadOnlyDictionary<long, string> Places, IReadOnlyDictionary<int, ItemType> Types)
+        IReadOnlyDictionary<long, string> Places, IReadOnlyDictionary<int, ItemType> Types, Dictionary<int, JitaQuote> Prices)
     {
+        public DateTimeOffset? OldestPrice(IReadOnlyList<ContractItem>? items)
+        {
+            var observed = (items ?? []).Where(item => item.IsIncluded && Prices.ContainsKey(item.TypeId)).Select(item => Prices[item.TypeId].ObservedAt).ToList();
+
+            return observed.Count == 0 ? null : observed.Min();
+        }
+
         public string IssuerName(long issuerId)
         {
             return Own.TryGetValue(issuerId, out var name) || Names.TryGetValue(issuerId, out name) ? name : issuerId.ToString(CultureInfo.InvariantCulture);

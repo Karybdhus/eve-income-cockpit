@@ -10,8 +10,11 @@ public static partial class UiText
 {
     public static string BuybackPage => "Buyback";
     public static string BuybackNote => T(
-        "Geprüft werden Item-Tausch-Verträge an die Corp mit genau einem Janice-Link im Text. Grün heißt nur: Preis und Gruppen passen zum Appraisal. Inhalt und Ort prüft das Spiel beim Annehmen.",
-        "Item exchanges to the corp with exactly one Janice link in their text are checked. Green only means price and groups fit the appraisal. The game checks content and location on accepting.");
+        "Geprüft werden alle Item-Tausch-Verträge an die Corp. Ist das Janice-Appraisal aus dem Link gelesen, gilt dessen Jita-Buy-Wert. Grün heißt nur: Preis und Gruppen passen. Inhalt und Ort prüft das Spiel beim Annehmen.",
+        "All item exchanges to the corp are checked. Once the Janice appraisal from the link is read, its Jita buy value counts. Green only means price and groups fit. The game checks content and location on accepting.");
+    public static string BuybackOwnCheckNote => T(
+        "Ohne gelesenes Appraisal rechnet die App selbst mit den aktuellen Jita-Buy-Orders. Nachteile: Es zählen die Preise beim letzten Sync, nicht die beim Erstellen des Appraisals. Items ohne Buy-Order in Jita bleiben nicht prüfbar. Deshalb gibt es eine Toleranz. Mit Janice-Schlüssel und gelesenem Appraisal hat Janice Vorrang.",
+        "Without a read appraisal the app values the items itself at the current Jita buy orders. Drawbacks: prices from the last sync count, not those at appraisal time. Items without a buy order in Jita stay not checkable. That is why there is a tolerance. With a Janice key and a read appraisal, Janice takes precedence.");
     public static string BuybackOwnOnly => T(
         "Ohne Director-, Accountant- oder Junior-Accountant-Rolle siehst du nur die Verträge deiner eigenen Charaktere.",
         "Without a Director, Accountant or Junior Accountant role you only see your own characters' contracts.");
@@ -20,6 +23,9 @@ public static partial class UiText
     public static string BuybackShowClosed => T("Auch erledigte und abgelaufene", "Also finished and expired");
     public static string BuybackRules => T("Regel dieser Corp", "Rule of this corp");
     public static string BuybackPercent => T("Höchstens % von Jita Buy", "At most % of Jita buy");
+    public static string BuybackTolerance => T("Toleranz in % (nur eigene Prüfung)", "Tolerance in % (own check only)");
+    public static string BuybackToleranceInvalid => T("Die Toleranz muss zwischen 0 und 20 % liegen, mit bis zu zwei Nachkommastellen.", "The tolerance must be between 0 and 20%, with up to two decimals.");
+    public static string ColumnBasis => T("Grundlage", "Basis");
     public static string BuybackAllowedGroups => T("Erlaubte Gruppen", "Allowed groups");
     public static string BuybackBlockedGroups => T("Gesperrte Gruppen", "Blocked groups");
     public static string AllGroups => T("alle, die nicht gesperrt sind", "all that are not blocked");
@@ -39,8 +45,8 @@ public static partial class UiText
     public static string BuybackRulesSaved => T("Regel gespeichert.", "Rule saved.");
     public static string BuybackPercentInvalid => T("Die Grenze muss über 0 und höchstens 100 % liegen, mit bis zu zwei Nachkommastellen.", "The limit must be above 0 and at most 100%, with up to two decimals.");
     public static string BuybackNoKey => T(
-        "Kein Janice-Schlüssel hinterlegt: Die Preise bleiben ungeprüft. Den Schlüssel trägst du unter Einstellungen ein.",
-        "No Janice key stored: prices stay unchecked. Enter the key under Settings.");
+        "Kein Janice-Schlüssel hinterlegt: Geprüft wird nur gegen die aktuellen Jita-Preise. Den Schlüssel trägst du unter Einstellungen ein.",
+        "No Janice key stored: only the current Jita prices are checked against. Enter the key under Settings.");
     public static string ColumnIssuer => T("Absender", "Issuer");
     public static string ColumnLocation => T("Ort", "Location");
     public static string ColumnExpires => T("Läuft ab", "Expires");
@@ -58,6 +64,16 @@ public static partial class UiText
     public static string JaniceKeyMissing => T("Kein Schlüssel hinterlegt.", "No key stored.");
     public static string SaveKey => T("Schlüssel speichern", "Save key");
     public static string RemoveKey => T("Schlüssel entfernen", "Remove key");
+
+    public static string BuybackJitaPricesAt(DateTimeOffset observedAt)
+    {
+        return T($"Älteste genutzte Jita-Preise: {DateTime(observedAt)}", $"Oldest Jita prices used: {DateTime(observedAt)}");
+    }
+
+    public static string BuybackBasisName(BuybackBasis basis)
+    {
+        return basis == BuybackBasis.JanicePrices ? "Janice" : T("Jita Buy jetzt", "Jita buy now");
+    }
 
     public static string BuybackOutcomeName(BuybackOutcome outcome)
     {
@@ -83,6 +99,7 @@ public static partial class UiText
             BuybackIssue.PriceMissing => T("kein Preis", "no price"),
             BuybackIssue.PriceTooHigh => T("Preis zu hoch", "price too high"),
             BuybackIssue.ItemsUnknown => T("Inhalt noch nicht gelesen", "items not read yet"),
+            BuybackIssue.JitaPriceUnknown => T("Item ohne Jita-Buy-Preis", "item without Jita buy price"),
             BuybackIssue.GroupNotTaken => T("Gruppe nicht erlaubt", "group not allowed"),
             BuybackIssue.RequestsItems => T("verlangt Items", "asks for items"),
             _ => issue.ToString(),

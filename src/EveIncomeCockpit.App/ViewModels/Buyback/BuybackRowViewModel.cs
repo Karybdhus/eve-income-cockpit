@@ -27,6 +27,8 @@ public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowse
 
     public decimal AllowedSort { get; } = row.Verdict.Allowed ?? decimal.MinValue;
 
+    public string Basis { get; } = UiText.BuybackBasisName(row.Verdict.Basis);
+
     public string Result { get; } = UiText.BuybackOutcomeName(row.Verdict.Outcome);
 
     public int ResultSort { get; } = (int)row.Verdict.Outcome;
@@ -35,7 +37,7 @@ public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowse
 
     public bool IsFailed { get; } = row.Verdict.Outcome == BuybackOutcome.Failed;
 
-    public string Issues { get; } = string.Join(", ", row.Verdict.Issues.Select(UiText.BuybackIssueText)
+    public string Issues { get; } = string.Join(", ", row.Verdict.Issues.Concat(row.Verdict.Notes).Select(UiText.BuybackIssueText)
         .Concat(row.Quote is { } quote ? [UiText.BuybackAppraisalShare(quote.PriceShare)] : []));
 
     public Uri? AppraisalUrl { get; } = row.Link.Url is { } url ? new Uri(url) : null;

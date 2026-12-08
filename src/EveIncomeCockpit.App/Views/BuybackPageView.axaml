@@ -51,6 +51,8 @@
             <CheckBox Content="{x:Static app:UiText.BuybackShowClosed}" IsChecked="{Binding ShowClosed}" />
           </DockPanel>
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackNote}" TextWrapping="Wrap" />
+          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackOwnCheckNote}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{Binding JitaPricesAt}" IsVisible="{Binding JitaPricesAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackOwnOnly}" TextWrapping="Wrap" IsVisible="{Binding SeesOnlyOwn}" />
           <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackNoKey}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
           <TextBlock Text="{Binding CheckStatus}" TextWrapping="Wrap" />
@@ -66,6 +68,8 @@
           <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" />
           <TextBox Text="{Binding Percent}" PlaceholderText="90" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackTolerance}" />
+          <TextBox Text="{Binding Tolerance}" PlaceholderText="2" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
           <TextBlock Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />

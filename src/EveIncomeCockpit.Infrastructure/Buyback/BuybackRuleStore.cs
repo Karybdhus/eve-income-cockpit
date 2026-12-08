@@ -12,12 +12,15 @@ public sealed class BuybackRuleStore(string databasePath)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT max_share, allowed_groups, blocked_groups FROM buyback_rules WHERE corporation_id = $corporation;";
+        command.CommandText = "SELECT max_share, allowed_groups, blocked_groups, tolerance FROM buyback_rules WHERE corporation_id = $corporation;";
         command.Parameters.AddWithValue("$corporation", corporationId);
         using var reader = command.ExecuteReader();
 
         return reader.Read()
             ? new BuybackRules(StoredValues.ParseDecimal(reader.GetString(0)), Groups(reader.GetString(1)), Groups(reader.GetString(2)))
+            {
+                Tolerance = StoredValues.ParseDecimal(reader.GetString(3)),
+            }
             : BuybackRules.Default;
     }
 
@@ -27,11 +30,12 @@ public sealed class BuybackRuleStore(string databasePath)
 
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "INSERT OR REPLACE INTO buyback_rules VALUES ($corporation, $share, $allowed, $blocked);";
+        command.CommandText = "INSERT OR REPLACE INTO buyback_rules (corporation_id, max_share, allowed_groups, blocked_groups, tolerance) VALUES ($corporation, $share, $allowed, $blocked, $tolerance);";
         command.Parameters.AddWithValue("$corporation", corporationId);
         command.Parameters.AddWithValue("$share", StoredValues.Format(rules.MaxShare));
         command.Parameters.AddWithValue("$allowed", Text(rules.AllowedGroups));
         command.Parameters.AddWithValue("$blocked", Text(rules.BlockedGroups));
+        command.Parameters.AddWithValue("$tolerance", StoredValues.Format(rules.Tolerance));
         command.ExecuteNonQuery();
     }
 

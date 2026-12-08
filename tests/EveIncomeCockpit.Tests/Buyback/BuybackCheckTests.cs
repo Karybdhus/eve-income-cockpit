@@ -2,19 +2,24 @@ using EveIncomeCockpit.Core.Buyback;
 
 namespace EveIncomeCockpit.Tests.Buyback;
 
-/// <summary>An appraisal with a raw Jita buy value of 1,000,000.99 ISK: at 90 % the corp pays at most 900,000 ISK.</summary>
+/// <summary>
+/// An appraisal with a raw Jita buy value of 1,000,000.99 ISK: at 90 % the corp pays at most 900,000 ISK. Without it,
+/// 1000 units at a best Jita bid of 1000 ISK give 900,000 ISK, and the default 2 % tolerance accepts up to 918,000 ISK.
+/// </summary>
 public sealed class BuybackCheckTests
 {
     private const int Ore = 450;
     private const int Ships = 25;
     private static readonly DateTimeOffset Now = new(2026, 12, 7, 12, 0, 0, TimeSpan.Zero);
     private static readonly AppraisalLink Link = new(AppraisalLinkKind.One, "abc");
+    private static readonly BuybackLine OreLine = new(Ore, 1, null);
+    private static readonly BuybackLine ShipLine = new(Ships, 1, null);
     private static readonly AppraisalQuote Quote = new("abc", 1_000_000.99m, 0.9m, AppraisalQuote.JitaMarket, Now.AddDays(2));
 
     [Fact]
     public void A_price_up_to_the_share_of_the_raw_buy_value_passes()
     {
-        var verdict = Check(new BuybackContract(900_000.95m, Link, [Ore]));
+        var verdict = Check(new BuybackContract(900_000.95m, Link, [OreLine]));
 
         Assert.Equal((BuybackOutcome.Passed, 900_000m), (verdict.Outcome, verdict.Allowed));
     }
@@ -22,7 +27,7 @@ public sealed class BuybackCheckTests
     [Fact]
     public void One_whole_isk_above_fails()
     {
-        var verdict = Check(new BuybackContract(900_001m, Link, [Ore]));
+        var verdict = Check(new BuybackContract(900_001m, Link, [OreLine]));
 
         Assert.Equal(BuybackOutcome.Failed, verdict.Outcome);
         Assert.Equal([BuybackIssue.PriceTooHigh], verdict.Issues);
@@ -33,7 +38,7 @@ public sealed class BuybackCheckTests
     {
         var rules = BuybackRules.Default with { MaxShare = 0.95m };
 
-        Assert.Equal(BuybackOutcome.Passed, BuybackCheck.Evaluate(new BuybackContract(950_000m, Link, [Ore]), Quote, rules, true, false, Now).Outcome);
+        Assert.Equal(BuybackOutcome.Passed, BuybackCheck.Evaluate(new BuybackContract(950_000m, Link, [OreLine]), Quote, rules, true, false, Now).Outcome);
     }
 
     [Fact]
@@ -42,7 +47,7 @@ public sealed class BuybackCheckTests
         var quote = Quote with { Expires = Now, MarketId = 3 };
         var rules = BuybackRules.Default with { BlockedGroups = new HashSet<int> { Ships } };
 
-        var verdict = BuybackCheck.Evaluate(new BuybackContract(1m, Link, [Ore, Ships]), quote, rules, true, false, Now);
+        var verdict = BuybackCheck.Evaluate(new BuybackContract(1m, Link, [OreLine, ShipLine]), quote, rules, true, false, Now);
 
         Assert.Equal([BuybackIssue.AppraisalExpired, BuybackIssue.OtherMarket, BuybackIssue.GroupNotTaken], verdict.Issues);
     }
@@ -52,7 +57,7 @@ public sealed class BuybackCheckTests
     {
         var rules = BuybackRules.Default with { AllowedGroups = new HashSet<int> { Ore } };
 
-        var verdict = BuybackCheck.Evaluate(new BuybackContract(1m, Link, [Ships]), Quote, rules, true, false, Now);
+        var verdict = BuybackCheck.Evaluate(new BuybackContract(1m, Link, [ShipLine]), Quote, rules, true, false, Now);
 
         Assert.Equal([BuybackIssue.GroupNotTaken], verdict.Issues);
     }
@@ -60,7 +65,7 @@ public sealed class BuybackCheckTests
     [Fact]
     public void Asking_items_from_the_corporation_fails()
     {
-        var verdict = Check(new BuybackContract(1m, Link, [Ore]) { RequestsItems = true });
+        var verdict = Check(new BuybackContract(1m, Link, [OreLine]) { RequestsItems = true });
 
         Assert.Equal([BuybackIssue.RequestsItems], verdict.Issues);
     }
@@ -77,19 +82,54 @@ public sealed class BuybackCheckTests
     [InlineData(false, false, BuybackIssue.NoJaniceKey)]
     [InlineData(true, false, BuybackIssue.NotReadYet)]
     [InlineData(true, true, BuybackIssue.AppraisalUnreadable)]
-    public void Without_an_appraisal_nothing_is_green_or_red(bool hasKey, bool readFailed, BuybackIssue issue)
+    public void Without_a_read_appraisal_the_items_are_valued_at_jita_buy_and_the_reason_is_noted(bool hasKey, bool readFailed, BuybackIssue reason)
     {
-        var verdict = BuybackCheck.Evaluate(new BuybackContract(1m, Link, [Ore]), null, BuybackRules.Default, hasKey, readFailed, Now);
+        var verdict = BuybackCheck.Evaluate(new BuybackContract(918_000.9m, Link, [new BuybackLine(Ore, 1_000, 1_000m)]), null, BuybackRules.Default, hasKey, readFailed, Now);
 
-        Assert.Equal((BuybackOutcome.NotCheckable, issue), (verdict.Outcome, verdict.Issues.Single()));
+        Assert.Equal((BuybackOutcome.Passed, 900_000m, BuybackBasis.JitaBuyNow), (verdict.Outcome, verdict.Allowed, verdict.Basis));
+        Assert.Equal([reason], verdict.Notes);
     }
 
     [Fact]
-    public void A_contract_without_one_link_is_not_checkable()
+    public void Above_the_tolerance_the_own_check_fails()
     {
-        var verdict = Check(new BuybackContract(1m, AppraisalLink.None, [Ore]));
+        var verdict = Check(new BuybackContract(918_001m, AppraisalLink.None, [new BuybackLine(Ore, 1_000, 1_000m)]));
 
-        Assert.Equal((BuybackOutcome.NotCheckable, BuybackIssue.NoAppraisalLink), (verdict.Outcome, verdict.Issues.Single()));
+        Assert.Equal([BuybackIssue.PriceTooHigh], verdict.Issues);
+        Assert.Equal([BuybackIssue.NoAppraisalLink], verdict.Notes);
+    }
+
+    [Fact]
+    public void A_corp_without_tolerance_allows_exactly_its_share()
+    {
+        var rules = BuybackRules.Default with { Tolerance = 0m };
+
+        var verdict = BuybackCheck.Evaluate(new BuybackContract(900_001m, AppraisalLink.None, [new BuybackLine(Ore, 1_000, 1_000m)]), null, rules, true, false, Now);
+
+        Assert.Equal(BuybackOutcome.Failed, verdict.Outcome);
+    }
+
+    [Fact]
+    public void An_item_without_a_jita_bid_keeps_the_own_check_open_but_a_refused_group_still_fails()
+    {
+        var rules = BuybackRules.Default with { BlockedGroups = new HashSet<int> { Ships } };
+        var lines = new List<BuybackLine> { new(Ore, 1_000, 1_000m), new(Ore, 1, null) };
+
+        var open = BuybackCheck.Evaluate(new BuybackContract(1m, AppraisalLink.None, lines), null, rules, true, false, Now);
+        var refused = BuybackCheck.Evaluate(new BuybackContract(1m, AppraisalLink.None, [.. lines, new BuybackLine(Ships, 1, 5m)]), null, rules, true, false, Now);
+
+        Assert.Equal((BuybackOutcome.NotCheckable, (decimal?)null), (open.Outcome, open.Allowed));
+        Assert.Equal([BuybackIssue.JitaPriceUnknown], open.Issues);
+        Assert.Equal([BuybackIssue.JitaPriceUnknown, BuybackIssue.GroupNotTaken], refused.Issues);
+    }
+
+    [Fact]
+    public void A_read_appraisal_wins_over_jita_buy()
+    {
+        var verdict = Check(new BuybackContract(900_000m, Link, [new BuybackLine(Ore, 1, 1m)]));
+
+        Assert.Equal((BuybackOutcome.Passed, BuybackBasis.JanicePrices), (verdict.Outcome, verdict.Basis));
+        Assert.Empty(verdict.Notes);
     }
 
     private static BuybackVerdict Check(BuybackContract contract)

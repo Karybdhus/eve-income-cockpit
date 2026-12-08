@@ -8,7 +8,11 @@ public sealed record BuybackCorporation(long CorporationId, string Name, bool Se
 /// <summary>One item exchange to a corporation with its check.</summary>
 public sealed record BuybackRow(
     long ContractId, long CorporationId, string Issuer, string Location, DateTimeOffset Expires, bool Urgent, bool IsOpen, decimal? Price,
-    AppraisalLink Link, AppraisalQuote? Quote, BuybackVerdict Verdict);
+    AppraisalLink Link, AppraisalQuote? Quote, BuybackVerdict Verdict)
+{
+    /// <summary>When the oldest Jita buy price this check used was read; null when Janice was the basis.</summary>
+    public DateTimeOffset? JitaPricesAt { get; init; }
+}
 
 /// <summary>The buyback page of the chosen corporation.</summary>
 public sealed record BuybackReportResult(
@@ -16,4 +20,7 @@ public sealed record BuybackReportResult(
 {
     /// <summary>Open contracts with one link whose appraisal was not read yet.</summary>
     public int Unchecked => Rows.Count(row => row.IsOpen && row.Link.Code is not null && row.Quote is null);
+
+    /// <summary>The oldest Jita buy price used on this page, so the user sees how current the own check is.</summary>
+    public DateTimeOffset? JitaPricesAt => Rows.Select(row => row.JitaPricesAt).Where(at => at is not null).Min();
 }

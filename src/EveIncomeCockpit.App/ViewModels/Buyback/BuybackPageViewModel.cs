@@ -50,6 +50,12 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
     private string _percent = "";
 
     [ObservableProperty]
+    private string _tolerance = "";
+
+    [ObservableProperty]
+    private string _jitaPricesAt = "";
+
+    [ObservableProperty]
     private string _allowedGroups = "";
 
     [ObservableProperty]
@@ -115,10 +121,15 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         RulesChanged = !_loading;
     }
 
+    partial void OnToleranceChanged(string value)
+    {
+        RulesChanged = !_loading;
+    }
+
     [RelayCommand]
     private void PickGroups()
     {
-        Groups.Open(_report.RuleText.Groups(new BuybackRuleFields(Percent, _allowed, _blocked)), _allowed, _blocked);
+        Groups.Open(_report.RuleText.Groups(Fields()), _allowed, _blocked);
     }
 
     [RelayCommand]
@@ -129,7 +140,7 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
             return;
         }
 
-        var problem = _report.RuleText.Save(corporation.CorporationId, new BuybackRuleFields(Percent, _allowed, _blocked));
+        var problem = _report.RuleText.Save(corporation.CorporationId, Fields());
         RuleStatus = problem.Length > 0 ? problem : UiText.BuybackRulesSaved;
 
         if (problem.Length == 0)
@@ -152,6 +163,7 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         HasNoKey = !result.HasKey;
         CanCheck = result.HasKey && result.Unchecked > 0;
         HasRows = result.Rows.Count > 0;
+        JitaPricesAt = result.JitaPricesAt is { } observedAt ? UiText.BuybackJitaPricesAt(observedAt) : "";
         Table.SetRows(result.Rows.Select(row => new BuybackRowViewModel(row, _openInBrowser)).ToList());
         FillRules(result.Selected);
         OnPropertyChanged(nameof(HasChoice));
@@ -163,9 +175,15 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
 
         _loading = true;
         Percent = fields.Percent;
+        Tolerance = fields.Tolerance;
         _loading = false;
         ShowGroups(fields.Allowed, fields.Blocked);
         RulesChanged = false;
+    }
+
+    private BuybackRuleFields Fields()
+    {
+        return new BuybackRuleFields(Percent, _allowed, _blocked) { Tolerance = Tolerance };
     }
 
     private void TakeGroups(IReadOnlySet<int> allowed, IReadOnlySet<int> blocked)

@@ -7,8 +7,11 @@ using EveIncomeCockpit.Infrastructure.Buyback;
 
 namespace EveIncomeCockpit.App.Buyback;
 
-/// <summary>A corporation's buyback rule as the form holds it: the percent as typed and the chosen groups.</summary>
-public sealed record BuybackRuleFields(string Percent, IReadOnlySet<int> Allowed, IReadOnlySet<int> Blocked);
+/// <summary>A corporation's buyback rule as the form holds it: the percents as typed and the chosen groups.</summary>
+public sealed record BuybackRuleFields(string Percent, IReadOnlySet<int> Allowed, IReadOnlySet<int> Blocked)
+{
+    public string Tolerance { get; init; } = "";
+}
 
 /// <summary>An item group the user can allow or block, with CCP's English name.</summary>
 public sealed record BuybackGroup(int GroupId, string Name);
@@ -23,7 +26,10 @@ public sealed class BuybackRuleText(BuybackRuleStore rules, ItemTypeStore types)
     {
         var rule = rules.For(corporationId);
 
-        return new BuybackRuleFields(UiText.PercentNumber(rule.MaxShare), rule.AllowedGroups, rule.BlockedGroups);
+        return new BuybackRuleFields(UiText.PercentNumber(rule.MaxShare), rule.AllowedGroups, rule.BlockedGroups)
+        {
+            Tolerance = UiText.PercentNumber(rule.Tolerance),
+        };
     }
 
     /// <summary>Every known group of tradable items plus any saved one, sorted by name; NPC groups are left out.</summary>
@@ -46,22 +52,31 @@ public sealed class BuybackRuleText(BuybackRuleStore rules, ItemTypeStore types)
         return string.Join(", ", groups.Select(id => NameOf(id, names)).Order(StringComparer.CurrentCultureIgnoreCase));
     }
 
-    /// <summary>Saves the rule when the percent is valid; returns the problem otherwise, or an empty text.</summary>
+    /// <summary>Saves the rule when both percents are valid; returns the problem otherwise, or an empty text.</summary>
     public string Save(long corporationId, BuybackRuleFields fields)
     {
         ArgumentNullException.ThrowIfNull(fields);
 
-        var parsed = decimal.TryParse(fields.Percent.Trim().TrimEnd('%').Trim().Replace(',', '.'), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent);
-        var share = percent / 100m;
-
-        if (!parsed || !BuybackRules.IsValidShare(share))
+        if (Share(fields.Percent) is not { } share || !BuybackRules.IsValidShare(share))
         {
             return UiText.BuybackPercentInvalid;
         }
 
-        rules.Save(corporationId, new BuybackRules(share, fields.Allowed, fields.Blocked));
+        if (Share(fields.Tolerance) is not { } tolerance || !BuybackRules.IsValidTolerance(tolerance))
+        {
+            return UiText.BuybackToleranceInvalid;
+        }
+
+        rules.Save(corporationId, new BuybackRules(share, fields.Allowed, fields.Blocked) { Tolerance = tolerance });
 
         return "";
+    }
+
+    private static decimal? Share(string percentText)
+    {
+        var text = percentText.Trim().TrimEnd('%').Trim().Replace(',', '.');
+
+        return decimal.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var percent) ? percent / 100m : null;
     }
 
     private static string NameOf(int groupId, IReadOnlyDictionary<int, string> names)

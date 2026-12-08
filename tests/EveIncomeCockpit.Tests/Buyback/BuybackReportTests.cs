@@ -2,8 +2,10 @@ using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Buyback;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.ViewModels.Buyback;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Buyback;
 using EveIncomeCockpit.Core.Corporation;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
@@ -34,6 +36,7 @@ public sealed class BuybackReportTests : IDisposable
     private readonly ScriptedServer _janice = new();
     private readonly HttpClient _http;
     private readonly CorporationStore _corporation;
+    private readonly AssetModuleStores _stores;
     private readonly BuybackStores _buyback;
     private readonly BuybackReport _report;
 
@@ -44,6 +47,7 @@ public sealed class BuybackReportTests : IDisposable
         _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
             + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
         var stores = AssetModuleFixture.Stores(_database.FilePath);
+        _stores = stores;
         stores.Types.Save(Mineral);
         stores.Types.SaveGroup(Mineral.GroupId, Mineral.CategoryId, "Mineral");
 
@@ -72,8 +76,28 @@ public sealed class BuybackReportTests : IDisposable
 
         Assert.False(result.Selected!.SeesAll);
         var row = Assert.Single(result.Rows);
-        Assert.Equal((10L, "Alpha", BuybackIssue.NotReadYet), (row.ContractId, row.Issuer, row.Verdict.Issues.Single()));
+        Assert.Equal((10L, "Alpha"), (row.ContractId, row.Issuer));
+        Assert.Equal([BuybackIssue.JitaPriceUnknown], row.Verdict.Issues);
+        Assert.Equal([BuybackIssue.NotReadYet], row.Verdict.Notes);
     }
+
+    [Fact]
+    public void Before_janice_is_read_the_stored_jita_bid_and_the_tolerance_decide()
+    {
+        Grant(["Accountant"]);
+        _stores.Prices.SaveQuote(new JitaQuote(Mineral.TypeId, 1_000m, 1_100m, Issued));
+
+        var result = _report.Load(Corp, openOnly: true);
+        var rows = result.Rows.ToDictionary(row => row.ContractId);
+
+        Assert.Equal((BuybackOutcome.Passed, 900_000m, BuybackBasis.JitaBuyNow), (rows[10].Verdict.Outcome, rows[10].Verdict.Allowed, rows[10].Verdict.Basis));
+        Assert.Equal(BuybackOutcome.Passed, rows[11].Verdict.Outcome);
+        Assert.Equal(Issued, result.JitaPricesAt);
+
+        _buyback.Rules.Save(Corp, BuybackRules.Default with { Tolerance = 0m });
+        Assert.Equal([BuybackIssue.PriceTooHigh], _report.Load(Corp, openOnly: true).Rows.Single(row => row.ContractId == 11).Verdict.Issues);
+    }
+
 
     [Fact]
     public async Task With_a_finance_role_every_member_contract_is_checked_against_one_read_of_the_appraisal()
@@ -106,11 +130,15 @@ public sealed class BuybackReportTests : IDisposable
         page.SaveRulesCommand.Execute(null);
         Assert.Equal(UiText.BuybackPercentInvalid, page.RuleStatus);
         page.Percent = "95";
+        page.Tolerance = "25";
+        page.SaveRulesCommand.Execute(null);
+        Assert.Equal(UiText.BuybackToleranceInvalid, page.RuleStatus);
+        page.Tolerance = "1,5";
         page.SaveRulesCommand.Execute(null);
 
         var row = Assert.Single(_report.Load(Corp, openOnly: true).Rows);
         Assert.Equal([BuybackIssue.GroupNotTaken], row.Verdict.Issues);
-        Assert.Equal(("95", "Mineral", false), (page.Percent, page.BlockedGroups, page.RulesChanged));
+        Assert.Equal(("95", "1,5", "Mineral", false), (page.Percent, page.Tolerance, page.BlockedGroups, page.RulesChanged));
     }
 
     public void Dispose()

@@ -131,6 +131,30 @@ public sealed class ContractStore(string databasePath)
     }
 
     /// <summary>Item types in the contracts the character saw, so their names and groups can be looked up.</summary>
+    /// <summary>Offered types of the character's open item exchanges to its own corporation: possible buybacks.</summary>
+    public IReadOnlyList<int> OpenBuybackTypesOf(string characterId)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT DISTINCT i.type_id FROM contract_items i
+            JOIN contract_observers o ON o.contract_id = i.contract_id AND o.character_id = $character
+            JOIN contracts c ON c.contract_id = i.contract_id
+            WHERE i.is_included = 1 AND c.type = 'item_exchange' AND c.status IN ('outstanding', 'in_progress')
+              AND c.assignee_id = c.issuer_corporation_id AND c.for_corporation = 0;
+            """;
+        command.Parameters.AddWithValue("$character", characterId);
+        using var reader = command.ExecuteReader();
+        var typeIds = new List<int>();
+
+        while (reader.Read())
+        {
+            typeIds.Add(reader.GetInt32(0));
+        }
+
+        return typeIds;
+    }
+
     public IReadOnlyList<int> ItemTypesOf(string characterId)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);

@@ -84,6 +84,27 @@ public sealed class CorporationContractStore(string databasePath)
         SetItemsState(connection, contractId, "unavailable");
     }
 
+    /// <summary>Offered types of open contracts: the ones the check values at Jita buy.</summary>
+    public IReadOnlyList<int> OpenOfferedTypes()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT DISTINCT i.type_id FROM corporation_contract_items i
+            JOIN corporation_contracts c ON c.contract_id = i.contract_id
+            WHERE i.is_included = 1 AND c.status IN ('outstanding', 'in_progress');
+            """;
+        using var reader = command.ExecuteReader();
+        var types = new List<int>();
+
+        while (reader.Read())
+        {
+            types.Add(reader.GetInt32(0));
+        }
+
+        return types;
+    }
+
     public IReadOnlyList<int> ItemTypes()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);

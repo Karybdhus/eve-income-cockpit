@@ -28,5 +28,6 @@ public static class MigrationCatalog
         V019StructureNameMisses.Migration,
         V020StructureFacts.Migration,
         V021Buyback.Migration,
+        V022BuybackTolerance.Migration,
     ];
 }

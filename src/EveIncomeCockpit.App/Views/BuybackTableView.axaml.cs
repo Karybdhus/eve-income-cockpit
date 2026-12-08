@@ -9,7 +9,7 @@ namespace EveIncomeCockpit.App.Views;
 public sealed partial class BuybackTableView : UserControl
 {
     // The title and the card header with its notes sit above the table.
-    private const double SpaceAroundTable = 420;
+    private const double SpaceAroundTable = 480;
 
     private readonly PagedGridLayout _layout;
 
