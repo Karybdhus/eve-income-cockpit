@@ -122,7 +122,7 @@ public sealed class BuybackReport(
         {
             RequestsItems = candidate.Items?.Any(item => !item.IsIncluded) == true,
         };
-        var verdict = BuybackCheck.Evaluate(check, quote, lookup.Rules, janice.HasKey, link.Code is { } read && _failedCodes.Contains(read), clock.GetUtcNow());
+        var verdict = BuybackCheck.Evaluate(check, quote, lookup.Rules, janice.HasKey, link.Code is { } read && _failedCodes.Contains(read), contract.DateIssued);
         var urgent = contract.IsOpen && contract.DateExpired - clock.GetUtcNow() < UrgentBefore;
 
         return new BuybackRow(contract.ContractId, candidate.CorporationId, lookup.IssuerName(contract.IssuerId), lookup.LocationName(contract.StartLocationId),

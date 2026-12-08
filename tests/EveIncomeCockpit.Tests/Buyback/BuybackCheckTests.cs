@@ -53,6 +53,16 @@ public sealed class BuybackCheckTests
     }
 
     [Fact]
+    public void An_appraisal_that_expired_after_the_contract_was_issued_still_counts()
+    {
+        var quote = Quote with { Expires = Now.AddSeconds(1) };
+
+        var verdict = BuybackCheck.Evaluate(new BuybackContract(900_000m, Link, [OreLine]), quote, BuybackRules.Default, true, false, Now);
+
+        Assert.Equal(BuybackOutcome.Passed, verdict.Outcome);
+    }
+
+    [Fact]
     public void An_allow_list_refuses_every_other_group()
     {
         var rules = BuybackRules.Default with { AllowedGroups = new HashSet<int> { Ore } };

@@ -62,26 +62,29 @@ public static class BuybackCheck
 {
     private static readonly HashSet<BuybackIssue> Open = [BuybackIssue.ItemsUnknown, BuybackIssue.JitaPriceUnknown];
 
-    /// <summary>The quote is null when the appraisal was not read; readFailed says Janice was asked and could not answer.</summary>
-    public static BuybackVerdict Evaluate(BuybackContract contract, AppraisalQuote? quote, BuybackRules rules, bool hasKey, bool readFailed, DateTimeOffset now)
+    /// <summary>
+    /// The quote is null when the appraisal was not read; readFailed says Janice was asked and could not answer. The
+    /// appraisal must still have been valid when the contract was issued: one that expired later says nothing against it.
+    /// </summary>
+    public static BuybackVerdict Evaluate(BuybackContract contract, AppraisalQuote? quote, BuybackRules rules, bool hasKey, bool readFailed, DateTimeOffset issuedAt)
     {
         ArgumentNullException.ThrowIfNull(contract);
         ArgumentNullException.ThrowIfNull(rules);
 
         if (quote is not null && contract.Link.Code == quote.Code)
         {
-            return AgainstAppraisal(contract, quote, rules, now);
+            return AgainstAppraisal(contract, quote, rules, issuedAt);
         }
 
         return AgainstJitaBuy(contract, rules) with { Notes = [WhyNotJanice(contract.Link, hasKey, readFailed)] };
     }
 
-    private static BuybackVerdict AgainstAppraisal(BuybackContract contract, AppraisalQuote quote, BuybackRules rules, DateTimeOffset now)
+    private static BuybackVerdict AgainstAppraisal(BuybackContract contract, AppraisalQuote quote, BuybackRules rules, DateTimeOffset issuedAt)
     {
         var allowed = decimal.Truncate(quote.RawBuyValue * rules.MaxShare);
         var issues = new List<BuybackIssue>();
 
-        if (quote.Expires <= now)
+        if (quote.Expires <= issuedAt)
         {
             issues.Add(BuybackIssue.AppraisalExpired);
         }
