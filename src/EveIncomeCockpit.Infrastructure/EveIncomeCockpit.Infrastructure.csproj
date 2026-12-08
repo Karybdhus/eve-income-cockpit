@@ -11,6 +11,7 @@
     <EmbeddedResource Include="Industry/recipes.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Industry.recipes.tsv" />
     <!-- Every published item group of the game, regenerated with tools/SdeGroups.cs. -->
     <EmbeddedResource Include="Assets/item-groups.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Assets.item-groups.tsv" />
+    <EmbeddedResource Include="Colonies/planet-schematics.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Colonies.planet-schematics.tsv" />
   </ItemGroup>
 
   <ItemGroup>

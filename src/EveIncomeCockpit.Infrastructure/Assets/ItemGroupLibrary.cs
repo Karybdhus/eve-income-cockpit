@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// The item groups in use: a downloaded file in the data folder when it is newer than the shipped one, otherwise the
 /// shipped one. A damaged download is ignored, so every group of the game can always be chosen.
 /// </summary>
-public sealed class ItemGroupLibrary(string dataFolder)
+public sealed class ItemGroupLibrary(string dataFolder) : IStaticDataFile
 {
     public const string FileName = "item-groups.tsv";
 
@@ -16,6 +16,11 @@ public sealed class ItemGroupLibrary(string dataFolder)
     public string DownloadedPath => Path.Combine(dataFolder, FileName);
 
     public IReadOnlyList<ItemGroup> Current => _groups ?? Load();
+
+    public string Extract(Stream zip)
+    {
+        return SdeGroupExtractor.Extract(zip);
+    }
 
     /// <summary>Reads the groups again, for example after a download.</summary>
     public void Reload()

@@ -1,4 +1,4 @@
-# CCP static data build 3586130. group, category, English name, German name
+# CCP static data build 3798390. group, category, English name, German name
 12	2	Cargo Container	Frachtcontainer
 14	2	Biomass	Biomasse
 17	4	Money	Geld
@@ -916,4 +916,9 @@
 5086	25	Kangite	Kangit
 5087	6	Special Edition Yachts	Sonderversion Yachten
 5120	6	Command Carrier	Kommandoträgerschiff
+5140	7	Rig Synchronizer	Modifikationssynchronisator
 5239	18	Hybrid Drone	Hybriddrohne
+5251	20	Cyber Rigging	Cybermodifikation
+5254	2	Item Trader	Gegenstandshändler
+5270	2	FW Rally Point	FW Rally Point
+5272	7	Reactive Shield Hardener	Reaktiver Schildhärter

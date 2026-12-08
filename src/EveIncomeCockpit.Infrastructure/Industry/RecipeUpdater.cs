@@ -1,14 +1,13 @@
 using System.Text.Json;
 
-using EveIncomeCockpit.Infrastructure.Assets;
-
 namespace EveIncomeCockpit.Infrastructure.Industry;
 
 /// <summary>
 /// Checks CCP's static data for a build newer than the recipes in use and, only when the user agrees, downloads the
-/// export (about 100 MB), extracts the recipes into the data folder and removes the download again.
+/// export (about 100 MB), extracts the recipes and every further static data file into the data folder and removes
+/// the download again.
 /// </summary>
-public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, ItemGroupLibrary? groups = null)
+public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, params IReadOnlyList<IStaticDataFile> files)
 {
     private const string LatestUrl = "https://developers.eveonline.com/static-data/tranquility/latest.jsonl";
 
@@ -54,7 +53,11 @@ public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, ItemGr
 
             File.Move(tempPath, library.DownloadedPath, overwrite: true);
             library.Reload();
-            await SaveGroupsAsync(zipPath, cancellationToken).ConfigureAwait(false);
+
+            foreach (var file in files)
+            {
+                await SaveAsync(file, zipPath, cancellationToken).ConfigureAwait(false);
+            }
         }
         finally
         {
@@ -63,23 +66,18 @@ public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, ItemGr
         }
     }
 
-    // The same export carries every item group; an export without them leaves the groups in use as they are.
-    private async Task SaveGroupsAsync(string zipPath, CancellationToken cancellationToken)
+    // An export without what a file needs leaves that file in use as it is.
+    private static async Task SaveAsync(IStaticDataFile file, string zipPath, CancellationToken cancellationToken)
     {
-        if (groups is null)
-        {
-            return;
-        }
-
         try
         {
             await using var zip = File.OpenRead(zipPath);
-            await File.WriteAllTextAsync(groups.DownloadedPath, SdeGroupExtractor.Extract(zip), cancellationToken).ConfigureAwait(false);
-            groups.Reload();
+            await File.WriteAllTextAsync(file.DownloadedPath, file.Extract(zip), cancellationToken).ConfigureAwait(false);
+            file.Reload();
         }
         catch (InvalidDataException)
         {
-            // Keep the groups in use.
+            // Keep the file in use.
         }
     }
 

@@ -3,8 +3,10 @@ using System.Net;
 using System.Text;
 
 using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Industry;
 
 namespace EveIncomeCockpit.Tests.Industry;
@@ -119,6 +121,33 @@ public sealed class RecipeUpdateTests : IDisposable
         Assert.Equal([new ItemGroup(101, 18, "Mining Drone", "Bergbaudrohne")], groups.Current);
     }
 
+    // One download serves every static data file, so the export is fetched only once.
+    [Fact]
+    public async Task The_same_download_also_installs_the_planetary_schematics()
+    {
+        var build = new[] { RecipeCatalog.ShippedBuild, ItemGroupCatalog.ShippedBuild, PlanetSchematicCatalog.ShippedBuild }.Max() + 5;
+        var groups = new ItemGroupLibrary(_folder);
+        var schematics = new PlanetSchematicLibrary(_folder);
+        var server = new FakeServer(HttpStatusCode.OK, SdeZip(build));
+
+        await new RecipeUpdater(new HttpClient(server), new RecipeLibrary(_folder), groups, schematics).DownloadAsync(build, CancellationToken.None);
+
+        var coolant = Assert.Single(schematics.Current.Values);
+        Assert.Equal((66, TimeSpan.FromHours(1), new SchematicItem(9832, 5)), (coolant.SchematicId, coolant.CycleTime, coolant.Output));
+        Assert.Equal([new SchematicItem(2390, 40), new SchematicItem(3645, 40)], coolant.Inputs);
+        Assert.Single(groups.Current);
+    }
+
+    [Fact]
+    public void The_shipped_schematics_cover_every_factory_recipe_of_the_game()
+    {
+        var schematics = PlanetSchematicCatalog.Parse(PlanetSchematicCatalog.Shipped);
+
+        Assert.Equal(68, schematics.Count);
+        Assert.Equal(new SchematicItem(9832, 5), schematics[66].Output);
+        Assert.Equal(PlanetSchematicCatalog.ShippedBuild, RecipeCatalog.ShippedBuild);
+    }
+
     [Fact]
     public async Task A_failed_download_keeps_the_recipes_in_use()
     {
@@ -168,6 +197,7 @@ public sealed class RecipeUpdateTests : IDisposable
             Add(archive, "groups.jsonl", """{"_key": 101, "categoryID": 18, "name": {"en": "Mining Drone", "de": "Bergbaudrohne"}, "published": true}""" + "\n"
                 + """{"_key": 102, "categoryID": 18, "name": {"en": "Old Drone"}, "published": false}""" + "\n"
                 + """{"_key": 26, "categoryID": 11, "name": {"en": "Rogue Drone"}, "published": true}""" + "\n");
+            Add(archive, "planetSchematics.jsonl", """{"_key": 66, "cycleTime": 3600, "name": {"en": "Coolant"}, "pins": [2470], "types": [{"_key": 2390, "isInput": true, "quantity": 40}, {"_key": 3645, "isInput": true, "quantity": 40}, {"_key": 9832, "isInput": false, "quantity": 5}]}""" + "\n");
         }
 
         return buffer.ToArray();
