@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
@@ -21,6 +22,9 @@ public sealed record ProvenanceLedger(
 {
     /// <summary>The industry jobs with their costing facts and the steps they added to FIFO.</summary>
     public IndustrySteps Industry { get; init; } = IndustrySteps.None;
+
+    /// <summary>Bought planetary goods: no lots, but a cost of planetary industry on the day they were bought.</summary>
+    public IReadOnlyList<PlanetaryPurchase> PlanetaryPurchases { get; init; } = [];
 
     public static string MarketSaleId(WalletTransaction sale)
     {

@@ -53,6 +53,8 @@ public sealed class ColonyReport(
             proven.PlanetaryConstruction)
         {
             HasColonies = all.Count > 0,
+            Purchases = proven.PlanetaryPurchases,
+            UnpricedPurchases = proven.PlanetaryPurchasesUnpriced,
         };
     }
 

@@ -4,7 +4,7 @@ namespace EveIncomeCockpit.App.Colonies;
 
 /// <summary>
 /// The planetary industry page of one period. <see cref="ProvenIncome"/> is the PI income of the period's sales
-/// minus POCO tax and colony construction, null when nothing proves any; what the colonies hold is wealth, never income.
+/// minus POCO tax, colony construction and bought planetary goods, null when nothing proves any; what the colonies hold is wealth, never income.
 /// </summary>
 public sealed record ColonyReportResult(
     ColonyOverview Overview,
@@ -18,6 +18,14 @@ public sealed record ColonyReportResult(
 {
     /// <summary>False until any colony list was read: then the page explains how to enable the module.</summary>
     public bool HasColonies { get; init; }
+
+    /// <summary>Planetary goods bought in the period (negative), already deducted from <see cref="ProvenIncome"/>.</summary>
+    public decimal Purchases { get; init; }
+
+    /// <summary>Bought planetary goods without a known cost; they are missing from <see cref="Purchases"/>.</summary>
+    public int UnpricedPurchases { get; init; }
+
+    public decimal Costs => PocoTaxes + Construction + Purchases;
 
     /// <summary>Estimated value of the stored goods at today's price; null when no stored unit has a price.</summary>
     public decimal? StoredValue => Stored.Any(row => row.Value is not null) ? Stored.Sum(row => row.Value ?? 0m) : null;

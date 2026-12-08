@@ -17,6 +17,12 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
     /// <summary>Colony construction paid in the period (negative); already part of the planetary industry income.</summary>
     public decimal PlanetaryConstruction { get; init; }
 
+    /// <summary>Planetary goods bought in the period (negative); already part of the planetary industry income.</summary>
+    public decimal PlanetaryPurchases { get; init; }
+
+    /// <summary>Bought planetary goods of the period whose cost is unknown; they are missing from <see cref="PlanetaryPurchases"/>.</summary>
+    public int PlanetaryPurchasesUnpriced { get; init; }
+
     /// <summary>Market sales of own production by item type, after tax and fees.</summary>
     public IReadOnlyDictionary<int, decimal> MarketProductionByType { get; init; } = new Dictionary<int, decimal>();
 

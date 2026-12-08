@@ -7,6 +7,7 @@ using EveIncomeCockpit.App.ViewModels.Colonies;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
@@ -36,6 +37,7 @@ public sealed class ColonyPageScenarioTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly ColonyPageViewModel _page;
+    private readonly AssetModuleStores _stores;
 
     public ColonyPageScenarioTests()
     {
@@ -45,6 +47,7 @@ public sealed class ColonyPageScenarioTests : IDisposable
             + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
 
         var stores = AssetModuleFixture.Stores(_database.FilePath);
+        _stores = stores;
         stores.Types.Save(AssetSamples.Type(Bacteria, EveIds.CategoryPlanetaryCommodities, groupId: 1042));
         stores.Prices.SaveQuote(new JitaQuote(Bacteria, 90m, 110m, Now));
         stores.Locations.Save(Planet, "Jita IV");
@@ -104,6 +107,22 @@ public sealed class ColonyPageScenarioTests : IDisposable
         Assert.Contains(UiText.DateTime(Now.AddHours(3)), colony.FactoryState, StringComparison.Ordinal);
         var water = Assert.Single(_page.Production);
         Assert.Equal((UiText.Quantity(960), UiText.ShortIsk(480_000m)), (water.At, water.Value));
+    }
+
+    // 100 bacteria bought at 30 before the sale: the purchase is a PI cost, and the sold units stay PI instead of
+    // becoming trade profit, so nothing counts twice.
+    [Fact]
+    public void Bought_planetary_goods_are_a_pi_cost_and_their_sale_stays_pi_income()
+    {
+        var bought = new DateTimeOffset(2026, 12, 4, 12, 0, 0, TimeSpan.Zero);
+        _stores.Wallet.SaveTransactions([new WalletTransaction(2, 1, bought, Bacteria, 100, 30m, 800, EveIds.StationJita44, IsBuy: true, IsPersonal: true, 104)]);
+        _stores.Wallet.SaveJournal([Entry(104, bought, "market_transaction", -3_000m, contextId: 2)]);
+
+        _page.Refresh();
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
+
+        Assert.Equal(UiText.Isk(6_000m), _page.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(-3_900m), _page.Tiles[1].Value);
     }
 
     // The colonies are today's state; only the income follows the period, and without a sale or tax it is unknown.

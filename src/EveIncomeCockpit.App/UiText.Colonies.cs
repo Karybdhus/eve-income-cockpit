@@ -10,12 +10,12 @@ public static partial class UiText
     public static string ColonyPage => T("Planetare Industrie", "Planetary industry");
     public static string PiIncome => T("PI-Einnahmen", "PI income");
     public static string PiIncomeNote => T(
-        "Verkaufte P0- bis P4-Produkte des Zeitraums nach Steuern und Gebühren (Markt und Verträge), abzüglich POCO-Steuer.",
-        "P0 to P4 products sold in the period after taxes and fees (market and contracts), less POCO tax and colony construction.");
+        "Verkaufte P0- bis P4-Produkte des Zeitraums nach Steuern und Gebühren (Markt und Verträge), abzüglich POCO-Steuer, Koloniebau und Zukauf.",
+        "P0 to P4 products sold in the period after taxes and fees (market and contracts), less POCO tax, colony construction and purchases.");
     public static string PiCosts => T("PI-Kosten", "PI costs");
     public static string PiCostsNote => T(
-        "Import- und Exportsteuer der Zollstationen und Koloniebau im Zeitraum; schon in den PI-Einnahmen abgezogen.",
-        "Import and export tax of the customs offices and colony construction in the period; already deducted from PI income.");
+        "Import- und Exportsteuer der Zollstationen, Koloniebau und zugekaufte PI im Zeitraum; schon in den PI-Einnahmen abgezogen.",
+        "Import and export tax of the customs offices, colony construction and bought PI in the period; already deducted from PI income.");
     public static string ColonyCount => T("Kolonien", "Colonies");
     public static string ColonyCountNote => T("Laut letztem Abruf aller Charaktere.", "According to the latest read of all characters.");
     public static string NextExpiry => T("Nächster Extraktor endet", "Next extractor ends");
@@ -33,9 +33,12 @@ public static partial class UiText
         "No colonies read yet. Enable the \"Planetary industry\" module on the characters page and grant the permission.");
     public static string NoPiSales => T("Keine PI-Verkäufe im Zeitraum.", "No PI sales in this period.");
 
-    public static string PiCostsDetail(decimal pocoTaxes, decimal construction)
+    public static string PiCostsDetail(decimal pocoTaxes, decimal construction, decimal purchases, int unpriced)
     {
-        return T($"POCO {ShortIsk(pocoTaxes)} · Koloniebau {ShortIsk(construction)}", $"POCO {ShortIsk(pocoTaxes)} · construction {ShortIsk(construction)}");
+        var parts = T($"POCO {ShortIsk(pocoTaxes)} · Koloniebau {ShortIsk(construction)} · Zukauf {ShortIsk(purchases)}",
+            $"POCO {ShortIsk(pocoTaxes)} · construction {ShortIsk(construction)} · bought {ShortIsk(purchases)}");
+
+        return unpriced == 0 ? parts : T($"{parts} · {unpriced} Zukäufe ohne Preis", $"{parts} · {unpriced} purchases without price");
     }
 
     public static string ExtractorCounts(int running, int expired)

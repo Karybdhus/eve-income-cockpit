@@ -102,7 +102,8 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
         return
         [
             new(UiText.PiIncome, result.ProvenIncome is { } income ? UiText.Isk(income) : UiText.Unknown, UiText.PiIncomeNote),
-            new(UiText.PiCosts, UiText.Isk(result.PocoTaxes + result.Construction), UiText.PiCostsNote, UiText.PiCostsDetail(result.PocoTaxes, result.Construction)),
+            new(UiText.PiCosts, UiText.Isk(result.Costs), UiText.PiCostsNote,
+                UiText.PiCostsDetail(result.PocoTaxes, result.Construction, result.Purchases, result.UnpricedPurchases)),
             new(UiText.ColonyCount, Known(UiText.Quantity(overview.Colonies.Count)), UiText.ColonyCountNote,
                 HasColonies ? CountsOf(result) : ""),
             new(UiText.NextExpiry, HasColonies ? next : UiText.Unknown, UiText.NextExpiryNote,

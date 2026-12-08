@@ -2,6 +2,7 @@ using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Core.Provenance;
@@ -36,6 +37,8 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         var pools = new LotPools(sources.Traders.All());
 
         var purchases = MarketPurchases(transactions, listingFees, pools).Concat(ContractPurchases(contractViews, pools)).ToList();
+        var typeOf = sources.Assets.Types.All();
+        var planetary = purchases.Where(lot => PlanetaryGoods.Is(typeOf.GetValueOrDefault(lot.TypeId))).ToList();
         var sales = marketSales.Select(sale => MarketDisposal(sale, pools)).Concat(ContractDisposals(contractViews, pools)).ToList();
         var openingScans = sources.Scans.OpeningScans();
         var mined = sources.Mining?.All() ?? [];
@@ -47,7 +50,8 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
         };
         var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
         var opening = new OpeningLots(sources);
-        var lots = purchases.Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
+        // Bought planetary goods are a cost of planetary industry, so their sold units count as own production.
+        var lots = purchases.Except(planetary).Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
         var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. Transfers(contractViews, pools)], openingScans, opening.OwnedAtOpening(openingScans, evidence));
         var candidates = withDrops
@@ -64,6 +68,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             candidates.Where(candidate => !decisions.ContainsKey((candidate.TypeId, candidate.FirstSeen))).ToList())
         {
             Industry = industry,
+            PlanetaryPurchases = PlanetaryPurchases.Of(planetary, contractViews, sources.Assets.Prices.Book()),
         };
     }
 

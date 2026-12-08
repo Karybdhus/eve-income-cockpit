@@ -93,8 +93,10 @@ public sealed class IncomeReport(
         var measured = entries.Select(item => (item.Entry, item.Classification)).ToList();
         var pocoTaxes = WalletCosts.Measured(measured, JournalCategory.PocoTax);
         var construction = WalletCosts.Measured(measured, JournalCategory.PlanetaryConstruction);
+        var planetaryBought = tradingLedger.PlanetaryPurchases.Where(purchase => period.Contains(purchase.At)).ToList();
+        var planetaryCost = -planetaryBought.Sum(purchase => purchase.Cost ?? 0m);
         var summary = WithConsumedGoods(WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), tradingLedger.ConsumedCostsOf(period));
-        summary = WithCost(summary, IncomeCategory.PlanetaryIndustry, pocoTaxes + construction) with
+        summary = WithCost(summary, IncomeCategory.PlanetaryIndustry, pocoTaxes + construction + planetaryCost) with
         {
             SharedCosts = balance.CourierRewards,
         };
@@ -104,6 +106,8 @@ public sealed class IncomeReport(
             FeesAndTaxes = WalletCosts.FeesAndTaxes(measured),
             PocoTaxes = pocoTaxes,
             PlanetaryConstruction = construction,
+            PlanetaryPurchases = planetaryCost,
+            PlanetaryPurchasesUnpriced = planetaryBought.Count(purchase => purchase.Cost is null),
             MarketProductionByType = balance.ProductionByType,
             ContractSales = entries.Where(item => item.Assignment is null && item.Contract is not null).SelectMany(item => item.Contract!.Lines).ToList(),
             UnassignedByType = WalletIncome.UnassignedByType(shares),

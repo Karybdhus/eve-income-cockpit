@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
@@ -21,6 +22,9 @@ public sealed record TradingLedger(
 
     /// <summary>The industry jobs with their costing facts and FIFO steps.</summary>
     public IndustrySteps Industry { get; init; } = IndustrySteps.None;
+
+    /// <summary>Bought planetary goods, a cost of planetary industry instead of trade stock.</summary>
+    public IReadOnlyList<PlanetaryPurchase> PlanetaryPurchases { get; init; } = [];
 
     /// <summary>GM refunds of broker fees: they reduce the running fees on the day they were paid back.</summary>
     public IReadOnlyList<FeeRefund> FeeRefunds { get; init; } = [];
