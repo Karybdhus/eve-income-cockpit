@@ -6,6 +6,26 @@
              xmlns:buyback="using:EveIncomeCockpit.App.Buyback"
              x:Class="EveIncomeCockpit.App.Views.BuybackPageView"
              x:DataType="vm:BuybackPageViewModel">
+  <UserControl.Styles>
+    <!-- The group picker slides in from the right edge and is out of the way while closed. -->
+    <Style Selector="Border.drawer">
+      <Setter Property="RenderTransform" Value="translateX(480px)" />
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" />
+          <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Border.drawer.open">
+      <Setter Property="RenderTransform" Value="none" />
+      <Setter Property="Opacity" Value="1" />
+      <Setter Property="IsHitTestVisible" Value="True" />
+    </Style>
+  </UserControl.Styles>
+  <Panel>
   <StackPanel Spacing="24">
     <StackPanel Orientation="Horizontal" Spacing="16">
       <TextBlock Classes="h1" Text="{x:Static app:UiText.BuybackPage}" />
@@ -46,15 +66,46 @@
           <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" />
           <TextBox Text="{Binding Percent}" PlaceholderText="90" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" TextWrapping="Wrap" />
-          <TextBox Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
+          <TextBlock Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
-          <TextBox Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackGroupsHint}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
+          <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}" />
+          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
           <TextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" />
           <Button Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" HorizontalAlignment="Right" />
         </StackPanel>
       </Border>
     </Grid>
   </StackPanel>
+
+  <Border Classes="panel drawer" Classes.open="{Binding IsOpen}" Width="460" HorizontalAlignment="Right" VerticalAlignment="Top"
+          DataContext="{Binding Groups}" x:DataType="vm:GroupPickerViewModel">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Spacing="8">
+        <TextBlock Classes="h2" Text="{x:Static app:UiText.GroupPickerTitle}" />
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.GroupPickerHint}" TextWrapping="Wrap" />
+        <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.GroupSearch}" />
+        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoKnownGroups}" IsVisible="{Binding HasNoGroups}" TextWrapping="Wrap" />
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
+        <Button Content="{x:Static app:UiText.CancelChoice}" Command="{Binding CloseCommand}" />
+        <Button Content="{x:Static app:UiText.ApplyChoice}" Command="{Binding ApplyCommand}" />
+      </StackPanel>
+      <ScrollViewer MaxHeight="560" Margin="0,8,0,0">
+        <ItemsControl ItemsSource="{Binding Visible}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:GroupChoiceViewModel">
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" Margin="0,2,16,2">
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                <CheckBox Grid.Column="1" Content="{x:Static app:UiText.GroupAllowed}" IsChecked="{Binding Allowed}" />
+                <CheckBox Grid.Column="2" Content="{x:Static app:UiText.GroupBlocked}" IsChecked="{Binding Blocked}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+  </Panel>
 </UserControl>

@@ -9,6 +9,10 @@ public static class EveIds
     public const int CategoryShip = 6;
     public const int CategoryModule = 7;
     public const int CategoryBlueprint = 9;
+
+    // NPCs and other space objects: never an item anyone can hand over.
+    public const int CategoryEntity = 11;
+
     public const int CategoryDrone = 18;
     public const int CategoryImplant = 20;
     public const int CategoryAsteroid = 25;

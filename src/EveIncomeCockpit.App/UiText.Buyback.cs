@@ -20,11 +20,22 @@ public static partial class UiText
     public static string BuybackShowClosed => T("Auch erledigte und abgelaufene", "Also finished and expired");
     public static string BuybackRules => T("Regel dieser Corp", "Rule of this corp");
     public static string BuybackPercent => T("Höchstens % von Jita Buy", "At most % of Jita buy");
-    public static string BuybackAllowedGroups => T("Nur diese Gruppen (leer = alle)", "Only these groups (empty = all)");
+    public static string BuybackAllowedGroups => T("Erlaubte Gruppen", "Allowed groups");
     public static string BuybackBlockedGroups => T("Gesperrte Gruppen", "Blocked groups");
-    public static string BuybackGroupsHint => T(
-        "Gruppennamen englisch wie im Spiel, kommagetrennt, z. B. Mineral, Ice Product. Bekannt sind Gruppen von Items, die die App schon gesehen hat.",
-        "Group names in English as in the game, comma separated, e.g. Mineral, Ice Product. Known are groups of items the app has already seen.");
+    public static string AllGroups => T("alle, die nicht gesperrt sind", "all that are not blocked");
+    public static string NoGroups => T("keine", "none");
+    public static string PickGroups => T("Gruppen auswählen …", "Choose groups …");
+    public static string GroupPickerTitle => T("Item-Gruppen", "Item groups");
+    public static string GroupPickerHint => T(
+        "Sind Gruppen erlaubt, nimmt die Corp nur diese. Gesperrte Gruppen fallen immer durch. Angeboten werden die Gruppen aller Items, die die App schon gesehen hat.",
+        "If groups are allowed, the corp takes only those. Blocked groups always fail. Offered are the groups of all items the app has already seen.");
+    public static string GroupSearch => T("Gruppe suchen …", "Search group …");
+    public static string GroupAllowed => T("erlaubt", "allowed");
+    public static string GroupBlocked => T("gesperrt", "blocked");
+    public static string NoKnownGroups => T("Noch keine Gruppen bekannt. Sie kommen mit dem nächsten Sync.", "No groups known yet. They come with the next sync.");
+    public static string ApplyChoice => T("Übernehmen", "Apply");
+    public static string CancelChoice => T("Abbrechen", "Cancel");
+    public static string BuybackRulesUnsaved => T("Geändert, noch nicht gespeichert.", "Changed, not saved yet.");
     public static string BuybackRulesSaved => T("Regel gespeichert.", "Rule saved.");
     public static string BuybackPercentInvalid => T("Die Grenze muss über 0 und höchstens 100 % liegen, mit bis zu zwei Nachkommastellen.", "The limit must be above 0 and at most 100%, with up to two decimals.");
     public static string BuybackNoKey => T(
@@ -89,13 +100,6 @@ public static partial class UiText
     public static string BuybackAppraisalShare(decimal share)
     {
         return T($"Appraisal mit {PercentNumber(share)} %", $"appraisal at {PercentNumber(share)}%");
-    }
-
-    public static string UnknownGroups(IEnumerable<string> names)
-    {
-        var list = string.Join(", ", names);
-
-        return T($"Unbekannte Gruppen: {list}", $"Unknown groups: {list}");
     }
 
     /// <summary>A share as a plain percent number for a form field, such as 90 or 92,5.</summary>

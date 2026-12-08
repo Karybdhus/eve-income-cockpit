@@ -1,4 +1,7 @@
+using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Buyback;
+using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.ViewModels.Buyback;
 using EveIncomeCockpit.Core.Buyback;
 using EveIncomeCockpit.Core.Corporation;
 using EveIncomeCockpit.Infrastructure.Buyback;
@@ -89,17 +92,25 @@ public sealed class BuybackReportTests : IDisposable
     }
 
     [Fact]
-    public async Task A_corp_rule_with_a_blocked_group_refuses_the_contract_and_unknown_groups_are_not_saved()
+    public async Task A_group_blocked_in_the_picker_and_saved_refuses_the_contract()
     {
         _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
         await _report.CheckAsync(Corp, TestContext.Current.CancellationToken);
+        var page = new BuybackPageViewModel(_report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, TimeProvider.System)), _ => { });
 
-        Assert.NotEmpty(_report.RuleText.Save(Corp, new BuybackRuleFields("95", "", "Spaceship")));
-        Assert.Empty(_report.RuleText.Save(Corp, new BuybackRuleFields("95", "", "mineral")));
+        page.PickGroupsCommand.Execute(null);
+        page.Groups.Visible.Single(choice => choice.Name == "Mineral").Blocked = true;
+        page.Groups.ApplyCommand.Execute(null);
+        Assert.True(page.RulesChanged);
+        page.Percent = "abc";
+        page.SaveRulesCommand.Execute(null);
+        Assert.Equal(UiText.BuybackPercentInvalid, page.RuleStatus);
+        page.Percent = "95";
+        page.SaveRulesCommand.Execute(null);
 
         var row = Assert.Single(_report.Load(Corp, openOnly: true).Rows);
         Assert.Equal([BuybackIssue.GroupNotTaken], row.Verdict.Issues);
-        Assert.Equal(new BuybackRuleFields("95", "", "Mineral"), _report.RuleText.Of(Corp));
+        Assert.Equal(("95", "Mineral", false), (page.Percent, page.BlockedGroups, page.RulesChanged));
     }
 
     public void Dispose()

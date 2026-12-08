@@ -15,6 +15,8 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
     private readonly BuybackReport _report;
     private readonly Action<Uri> _openInBrowser;
     private bool _loading;
+    private IReadOnlySet<int> _allowed = new HashSet<int>();
+    private IReadOnlySet<int> _blocked = new HashSet<int>();
 
     [ObservableProperty]
     private IReadOnlyList<BuybackCorporation> _corporations = [];
@@ -54,6 +56,9 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
     private string _blockedGroups = "";
 
     [ObservableProperty]
+    private bool _rulesChanged;
+
+    [ObservableProperty]
     private string _ruleStatus = "";
 
     public BuybackPageViewModel(BuybackReport report, ColumnLayoutStore layout, Action<Uri> openInBrowser)
@@ -63,10 +68,13 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         _report = report;
         _openInBrowser = openInBrowser;
         Table = new BuybackTableViewModel(layout);
+        Groups = new GroupPickerViewModel(TakeGroups);
         Load();
     }
 
     public BuybackTableViewModel Table { get; }
+
+    public GroupPickerViewModel Groups { get; }
 
     public bool HasChoice => Corporations.Count > 1;
 
@@ -102,6 +110,17 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         CheckStatus = UiText.BuybackChecked(unreadable, _report.Load(corporation.CorporationId, openOnly: true).Unchecked);
     }
 
+    partial void OnPercentChanged(string value)
+    {
+        RulesChanged = !_loading;
+    }
+
+    [RelayCommand]
+    private void PickGroups()
+    {
+        Groups.Open(_report.RuleText.Groups(new BuybackRuleFields(Percent, _allowed, _blocked)), _allowed, _blocked);
+    }
+
     [RelayCommand]
     private void SaveRules()
     {
@@ -110,7 +129,7 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
             return;
         }
 
-        var problem = _report.RuleText.Save(corporation.CorporationId, new BuybackRuleFields(Percent, AllowedGroups, BlockedGroups));
+        var problem = _report.RuleText.Save(corporation.CorporationId, new BuybackRuleFields(Percent, _allowed, _blocked));
         RuleStatus = problem.Length > 0 ? problem : UiText.BuybackRulesSaved;
 
         if (problem.Length == 0)
@@ -140,10 +159,27 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void FillRules(BuybackCorporation? corporation)
     {
-        var fields = corporation is null ? new BuybackRuleFields("", "", "") : _report.RuleText.Of(corporation.CorporationId);
+        var fields = corporation is null ? new BuybackRuleFields("", new HashSet<int>(), new HashSet<int>()) : _report.RuleText.Of(corporation.CorporationId);
 
+        _loading = true;
         Percent = fields.Percent;
-        AllowedGroups = fields.Allowed;
-        BlockedGroups = fields.Blocked;
+        _loading = false;
+        ShowGroups(fields.Allowed, fields.Blocked);
+        RulesChanged = false;
+    }
+
+    private void TakeGroups(IReadOnlySet<int> allowed, IReadOnlySet<int> blocked)
+    {
+        ShowGroups(allowed, blocked);
+        RulesChanged = true;
+        RuleStatus = "";
+    }
+
+    private void ShowGroups(IReadOnlySet<int> allowed, IReadOnlySet<int> blocked)
+    {
+        _allowed = allowed;
+        _blocked = blocked;
+        AllowedGroups = allowed.Count == 0 ? UiText.AllGroups : _report.RuleText.Names(allowed);
+        BlockedGroups = blocked.Count == 0 ? UiText.NoGroups : _report.RuleText.Names(blocked);
     }
 }
