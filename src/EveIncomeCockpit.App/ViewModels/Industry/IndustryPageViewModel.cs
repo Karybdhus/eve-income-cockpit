@@ -93,11 +93,11 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
         Structures.Load();
     }
 
-    // Without any industry activity in the period the figures are unknown, not 0.
+    // The figures come from the synced wallet: a period without industry activity earned 0.
     private static List<KpiTileViewModel> TilesOf(IndustryReportResult result)
     {
         var balance = result.Balance;
-        string Amount(decimal value) => balance.HasActivity ? UiText.Isk(value) : UiText.Unknown;
+        static string Amount(decimal value) => UiText.Isk(value);
         var profitDetail = balance.HasActivity ? UiText.IndustryProfitDetail(balance) : "";
         var unknownSales = UiText.SalesWithUnknownCost(balance.SalesWithUnknownCost);
         var unknownLosses = UiText.CancelledWithUnknownCost(balance.CancelledWithUnknownCost);
@@ -107,7 +107,8 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
             new(UiText.IndustryProfit, Amount(balance.Profit), UiText.IndustryProfitNote, string.Join(Environment.NewLine, new[] { profitDetail, unknownSales, unknownLosses }.Where(line => line.Length > 0))),
             new(UiText.IndustryRevenue, Amount(balance.Revenue), UiText.IndustryRevenueNote),
             new(UiText.IndustryJobFees, Amount(balance.ProductionFees), UiText.IndustryJobFeesNote),
-            new(UiText.UnsoldOutput, result.UnsoldValue is { } value ? UiText.Isk(value) : UiText.Unknown, UiText.UnsoldOutputNote, UiText.UnsoldOutputCost(result.UnsoldCost)),
+            new(UiText.UnsoldOutput, result.UnsoldValue is { } value ? UiText.Isk(value) : UiText.Unknown, UiText.UnsoldOutputNote,
+                result.UnsoldValue == 0m ? "" : UiText.UnsoldOutputCost(result.UnsoldCost)),
         ];
     }
 }

@@ -75,16 +75,16 @@ public sealed class MiningPageScenarioTests : IDisposable
     }
 
     [Fact]
-    public void Shorter_periods_change_the_figures_and_an_empty_day_is_unknown_not_zero()
+    public void Shorter_periods_change_the_figures_and_an_empty_day_of_a_read_ledger_is_zero()
     {
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[1]);
 
         Assert.Equal(UiText.Isk(5_000m), _page.Tiles[0].Value);
-        Assert.Equal(UiText.Unknown, _page.Tiles[1].Value);
+        Assert.Equal(UiText.Isk(0m), _page.Tiles[1].Value);
 
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
 
-        Assert.Equal(UiText.Unknown, _page.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(0m), _page.Tiles[0].Value);
         Assert.True(_page.ShowNothingMined);
         Assert.True(_page.HasLedger);
     }

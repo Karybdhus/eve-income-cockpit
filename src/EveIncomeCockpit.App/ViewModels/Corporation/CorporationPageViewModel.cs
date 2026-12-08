@@ -102,11 +102,13 @@ public sealed partial class CorporationPageViewModel : ViewModelBase, IRefreshOn
         OnPropertyChanged(nameof(HasChoice));
     }
 
-    // Without any entry in the period the money figures are unknown, not 0; the balance is today's state.
+    // A read corporation journal without entries in the period moved 0; before the first read it is unknown. The
+    // balance is today's state.
     private static List<KpiTileViewModel> TilesOf(CorporationReportResult result)
     {
         var summary = result.Summary;
-        static string Amount(decimal? value) => value is { } known ? UiText.Isk(known) : UiText.Unknown;
+        var isRead = result.Divisions.Count > 0;
+        string Amount(decimal? value) => value is { } known ? UiText.Isk(known) : isRead ? UiText.Isk(0m) : UiText.Unknown;
 
         return
         [

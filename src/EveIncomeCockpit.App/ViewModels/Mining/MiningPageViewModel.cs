@@ -80,16 +80,16 @@ public sealed partial class MiningPageViewModel : ViewModelBase, IRefreshOnShow
             .ToList();
     }
 
-    // Without ledger data every figure is unknown, not 0; proven income is unknown while no sale proves any.
+    // Before any mining ledger was read every figure is unknown; afterwards a period without mining or sales is 0.
     private List<KpiTileViewModel> TilesOf(MiningReportResult result)
     {
         var summary = result.Summary;
-        string Known(string value) => HasData ? value : UiText.Unknown;
+        string Known(string value) => HasLedger ? value : UiText.Unknown;
 
         return
         [
             new(UiText.MinedValue, Known(UiText.Isk(summary.EstimatedValue)), UiText.MinedValueNote, HasData ? UiText.UnpricedUnits(summary.UnitsWithoutPrice) : ""),
-            new(UiText.MiningIncome, result.ProvenIncome is { } income ? UiText.Isk(income) : UiText.Unknown, UiText.MiningIncomeNote),
+            new(UiText.MiningIncome, Known(UiText.Isk(result.ProvenIncome ?? 0m)), UiText.MiningIncomeNote),
             new(UiText.MinedUnits, Known(UiText.Quantity(summary.Units)), UiText.MinedUnitsNote),
             new(UiText.MiningDays, Known(UiText.Quantity(summary.Days.Count)), UiText.MiningDaysNote, HasData ? UiText.MiningCharactersDetail(summary.CharacterCount) : ""),
         ];

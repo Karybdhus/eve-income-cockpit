@@ -92,7 +92,8 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
             : $"{extractors} · {UiText.FactoryCounts(factories.Sum(colony => colony.Running ?? 0), factories.Sum(colony => colony.Count))}";
     }
 
-    // Without colonies their figures are unknown, not 0; PI income stays unknown while no sale or tax proves any.
+    // Without colonies their figures are unknown, not 0; PI income comes from the synced wallet, so a period without
+    // sales or tax earned 0.
     private List<KpiTileViewModel> TilesOf(ColonyReportResult result, DateTimeOffset now)
     {
         var overview = result.Overview;
@@ -101,7 +102,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 
         return
         [
-            new(UiText.PiIncome, result.ProvenIncome is { } income ? UiText.Isk(income) : UiText.Unknown, UiText.PiIncomeNote),
+            new(UiText.PiIncome, UiText.Isk(result.ProvenIncome ?? 0m), UiText.PiIncomeNote),
             new(UiText.PiCosts, UiText.Isk(result.Costs), UiText.PiCostsNote,
                 UiText.PiCostsDetail(result.PocoTaxes, result.Construction, result.Purchases, result.UnpricedPurchases)),
             new(UiText.ColonyCount, Known(UiText.Quantity(overview.Colonies.Count)), UiText.ColonyCountNote,

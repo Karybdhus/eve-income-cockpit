@@ -125,13 +125,13 @@ public sealed class ColonyPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(-3_900m), _page.Tiles[1].Value);
     }
 
-    // The colonies are today's state; only the income follows the period, and without a sale or tax it is unknown.
+    // The colonies are today's state; only the income follows the period, and without a sale or tax it is 0.
     [Fact]
-    public void A_period_without_pi_activity_keeps_the_colonies_and_shows_unknown_income()
+    public void A_period_without_pi_activity_keeps_the_colonies_and_shows_zero_income()
     {
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
 
-        Assert.Equal(UiText.Unknown, _page.Tiles[0].Value);
+        Assert.Equal(UiText.Isk(0m), _page.Tiles[0].Value);
         Assert.True(_page.HasNoSales);
         Assert.Single(_page.Characters);
     }

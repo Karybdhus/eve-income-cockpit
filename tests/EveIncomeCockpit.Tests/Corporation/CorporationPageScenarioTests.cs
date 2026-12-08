@@ -54,7 +54,7 @@ public sealed class CorporationPageScenarioTests : IDisposable
     }
 
     [Fact]
-    public void The_period_buttons_change_the_money_and_an_empty_period_is_unknown()
+    public void The_period_buttons_change_the_money_and_an_empty_period_moved_nothing()
     {
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
 
@@ -65,7 +65,7 @@ public sealed class CorporationPageScenarioTests : IDisposable
 
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
 
-        Assert.Equal(UiText.Unknown, _page.Tiles[1].Value);
+        Assert.Equal(UiText.Isk(0m), _page.Tiles[1].Value);
         Assert.False(_page.HasEntries);
         Assert.Equal(UiText.Isk(1_300m), _page.Tiles[0].Value);
     }

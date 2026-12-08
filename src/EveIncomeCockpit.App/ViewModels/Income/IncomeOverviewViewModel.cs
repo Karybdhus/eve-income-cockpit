@@ -75,7 +75,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
 
         HasData = result.HasIncome;
         HasPrevious = result.HasPrevious;
-        Total = HasData ? UiText.Isk(income.Summary.KnownTotal) : UiText.Unknown;
+        Total = IsSynced(result) ? UiText.Isk(income.Summary.KnownTotal) : UiText.Unknown;
         Status = UiText.DataStatus(income.CharacterCount, income.LastCompleteSync);
         Tiles = SummaryTiles(result);
         Slices = IncomeBreakdown.Slices(income.Summary);
@@ -91,11 +91,17 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
         OnPropertyChanged(nameof(HasNoHints));
     }
 
-    // Unknown stays unknown: no journal entry means no income figure, no snapshot means no wealth figure.
+    // A synced journal without entries in the period earned 0; only before the first complete sync is income unknown.
+    private static bool IsSynced(OverviewResult result)
+    {
+        return result.HasIncome || result.Income.LastCompleteSync is not null;
+    }
+
+    // No snapshot means no wealth figure.
     private static List<KpiTileViewModel> SummaryTiles(OverviewResult result)
     {
         var income = result.Income;
-        var known = result.HasIncome;
+        var known = IsSynced(result);
         var wealth = result.Wealth.Secured is { } secured ? UiText.Isk(secured) : UiText.Unknown;
 
         return

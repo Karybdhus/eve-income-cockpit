@@ -76,11 +76,11 @@ public sealed partial class RattingPageViewModel : ViewModelBase, IRefreshOnShow
         OnPropertyChanged(nameof(HasNoKills));
     }
 
-    // Without any ratting income in the period the figures are unknown, not 0.
+    // The figures come from the synced wallet: a period without ratting earned 0.
     private List<KpiTileViewModel> TilesOf(RattingReportResult result)
     {
         var balance = result.Balance;
-        string Amount(decimal value) => HasData ? UiText.Isk(value) : UiText.Unknown;
+        static string Amount(decimal value) => UiText.Isk(value);
 
         return
         [

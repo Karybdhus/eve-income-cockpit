@@ -156,8 +156,9 @@ public sealed class IndustryReport(
         var prices = stores.Prices.Book();
         var kept = Holdings.Trim(ledger.UnusedLots, CurrentHoldings.Of(stores, characterIds)).Where(lot => lot.Origin == LotOrigin.Industry).ToList();
         var values = kept.Select(lot => prices.Find(lot.TypeId)?.Price * lot.Quantity).ToList();
-        var value = values.Any(item => item is not null) ? values.Sum(item => item ?? 0m) : (decimal?)null;
-        var cost = kept.Count > 0 && kept.TrueForAll(lot => lot.UnitCost is not null) ? kept.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : (decimal?)null;
+        // Nothing left over is worth 0; left-over output without any price stays unknown.
+        var value = kept.Count == 0 || values.Any(item => item is not null) ? values.Sum(item => item ?? 0m) : (decimal?)null;
+        var cost = kept.TrueForAll(lot => lot.UnitCost is not null) ? kept.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : (decimal?)null;
 
         return (value, cost);
     }
