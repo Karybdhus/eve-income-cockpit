@@ -133,7 +133,9 @@ public sealed class EsiClient
 
     private EsiResponse KeepUnchanged(EsiRequest request, EsiCacheEntry stored, HttpResponseMessage response, DateTimeOffset expiresAt)
     {
-        var entry = stored with { ExpiresAt = expiresAt };
+        // A 304 proves the stored body belongs to the current version. Keeping the old Last-Modified would mark
+        // this page as older than its freshly fetched siblings and block a snapshot route forever.
+        var entry = stored with { ExpiresAt = expiresAt, LastModified = response.Content.Headers.LastModified };
         Store(request, entry, response);
 
         return FromCache(entry, EsiOutcome.Unchanged);

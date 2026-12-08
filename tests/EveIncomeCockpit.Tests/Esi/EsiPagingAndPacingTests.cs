@@ -36,6 +36,24 @@ public sealed class EsiPagingAndPacingTests : IDisposable
         Assert.Equal(EsiErrorKind.InconsistentPages, error.Kind);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_page_confirmed_with_304_belongs_to_the_version_of_its_freshly_read_siblings(bool namesVersion)
+    {
+        _esi.Server.Reply(() => Page("[1]", pages: 2, Version1));
+        _esi.Server.Reply(() => Page("[2]", pages: 2, Version1));
+        _esi.Server.Reply(() => Unchanged(namesVersion ? Version2 : null));
+        _esi.Server.Reply(() => Page("[2b]", pages: 2, Version2));
+
+        await _esi.Pages.ReadAllAsync(Orders, TestContext.Current.CancellationToken);
+        _esi.Clock.Advance(TimeSpan.FromMinutes(10));
+        var pages = await _esi.Pages.ReadAllAsync(Orders, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["[1]", "[2b]"], pages.Select(page => page.Body));
+        Assert.Equal(4, _esi.Server.Requests.Count);
+    }
+
     [Fact]
     public async Task A_changed_page_count_is_rejected()
     {
@@ -83,6 +101,14 @@ public sealed class EsiPagingAndPacingTests : IDisposable
     private Task<EsiResponse> Get(EsiRequest request)
     {
         return _esi.Client.GetAsync(request, TestContext.Current.CancellationToken);
+    }
+
+    private static HttpResponseMessage Unchanged(DateTimeOffset? lastModified)
+    {
+        var response = EsiFixture.Json(string.Empty, System.Net.HttpStatusCode.NotModified);
+        response.Content.Headers.LastModified = lastModified;
+
+        return response;
     }
 
     private static HttpResponseMessage Page(string body, int pages, DateTimeOffset lastModified)
