@@ -63,16 +63,10 @@ public static class SdeGroupExtractor
         }
 
         var names = root.GetProperty("name");
-        var english = Clean(names.GetProperty("en").GetString());
-        var german = names.TryGetProperty("de", out var de) ? Clean(de.GetString()) : english;
+        var english = SdeNames.Clean(names.GetProperty("en").GetString());
+        var german = names.TryGetProperty("de", out var de) ? SdeNames.Clean(de.GetString()) : english;
 
         return string.Join('\t', root.GetProperty("_key").GetInt32().ToString(CultureInfo.InvariantCulture), category.ToString(CultureInfo.InvariantCulture),
             english, german.Length > 0 ? german : english);
-    }
-
-    // A tab or line break in a name would break the line format.
-    private static string Clean(string? name)
-    {
-        return (name ?? "").Replace('\t', ' ').Replace('\n', ' ').Replace('\r', ' ').Trim();
     }
 }

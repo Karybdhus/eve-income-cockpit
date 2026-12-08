@@ -9,14 +9,18 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 
 /// <summary>
 /// Looks up item types the character owns or trades that are not known yet: English and German name,
-/// group, category and meta group. Public routes, read once per type and then kept locally.
+/// group, category and meta group. The static data export knows most of them; only the rest is read from the public
+/// routes, once per type, and then kept locally.
 /// A type ESI no longer knows is skipped and reported, the others are still stored.
 /// </summary>
-public sealed class ItemTypeSource(ItemTypeStore types, string id, DataModule owningModule, Func<string, IEnumerable<int>> neededTypes)
+public sealed class ItemTypeSource(
+    ItemTypeStore types, string id, DataModule owningModule, Func<string, IEnumerable<int>> neededTypes, StaticUniverse? universe = null)
     : ISyncSource
 {
-    public ItemTypeSource(ItemTypeStore types, AssetStore assets, MarketOrderStore orders)
-        : this(types, "item-types", DataModule.Assets, characterId => OwnedTypes(assets, orders, characterId))
+    private readonly StaticUniverse _universe = universe ?? StaticUniverse.None;
+
+    public ItemTypeSource(ItemTypeStore types, AssetStore assets, MarketOrderStore orders, StaticUniverse? universe = null)
+        : this(types, "item-types", DataModule.Assets, characterId => OwnedTypes(assets, orders, characterId), universe)
     {
     }
 
@@ -36,7 +40,7 @@ public sealed class ItemTypeSource(ItemTypeStore types, string id, DataModule ow
 
         foreach (var typeId in missing)
         {
-            if (await ReadTypeAsync(context.Esi, typeId, cancellationToken).ConfigureAwait(false) is { } type)
+            if ((_universe.Type(typeId) ?? await ReadTypeAsync(context.Esi, typeId, cancellationToken).ConfigureAwait(false)) is { } type)
             {
                 types.Save(type);
             }

@@ -81,6 +81,20 @@ public sealed class AssetSourceTests : IDisposable
         Assert.Null(_esi.Server.Requests[0].Headers.Authorization);
     }
 
+    // The shipped static data names the type, so ESI is not asked at all.
+    [Fact]
+    public async Task Item_types_of_the_static_data_need_no_request()
+    {
+        _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.InStation(1, 587, 1)]);
+        var universe = new StaticUniverse(Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")));
+
+        await new ItemTypeSource(_stores.Types, _stores.Assets, _stores.Orders, universe).RunAsync(_context, TestContext.Current.CancellationToken);
+
+        var type = _stores.Types.All()[587];
+        Assert.Equal(("Rifter", 25, 6), (type.NameEnglish, type.GroupId, type.CategoryId));
+        Assert.Empty(_esi.Server.Requests);
+    }
+
     [Fact]
     public async Task Huge_dogma_values_like_the_mass_of_compressed_ore_are_accepted()
     {

@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.Infrastructure.Colonies;
 /// Names the planets and systems of the character's colonies (public routes, once per id). Planet and system ids
 /// never overlap, so both share the location names.
 /// </summary>
-public sealed class ColonyNameSource(LocationNameStore names, ColonyStore colonies) : ISyncSource
+public sealed class ColonyNameSource(LocationNameStore names, ColonyStore colonies, StaticUniverse? universe = null) : ISyncSource
 {
+    private readonly StaticUniverse _universe = universe ?? StaticUniverse.None;
+
     private const long FirstPlanetId = 40000000;
 
     public string Id => "colony-names";
@@ -29,6 +31,12 @@ public sealed class ColonyNameSource(LocationNameStore names, ColonyStore coloni
 
         foreach (var id in colonies.LocationsOf(context.CharacterId).Distinct().Where(id => !known.ContainsKey(id)))
         {
+            if (_universe.System(id) is { } system)
+            {
+                names.Save(id, system.Name);
+                continue;
+            }
+
             var route = id >= FirstPlanetId ? "planets" : "systems";
             var request = new EsiRequest($"/universe/{route}/{id.ToString(CultureInfo.InvariantCulture)}", AssetRoutes.Universe);
             var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);

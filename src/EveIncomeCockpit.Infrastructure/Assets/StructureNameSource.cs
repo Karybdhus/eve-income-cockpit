@@ -14,8 +14,11 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// read a structure, so a refused or unknown structure is noted for this character and asked again a week later at
 /// the earliest; a few lookups per run keep the requests spread out.
 /// </summary>
-public sealed class StructureNameSource(LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock) : ISyncSource
+public sealed class StructureNameSource(
+    LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock, StaticUniverse? universe = null) : ISyncSource
 {
+    private readonly StaticUniverse _universe = universe ?? StaticUniverse.None;
+
     private const int LookupsPerRun = 20;
     private static readonly TimeSpan RetryAfter = TimeSpan.FromDays(7);
 
@@ -46,9 +49,14 @@ public sealed class StructureNameSource(LocationNameStore names, AssetStore asse
     private async Task ReadSecuritiesAsync(SyncSourceContext context, CancellationToken cancellationToken)
     {
         var known = names.Securities();
-        var wanted = names.StructureFacts().Values.Select(facts => facts.SolarSystemId).Distinct().Where(id => !known.ContainsKey(id)).Take(LookupsPerRun).ToList();
+        var unknown = names.StructureFacts().Values.Select(facts => facts.SolarSystemId).Distinct().Where(id => !known.ContainsKey(id)).ToList();
 
-        foreach (var systemId in wanted)
+        foreach (var system in unknown.Select(_universe.System).OfType<StaticSolarSystem>())
+        {
+            names.SaveSystem(system.SystemId, system.Name, system.Security);
+        }
+
+        foreach (var systemId in unknown.Where(id => _universe.System(id) is null).Take(LookupsPerRun))
         {
             var request = new EsiRequest($"/universe/systems/{systemId.ToString(CultureInfo.InvariantCulture)}", AssetRoutes.Universe);
             var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);

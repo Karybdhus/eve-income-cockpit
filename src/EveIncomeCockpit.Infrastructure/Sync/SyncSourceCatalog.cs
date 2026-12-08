@@ -18,7 +18,8 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, TimeProvider clock)
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, TimeProvider clock,
+        StaticUniverse universe)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -30,34 +31,34 @@ public static class SyncSourceCatalog
             new WalletBalanceSource(stores.Wallet),
             new WalletJournalSource(stores.Wallet),
             new WalletTransactionSource(stores.Wallet),
-            new ItemTypeSource(stores.Types, "transaction-item-types", DataModule.Income, stores.Wallet.TransactionTypesOf),
-            new ItemTypeSource(stores.Types, "bounty-npc-types", DataModule.Income, stores.Wallet.BountyNpcTypesOf),
+            new ItemTypeSource(stores.Types, "transaction-item-types", DataModule.Income, stores.Wallet.TransactionTypesOf, universe),
+            new ItemTypeSource(stores.Types, "bounty-npc-types", DataModule.Income, stores.Wallet.BountyNpcTypesOf, universe),
             new ContractSource(contracts, clock),
-            new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf),
+            new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf, universe),
             new JitaPriceSource(stores.Prices, "buyback-prices", DataModule.Contracts, contracts.OpenBuybackTypesOf, clock),
             new IndustryJobSource(industry.Jobs, clock),
             new BlueprintSource(industry.Blueprints, clock),
-            new ItemTypeSource(stores.Types, "industry-item-types", DataModule.Industry, characterId => industry.Jobs.TypesOf(characterId).Concat(industry.Blueprints.TypesOf(characterId))),
+            new ItemTypeSource(stores.Types, "industry-item-types", DataModule.Industry, characterId => industry.Jobs.TypesOf(characterId).Concat(industry.Blueprints.TypesOf(characterId)), universe),
             new MiningLedgerSource(mining, clock),
-            new ItemTypeSource(stores.Types, "mining-item-types", DataModule.Mining, mining.TypesOf),
-            new MiningSystemNameSource(stores.Locations, mining),
+            new ItemTypeSource(stores.Types, "mining-item-types", DataModule.Mining, mining.TypesOf, universe),
+            new MiningSystemNameSource(stores.Locations, mining, universe),
             new JitaPriceSource(stores.Prices, "mining-prices", DataModule.Mining, mining.TypesOf, clock),
             new ColonySource(colonies, clock),
-            new ItemTypeSource(stores.Types, "colony-item-types", DataModule.PlanetaryIndustry, colonies.TypesOf),
-            new ColonyNameSource(stores.Locations, colonies),
+            new ItemTypeSource(stores.Types, "colony-item-types", DataModule.PlanetaryIndustry, colonies.TypesOf, universe),
+            new ColonyNameSource(stores.Locations, colonies, universe),
             new JitaPriceSource(stores.Prices, "colony-prices", DataModule.PlanetaryIndustry, colonies.TypesOf, clock),
             new CorporationSource(corporation, clock),
             new CorporationContractSource(buyback.Contracts, corporation, buyback.Names, stores.Locations, clock),
-            new ItemTypeSource(stores.Types, "corporation-contract-item-types", DataModule.Corporation, _ => buyback.Contracts.ItemTypes()),
+            new ItemTypeSource(stores.Types, "corporation-contract-item-types", DataModule.Corporation, _ => buyback.Contracts.ItemTypes(), universe),
             new JitaPriceSource(stores.Prices, "corporation-buyback-prices", DataModule.Corporation, _ => buyback.Contracts.OpenOfferedTypes(), clock),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),
             new FeeBasisSource(feeBasis),
             new StationOwnerSource(feeBasis, orderArchive),
-            new ItemTypeSource(stores.Types, stores.Assets, stores.Orders),
-            new LocationNameSource(stores.Locations, stores.Assets),
-            new StructureNameSource(stores.Locations, stores.Assets, stores.Orders, industry.Jobs, clock),
+            new ItemTypeSource(stores.Types, stores.Assets, stores.Orders, universe),
+            new LocationNameSource(stores.Locations, stores.Assets, universe),
+            new StructureNameSource(stores.Locations, stores.Assets, stores.Orders, industry.Jobs, clock, universe),
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
             new WealthSnapshotSource(stores, clock),
         ];

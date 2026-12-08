@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// Names the NPC stations and solar systems the character's assets are in (public routes, once per place).
 /// Player structures need their own scope: <see cref="StructureNameSource"/> names them.
 /// </summary>
-public sealed class LocationNameSource(LocationNameStore names, AssetStore assets) : ISyncSource
+public sealed class LocationNameSource(LocationNameStore names, AssetStore assets, StaticUniverse? universe = null) : ISyncSource
 {
+    private readonly StaticUniverse _universe = universe ?? StaticUniverse.None;
+
     public string Id => "location-names";
 
     public DataModule OwningModule => DataModule.Assets;
@@ -31,11 +33,23 @@ public sealed class LocationNameSource(LocationNameStore names, AssetStore asset
 
         foreach (var place in missing)
         {
-            var response = await context.Esi.GetAsync(Request(place), cancellationToken).ConfigureAwait(false);
-            names.Save(place.LocationId, EsiMarketJson.ParseName(response.Body));
+            names.Save(place.LocationId, await NameOfAsync(context, place, cancellationToken).ConfigureAwait(false));
         }
 
         return SyncSourceResult.Complete;
+    }
+
+    // Systems come from the static data export, NPC stations still from ESI.
+    private async Task<string> NameOfAsync(SyncSourceContext context, AssetPlace place, CancellationToken cancellationToken)
+    {
+        if (place.Kind != PlaceKind.Station && _universe.System(place.LocationId) is { } system)
+        {
+            return system.Name;
+        }
+
+        var response = await context.Esi.GetAsync(Request(place), cancellationToken).ConfigureAwait(false);
+
+        return EsiMarketJson.ParseName(response.Body);
     }
 
     private static EsiRequest Request(AssetPlace place)

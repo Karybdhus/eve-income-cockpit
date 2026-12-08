@@ -92,9 +92,10 @@ public sealed class AppServices : IDisposable
         Recipes = new RecipeLibrary(dataFolder);
         _downloadClient = CreateDownloadClient();
         var itemGroups = new ItemGroupLibrary(dataFolder);
-        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, itemGroups, schematics);
+        var universe = new StaticUniverse(dataFolder);
+        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
