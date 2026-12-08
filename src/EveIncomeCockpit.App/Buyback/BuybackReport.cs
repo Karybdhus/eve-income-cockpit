@@ -47,10 +47,13 @@ public sealed class BuybackReport(
         return new BuybackReportResult(corporations, selected, rules, rows, janice.HasKey);
     }
 
-    /// <summary>Reads the appraisals of up to ten open contracts of the corporation; returns how many could not be read.</summary>
-    public async Task<int> CheckAsync(long corporationId, CancellationToken cancellationToken)
+    /// <summary>
+    /// Reads the appraisals of up to ten listed contracts of the corporation, finished ones too when they are shown;
+    /// returns how many could not be read.
+    /// </summary>
+    public async Task<int> CheckAsync(long corporationId, bool openOnly, CancellationToken cancellationToken)
     {
-        var codes = Load(corporationId, openOnly: true).Rows
+        var codes = Load(corporationId, openOnly).Rows
             .Where(row => row.Link.Code is not null && row.Quote is null)
             .Select(row => row.Link.Code!)
             .Distinct(StringComparer.Ordinal)

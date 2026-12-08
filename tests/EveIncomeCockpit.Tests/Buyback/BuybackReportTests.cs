@@ -4,6 +4,7 @@ using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.ViewModels.Buyback;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Buyback;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Corporation;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Buyback;
@@ -37,6 +38,7 @@ public sealed class BuybackReportTests : IDisposable
     private readonly HttpClient _http;
     private readonly CorporationStore _corporation;
     private readonly AssetModuleStores _stores;
+    private readonly ContractStore _contracts;
     private readonly BuybackStores _buyback;
     private readonly BuybackReport _report;
 
@@ -52,6 +54,7 @@ public sealed class BuybackReportTests : IDisposable
         stores.Types.SaveGroup(Mineral.GroupId, Mineral.CategoryId, "Mineral");
 
         var contracts = new ContractStore(_database.FilePath);
+        _contracts = contracts;
         contracts.SaveObserved("1", Issued, [ItemExchange(id: 10, price: 900_000m) with { Title = Title }]);
         contracts.SaveItems(10, Issued, [Offered(Mineral.TypeId, 1_000)]);
 
@@ -82,6 +85,20 @@ public sealed class BuybackReportTests : IDisposable
     }
 
     [Fact]
+    public async Task A_finished_contract_is_read_from_janice_once_finished_contracts_are_shown()
+    {
+        _contracts.SaveObserved("1", Issued, [ItemExchange(id: 10, price: 900_000m, status: ContractStatus.Finished) with { Title = Title }]);
+        _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
+
+        Assert.Equal(0, _report.Load(null, openOnly: true).Unchecked);
+        Assert.Equal(1, _report.Load(null, openOnly: false).Unchecked);
+        await _report.CheckAsync(Corp, openOnly: false, TestContext.Current.CancellationToken);
+
+        var row = Assert.Single(_report.Load(null, openOnly: false).Rows);
+        Assert.Equal((BuybackOutcome.Passed, BuybackBasis.JanicePrices), (row.Verdict.Outcome, row.Verdict.Basis));
+    }
+
+    [Fact]
     public void Before_janice_is_read_the_stored_jita_bid_and_the_tolerance_decide()
     {
         Grant(["Accountant"]);
@@ -105,7 +122,7 @@ public sealed class BuybackReportTests : IDisposable
         Grant(["Accountant"]);
         _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
 
-        var unreadable = await _report.CheckAsync(Corp, TestContext.Current.CancellationToken);
+        var unreadable = await _report.CheckAsync(Corp, openOnly: true, TestContext.Current.CancellationToken);
         var rows = _report.Load(Corp, openOnly: true).Rows.ToDictionary(row => row.ContractId);
 
         Assert.Equal(0, unreadable);
@@ -119,7 +136,7 @@ public sealed class BuybackReportTests : IDisposable
     public async Task A_group_blocked_in_the_picker_and_saved_refuses_the_contract()
     {
         _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
-        await _report.CheckAsync(Corp, TestContext.Current.CancellationToken);
+        await _report.CheckAsync(Corp, openOnly: true, TestContext.Current.CancellationToken);
         var page = new BuybackPageViewModel(_report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, TimeProvider.System)), _ => { });
 
         page.PickGroupsCommand.Execute(null);

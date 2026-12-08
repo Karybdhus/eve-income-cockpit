@@ -18,8 +18,8 @@ public sealed record BuybackRow(
 public sealed record BuybackReportResult(
     IReadOnlyList<BuybackCorporation> Corporations, BuybackCorporation? Selected, BuybackRules Rules, IReadOnlyList<BuybackRow> Rows, bool HasKey)
 {
-    /// <summary>Open contracts with one link whose appraisal was not read yet.</summary>
-    public int Unchecked => Rows.Count(row => row.IsOpen && row.Link.Code is not null && row.Quote is null);
+    /// <summary>Listed contracts with one link whose appraisal was not read yet.</summary>
+    public int Unchecked => Rows.Count(row => row.Link.Code is not null && row.Quote is null);
 
     /// <summary>The oldest Jita buy price used on this page, so the user sees how current the own check is.</summary>
     public DateTimeOffset? JitaPricesAt => Rows.Select(row => row.JitaPricesAt).Where(at => at is not null).Min();
