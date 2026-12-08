@@ -43,7 +43,7 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <Grid ColumnDefinitions="2*,*,*" ColumnSpacing="16" MinHeight="320">
+    <Grid ColumnDefinitions="2*,*,*,*" ColumnSpacing="16" MinHeight="320">
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.ColonyList}" />
@@ -57,6 +57,8 @@
                   <StackPanel Spacing="2">
                     <TextBlock Text="{Binding Planet}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Classes="muted" Text="{Binding Detail}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Factories}" TextWrapping="Wrap" IsVisible="{Binding HasFactories}" />
+                    <TextBlock Classes="muted" Text="{Binding FactoryState}" TextWrapping="Wrap" IsVisible="{Binding HasFactories}" />
                   </StackPanel>
                   <StackPanel Grid.Column="1" Spacing="2" HorizontalAlignment="Right">
                     <TextBlock Text="{Binding State}" HorizontalAlignment="Right" IsVisible="{Binding !IsExpired}" />
@@ -82,6 +84,18 @@
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="panel">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.PiProduction}" />
+          <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoPiProduction}" IsVisible="{Binding HasNoProduction}" />
+          <ItemsControl Grid.Row="1" ItemsSource="{Binding Production}" ItemTemplate="{StaticResource RowTemplate}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiProductionLegend}" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+      <Border Grid.Column="3" Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.PiStored}" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Stored}" ItemTemplate="{StaticResource RowTemplate}">

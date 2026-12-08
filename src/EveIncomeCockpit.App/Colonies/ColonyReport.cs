@@ -13,9 +13,16 @@ namespace EveIncomeCockpit.App.Colonies;
 
 /// <summary>
 /// Loads the planetary industry page: the colonies as ESI last reported them, the PI income the period's sales proved
-/// (POCO tax deducted) and what the colonies hold, valued at today's price as an estimate.
+/// (POCO tax deducted), what the factories make by the recipes and their stock, and what the colonies hold, valued at
+/// today's price as an estimate.
 /// </summary>
-public sealed class ColonyReport(ColonyStore colonies, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock)
+public sealed class ColonyReport(
+    ColonyStore colonies,
+    CharacterStore characters,
+    AssetModuleStores stores,
+    PlanetSchematicLibrary schematics,
+    IncomeReport income,
+    TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -29,15 +36,18 @@ public sealed class ColonyReport(ColonyStore colonies, CharacterStore characters
         ArgumentNullException.ThrowIfNull(period);
 
         var all = colonies.All();
-        var overview = ColonyOverview.Of(all, clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var overview = ColonyOverview.Of(all, now);
         var types = stores.Types.All();
         var proven = income.Load(period);
+        var production = all.ToDictionary(colony => colony, colony => ColonyProduction.Of(colony, schematics.Current));
 
         return new ColonyReportResult(
             overview,
-            Rows(overview, stores.Locations.All()),
+            Rows(overview, production, stores.Locations.All(), types),
             Sold(proven.MarketProductionByType, types),
             Stored(overview, types),
+            ColonyFactoryReport.Daily(production.Values, now, types, stores.Prices.Book()),
             proven.Summary.Known.TryGetValue(IncomeCategory.PlanetaryIndustry, out var amount) ? amount : null,
             proven.PocoTaxes,
             proven.PlanetaryConstruction)
@@ -46,7 +56,11 @@ public sealed class ColonyReport(ColonyStore colonies, CharacterStore characters
         };
     }
 
-    private List<ColonyRow> Rows(ColonyOverview overview, IReadOnlyDictionary<long, string> locations)
+    private List<ColonyRow> Rows(
+        ColonyOverview overview,
+        Dictionary<Colony, ColonyProduction> production,
+        IReadOnlyDictionary<long, string> locations,
+        IReadOnlyDictionary<int, ItemType> types)
     {
         var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
 
@@ -57,7 +71,10 @@ public sealed class ColonyReport(ColonyStore colonies, CharacterStore characters
                 status.Colony.PlanetType,
                 status.Colony.UpgradeLevel,
                 status,
-                status.Colony.LastUpdate))
+                status.Colony.LastUpdate)
+            {
+                Factories = ColonyFactoryReport.Of(production[status.Colony], status.Colony, types),
+            })
             .ToList();
     }
 
@@ -81,7 +98,7 @@ public sealed class ColonyReport(ColonyStore colonies, CharacterStore characters
             .ToList();
     }
 
-    private static string NameOf(IReadOnlyDictionary<int, ItemType> types, int typeId)
+    internal static string NameOf(IReadOnlyDictionary<int, ItemType> types, int typeId)
     {
         return types.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
     }

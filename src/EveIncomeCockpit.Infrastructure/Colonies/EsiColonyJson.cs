@@ -48,7 +48,15 @@ public static class EsiColonyJson
 
     private sealed record LayoutDto(List<PinDto>? Pins);
 
-    private sealed record PinDto(long PinId, int TypeId, int? SchematicId, DateTimeOffset? ExpiryTime, ExtractorDto? ExtractorDetails, FactoryDto? FactoryDetails, List<ContentDto>? Contents)
+    private sealed record PinDto(
+        long PinId,
+        int TypeId,
+        int? SchematicId,
+        DateTimeOffset? ExpiryTime,
+        DateTimeOffset? LastCycleStart,
+        ExtractorDto? ExtractorDetails,
+        FactoryDto? FactoryDetails,
+        List<ContentDto>? Contents)
     {
         public ColonyPin ToPin()
         {
@@ -61,11 +69,21 @@ public static class EsiColonyJson
                 ? throw new SyncImportException("ESI colony pin with a negative amount.")
                 : new PinContent(content.TypeId, content.Amount)).ToList();
 
-            return new ColonyPin(PinId, TypeId, ExtractorDetails?.ProductTypeId, FactoryDetails?.SchematicId ?? SchematicId, ExpiryTime, contents);
+            return new ColonyPin(PinId, TypeId, ExtractorDetails?.ProductTypeId, FactoryDetails?.SchematicId ?? SchematicId, ExpiryTime, contents)
+            {
+                LastCycleStart = LastCycleStart,
+                Extraction = ExtractorDetails?.Rate(),
+            };
         }
     }
 
-    private sealed record ExtractorDto(int? ProductTypeId);
+    private sealed record ExtractorDto(int? ProductTypeId, int? CycleTime, long? QtyPerCycle)
+    {
+        public ExtractorRate? Rate()
+        {
+            return CycleTime is > 0 && QtyPerCycle is >= 0 ? new ExtractorRate(TimeSpan.FromSeconds(CycleTime.Value), QtyPerCycle.Value) : null;
+        }
+    }
 
     private sealed record FactoryDto(int SchematicId);
 

@@ -15,7 +15,7 @@ public sealed class ColonySourceTests : IDisposable
         {"links":[],"routes":[],"pins":[
           {"pin_id":1,"type_id":2848,"latitude":1.0,"longitude":2.0,"expiry_time":"2026-12-11T08:00:00Z","install_time":"2026-12-09T08:00:00Z",
            "extractor_details":{"cycle_time":1800,"head_radius":0.01,"heads":[],"product_type_id":2268,"qty_per_cycle":5000}},
-          {"pin_id":2,"type_id":2473,"latitude":1.0,"longitude":2.0,"schematic_id":121,"factory_details":{"schematic_id":121}},
+          {"pin_id":2,"type_id":2473,"latitude":1.0,"longitude":2.0,"schematic_id":121,"factory_details":{"schematic_id":121},"last_cycle_start":"2026-12-10T07:45:00Z"},
           {"pin_id":3,"type_id":2541,"latitude":1.0,"longitude":2.0,"contents":[{"amount":400,"type_id":2393}]}]}
         """;
 
@@ -43,9 +43,26 @@ public sealed class ColonySourceTests : IDisposable
         Assert.Equal(2268, colony.Pins[0].ProductTypeId);
         Assert.Equal(new DateTimeOffset(2026, 12, 11, 8, 0, 0, TimeSpan.Zero), colony.Pins[0].ExpiryTime);
         Assert.Equal(121, colony.Pins[1].SchematicId);
+        Assert.Equal(new DateTimeOffset(2026, 12, 10, 7, 45, 0, TimeSpan.Zero), colony.Pins[1].LastCycleStart);
+        Assert.Equal(new ExtractorRate(TimeSpan.FromMinutes(30), 5000), colony.Pins[0].Extraction);
+        Assert.True(colony.CyclesKnown);
         Assert.Equal([new PinContent(2393, 400)], colony.Pins[2].Contents);
         Assert.Equal([2268, 2393], _store.TypesOf(Character).Order());
         Assert.Equal([40009077L, 30000142L], _store.LocationsOf(Character));
+    }
+
+    [Fact]
+    public async Task Item_names_are_also_looked_up_for_what_the_factories_make_and_use()
+    {
+        var folder = Directory.CreateTempSubdirectory("eic-schematics-").FullName;
+        var store = new ColonyStore(_esi.DatabasePath, new PlanetSchematicLibrary(folder));
+        Reply(ColonyList);
+        Reply(Layout);
+
+        await new ColonySource(store, _esi.Clock).RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.Equal([2268, 2393, 3645], store.TypesOf(Character).Order());
+        Directory.Delete(folder, recursive: true);
     }
 
     // ESI lists only current colonies: an abandoned colony disappears with the next read.

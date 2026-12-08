@@ -29,6 +29,9 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
     private IReadOnlyList<HighlightRowViewModel> _stored = [];
 
     [ObservableProperty]
+    private IReadOnlyList<HighlightRowViewModel> _production = [];
+
+    [ObservableProperty]
     private bool _hasColonies;
 
     public ColonyPageViewModel(ColonyReport report)
@@ -44,6 +47,8 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
     public PeriodSelectorViewModel Period { get; }
 
     public bool HasNoSales => Sold.Count == 0;
+
+    public bool HasNoProduction => Production.Count == 0;
 
     public void Refresh()
     {
@@ -61,7 +66,9 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
         Colonies = result.Colonies.Select(row => ColonyRowViewModel.Of(row, now)).ToList();
         Sold = Rows(result.Sold);
         Stored = Rows(result.Stored);
+        Production = Rows(result.DailyProduction);
         OnPropertyChanged(nameof(HasNoSales));
+        OnPropertyChanged(nameof(HasNoProduction));
     }
 
     private static List<HighlightRowViewModel> Rows(IReadOnlyList<ProductRow> rows)
@@ -70,6 +77,17 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
             .Select(row => new HighlightRowViewModel(
                 row.Units is { } units ? UiText.Quantity(units) : "", row.Name, row.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown))
             .ToList();
+    }
+
+    private static string CountsOf(ColonyReportResult result)
+    {
+        var extractors = UiText.ExtractorCounts(result.Overview.RunningExtractors, result.Overview.ExpiredExtractors);
+        var factories = result.Colonies.Select(row => row.Factories).Where(factories => factories.Count > 0).ToList();
+
+        // Running factories are only counted while every colony with factories reported its cycles.
+        return factories.Count == 0 || factories.Exists(colony => colony.Running is null)
+            ? extractors
+            : $"{extractors} · {UiText.FactoryCounts(factories.Sum(colony => colony.Running ?? 0), factories.Sum(colony => colony.Count))}";
     }
 
     // Without colonies their figures are unknown, not 0; PI income stays unknown while no sale or tax proves any.
@@ -84,7 +102,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
             new(UiText.PiIncome, result.ProvenIncome is { } income ? UiText.Isk(income) : UiText.Unknown, UiText.PiIncomeNote),
             new(UiText.PiCosts, UiText.Isk(result.PocoTaxes + result.Construction), UiText.PiCostsNote, UiText.PiCostsDetail(result.PocoTaxes, result.Construction)),
             new(UiText.ColonyCount, Known(UiText.Quantity(overview.Colonies.Count)), UiText.ColonyCountNote,
-                HasColonies ? UiText.ExtractorCounts(overview.RunningExtractors, overview.ExpiredExtractors) : ""),
+                HasColonies ? CountsOf(result) : ""),
             new(UiText.NextExpiry, HasColonies ? next : UiText.Unknown, UiText.NextExpiryNote,
                 overview.NextExpiry is { } end ? UiText.Duration(end - now) : ""),
         ];

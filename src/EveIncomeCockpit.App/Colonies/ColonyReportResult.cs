@@ -11,6 +11,7 @@ public sealed record ColonyReportResult(
     IReadOnlyList<ColonyRow> Colonies,
     IReadOnlyList<ProductRow> Sold,
     IReadOnlyList<ProductRow> Stored,
+    IReadOnlyList<ProductRow> DailyProduction,
     decimal? ProvenIncome,
     decimal PocoTaxes,
     decimal Construction)
@@ -23,7 +24,10 @@ public sealed record ColonyReportResult(
 }
 
 /// <summary>One colony as the page lists it.</summary>
-public sealed record ColonyRow(string Planet, string Character, string PlanetType, int UpgradeLevel, ColonyStatus Status, DateTimeOffset LastUpdate);
+public sealed record ColonyRow(string Planet, string Character, string PlanetType, int UpgradeLevel, ColonyStatus Status, DateTimeOffset LastUpdate)
+{
+    public ColonyFactories Factories { get; init; } = ColonyFactories.None;
+}
 
 /// <summary>One product line: a PI item with its units (when known) and its amount.</summary>
 public sealed record ProductRow(string Name, long? Units, decimal? Value);

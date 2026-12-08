@@ -28,6 +28,9 @@ namespace EveIncomeCockpit.Tests.Colonies;
 public sealed class ColonyPageScenarioTests : IDisposable
 {
     private const int Bacteria = 2393;
+    private const int Water = 3645;
+    private const int Aqueous = 2268;
+    private const int WaterSchematic = 121;
     private const long Planet = 40009077;
     private static readonly DateTimeOffset Now = new(2026, 12, 10, 12, 0, 0, TimeSpan.Zero);
 
@@ -45,9 +48,17 @@ public sealed class ColonyPageScenarioTests : IDisposable
         stores.Types.Save(AssetSamples.Type(Bacteria, EveIds.CategoryPlanetaryCommodities, groupId: 1042));
         stores.Prices.SaveQuote(new JitaQuote(Bacteria, 90m, 110m, Now));
         stores.Locations.Save(Planet, "Jita IV");
-        var colonies = new ColonyStore(_database.FilePath);
+        stores.Types.Save(new ItemType(Water, 1042, EveIds.CategoryPlanetaryCommodities, null, "Water", "Wasser"));
+        stores.Prices.SaveQuote(new JitaQuote(Water, 400m, 600m, Now));
+        var schematics = new PlanetSchematicLibrary(_database.Folder);
+        var colonies = new ColonyStore(_database.FilePath, schematics);
         colonies.Replace("1", Now, [new Colony(1, Planet, 30000142, "barren", 4, Now.AddHours(-2),
-            [new ColonyPin(1, 2848, 2268, null, Now.AddHours(20), []), new ColonyPin(2, 2541, null, null, null, [new PinContent(Bacteria, 400)])])]);
+        [
+            new ColonyPin(1, 2848, 2268, null, Now.AddHours(20), []),
+            new ColonyPin(2, 2541, null, null, null, [new PinContent(Bacteria, 400), new PinContent(Aqueous, 30_000)]),
+            new ColonyPin(3, 2473, null, WaterSchematic, null, []) { LastCycleStart = Now.AddHours(-2).AddMinutes(-10) },
+            new ColonyPin(4, 2473, null, WaterSchematic, null, []) { LastCycleStart = Now.AddHours(-3) },
+        ])]);
 
         var sold = new DateTimeOffset(2026, 12, 5, 18, 0, 0, TimeSpan.Zero);
         stores.Wallet.SaveTransactions([new WalletTransaction(1, 1, sold, Bacteria, 100, 100m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 100)]);
@@ -60,7 +71,7 @@ public sealed class ColonyPageScenarioTests : IDisposable
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
         var income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
-        _page = new ColonyPageViewModel(new ColonyReport(colonies, characters, stores, income, clock));
+        _page = new ColonyPageViewModel(new ColonyReport(colonies, characters, stores, schematics, income, clock));
     }
 
     [Fact]
@@ -76,7 +87,21 @@ public sealed class ColonyPageScenarioTests : IDisposable
         Assert.Equal("Jita IV", colony.Planet);
         Assert.False(colony.IsExpired);
         Assert.Equal(UiText.ShortIsk(9_900m), Assert.Single(_page.Sold).Value);
-        Assert.Equal(UiText.ShortIsk(40_000m), Assert.Single(_page.Stored).Value);
+        Assert.Equal(UiText.ShortIsk(40_000m), _page.Stored[0].Value);
+        Assert.Equal(UiText.Unknown, _page.Stored[1].Value);
+    }
+
+    // One of two water factories ran at the update; 30,000 aqueous liquids feed 3,000 per half hour for five hours.
+    [Fact]
+    public void Running_factories_show_their_recipes_their_stock_and_the_daily_output()
+    {
+        var colony = Assert.Single(_page.Colonies);
+
+        Assert.Equal(UiText.FactoryLines([new FactoryRow(UiText.IsGerman ? "Wasser" : "Water", 2, 1)]), colony.Factories);
+        Assert.Contains(UiText.FactoryCounts(1, 2), colony.FactoryState, StringComparison.Ordinal);
+        Assert.Contains(UiText.DateTime(Now.AddHours(3)), colony.FactoryState, StringComparison.Ordinal);
+        var water = Assert.Single(_page.Production);
+        Assert.Equal((UiText.Quantity(960), UiText.ShortIsk(480_000m)), (water.At, water.Value));
     }
 
     // The colonies are today's state; only the income follows the period, and without a sale or tax it is unknown.
