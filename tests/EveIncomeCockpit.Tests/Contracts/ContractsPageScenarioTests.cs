@@ -4,10 +4,12 @@ using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Contracts;
+using EveIncomeCockpit.Core.Buyback;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Settings;
@@ -57,8 +59,10 @@ public sealed class ContractsPageScenarioTests : IDisposable
         var book = new ContractBook(store, wallet, types, new PriceStore(_database.FilePath), new ContractPurposeStore(_database.FilePath, clock));
         var settings = new AppSettingsStore(_database.FilePath, clock);
         var stores = AssetModuleFixture.Stores(_database.FilePath);
+        var appraisals = new AppraisalStore(_database.FilePath, clock);
+        appraisals.Save(new AppraisalQuote("AbC123", 1_000m, 0.9m, AppraisalQuote.JitaMarket, clock.GetUtcNow().AddDays(30)));
         var provenance = ProvenanceFixture.Book(_database.FilePath, book, stores, clock);
-        _page = new ContractsPageViewModel(new ContractReport(book, provenance, characters, stores, clock), new ColumnLayoutStore(settings));
+        _page = new ContractsPageViewModel(new ContractReport(book, provenance, characters, stores, appraisals, clock), new ColumnLayoutStore(settings));
         _income = new IncomeReport(wallet, characters, new AssignmentStore(_database.FilePath, clock), new SyncRunStore(_database.FilePath, clock), book,
             new TradingBook(provenance, book, wallet), stores.Types, clock);
     }
@@ -132,9 +136,9 @@ public sealed class ContractsPageScenarioTests : IDisposable
         _page.Table.SelectedRow = _page.Table.Rows.Single(row => row.Row.ContractId == 101);
 
         Assert.True(_page.HasDetail);
-        Assert.Contains(UiText.OwnCorporation, _page.Detail!.Heading, StringComparison.Ordinal);
+        Assert.Contains(UiText.OwnCorporation, _page.Detail!.Summary.Heading, StringComparison.Ordinal);
         Assert.StartsWith(UiText.Isk(900m), _page.Detail.Payment, StringComparison.Ordinal);
-        Assert.Single(_page.Detail.Items);
+        Assert.Single(_page.Detail.Summary.Items);
         Assert.Equal(UiText.OwnCorporation, _page.Table.Rows.Single(row => row.Row.ContractId == 101).Partner);
         Assert.Equal(UiText.OutsideParty, _page.Table.Rows.Single(row => row.Row.ContractId == 103).Partner);
     }
@@ -154,7 +158,8 @@ public sealed class ContractsPageScenarioTests : IDisposable
         Assert.Equal("", rows[104].Costs);
 
         _page.Table.SelectedRow = rows[101];
-        Assert.Equal(new Uri("https://janice.e-351.com/a/AbC123"), _page.Detail!.JaniceUrl);
+        Assert.Equal(new Uri("https://janice.e-351.com/a/AbC123"), _page.Detail!.Summary.JaniceUrl);
+        Assert.Contains(new ContractSummaryViewModel.Fact(UiText.DetailAppraisalShare, UiText.PercentNumber(0.9m) + " %"), _page.Detail.Summary.Facts);
     }
 
     [Fact]
@@ -168,7 +173,7 @@ public sealed class ContractsPageScenarioTests : IDisposable
         var period = ReportingPeriod.LastDays(30, new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero), BerlinClock.Zone);
         Assert.Equal(UiText.PaidWithPending(900m, 400m), _page.Tiles[0].Value);
         Assert.Equal(250m, _income.Load(period).Summary.Unassigned);
-        Assert.Contains(UiText.ManualPurposeMark, _page.Detail!.Heading, StringComparison.Ordinal);
+        Assert.Contains(UiText.ManualPurposeMark, _page.Detail!.Summary.Heading, StringComparison.Ordinal);
 
         _page.Detail.SelectedPurpose = _page.Detail.PurposeOptions[0];
         Assert.Equal(250m, _income.Load(period).Summary.Known[IncomeCategory.Loot]);

@@ -5,6 +5,7 @@ using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Characters;
 
 namespace EveIncomeCockpit.App.Contracts;
@@ -13,7 +14,7 @@ namespace EveIncomeCockpit.App.Contracts;
 /// Loads the contract page for a period: contracts issued or paid in it plus every one still open,
 /// with the payments proven in the period and the value offered now.
 /// </summary>
-public sealed class ContractReport(ContractBook book, ProvenanceBook provenance, CharacterStore characters, AssetModuleStores stores, TimeProvider clock)
+public sealed class ContractReport(ContractBook book, ProvenanceBook provenance, CharacterStore characters, AssetModuleStores stores, AppraisalStore appraisals, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -38,7 +39,7 @@ public sealed class ContractReport(ContractBook book, ProvenanceBook provenance,
         var ledger = book.Load(own, provenance.Load(own).CoverBySale.GetValueOrDefault);
         var now = clock.GetUtcNow();
 
-        var rows = new ContractRows(ledger, own, names, stores.Types.All(), stores.Prices.Book(), now);
+        var rows = new ContractRows(ledger, own, names, stores.Types.All(), stores.Prices.Book(), appraisals.All(), now);
         var shown = ledger.Views
             .Where(view => IsInPeriod(view, period) || ContractPending.IsPending(view, own, now))
             .Select(rows.Row)

@@ -1,0 +1,35 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Contracts"
+             x:Class="EveIncomeCockpit.App.Views.ContractSummaryView"
+             x:DataType="vm:ContractSummaryViewModel">
+  <StackPanel Spacing="12">
+    <TextBlock Classes="strong" Text="{Binding Heading}" TextWrapping="Wrap" />
+    <TextBlock Classes="muted" Text="{Binding Title}" IsVisible="{Binding HasTitle}" TextWrapping="Wrap" />
+    <HyperlinkButton Content="{x:Static app:UiText.OpenJanice}" NavigateUri="{Binding JaniceUrl}" IsVisible="{Binding HasJanice}" Padding="0" />
+    <ItemsControl ItemsSource="{Binding Facts}">
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ContractSummaryViewModel+Fact">
+          <Grid ColumnDefinitions="120,*">
+            <TextBlock Classes="muted" Text="{Binding Label}" />
+            <TextBlock Grid.Column="1" Text="{Binding Value}" />
+          </Grid>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <StackPanel Spacing="4" IsVisible="{Binding HasItems}">
+      <TextBlock Classes="muted" Text="{x:Static app:UiText.DetailItems}" />
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:ContractSummaryViewModel+ItemLine">
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Value}" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

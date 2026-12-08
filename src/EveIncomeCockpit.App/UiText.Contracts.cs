@@ -42,6 +42,7 @@ public static partial class UiText
     public static string ContractDetailTitle => T("Vertrag", "Contract");
     public static string SelectContract => T("Vertrag in der Liste wählen, um Inhalt, Zahlung und Einordnung zu sehen.", "Choose a contract in the list to see its items, payment and classification.");
     public static string DetailIssued => T("Erstellt", "Issued");
+    public static string DetailAppraisalShare => T("Appraisal-Satz", "Appraisal rate");
     public static string DetailExpires => T("Läuft ab", "Expires");
     public static string DetailCompleted => T("Abgeschlossen", "Completed");
     public static string DetailPrice => T("Preis", "Price");

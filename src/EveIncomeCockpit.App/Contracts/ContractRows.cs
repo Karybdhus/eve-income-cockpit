@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Buyback;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
@@ -17,6 +18,7 @@ public sealed class ContractRows(
     IReadOnlyDictionary<string, string> characterNames,
     IReadOnlyDictionary<int, ItemType> types,
     PriceBook prices,
+    IReadOnlyDictionary<string, AppraisalQuote> appraisals,
     DateTimeOffset now)
 {
     private const int SummaryItems = 2;
@@ -53,7 +55,10 @@ public sealed class ContractRows(
             ContractContents.Of(view.Items ?? [], typeId => types.GetValueOrDefault(typeId)),
             contract.Type == ContractType.Courier ? contract.Collateral : null,
             CostsOf(contract.ContractId),
-            new ContractDetail(view, partner, items, PaidBy(view), income, ledger.ManualPurposes.Contains(contract.ContractId)));
+            new ContractDetail(view, partner, items, PaidBy(view), income, ledger.ManualPurposes.Contains(contract.ContractId))
+            {
+                AppraisalShare = AppraisalLink.Find(contract.Title).Code is { } code ? appraisals.GetValueOrDefault(code)?.PriceShare : null,
+            });
     }
 
     private decimal CostsOf(long contractId)
@@ -66,10 +71,7 @@ public sealed class ContractRows(
 
     private List<ContractDetailItem> Items(ContractView view)
     {
-        return (view.Items ?? [])
-            .Select(item => new ContractDetailItem(NameOf(item.TypeId), item.Quantity, item.IsIncluded, prices.Find(item.TypeId)?.Price * item.Quantity))
-            .OrderByDescending(item => item.Value ?? -1m)
-            .ToList();
+        return ContractDetailItem.Of(view.Items ?? [], types, prices);
     }
 
     private static string Summary(Contract contract, List<ContractDetailItem> items)
@@ -105,10 +107,5 @@ public sealed class ContractRows(
         return view.Payment?.Entry is { } entry
             ? characterNames.GetValueOrDefault(entry.OwnerCharacterId.ToString(CultureInfo.InvariantCulture))
             : null;
-    }
-
-    private string NameOf(int typeId)
-    {
-        return types.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
     }
 }

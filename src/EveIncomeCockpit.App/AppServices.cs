@@ -105,7 +105,7 @@ public sealed class AppServices : IDisposable
         Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
-        ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, timeProvider);
+        ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, Buyback.Appraisals, timeProvider);
         ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
