@@ -34,6 +34,7 @@ public sealed class BuybackReportTests : IDisposable
     private const string Title = "Buyback https://janice.e-351.com/a/abc";
 
     private readonly TemporaryDatabase _database = new();
+    private readonly string _folder = Directory.CreateTempSubdirectory("eic-groups").FullName;
     private readonly ScriptedServer _janice = new();
     private readonly HttpClient _http;
     private readonly CorporationStore _corporation;
@@ -45,6 +46,8 @@ public sealed class BuybackReportTests : IDisposable
     public BuybackReportTests()
     {
         var clock = new FixedClock(Issued.AddDays(1));
+        File.WriteAllText(Path.Combine(_folder, ItemGroupLibrary.FileName),
+            "# CCP static data build 999999999999. group, category, English name, German name\n18\t4\tMineral\tMineral\n101\t18\tMining Drone\tBergbaudrohne\n");
         new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
         _database.Execute("INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
             + "VALUES ('1', 'Alpha', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
@@ -68,7 +71,7 @@ public sealed class BuybackReportTests : IDisposable
         var keys = new JaniceKeyStore(new AppSettingsStore(_database.FilePath, clock), new PlainCipher());
         keys.Save("test-key");
         _http = new HttpClient(_janice);
-        _report = new BuybackReport(_buyback, contracts, new CharacterStore(_database.FilePath, clock), _corporation, stores,
+        _report = new BuybackReport(_buyback, contracts, new CharacterStore(_database.FilePath, clock), _corporation, stores, new ItemGroupLibrary(_folder),
             new JaniceClient(_http, keys, _buyback.Appraisals, clock), clock);
     }
 
@@ -133,6 +136,21 @@ public sealed class BuybackReportTests : IDisposable
     }
 
     [Fact]
+    public void Every_group_of_the_game_can_be_chosen_even_if_no_item_of_it_was_seen()
+    {
+        var page = new BuybackPageViewModel(_report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, TimeProvider.System)), _ => { });
+        var droneGroup = UiText.IsGerman ? "Bergbaudrohne" : "Mining Drone";
+
+        page.PickGroupsCommand.Execute(null);
+        page.Groups.Visible.Single(choice => choice.Name == droneGroup).Blocked = true;
+        page.Groups.ApplyCommand.Execute(null);
+        page.SaveRulesCommand.Execute(null);
+
+        Assert.Equal(new HashSet<int> { 101 }, _buyback.Rules.For(Corp).BlockedGroups);
+        Assert.Equal(droneGroup, page.BlockedGroups);
+    }
+
+    [Fact]
     public async Task A_group_blocked_in_the_picker_and_saved_refuses_the_contract()
     {
         _janice.Reply(() => EsiFixture.Json(JaniceJsonTests.Appraisal("immediate")));
@@ -163,6 +181,7 @@ public sealed class BuybackReportTests : IDisposable
         _http.Dispose();
         _janice.Dispose();
         _database.Dispose();
+        Directory.Delete(_folder, recursive: true);
     }
 
     private void Grant(IReadOnlyList<string> roles)

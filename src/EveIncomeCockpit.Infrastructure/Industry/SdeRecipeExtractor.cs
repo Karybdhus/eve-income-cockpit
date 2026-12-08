@@ -57,14 +57,14 @@ public static class SdeRecipeExtractor
         return long.TryParse(digits, NumberStyles.None, CultureInfo.InvariantCulture, out var build) ? build : null;
     }
 
-    private static string ReadBuild(ZipArchive archive)
+    internal static string ReadBuild(ZipArchive archive)
     {
         using var document = JsonDocument.Parse(ReadLines(archive, "_sde.jsonl").First());
 
         return document.RootElement.GetProperty("buildNumber").GetInt64().ToString(CultureInfo.InvariantCulture);
     }
 
-    private static IEnumerable<string> ReadLines(ZipArchive archive, string name)
+    internal static IEnumerable<string> ReadLines(ZipArchive archive, string name)
     {
         var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"The SDE has no {name}.");
         using var reader = new StreamReader(entry.Open(), Encoding.UTF8);

@@ -88,7 +88,8 @@ public sealed class AppServices : IDisposable
         JaniceKeys = new JaniceKeyStore(Settings);
         Recipes = new RecipeLibrary(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
         _downloadClient = CreateDownloadClient();
-        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes);
+        var itemGroups = new ItemGroupLibrary(Path.GetDirectoryName(Path.GetFullPath(databasePath))!);
+        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, itemGroups);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
         SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
@@ -114,7 +115,7 @@ public sealed class AppServices : IDisposable
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
-        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider), timeProvider);
+        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, itemGroups, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider), timeProvider);
         SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);
     }
 

@@ -34,8 +34,8 @@ public static partial class UiText
     public static string PickGroups => T("Gruppen auswählen …", "Choose groups …");
     public static string GroupPickerTitle => T("Item-Gruppen", "Item groups");
     public static string GroupPickerHint => T(
-        "Sind Gruppen erlaubt, nimmt die Corp nur diese. Gesperrte Gruppen fallen immer durch. Angeboten werden die Gruppen aller Items, die die App schon gesehen hat.",
-        "If groups are allowed, the corp takes only those. Blocked groups always fail. Offered are the groups of all items the app has already seen.");
+        "Sind Gruppen erlaubt, nimmt die Corp nur diese. Gesperrte Gruppen fallen immer durch. Angeboten werden alle Item-Gruppen des Spiels.",
+        "If groups are allowed, the corp takes only those. Blocked groups always fail. All item groups of the game are offered.");
     public static string GroupSearch => T("Gruppe suchen …", "Search group …");
     public static string GroupAllowed => T("erlaubt", "allowed");
     public static string GroupBlocked => T("gesperrt", "blocked");

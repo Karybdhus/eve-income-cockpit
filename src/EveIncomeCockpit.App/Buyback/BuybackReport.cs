@@ -19,12 +19,13 @@ namespace EveIncomeCockpit.App.Buyback;
 /// at the stored best Jita buy orders.
 /// </summary>
 public sealed class BuybackReport(
-    BuybackStores buyback, ContractStore contracts, CharacterStore characters, CorporationStore corporation, AssetModuleStores stores, JaniceClient janice, TimeProvider clock)
+    BuybackStores buyback, ContractStore contracts, CharacterStore characters, CorporationStore corporation, AssetModuleStores stores, ItemGroupLibrary groups,
+    JaniceClient janice, TimeProvider clock)
 {
     private static readonly TimeSpan UrgentBefore = TimeSpan.FromHours(48);
     private readonly HashSet<string> _failedCodes = new(StringComparer.Ordinal);
 
-    public BuybackRuleText RuleText => new(buyback.Rules, stores.Types);
+    public BuybackRuleText RuleText => new(buyback.Rules, stores.Types, groups);
 
     public BuybackReportResult Load(long? corporationId, bool openOnly)
     {

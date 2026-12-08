@@ -2,7 +2,9 @@ using System.IO.Compression;
 using System.Net;
 using System.Text;
 
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Industry;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Industry;
 
 namespace EveIncomeCockpit.Tests.Industry;
@@ -106,6 +108,18 @@ public sealed class RecipeUpdateTests : IDisposable
     }
 
     [Fact]
+    public async Task The_download_also_installs_every_published_item_group()
+    {
+        var build = Math.Max(RecipeCatalog.ShippedBuild, ItemGroupCatalog.ShippedBuild) + 5;
+        var groups = new ItemGroupLibrary(_folder);
+
+        await new RecipeUpdater(new HttpClient(new FakeServer(HttpStatusCode.OK, SdeZip(build))), new RecipeLibrary(_folder), groups)
+            .DownloadAsync(build, CancellationToken.None);
+
+        Assert.Equal([new ItemGroup(101, 18, "Mining Drone", "Bergbaudrohne")], groups.Current);
+    }
+
+    [Fact]
     public async Task A_failed_download_keeps_the_recipes_in_use()
     {
         var library = new RecipeLibrary(_folder);
@@ -150,6 +164,10 @@ public sealed class RecipeUpdateTests : IDisposable
         {
             Add(archive, "_sde.jsonl", $"{{\"_key\": \"sde\", \"buildNumber\": {build}}}\n");
             Add(archive, "blueprints.jsonl", blueprint + "\n");
+            Add(archive, "categories.jsonl", """{"_key": 11, "published": false}""" + "\n" + """{"_key": 18, "published": true}""" + "\n");
+            Add(archive, "groups.jsonl", """{"_key": 101, "categoryID": 18, "name": {"en": "Mining Drone", "de": "Bergbaudrohne"}, "published": true}""" + "\n"
+                + """{"_key": 102, "categoryID": 18, "name": {"en": "Old Drone"}, "published": false}""" + "\n"
+                + """{"_key": 26, "categoryID": 11, "name": {"en": "Rogue Drone"}, "published": true}""" + "\n");
         }
 
         return buffer.ToArray();

@@ -9,6 +9,8 @@
   <ItemGroup>
     <!-- Manufacturing and reaction recipes from CCP's static data, regenerated with tools/SdeRecipes.cs. -->
     <EmbeddedResource Include="Industry/recipes.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Industry.recipes.tsv" />
+    <!-- Every published item group of the game, regenerated with tools/SdeGroups.cs. -->
+    <EmbeddedResource Include="Assets/item-groups.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Assets.item-groups.tsv" />
   </ItemGroup>
 
   <ItemGroup>
