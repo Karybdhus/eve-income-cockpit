@@ -114,7 +114,7 @@ public sealed class AppServices : IDisposable
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
-        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals), timeProvider);
+        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider), timeProvider);
         SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);
     }
 

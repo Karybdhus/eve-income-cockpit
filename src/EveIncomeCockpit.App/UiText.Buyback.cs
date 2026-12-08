@@ -54,7 +54,8 @@ public static partial class UiText
     public static string ColumnAllowed => T("Erlaubt", "Allowed");
     public static string ColumnResult => T("Ergebnis", "Result");
     public static string ColumnIssues => T("Hinweise", "Notes");
-    public static string OpenAppraisal => T("Appraisal öffnen", "Open appraisal");
+    public static string OpenAppraisal => T("Öffnen", "Open");
+    public static string BuybackChecking => T("Appraisals werden gelesen …", "Reading appraisals …");
 
     public static string JaniceKey => T("Janice-Schlüssel", "Janice key");
     public static string JaniceKeyHint => T(
@@ -109,7 +110,7 @@ public static partial class UiText
     public static string BuybackChecked(int unreadable, int stillOpen)
     {
         var failed = unreadable > 0 ? T($" {unreadable} Appraisals waren nicht lesbar.", $" {unreadable} appraisals could not be read.") : "";
-        var remaining = stillOpen > 0 ? T($" Noch {stillOpen} offen, bitte erneut prüfen.", $" {stillOpen} still open, please check again.") : "";
+        var remaining = stillOpen > 0 ? T($" Noch {stillOpen} offen.", $" {stillOpen} still open.") : "";
 
         return T("Prüfung abgeschlossen.", "Check finished.") + failed + remaining;
     }

@@ -69,7 +69,7 @@ public sealed class BuybackReportTests : IDisposable
         keys.Save("test-key");
         _http = new HttpClient(_janice);
         _report = new BuybackReport(_buyback, contracts, new CharacterStore(_database.FilePath, clock), _corporation, stores,
-            new JaniceClient(_http, keys, _buyback.Appraisals), clock);
+            new JaniceClient(_http, keys, _buyback.Appraisals, clock), clock);
     }
 
     [Fact]

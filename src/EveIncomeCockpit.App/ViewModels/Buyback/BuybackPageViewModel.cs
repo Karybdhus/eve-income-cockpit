@@ -111,6 +111,7 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
         }
 
         CanCheck = false;
+        CheckStatus = UiText.BuybackChecking;
         var unreadable = await _report.CheckAsync(corporation.CorporationId, !ShowClosed, CancellationToken.None);
         Load();
         CheckStatus = UiText.BuybackChecked(unreadable, _report.Load(corporation.CorporationId, !ShowClosed).Unchecked);

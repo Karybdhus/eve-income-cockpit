@@ -48,8 +48,8 @@ public sealed class BuybackReport(
     }
 
     /// <summary>
-    /// Reads the appraisals of up to ten listed contracts of the corporation, finished ones too when they are shown;
-    /// returns how many could not be read.
+    /// Reads the appraisals of all listed contracts of the corporation, finished ones too when they are shown; returns
+    /// how many could not be read.
     /// </summary>
     public async Task<int> CheckAsync(long corporationId, bool openOnly, CancellationToken cancellationToken)
     {
@@ -57,7 +57,6 @@ public sealed class BuybackReport(
             .Where(row => row.Link.Code is not null && row.Quote is null)
             .Select(row => row.Link.Code!)
             .Distinct(StringComparer.Ordinal)
-            .Take(JaniceClient.CodesPerCheck)
             .ToList();
         var failed = await janice.ReadAsync(codes, cancellationToken).ConfigureAwait(false);
 
