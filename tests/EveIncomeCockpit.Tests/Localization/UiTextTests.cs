@@ -68,6 +68,20 @@ public sealed class UiTextTests : IDisposable
         Assert.Equal("Pilot ist verbunden.", german);
     }
 
+    // English is US English with the currency first; German keeps it after the amount.
+    [Fact]
+    public void Amounts_and_dates_follow_the_language()
+    {
+        var day = new DateTimeOffset(2026, 11, 24, 18, 34, 0, TimeSpan.Zero);
+        UiText.Language = UiLanguage.English;
+        var english = (UiText.Isk(1_234_567m), UiText.Isk(-125m), UiText.Date(day));
+        UiText.Language = UiLanguage.German;
+        var german = (UiText.Isk(1_234_567m), UiText.Isk(-125m), UiText.Date(day));
+
+        Assert.Equal(("ISK 1,234,567", "ISK -125.00", "11/24/2026"), english);
+        Assert.Equal(("1.234.567 ISK", "-125,00 ISK", "24.11.2026"), german);
+    }
+
     [Theory]
     [InlineData("de-DE", UiLanguage.German)]
     [InlineData("de-AT", UiLanguage.German)]

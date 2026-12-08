@@ -3,7 +3,8 @@ using System.Globalization;
 namespace EveIncomeCockpit.App.Localization;
 
 /// <summary>
-/// Conversion between the stored setting, the system default and the culture used for dates.
+/// Conversion between the stored setting, the system default and the culture used for numbers and dates. English
+/// means US English, as apps usually assume.
 /// </summary>
 public static class UiLanguages
 {
@@ -31,7 +32,7 @@ public static class UiLanguages
 
     public static CultureInfo Culture(UiLanguage language)
     {
-        return CultureInfo.GetCultureInfo(language == UiLanguage.English ? "en-GB" : "de-DE");
+        return CultureInfo.GetCultureInfo(language == UiLanguage.English ? "en-US" : "de-DE");
     }
 
     public static string DisplayName(UiLanguage language)

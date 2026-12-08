@@ -89,7 +89,10 @@ public static partial class UiText
     {
         var format = Math.Abs(amount) >= 1_000m ? "N0" : "N2";
 
-        return amount.ToString(format, UiLanguages.Culture(Language)) + " ISK";
+        var number = amount.ToString(format, UiLanguages.Culture(Language));
+
+        // English puts the currency before the amount, German after it.
+        return T(number + " ISK", "ISK " + number);
     }
 
     /// <summary>Whole ISK without the unit, for table columns whose header names the unit.</summary>
