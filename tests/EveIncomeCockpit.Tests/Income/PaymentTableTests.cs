@@ -1,5 +1,6 @@
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Settings;
@@ -59,6 +60,32 @@ public sealed class PaymentTableTests : IDisposable
     }
 
     [Fact]
+    public void Sorting_orders_every_page_and_survives_new_data()
+    {
+        var table = Paged(45);
+        table.FitRows(20);
+        table.NextPageCommand.Execute(null);
+
+        table.SortBy(new TableSort(nameof(PaymentRowViewModel.AmountValue), Descending: true));
+
+        Assert.Equal(0, table.Page);
+        Assert.Equal(45m, table.Rows[0].AmountValue);
+        table.NextPageCommand.Execute(null);
+        Assert.Equal(25m, table.Rows[0].AmountValue);
+
+        table.SetRows(Rows(45));
+        Assert.Equal(45m, table.Rows[0].AmountValue);
+    }
+
+    [Fact]
+    public void Texts_sort_in_the_user_culture_and_unknown_values_first()
+    {
+        var sorted = new TableSort(nameof(Sample.Name), Descending: false).Apply<Sample>([new("beta"), new(null), new("Alpha")]);
+
+        Assert.Equal([null, "Alpha", "beta"], sorted.Select(sample => sample.Name));
+    }
+
+    [Fact]
     public void Column_widths_are_remembered_per_table()
     {
         var table = new PaymentTableViewModel("income.payments", showSource: true, paged: true, _layout);
@@ -77,13 +104,18 @@ public sealed class PaymentTableTests : IDisposable
     private PaymentTableViewModel Paged(int count)
     {
         var table = new PaymentTableViewModel("test", showSource: false, paged: true, _layout);
-        var rows = Enumerable.Range(1, count)
-            .Select(id => Entry("bounty_prizes", 100m, id: id))
-            .Select(entry => new PaymentRowViewModel(new ClassifiedEntry(entry, JournalClassifier.Classify(entry, Own), "Pilot")))
-            .ToList();
-
-        table.SetRows(rows);
+        table.SetRows(Rows(count));
 
         return table;
     }
+
+    private static List<PaymentRowViewModel> Rows(int count)
+    {
+        return Enumerable.Range(1, count)
+            .Select(id => Entry("bounty_prizes", id, id: id))
+            .Select(entry => new PaymentRowViewModel(new ClassifiedEntry(entry, JournalClassifier.Classify(entry, Own), "Pilot")))
+            .ToList();
+    }
+
+    public sealed record Sample(string? Name);
 }

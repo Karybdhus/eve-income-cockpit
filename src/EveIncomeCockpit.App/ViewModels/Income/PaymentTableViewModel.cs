@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -18,8 +20,8 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
     private IReadOnlyList<PaymentRowViewModel> _all = [];
     private int _pageSize = 25;
 
-    [ObservableProperty]
-    private IReadOnlyList<PaymentRowViewModel> _rows = [];
+    /// <summary>The rows of the page on screen. The collection stays the same, so the grid keeps its sort arrow.</summary>
+    public ObservableCollection<PaymentRowViewModel> Rows { get; } = [];
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand))]
@@ -40,7 +42,7 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
     /// <summary>New data: back to the first page.</summary>
     public void SetRows(IReadOnlyList<PaymentRowViewModel> rows)
     {
-        _all = rows;
+        _all = Sort?.Apply(rows) ?? rows;
         Page = 0;
         ShowPage();
     }
@@ -58,6 +60,17 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
         var firstVisible = Page * _pageSize;
         _pageSize = size;
         Page = Math.Min(firstVisible / size, PageCount - 1);
+        ShowPage();
+    }
+
+    public TableSort? Sort { get; private set; }
+
+    /// <summary>Sorts every row, keeps the order for later loads and starts again on the first page.</summary>
+    public void SortBy(TableSort sort)
+    {
+        Sort = sort;
+        _all = sort.Apply(_all);
+        Page = 0;
         ShowPage();
     }
 
@@ -97,7 +110,13 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
 
     private void ShowPage()
     {
-        Rows = IsPaged ? _all.Skip(Page * _pageSize).Take(_pageSize).ToList() : _all;
+        Rows.Clear();
+
+        foreach (var row in IsPaged ? _all.Skip(Page * _pageSize).Take(_pageSize) : _all)
+        {
+            Rows.Add(row);
+        }
+
         PageText = UiText.PageOf(Page + 1, PageCount);
         NextPageCommand.NotifyCanExecuteChanged();
     }

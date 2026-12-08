@@ -10,7 +10,8 @@ namespace EveIncomeCockpit.App.Views;
 
 /// <summary>
 /// Shared behaviour of the table views: applies the saved column widths as shares of the card, saves them
-/// after the user resized a column, and tells the table how many rows fit into the window.
+/// after the user resized a column, tells the table how many rows fit into the window, and sorts the whole table
+/// instead of only the page on screen when a header is clicked.
 /// </summary>
 internal sealed class PagedGridLayout
 {
@@ -28,6 +29,7 @@ internal sealed class PagedGridLayout
         _grid = grid;
         _spaceAroundTable = spaceAroundTable;
         grid.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
+        grid.Sorting += OnSorting;
     }
 
     private IPagedTable? Table => _owner.DataContext as IPagedTable;
@@ -81,6 +83,30 @@ internal sealed class PagedGridLayout
             var zoom = _owner.FindAncestorOfType<LayoutTransformControl>()?.LayoutTransform is ScaleTransform scale ? scale.ScaleY : 1.0;
             table.FitRows((int)((_window.ClientSize.Height / zoom - _spaceAroundTable) / RowHeight));
         }
+    }
+
+    // The grid sorts and marks the page on screen, the table sorts every page the same way.
+    private void OnSorting(object? sender, DataGridColumnEventArgs e)
+    {
+        if (Table is not { } table || MemberOf(e.Column) is not { } member)
+        {
+            return;
+        }
+
+        table.SortBy(new TableSort(member, table.Sort is { } current && current.Member == member && !current.Descending));
+    }
+
+    // Template columns name their sort property; bound text columns sort by the property they show.
+    private static string? MemberOf(DataGridColumn column)
+    {
+        if (!string.IsNullOrEmpty(column.SortMemberPath))
+        {
+            return column.SortMemberPath;
+        }
+
+        var binding = (column as DataGridBoundColumn)?.Binding;
+
+        return binding?.GetType().GetProperty("Path")?.GetValue(binding)?.ToString();
     }
 
     // A resize ends with the pointer released on the header; saving then avoids writing on every frame.
