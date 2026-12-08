@@ -7,12 +7,6 @@
              x:DataType="vm:ShellViewModel"
              x:Name="Root">
 
-  <!-- The whole frame scales with the zoom of the current monitor. -->
-  <LayoutTransformControl>
-    <LayoutTransformControl.LayoutTransform>
-      <ScaleTransform ScaleX="{Binding Zoom}" ScaleY="{Binding Zoom}" />
-    </LayoutTransformControl.LayoutTransform>
-
     <Grid ColumnDefinitions="Auto,*">
       <Border Classes="sidebar" Padding="10,16">
         <StackPanel Spacing="2">
@@ -74,5 +68,4 @@
       </Button>
       </Grid>
     </Grid>
-  </LayoutTransformControl>
 </UserControl>

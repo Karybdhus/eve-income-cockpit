@@ -40,18 +40,6 @@
           </ListBox.ItemTemplate>
         </ListBox>
 
-        <StackPanel Orientation="Horizontal" Spacing="10">
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.ResolutionThisScreen}" VerticalAlignment="Center" />
-          <ComboBox ItemsSource="{Binding DisplayOptions}" SelectedItem="{Binding SelectedDisplay}" MinWidth="220"
-                    AutomationProperties.Name="{x:Static app:UiText.ResolutionThisScreen}">
-            <ComboBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:DisplayOptionViewModel">
-                <TextBlock Text="{Binding Label}" />
-              </DataTemplate>
-            </ComboBox.ItemTemplate>
-          </ComboBox>
-        </StackPanel>
-
         <CheckBox Content="{x:Static app:UiText.CompactSidebar}" IsChecked="{Binding Shell.CompactSidebar}" />
         <CheckBox Content="{x:Static app:UiText.SyncOnStart}" IsChecked="{Binding Shell.SyncOnStart}" />
       </StackPanel>

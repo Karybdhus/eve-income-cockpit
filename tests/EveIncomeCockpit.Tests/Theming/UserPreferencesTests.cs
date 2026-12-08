@@ -20,11 +20,10 @@ public sealed class UserPreferencesTests : IDisposable
     }
 
     [Fact]
-    public void Defaults_are_cockpit_theme_full_sidebar_and_automatic_resolution()
+    public void Defaults_are_cockpit_theme_and_full_sidebar()
     {
         Assert.Equal("cockpit", _preferences.ThemeId);
         Assert.False(_preferences.CompactSidebar);
-        Assert.Equal("auto", _preferences.DisplayProfileFor("any-screen"));
     }
 
     [Fact]
@@ -51,24 +50,6 @@ public sealed class UserPreferencesTests : IDisposable
         _preferences.Language = UiLanguage.English;
 
         Assert.Equal(UiLanguage.English, _preferences.Language);
-    }
-
-    [Fact]
-    public void Resolution_is_kept_per_monitor()
-    {
-        _preferences.SetDisplayProfile(@"\.\DISPLAY1", "3840x2160");
-        _preferences.SetDisplayProfile(@"\.\DISPLAY2", "1920x1080");
-
-        Assert.Equal("3840x2160", _preferences.DisplayProfileFor(@"\.\DISPLAY1"));
-        Assert.Equal("1920x1080", _preferences.DisplayProfileFor(@"\.\DISPLAY2"));
-    }
-
-    [Fact]
-    public void An_unknown_resolution_falls_back_to_automatic()
-    {
-        _preferences.SetDisplayProfile("screen", "1024x768");
-
-        Assert.Equal("auto", _preferences.DisplayProfileFor("screen"));
     }
 
     public void Dispose()

@@ -67,8 +67,6 @@ public static partial class UiText
     public static string Appearance => T("Darstellung", "Appearance");
     public static string Theme => "Theme";
     public static string LanguageLabel => T("Sprache", "Language");
-    public static string ResolutionThisScreen => T("Auflösung dieses Bildschirms", "Resolution of this screen");
-    public static string ResolutionAutomatic => T("Automatisch", "Automatic");
     public static string CompactSidebar => T("Seitenleiste nur mit Symbolen", "Sidebar with icons only");
 
     // Startup

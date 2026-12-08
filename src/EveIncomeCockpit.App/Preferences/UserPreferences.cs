@@ -17,7 +17,6 @@ public sealed class UserPreferences(AppSettingsStore store)
     private const string LanguageKey = "ui.language";
     private const string SyncOnStartKey = "sync.on-start";
     private const string CompactSidebarKey = "ui.sidebar.compact";
-    private const string DisplayKeyPrefix = "ui.display.";
     private const string PrimeThresholdKey = "assets.prime-threshold";
 
     public string ThemeId
@@ -53,19 +52,5 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => store.Get(CompactSidebarKey) == "true";
         set => store.Set(CompactSidebarKey, value ? "true" : "false");
-    }
-
-    /// <summary>The chosen resolution profile id for a monitor, or <see cref="DisplayProfileCatalog.AutomaticId"/>.</summary>
-    public string DisplayProfileFor(string screenKey)
-    {
-        var stored = store.Get(DisplayKeyPrefix + screenKey);
-
-        return DisplayProfileCatalog.Find(stored) is null ? DisplayProfileCatalog.AutomaticId : stored!;
-    }
-
-    public void SetDisplayProfile(string screenKey, string profileId)
-    {
-        var known = DisplayProfileCatalog.Find(profileId) is not null;
-        store.Set(DisplayKeyPrefix + screenKey, known ? profileId : DisplayProfileCatalog.AutomaticId);
     }
 }

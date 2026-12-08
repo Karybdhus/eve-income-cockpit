@@ -9,7 +9,7 @@ using EveIncomeCockpit.App.ViewModels.Review;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// The window frame: sidebar navigation, current page, theme, sidebar style and per-monitor zoom.
+/// The window frame: sidebar navigation, current page, theme, sidebar style.
 /// </summary>
 public sealed partial class ShellViewModel : ViewModelBase
 {
@@ -18,12 +18,6 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     [ObservableProperty]
     private ViewModelBase _currentPage;
-
-    [ObservableProperty]
-    private double _zoom = 1.0;
-
-    [ObservableProperty]
-    private ScreenInfo _currentScreen = ScreenInfo.Unknown;
 
     /// <summary>Shown above every page: a downloaded or a just installed update.</summary>
     [ObservableProperty]
@@ -113,31 +107,6 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
     }
 
-    /// <summary>The resolution profile chosen for the current monitor, or automatic detection.</summary>
-    public string DisplayProfileId
-    {
-        get => _preferences.DisplayProfileFor(CurrentScreen.Key);
-        set
-        {
-            _preferences.SetDisplayProfile(CurrentScreen.Key, value);
-            ApplyZoom();
-            OnPropertyChanged();
-        }
-    }
-
-    /// <summary>Called by the window when it opens or moves to another monitor.</summary>
-    public void UseScreen(ScreenInfo screen)
-    {
-        if (screen == CurrentScreen)
-        {
-            return;
-        }
-
-        CurrentScreen = screen;
-        ApplyZoom();
-        OnPropertyChanged(nameof(DisplayProfileId));
-    }
-
     public void OpenSettings()
     {
         Navigate(Navigation[^1]);
@@ -178,13 +147,5 @@ public sealed partial class ShellViewModel : ViewModelBase
         {
             page.Refresh();
         }
-    }
-
-    private void ApplyZoom()
-    {
-        var profile = DisplayProfileCatalog.Find(DisplayProfileId)
-            ?? DisplayProfileCatalog.Closest(CurrentScreen.PhysicalWidth, CurrentScreen.PhysicalHeight);
-
-        Zoom = ZoomCalculator.ZoomFor(profile, CurrentScreen.SystemScaling);
     }
 }
