@@ -58,9 +58,14 @@ public static partial class UiText
     public static string BuybackChecking => T("Appraisals werden gelesen …", "Reading appraisals …");
 
     public static string JaniceKey => T("Janice-Schlüssel", "Janice key");
-    public static string JaniceKeyHint => T(
-        "Für die Buyback-Prüfung. Der Schlüssel wird nur für deinen Windows-Benutzer verschlüsselt auf diesem Rechner gespeichert und nur an Janice gesendet.",
-        "For the buyback check. The key is stored encrypted for your Windows user on this machine only and is sent to Janice only.");
+    // Windows encrypts for the user account; elsewhere a key file only the user can read protects it.
+    public static string JaniceKeyHint => OperatingSystem.IsWindows()
+        ? T(
+            "Für die Buyback-Prüfung. Der Schlüssel wird nur für deinen Windows-Benutzer verschlüsselt auf diesem Rechner gespeichert und nur an Janice gesendet.",
+            "For the buyback check. The key is stored encrypted for your Windows user on this machine only and is sent to Janice only.")
+        : T(
+            "Für die Buyback-Prüfung. Der Schlüssel wird verschlüsselt auf diesem Rechner gespeichert, mit einer Schlüsseldatei, die nur dein Benutzer lesen kann, und nur an Janice gesendet.",
+            "For the buyback check. The key is stored encrypted on this machine, with a key file only your user can read, and is sent to Janice only.");
     public static string JaniceKeyStored => T("Schlüssel hinterlegt.", "Key stored.");
     public static string JaniceKeyMissing => T("Kein Schlüssel hinterlegt.", "No key stored.");
     public static string SaveKey => T("Schlüssel speichern", "Save key");

@@ -51,7 +51,7 @@ public static partial class UiText
     public static string NoPrice => T("kein Preis", "no price");
     public static string BlueprintCopy => T("Kopie, kein Preis", "copy, no price");
     public static string FallbackPriceMark => T(" (CCP-Ø)", " (CCP avg)");
-    public static string PrimeThreshold => T("Filetstücke ab Wert (Mio ISK)", "Prime pieces from value (million ISK)");
+    public static string PrimeThreshold => T("Wertvolle Items ab (Mio ISK)", "Valuable items from (million ISK)");
     public static string AssetSettings => T("Vermögen", "Assets");
 
     public static string WealthMissing(int characters)

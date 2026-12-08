@@ -4,8 +4,8 @@ using EveIncomeCockpit.Infrastructure.Sso;
 namespace EveIncomeCockpit.Infrastructure.Buyback;
 
 /// <summary>
-/// The user's own Janice API key, encrypted for the current Windows user like the login tokens. It never ships with the
-/// app and never leaves this machine except in the header of a Janice request.
+/// The user's own Janice API key, encrypted like the login tokens (Windows: for the user account; Linux: with a key
+/// file only the user can read). It never ships with the app and never leaves this machine except in the header of a Janice request.
 /// </summary>
 /// <remarks>Tests pass their own cipher; the app uses the default one of <see cref="TokenProtector"/>.</remarks>
 public sealed class JaniceKeyStore(AppSettingsStore settings, ITokenCipher? cipher = null)

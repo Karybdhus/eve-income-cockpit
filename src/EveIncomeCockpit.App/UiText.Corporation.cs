@@ -18,7 +18,7 @@ public static partial class UiText
     public static string CorporationNetNote => T("Eingänge plus Ausgänge.", "Incoming plus outgoing.");
     public static string CorporationDivisions => T("Divisionen", "Divisions");
     public static string CorporationByType => T("Nach Buchungsart", "By entry type");
-    public static string CorporationLatest => T("Letzte Buchungen", "Latest entries");
+    public static string CorporationLatest => T("Journal (letzte 10)", "Journal (latest 10)");
     public static string CorporationCourse => T("Saldo nach Tagen", "Net by day");
     public static string CorporationCourseLegend => T("Eingänge minus Ausgänge je Tag, ohne interne Umbuchungen", "Incoming minus outgoing per day, without internal transfers");
     public static string NoCorporation => T(

@@ -15,7 +15,7 @@ public static partial class UiText
         ["transaction_tax"] = ("Verkaufssteuer", "Sales tax"),
         ["brokers_fee"] = ("Maklergebühr", "Broker fee"),
         ["market_provider_tax"] = ("SCC-Zuschlag", "SCC surcharge"),
-        ["contract_price_payment_corp"] = ("Verkauf an Corp", "Sale to corporation"),
+        ["contract_price_payment_corp"] = ("Vertragspreis (Corp)", "Contract price (corporation)"),
         ["contract_price"] = ("Vertragspreis", "Contract price"),
         ["contract_brokers_fee"] = ("Vertragsgebühr", "Contract fee"),
         ["player_donation"] = ("Spende", "Donation"),
