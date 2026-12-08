@@ -51,7 +51,6 @@ public static partial class UiText
     public static string ColumnLocation => T("Ort", "Location");
     public static string ColumnExpires => T("Läuft ab", "Expires");
     public static string ColumnContractPrice => T("Vertragspreis", "Contract price");
-    public static string ColumnAllowed => T("Erlaubt", "Allowed");
     public static string ColumnResult => T("Ergebnis", "Result");
     public static string ColumnIssues => T("Hinweise", "Notes");
     public static string OpenAppraisal => T("Öffnen", "Open");
@@ -113,6 +112,11 @@ public static partial class UiText
         var remaining = stillOpen > 0 ? T($" Noch {stillOpen} offen.", $" {stillOpen} still open.") : "";
 
         return T("Prüfung abgeschlossen.", "Check finished.") + failed + remaining;
+    }
+
+    public static string BuybackPriceAbove(decimal allowed)
+    {
+        return T($"Preis über erlaubten {TableIsk(allowed)}", $"price above the allowed {TableIsk(allowed)}");
     }
 
     public static string BuybackAppraisalShare(decimal share)

@@ -23,10 +23,6 @@ public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowse
     // Unknown amounts sort below every known one.
     public decimal PriceSort { get; } = row.Price ?? decimal.MinValue;
 
-    public string Allowed { get; } = row.Verdict.Allowed is { } allowed ? UiText.TableIsk(allowed) : UiText.Unknown;
-
-    public decimal AllowedSort { get; } = row.Verdict.Allowed ?? decimal.MinValue;
-
     public string Basis { get; } = UiText.BuybackBasisName(row.Verdict.Basis);
 
     public string Result { get; } = UiText.BuybackOutcomeName(row.Verdict.Outcome);
@@ -37,7 +33,9 @@ public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowse
 
     public bool IsFailed { get; } = row.Verdict.Outcome == BuybackOutcome.Failed;
 
-    public string Issues { get; } = string.Join(", ", row.Verdict.Issues.Concat(row.Verdict.Notes).Select(UiText.BuybackIssueText)
+    // The allowed amount only matters when the price is above it, so it is named there instead of in a column.
+    public string Issues { get; } = string.Join(", ", row.Verdict.Issues.Concat(row.Verdict.Notes)
+        .Select(issue => issue == BuybackIssue.PriceTooHigh && row.Verdict.Allowed is { } allowed ? UiText.BuybackPriceAbove(allowed) : UiText.BuybackIssueText(issue))
         .Concat(row.Quote is { } quote ? [UiText.BuybackAppraisalShare(quote.PriceShare)] : []));
 
     public Uri? AppraisalUrl { get; } = row.Link.Url is { } url ? new Uri(url) : null;

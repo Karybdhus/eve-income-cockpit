@@ -32,13 +32,6 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAllowed}" Width="1*" MinWidth="100" SortMemberPath="AllowedSort">
-          <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:BuybackRowViewModel">
-              <TextBlock Text="{Binding Allowed}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
-            </DataTemplate>
-          </DataGridTemplateColumn.CellTemplate>
-        </DataGridTemplateColumn>
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnBasis}" Binding="{Binding Basis}" Width="0.8*" MinWidth="95" />
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnResult}" Width="0.8*" MinWidth="90" SortMemberPath="ResultSort">
           <DataGridTemplateColumn.CellTemplate>
