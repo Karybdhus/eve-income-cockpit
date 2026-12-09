@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Local tool, not part of the solution: renders every page of the app into PNG files for layout checks. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/EveIncomeCockpit.App/EveIncomeCockpit.App.csproj" />
+  </ItemGroup>
+</Project>
