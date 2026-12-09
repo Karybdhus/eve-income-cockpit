@@ -16,7 +16,7 @@ public sealed class PriceBookTests
 
         var book = new PriceBook(jita, averages);
 
-        Assert.Equal(new UnitPrice(34, 5.5m, PriceSource.JitaMidpoint, IsDoubtful: true), book.Find(34));
+        Assert.Equal(new UnitPrice(34, 5.5m, PriceSource.JitaMidpoint), book.Find(34));
         Assert.Equal(new UnitPrice(35, 7m, PriceSource.CcpAverage), book.Find(35));
         Assert.Null(book.Find(36));
         Assert.Null(book.Find(37));
@@ -36,29 +36,8 @@ public sealed class PriceBookTests
 
         var book = new PriceBook(jita, averages);
 
-        Assert.Equal(new UnitPrice(1, 135.8m, PriceSource.JitaOneSide, IsDoubtful: true), book.Find(1));
+        Assert.Equal(new UnitPrice(1, 135.8m, PriceSource.JitaOneSide), book.Find(1));
         Assert.Equal(new UnitPrice(2, 7m, PriceSource.CcpAverage), book.Find(2));
         Assert.Equal(new UnitPrice(3, 9m, PriceSource.CcpAverage), book.Find(3));
-    }
-
-    // The midpoint stays the price (Jita is the market); the flag only tells the user to check it.
-    [Fact]
-    public void A_midpoint_far_from_the_ccp_average_is_used_but_flagged()
-    {
-        JitaQuote[] jita =
-        [
-            new(1, 100m, 120m, AssetSamples.At),
-            new(2, 100m, 120m, AssetSamples.At),
-            new(3, 100m, 120m, AssetSamples.At),
-            new(4, 100m, 120m, AssetSamples.At),
-        ];
-        var averages = new Dictionary<int, decimal> { [1] = 30m, [2] = 400m, [3] = 330m };
-
-        var book = new PriceBook(jita, averages);
-
-        Assert.Equal(new UnitPrice(1, 110m, PriceSource.JitaMidpoint, IsDoubtful: true), book.Find(1));
-        Assert.Equal(new UnitPrice(2, 110m, PriceSource.JitaMidpoint, IsDoubtful: true), book.Find(2));
-        Assert.Equal(new UnitPrice(3, 110m, PriceSource.JitaMidpoint), book.Find(3));
-        Assert.Equal(new UnitPrice(4, 110m, PriceSource.JitaMidpoint), book.Find(4));
     }
 }

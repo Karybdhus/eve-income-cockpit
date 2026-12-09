@@ -3,8 +3,7 @@ using EveIncomeCockpit.Core.Assets;
 namespace EveIncomeCockpit.App.Assets;
 
 /// <summary>
-/// One stack in the asset list, already named. <see cref="Value"/> is null without a price; the price source
-/// and the doubtful flag only label the value.
+/// One stack in the asset list, already named. <see cref="Value"/> is null without a price.
 /// </summary>
 public sealed record AssetListRow(
     string CharacterId,
@@ -17,7 +16,6 @@ public sealed record AssetListRow(
     WealthCategory Category,
     decimal? UnitPrice,
     decimal? Value,
-    PriceSource? PriceSource,
-    bool IsDoubtfulPrice,
+    bool IsFallbackPrice,
     bool IsBlueprintCopy,
     bool IsPrime);
