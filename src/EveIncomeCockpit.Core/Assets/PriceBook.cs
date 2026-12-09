@@ -3,8 +3,8 @@ namespace EveIncomeCockpit.Core.Assets;
 /// <summary>
 /// Picks one unit price per type: the most precise active Jita price, i.e. the midpoint of a two-sided book or the
 /// only side of a one-sided one, even when it is far off the CCP average; outliers level out over time (user,
-/// 2026-12-09). The CCP average is only used for types without any Jita order, and for types that cannot be sold
-/// in Jita at all (<see cref="HighsecBannedShips"/>), whose Jita orders are ignored.
+/// 2026-12-09). The CCP average is only used for types without any Jita order, and for types whose Jita orders
+/// say nothing about their value (<see cref="NoJitaPriceTypes"/>), whose Jita orders are ignored.
 /// The adjusted price (an industry figure) is never a market price and is not accepted here.
 /// A type without any of them stays unpriced instead of becoming 0.
 /// </summary>

@@ -81,26 +81,26 @@ public sealed class PriceStore(string databasePath)
 
     public PriceBook Book()
     {
-        return new PriceBook(Quotes(), Averages(), HighsecBannedTypes());
+        return new PriceBook(Quotes(), Averages(), NoJitaPriceTypeIds());
     }
 
     // From the stored types: a type the app has not named yet keeps its Jita price until it is stored.
-    private HashSet<int> HighsecBannedTypes()
+    private HashSet<int> NoJitaPriceTypeIds()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
-        command.CommandText = "SELECT type_id, group_id FROM item_types;";
+        command.CommandText = "SELECT type_id, group_id, category_id FROM item_types;";
         using var reader = command.ExecuteReader();
-        var banned = new HashSet<int>();
+        var ignored = new HashSet<int>();
 
         while (reader.Read())
         {
-            if (HighsecBannedShips.Contains(reader.GetInt32(1)))
+            if (NoJitaPriceTypes.Contains(reader.GetInt32(1), reader.GetInt32(2)))
             {
-                banned.Add(reader.GetInt32(0));
+                ignored.Add(reader.GetInt32(0));
             }
         }
 
-        return banned;
+        return ignored;
     }
 }
