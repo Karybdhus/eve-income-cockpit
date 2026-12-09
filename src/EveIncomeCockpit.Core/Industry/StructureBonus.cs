@@ -17,8 +17,9 @@ public enum SecurityBand
 }
 
 /// <summary>
-/// The material factor of a manufacturing job in an Upwell structure: the role bonus of the structure type times the
-/// rig bonus, which the security of the system scales. The role bonus is not scaled.
+/// The material factor of a job in an Upwell structure: the role bonus of the structure type times the rig bonus,
+/// which the security of the system scales. The role bonus is not scaled. Refineries only run reactions, and reaction
+/// rigs scale less than manufacturing rigs and do nothing in high security space (SDE attributes 2355 to 2357).
 /// </summary>
 public static class StructureBonus
 {
@@ -37,6 +38,8 @@ public static class StructureBonus
     };
 
     private static readonly HashSet<int> EngineeringComplexes = [35825, 35826, 35827];
+
+    private static readonly HashSet<int> Refineries = [35835, 35836];
 
     /// <summary>The name of a common Upwell structure type, or null for any other type.</summary>
     public static string? TypeName(int structureTypeId)
@@ -70,8 +73,18 @@ public static class StructureBonus
         };
     }
 
-    public static decimal SecurityMultiplier(SecurityBand band)
+    public static decimal SecurityMultiplier(int structureTypeId, SecurityBand band)
     {
+        if (Refineries.Contains(structureTypeId))
+        {
+            return band switch
+            {
+                SecurityBand.LowSec => 1m,
+                SecurityBand.NullSecOrWormhole => 1.1m,
+                _ => 0m,
+            };
+        }
+
         return band switch
         {
             SecurityBand.LowSec => 1.9m,
@@ -95,6 +108,6 @@ public static class StructureBonus
             return null;
         }
 
-        return role * (1m - RigBonus(rig) * SecurityMultiplier(BandOf(known)));
+        return role * (1m - RigBonus(rig) * SecurityMultiplier(structureTypeId, BandOf(known)));
     }
 }

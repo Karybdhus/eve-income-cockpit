@@ -7,6 +7,7 @@ public sealed class StructureBonusTests
     private const int Raitaru = 35825;
     private const int Sotiyo = 35827;
     private const int Astrahus = 35832;
+    private const int Tatara = 35836;
 
     [Theory]
     [InlineData(1.0, SecurityBand.HighSec)]
@@ -32,6 +33,20 @@ public sealed class StructureBonusTests
         Assert.Equal(0.99m * 0.98m, StructureBonus.MaterialFactor(Raitaru, RigTier.Tech1, 0.9m));
         Assert.Equal(0.99m * (1m - 0.038m), StructureBonus.MaterialFactor(Sotiyo, RigTier.Tech1, 0.3m));
         Assert.Equal(0.99m * (1m - 0.0504m), StructureBonus.MaterialFactor(Sotiyo, RigTier.Tech2, -0.2m));
+    }
+
+    [Fact]
+    public void A_lowsec_tech2_rig_in_an_engineering_complex_multiplies_with_the_role_bonus()
+    {
+        Assert.Equal(0.944856m, StructureBonus.MaterialFactor(Raitaru, RigTier.Tech2, 0.3m));
+    }
+
+    [Fact]
+    public void A_reaction_rig_in_a_refinery_scales_less_and_does_nothing_in_high_security()
+    {
+        Assert.Equal(1m - 0.024m, StructureBonus.MaterialFactor(Tatara, RigTier.Tech2, 0.3m));
+        Assert.Equal(1m - 0.022m, StructureBonus.MaterialFactor(Tatara, RigTier.Tech1, -0.4m));
+        Assert.Equal(1m, StructureBonus.MaterialFactor(Tatara, RigTier.Tech2, 0.7m));
     }
 
     [Fact]

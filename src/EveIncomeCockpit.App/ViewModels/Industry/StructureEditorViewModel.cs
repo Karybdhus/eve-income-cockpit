@@ -216,7 +216,7 @@ public sealed partial class StructureEditorViewModel : ObservableObject
             return;
         }
 
-        FactorBasis = UiText.FactorSuggestion(StructureBonus.RoleBonus(setup!.TypeId!.Value), Rig.Tier, setup.Security, suggested);
+        FactorBasis = UiText.FactorSuggestion(setup!.TypeId!.Value, Rig.Tier, setup.Security, suggested);
 
         if (overwriteFactor)
         {

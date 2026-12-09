@@ -111,14 +111,14 @@ public static partial class UiText
         return $"{system} ({shown.ToString("0.0", UiLanguages.Culture(Language))})";
     }
 
-    public static string FactorSuggestion(decimal roleBonus, RigTier rig, decimal? security, decimal factor)
+    public static string FactorSuggestion(int structureTypeId, RigTier rig, decimal? security, decimal factor)
     {
         var culture = UiLanguages.Culture(Language);
         string Percent(decimal share) => (share * 100m).ToString("0.##", culture) + " %";
-        var role = T("Rollenbonus ", "Role bonus ") + Percent(roleBonus);
+        var role = T("Rollenbonus ", "Role bonus ") + Percent(StructureBonus.RoleBonus(structureTypeId));
         var rigPart = rig == RigTier.None || security is not { } known
             ? T("kein Rig", "no rig")
-            : $"Rig {Percent(StructureBonus.RigBonus(rig))} × {StructureBonus.SecurityMultiplier(StructureBonus.BandOf(known)).ToString("0.0", culture)} ({SecurityBandName(StructureBonus.BandOf(known))})";
+            : $"Rig {Percent(StructureBonus.RigBonus(rig))} × {StructureBonus.SecurityMultiplier(structureTypeId, StructureBonus.BandOf(known)).ToString("0.0", culture)} ({SecurityBandName(StructureBonus.BandOf(known))})";
 
         return T($"Vorschlag: {role}, {rigPart} = {Factor(factor)}", $"Suggested: {role}, {rigPart} = {Factor(factor)}");
     }
