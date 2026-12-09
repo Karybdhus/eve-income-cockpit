@@ -6,5 +6,8 @@ namespace EveIncomeCockpit.Core.Assets;
 public enum PriceSource
 {
     JitaMidpoint,
+
+    /// <summary>Only buy or only sell orders in Jita and no CCP average: that side is the estimate (user, 2026-12-09).</summary>
+    JitaOneSide,
     CcpAverage,
 }

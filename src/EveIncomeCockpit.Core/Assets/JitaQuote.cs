@@ -22,6 +22,14 @@ public sealed record JitaQuote(int TypeId, decimal? BestBid, decimal? BestAsk, D
         }
     }
 
+    /// <summary>The only side of the book when the other has no orders; null when both or neither exist.</summary>
+    public decimal? OneSide => (BestBid, BestAsk) switch
+    {
+        ({ } bid, null) when bid > 0m => bid,
+        (null, { } ask) when ask > 0m => ask,
+        _ => null,
+    };
+
     /// <summary>Best bid and ask of one type from the orders of a region, restricted to one station.</summary>
     public static JitaQuote FromOrders(int typeId, IEnumerable<RegionOrder> orders, long stationId, DateTimeOffset observedAt)
     {
