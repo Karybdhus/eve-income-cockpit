@@ -10,14 +10,14 @@ public sealed class EarnedGoodsTests
     private const int CategorySpecialEditionAssets = 63;
 
     [Theory]
-    [InlineData(CategoryCommodity, true)]
-    [InlineData(CategorySpecialEditionAssets, true)]
-    [InlineData(EveIds.CategoryModule, true)]
+    [InlineData(CategoryCommodity, false)]
+    [InlineData(CategorySpecialEditionAssets, false)]
+    [InlineData(EveIds.CategoryModule, false)]
     [InlineData(EveIds.CategoryAsteroid, true)]
     [InlineData(EveIds.CategoryShip, false)]
     [InlineData(EveIds.CategoryBlueprint, false)]
     [InlineData(EveIds.CategoryMaterial, false)]
-    public void Loot_and_gathered_goods_are_earned_ships_blueprints_and_the_rest_are_not(int categoryId, bool earned)
+    public void Gathered_goods_are_earned_loot_ships_blueprints_and_the_rest_are_not(int categoryId, bool earned)
     {
         Assert.Equal(earned, EarnedGoods.IsEarned(AssetSamples.Type(1, categoryId, groupId: 1)));
     }
@@ -28,7 +28,7 @@ public sealed class EarnedGoodsTests
         Assert.False(EarnedGoods.IsEarned(null));
     }
 
-    // Loot sold beyond what was bought before the scan was gained then; bought goods and other kinds keep their balance.
+    // Earned goods sold beyond what was bought before the scan were gained then; bought goods and other kinds keep their balance.
     [Fact]
     public void Only_earned_goods_sold_beyond_purchases_leave_the_net_purchases()
     {

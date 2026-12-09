@@ -5,9 +5,10 @@ using EveIncomeCockpit.Core.Income;
 namespace EveIncomeCockpit.Core.Provenance;
 
 /// <summary>
-/// Item kinds a player gains by playing: loot (modules, charges, commodities such as insignias and data, event
-/// items), salvage, hacking finds, ore, ice, gas and planetary goods. Ships, blueprints and everything else are
-/// what a player buys and keeps, so without a receipt they count as owned, not as earned. An unknown type is not earned.
+/// Item kinds sold before the first scan that still count as gained by playing: salvage, hacking finds, ore, ice, gas
+/// and planetary goods. Loot (modules, charges, commodities, event items) does not: the keys and filaments that opened
+/// those sites were used up before tracking and cannot be told apart, so that loot stays opening stock like its keys
+/// (user, 2026-12-09). Ships, blueprints, unknown types and everything else count as owned.
 /// </summary>
 public static class EarnedGoods
 {
@@ -18,6 +19,6 @@ public static class EarnedGoods
             return false;
         }
 
-        return ContractIncomeCategories.Of(type) is { } category && category != IncomeCategory.Misc;
+        return ContractIncomeCategories.Of(type) is { } category && category is not (IncomeCategory.Misc or IncomeCategory.Loot);
     }
 }
