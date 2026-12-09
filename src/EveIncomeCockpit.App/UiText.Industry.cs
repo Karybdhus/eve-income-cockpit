@@ -56,8 +56,8 @@ public static partial class UiText
 
     public static string StructureProfiles => T("Strukturprofile", "Structure profiles");
     public static string StructureProfilesNote => T(
-        "Ein Profil legt den Materialfaktor einer Anlage fest, zum Beispiel 0,94842 für eine Sotiyo mit Rigs. Ohne Profil bleiben die Kosten an Spielerstrukturen unbekannt. Änderungen gelten ab ihrem Datum, abgeschlossene Jobs behalten ihren Faktor.",
-        "A profile sets a facility's material factor, for example 0.94842 for a rigged Sotiyo. Without a profile, costs at player structures stay unknown. Changes apply from their date; finished jobs keep their factor.");
+        "Ein Profil legt den Materialfaktor einer Anlage fest, zum Beispiel 0,94842 für eine Sotiyo mit Rigs. Ohne Profil rechnet die App mit der Struktur ohne Rigs, also mit den höchsten Materialkosten, und setzt „Default-Struktur“ vor die Anlage des Jobs. Änderungen gelten ab ihrem Datum, abgeschlossene Jobs behalten ihren Faktor.",
+        "A profile sets a facility's material factor, for example 0.94842 for a rigged Sotiyo. Without a profile the app assumes the structure has no rigs, the highest material cost, and marks the facility of the job \"default structure\". Changes apply from their date; finished jobs keep their factor.");
     public static string NoStructureProfiles => T("Noch keine Profile.", "No profiles yet.");
     public static string ProfileName => "Name";
     public static string ProfileFacility => T("Anlage aus deinen Jobs", "Facility from your jobs");
@@ -68,6 +68,11 @@ public static partial class UiText
     public static string ProfileSystem => "System";
     public static string ProfileStructureType => T("Strukturtyp", "Structure type");
     public static string ProfileRig => T("Material-Rig (wirkt nur auf seine Produktgruppen, dafür die Produktliste eingrenzen)", "Material rig (covers only its product groups; narrow the product list for that)");
+    public static string WithDefaultStructure(string facility)
+    {
+        return T($"Default-Struktur · {facility}", $"Default structure · {facility}");
+    }
+
     public static string NpcStationNeedsNoProfile => T("NPC-Station: kein Bonus, Kosten werden ohne Profil mit Faktor 1 gerechnet.", "NPC station: no bonus, costs use factor 1 without a profile.");
     public static string StructureSetupUnknown => T(
         "Typ oder Sicherheit dieser Struktur sind noch nicht bekannt. Sie kommen mit der Freigabe „Namen von Spielerstrukturen“ für einen Charakter mit Andockrecht. Bis dahin den Faktor von Hand eintragen.",
@@ -206,7 +211,7 @@ public static partial class UiText
             JobCostState.NotProduction => "",
             JobCostState.NoRecipe => T("Rezept unbekannt", "recipe unknown"),
             JobCostState.UnknownEfficiency => T("ME unbekannt", "ME unknown"),
-            JobCostState.NoStructureProfile => T("Strukturprofil fehlt", "structure profile missing"),
+            JobCostState.ConflictingStructureProfiles => T("Strukturprofile widersprechen sich", "structure profiles conflict"),
             JobCostState.BlueprintPriceOpen => T("Preis der gekauften BPC offen", "price of bought BPC open"),
             JobCostState.UnknownFees => T("Gebühr unbekannt", "fee unknown"),
             _ => "",

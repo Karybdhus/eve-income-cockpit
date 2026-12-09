@@ -8,4 +8,7 @@ namespace EveIncomeCockpit.Core.Industry;
 public sealed record JobFacts(Recipe? Recipe, int? MaterialEfficiency, decimal? StructureFactor, decimal? Fees, string Pool)
 {
     public bool BlueprintCostOpen { get; init; }
+
+    /// <summary>The structure had no profile, so its factor is that of the structure without rigs.</summary>
+    public bool DefaultStructure { get; init; }
 }

@@ -4,7 +4,11 @@ namespace EveIncomeCockpit.App.Industry;
 
 /// <summary>One job for the job list. <see cref="UnitCost"/> is set once the delivered output has a known cost.</summary>
 public sealed record IndustryJobRow(
-    IndustryJob Job, string Character, string Product, string Facility, decimal? Fees, decimal? UnitCost, JobCostState CostState);
+    IndustryJob Job, string Character, string Product, string Facility, decimal? Fees, decimal? UnitCost, JobCostState CostState)
+{
+    /// <summary>The cost assumes the structure without rigs because no profile covers it.</summary>
+    public bool DefaultStructure { get; init; }
+}
 
 /// <summary>One blueprint of a character's library.</summary>
 public sealed record BlueprintRow(OwnedBlueprint Blueprint, string Name, string Character);

@@ -9,7 +9,7 @@ public enum JobCostState
     NotProduction,
     NoRecipe,
     UnknownEfficiency,
-    NoStructureProfile,
+    ConflictingStructureProfiles,
     BlueprintPriceOpen,
     UnknownFees,
 }
@@ -27,7 +27,7 @@ public static class JobCosting
             _ when !IndustryJobLots.IsProduction(job) => JobCostState.NotProduction,
             _ when facts.Recipe is null => JobCostState.NoRecipe,
             _ when job.Activity == IndustryActivity.Manufacturing && facts.MaterialEfficiency is null => JobCostState.UnknownEfficiency,
-            _ when facts.StructureFactor is null => JobCostState.NoStructureProfile,
+            _ when facts.StructureFactor is null => JobCostState.ConflictingStructureProfiles,
             _ when facts.BlueprintCostOpen => JobCostState.BlueprintPriceOpen,
             _ when facts.Fees is null => JobCostState.UnknownFees,
             _ => JobCostState.Known,

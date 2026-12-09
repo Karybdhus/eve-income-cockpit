@@ -22,7 +22,7 @@ internal static class ProvenanceFixture
             new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), new FeeBasisStore(databasePath, clock),
             new TradingCharacterStore(new AppSettingsStore(databasePath, clock)), clock)
         {
-            Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet),
+            Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet, stores.Locations),
             Mining = new MiningLedgerStore(databasePath),
             Consumed = new ConsumedGoodsStore(databasePath),
         });

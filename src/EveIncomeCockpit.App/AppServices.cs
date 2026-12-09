@@ -104,7 +104,7 @@ public sealed class AppServices : IDisposable
         Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
             Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, Traders, timeProvider)
         {
-            Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet),
+            Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet, Wealth.Locations),
             Mining = Mining,
             Consumed = new ConsumedGoodsStore(databasePath),
         });

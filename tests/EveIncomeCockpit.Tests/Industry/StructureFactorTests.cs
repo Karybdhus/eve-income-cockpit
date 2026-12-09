@@ -10,15 +10,18 @@ namespace EveIncomeCockpit.Tests.Industry;
 
 public sealed class StructureFactorTests : IDisposable
 {
+    private const int SotiyoType = 35827;
+
     private static readonly DateTimeOffset Day = new(2026, 12, 1, 12, 0, 0, TimeSpan.Zero);
 
     private readonly TemporaryDatabase _database = new();
 
     [Fact]
-    public void An_npc_station_has_no_bonus_and_a_structure_without_profile_is_unknown()
+    public void An_npc_station_has_no_bonus_and_a_structure_without_profile_counts_without_rigs()
     {
-        Assert.Equal(1m, StructureFactor.Of(Job(1, Day, station: NpcStation), []));
-        Assert.Null(StructureFactor.Of(Job(1, Day), []));
+        Assert.Equal(new MaterialFactorChoice(1m, false), StructureFactor.Of(Job(1, Day, station: NpcStation), [], null));
+        Assert.Equal(new MaterialFactorChoice(0.99m, true), StructureFactor.Of(Job(1, Day), [], SotiyoType));
+        Assert.Equal(new MaterialFactorChoice(1m, true), StructureFactor.Of(Job(1, Day), [], null));
     }
 
     [Fact]
@@ -26,15 +29,16 @@ public sealed class StructureFactorTests : IDisposable
     {
         var revisions = new[] { Profile("all", 0.96m, Day.AddDays(-10), Day.AddDays(-10)), Profile("ships", 0.94842m, Day.AddDays(-10), Day.AddDays(-10), 2001) };
 
-        Assert.Equal(0.94842m, StructureFactor.Of(Job(1, Day), revisions));
-        Assert.Equal(0.96m, StructureFactor.Of(Job(2, Day, product: 3001), revisions));
+        Assert.Equal(0.94842m, StructureFactor.Of(Job(1, Day), revisions, SotiyoType).Factor);
+        Assert.Equal(0.96m, StructureFactor.Of(Job(2, Day, product: 3001), revisions, SotiyoType).Factor);
     }
 
     [Fact]
-    public void A_profile_starting_after_the_job_or_two_equal_profiles_leave_it_unknown()
+    public void A_profile_starting_after_the_job_falls_back_to_the_default_and_two_equal_profiles_leave_it_unknown()
     {
-        Assert.Null(StructureFactor.Of(Job(1, Day), [Profile("late", 0.95m, Day.AddDays(1), Day.AddDays(1))]));
-        Assert.Null(StructureFactor.Of(Job(1, Day), [Profile("a", 0.95m, Day.AddDays(-1), Day.AddDays(-1)), Profile("b", 0.96m, Day.AddDays(-1), Day.AddDays(-1))]));
+        Assert.Equal(new MaterialFactorChoice(0.99m, true), StructureFactor.Of(Job(1, Day), [Profile("late", 0.95m, Day.AddDays(1), Day.AddDays(1))], SotiyoType));
+        Assert.Equal(new MaterialFactorChoice(null, false),
+            StructureFactor.Of(Job(1, Day), [Profile("a", 0.95m, Day.AddDays(-1), Day.AddDays(-1)), Profile("b", 0.96m, Day.AddDays(-1), Day.AddDays(-1))], SotiyoType));
     }
 
     // The user corrects the factor afterwards with a back-dated revision: the finished job keeps what it ran with.
@@ -44,8 +48,8 @@ public sealed class StructureFactorTests : IDisposable
         var first = Profile("s", 0.95m, Day.AddDays(-10), Day.AddDays(-10));
         var corrected = first with { Revision = 2, MaterialFactor = 0.94m, SavedAt = Day.AddDays(5) };
 
-        Assert.Equal(0.95m, StructureFactor.Of(Job(1, Day), [first, corrected]));
-        Assert.Equal(0.94m, StructureFactor.Of(Job(2, Day, status: IndustryJobStatus.Active), [first, corrected]));
+        Assert.Equal(0.95m, StructureFactor.Of(Job(1, Day), [first, corrected], SotiyoType).Factor);
+        Assert.Equal(0.94m, StructureFactor.Of(Job(2, Day, status: IndustryJobStatus.Active), [first, corrected], SotiyoType).Factor);
     }
 
     [Fact]
@@ -64,8 +68,8 @@ public sealed class StructureFactorTests : IDisposable
         Assert.Empty(store.Current());
         Assert.Equal([1, 2, 3], store.Revisions().Select(revision => revision.Revision));
         Assert.Equal("Kino", store.Revisions()[0].Details.System);
-        Assert.Equal(0.94842m, StructureFactor.Of(Job(1, Day.AddDays(3)), store.Revisions()));
-        Assert.Null(StructureFactor.Of(Job(2, Day.AddDays(5)), store.Revisions()));
+        Assert.Equal(0.94842m, StructureFactor.Of(Job(1, Day.AddDays(3)), store.Revisions(), SotiyoType).Factor);
+        Assert.True(StructureFactor.Of(Job(2, Day.AddDays(5)), store.Revisions(), SotiyoType).IsDefault);
     }
 
     public void Dispose()

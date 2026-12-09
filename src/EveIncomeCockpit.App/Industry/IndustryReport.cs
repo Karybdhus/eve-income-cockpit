@@ -137,7 +137,10 @@ public sealed class IndustryReport(
                     facilityName(job.Place.StationId),
                     facts.Fees,
                     unitCost,
-                    JobCosting.StateOf(job, facts));
+                    JobCosting.StateOf(job, facts))
+                {
+                    DefaultStructure = facts.DefaultStructure,
+                };
             })
             .ToList();
     }

@@ -26,7 +26,7 @@ public sealed class IndustryJobRowViewModel(IndustryJobRow row)
 
     public string Status { get; } = UiText.JobStatusName(row.Job.Status);
 
-    public string Facility { get; } = row.Facility;
+    public string Facility { get; } = row.DefaultStructure ? UiText.WithDefaultStructure(row.Facility) : row.Facility;
 
     public string Fee { get; } = row.Fees is { } fees ? UiText.Isk(fees) : UiText.Unknown;
 

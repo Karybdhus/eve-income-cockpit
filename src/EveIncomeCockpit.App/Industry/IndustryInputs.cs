@@ -1,5 +1,6 @@
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
@@ -9,7 +10,7 @@ namespace EveIncomeCockpit.App.Industry;
 /// Gathers what each stored job needs for costing (recipe, ME at the start, structure factor, paid fees) and turns
 /// manufacturing and reaction jobs into material consumption and industry lots for FIFO.
 /// </summary>
-public sealed class IndustryInputs(IndustryStores stores, Func<RecipeBook> recipes, WalletStore wallet)
+public sealed class IndustryInputs(IndustryStores stores, Func<RecipeBook> recipes, WalletStore wallet, LocationNameStore locations)
 {
     public IndustrySteps Build(LotPools pools, IReadOnlyCollection<Acquisition> purchases)
     {
@@ -48,6 +49,7 @@ public sealed class IndustryInputs(IndustryStores stores, Func<RecipeBook> recip
     {
         var sightings = stores.Blueprints.Sightings();
         var profiles = stores.Structures.Revisions();
+        var structures = locations.StructureFacts();
         var fees = PaidFees();
         var researchEnds = jobs
             .Where(job => job.Activity == IndustryActivity.MaterialEfficiencyResearch && job.Status == IndustryJobStatus.Delivered)
@@ -57,14 +59,16 @@ public sealed class IndustryInputs(IndustryStores stores, Func<RecipeBook> recip
         return jobs.ToDictionary(job => job.JobId, job =>
         {
             var seen = sightings.GetValueOrDefault(job.Blueprint.ItemId, []);
+            var factor = StructureFactor.Of(job, profiles, structures.GetValueOrDefault(job.Place.StationId)?.TypeId);
 
             return new JobFacts(
                 recipes().Find(job.Blueprint.TypeId, job.Activity),
                 BlueprintEfficiency.MaterialAt(seen, job.Schedule.Start, researchEnds[job.Blueprint.ItemId]),
-                StructureFactor.Of(job, profiles),
+                factor.Factor,
                 fees.TryGetValue(job.JobId, out var paid) ? paid : job.Cost,
                 pools.Of(job.InstallerId))
             {
+                DefaultStructure = factor.IsDefault,
                 BlueprintCostOpen = seen.Any(sighting => sighting.IsCopy) && boughtBlueprints[job.Blueprint.TypeId].Any(at => at <= job.Schedule.Start),
             };
         });
