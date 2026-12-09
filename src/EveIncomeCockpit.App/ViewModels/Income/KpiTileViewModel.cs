@@ -6,5 +6,4 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// </summary>
 public sealed record KpiTileViewModel(string Label, string Value, string Note, string Detail = "")
 {
-    public bool HasDetail => Detail.Length > 0;
 }

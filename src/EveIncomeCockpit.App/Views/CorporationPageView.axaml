@@ -18,7 +18,7 @@
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <DockPanel>
       <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding GrantedBy}" VerticalAlignment="Bottom" />
       <StackPanel Orientation="Horizontal" Spacing="16">
@@ -50,7 +50,8 @@
             <StackPanel Spacing="4">
               <TextBlock Classes="muted" Text="{Binding Label}" />
               <TextBlock Classes="kpi" Text="{Binding Value}" />
-              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+              <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
               <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
             </StackPanel>
           </Border>

@@ -4,7 +4,7 @@
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
              x:Class="EveIncomeCockpit.App.Views.SettingsPageView"
              x:DataType="vm:SettingsPageViewModel">
-  <StackPanel Spacing="14" MaxWidth="960" HorizontalAlignment="Left">
+  <StackPanel Spacing="16" MaxWidth="960" HorizontalAlignment="Left">
     <TextBlock Classes="h1" Text="{x:Static app:UiText.Settings}" />
 
     <Border Classes="panel">

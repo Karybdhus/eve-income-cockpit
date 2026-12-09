@@ -7,7 +7,7 @@
              xmlns:overview="using:EveIncomeCockpit.App.Overview"
              x:Class="EveIncomeCockpit.App.Views.IncomeOverviewView"
              x:DataType="vm:IncomeOverviewViewModel">
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <DockPanel>
       <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding Status}" VerticalAlignment="Bottom" />
       <TextBlock Classes="h1" Text="{x:Static app:UiText.Overview}" />
@@ -29,7 +29,8 @@
             <StackPanel Spacing="4">
               <TextBlock Classes="muted" Text="{Binding Label}" />
               <TextBlock Classes="kpi" Text="{Binding Value}" />
-              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+              <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
+              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
               <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
             </StackPanel>
           </Border>

@@ -6,7 +6,7 @@
              x:Class="EveIncomeCockpit.App.Views.IncomePaymentsView"
              x:DataType="vm:IncomePaymentsViewModel"
              x:Name="Page">
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <TextBlock Classes="h1" Text="{x:Static app:UiText.Income}" />
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 

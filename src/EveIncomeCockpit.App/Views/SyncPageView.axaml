@@ -4,7 +4,7 @@
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Sync"
              x:Class="EveIncomeCockpit.App.Views.SyncPageView"
              x:DataType="vm:SyncPageViewModel">
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <TextBlock Classes="h1" Text="{x:Static app:UiText.Sync}" />
 
     <Border Classes="toolbar">

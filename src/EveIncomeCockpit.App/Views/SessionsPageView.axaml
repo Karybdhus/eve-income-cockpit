@@ -28,7 +28,7 @@
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <TextBlock Classes="h1" Text="{x:Static app:UiText.SessionsPage}" />
 
     <Border Classes="panel">

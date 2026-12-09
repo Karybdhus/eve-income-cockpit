@@ -8,7 +8,7 @@
              x:Class="EveIncomeCockpit.App.Views.IndustryPageView"
              x:DataType="vm:IndustryPageViewModel"
              x:Name="Page">
-  <StackPanel Spacing="24">
+  <StackPanel Spacing="16">
     <TextBlock Classes="h1" Text="{x:Static app:UiText.Industry}" />
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 
@@ -26,7 +26,7 @@
       </UniformGrid>
     </Border>
 
-    <StackPanel Spacing="24" IsVisible="{Binding IsResultTab}">
+    <StackPanel Spacing="16" IsVisible="{Binding IsResultTab}">
       <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
       <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
         <ItemsControl.ItemsPanel>
@@ -38,7 +38,8 @@
               <StackPanel Spacing="4">
                 <TextBlock Classes="muted" Text="{Binding Label}" />
                 <TextBlock Classes="kpi" Text="{Binding Value}" />
-                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding HasDetail}" />
+                <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
+                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
                 <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
               </StackPanel>
             </Border>
