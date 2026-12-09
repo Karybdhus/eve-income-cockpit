@@ -12,8 +12,9 @@
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 
     <!-- Ticked characters count as one whole in tiles, pie, history and list. -->
-    <StackPanel Orientation="Horizontal" Spacing="16">
-      <TextBlock Classes="muted" Text="{x:Static app:UiText.IncludedCharacters}" VerticalAlignment="Center" />
+    <!-- A dock panel gives the list a finite width, so many characters wrap instead of running past the edge. -->
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Left" Classes="muted" Text="{x:Static app:UiText.IncludedCharacters}" VerticalAlignment="Top" Margin="0,6,16,0" />
       <ItemsControl ItemsSource="{Binding Characters}">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -24,7 +25,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-    </StackPanel>
+    </DockPanel>
 
     <Border Classes="panel" IsVisible="{Binding !HasData}">
       <TextBlock Classes="muted" Text="{x:Static app:UiText.NoWealthData}" TextWrapping="Wrap" />

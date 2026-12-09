@@ -112,6 +112,17 @@ public static partial class UiText
     public static string NotBought => T("kein Kauf", "not bought");
     public static string ColumnProfit => T("Gewinn", "Profit");
     public static string ColumnMarginPercent => T("Marge", "Margin");
+
+    /// <summary>A margin for the narrow ranking column: beyond ±999 % the exact figure says nothing and would not fit.</summary>
+    public static string CappedPercent(decimal share)
+    {
+        return share switch
+        {
+            >= 10m => "> 999 %",
+            <= -10m => "< -999 %",
+            _ => Percent(share),
+        };
+    }
     public static string PartialMark => T(" (teils)", " (partly)");
 
     public static string SaleKindName(SaleKind kind)
