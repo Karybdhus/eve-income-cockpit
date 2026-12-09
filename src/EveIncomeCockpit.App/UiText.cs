@@ -115,23 +115,23 @@ public static partial class UiText
         };
     }
 
-    /// <summary>The pages a module feeds, so it is clear that ratting and trading come from the wallet.</summary>
+    /// <summary>
+    /// The pages a module feeds, so it is clear that ratting and trading come from the wallet. Empty where the module only
+    /// feeds the page of its own name.
+    /// </summary>
     public static string ModuleUsage(DataModule module)
     {
         string[] pages = module switch
         {
             DataModule.Income => [Overview, Income, Trading, Ratting, Industry, SessionsPage],
             DataModule.Contracts => [Contracts, Trading, StockPage],
-            DataModule.Mining => [MiningPage],
-            DataModule.Industry => [Industry],
             DataModule.Assets => [Assets, StockPage, Trading, Ratting],
             DataModule.FeeBasis => [Trading],
-            DataModule.PlanetaryIndustry => [PlanetaryIndustryShort],
             DataModule.Corporation => [CorporationShort, BuybackPage],
             _ => [],
         };
 
-        return T("Für ", "For ") + string.Join(", ", pages);
+        return pages.Length == 0 ? "" : T("Für ", "For ") + string.Join(", ", pages);
     }
 
     public static string LastCompleteSync(DateTimeOffset? at)

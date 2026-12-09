@@ -49,7 +49,8 @@
                               CommandParameter="{Binding}">
                       <StackPanel>
                         <TextBlock Text="{Binding Label}" />
-                        <TextBlock Classes="muted" Text="{Binding Usage}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding Usage}" TextWrapping="Wrap"
+                                   IsVisible="{Binding Usage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                       </StackPanel>
                     </CheckBox>
                   </DataTemplate>
