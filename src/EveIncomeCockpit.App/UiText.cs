@@ -48,7 +48,6 @@ public static partial class UiText
     public static string TradingCharacterHint => T(
         "Käufe aller Handelscharaktere bilden einen gemeinsamen Bestand. Andere Charaktere verkaufen nur, was sie selbst gekauft oder per Vertrag erhalten haben.",
         "Purchases of all trading characters form one shared stock. Other characters sell only what they bought themselves or received by contract.");
-    public static string ModuleComingLater => T("(kommt später)", "(coming later)");
     public static string GrantPermissions => T("Freigaben erteilen", "Grant permissions");
     public static string PermissionsCurrent => T("Freigaben aktuell", "Permissions up to date");
     public static string PermissionsReducible => T(
@@ -104,23 +103,35 @@ public static partial class UiText
     {
         return module switch
         {
-            DataModule.Income => Income,
+            DataModule.Income => "Wallet",
             DataModule.Contracts => Contracts,
             DataModule.Mining => "Mining",
-            DataModule.Ratting => "Ratting",
-            DataModule.Sales => Trading,
             DataModule.Industry => Industry,
             DataModule.Assets => Assets,
-            DataModule.FeeBasis => T("Gebührenbasis (Skills, Standings)", "Fee basis (skills, standings)"),
-            DataModule.LocationNames => T("Namen von Spielerstrukturen", "Player structure names"),
+            DataModule.FeeBasis => T("Skills und Standings", "Skills and standings"),
             DataModule.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
-            DataModule.SkillQueue => T("Skill-Warteschlange", "Skill queue"),
-            DataModule.Implants => T("Implantate", "Implants"),
-            DataModule.Clones => T("Klone", "Clones"),
-            DataModule.StructureMarkets => T("Strukturmärkte", "Structure markets"),
             DataModule.Corporation => "Corporation",
             _ => module.ToString(),
         };
+    }
+
+    /// <summary>The pages a module feeds, so it is clear that ratting and trading come from the wallet.</summary>
+    public static string ModuleUsage(DataModule module)
+    {
+        string[] pages = module switch
+        {
+            DataModule.Income => [Overview, Income, Trading, Ratting, Industry, SessionsPage],
+            DataModule.Contracts => [Contracts, Trading, StockPage],
+            DataModule.Mining => [MiningPage],
+            DataModule.Industry => [Industry],
+            DataModule.Assets => [Assets, StockPage, Trading, Ratting],
+            DataModule.FeeBasis => [Trading],
+            DataModule.PlanetaryIndustry => [PlanetaryIndustryShort],
+            DataModule.Corporation => [CorporationShort, BuybackPage],
+            _ => [],
+        };
+
+        return T("Für ", "For ") + string.Join(", ", pages);
     }
 
     public static string LastCompleteSync(DateTimeOffset? at)

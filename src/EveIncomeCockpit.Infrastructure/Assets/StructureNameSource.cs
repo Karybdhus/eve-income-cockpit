@@ -24,7 +24,7 @@ public sealed class StructureNameSource(
 
     public string Id => "structure-names";
 
-    public DataModule OwningModule => DataModule.LocationNames;
+    public DataModule OwningModule => DataModule.Assets;
 
     public IReadOnlyList<string> RequiredScopes { get; } = [EsiScopes.Structures];
 

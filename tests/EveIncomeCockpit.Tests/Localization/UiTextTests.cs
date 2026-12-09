@@ -49,7 +49,7 @@ public sealed class UiTextTests : IDisposable
             Assert.False(string.IsNullOrWhiteSpace(german), module.ToString());
             Assert.False(string.IsNullOrWhiteSpace(english), module.ToString());
 
-            if (module is not (DataModule.Mining or DataModule.Ratting or DataModule.Corporation))
+            if (module is not (DataModule.Income or DataModule.Mining or DataModule.Corporation))
             {
                 Assert.True(german != english, $"{module} is not translated.");
             }

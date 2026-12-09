@@ -44,11 +44,14 @@
               <ItemsControl ItemsSource="{Binding Modules}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModuleToggleViewModel">
-                    <CheckBox Content="{Binding Label}"
-                              IsChecked="{Binding IsSelected, Mode=OneWay}"
-                              IsEnabled="{Binding CanToggle}"
+                    <CheckBox IsChecked="{Binding IsSelected, Mode=OneWay}"
                               Command="{Binding #Page.((vm:CharactersPageViewModel)DataContext).ToggleModuleCommand}"
-                              CommandParameter="{Binding}" />
+                              CommandParameter="{Binding}">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Label}" />
+                        <TextBlock Classes="muted" Text="{Binding Usage}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </CheckBox>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>

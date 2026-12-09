@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Sso;
-using EveIncomeCockpit.Infrastructure.Sync;
 
 namespace EveIncomeCockpit.App.ViewModels;
 
@@ -138,14 +137,13 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnS
 
     private void ReloadCharacters()
     {
-        var available = SyncSourceCatalog.AvailableModules(_services.SyncSources);
         var traders = _services.Traders.All();
         Characters.Clear();
 
         foreach (var record in _services.Characters.List())
         {
             var lastSync = _services.SyncRuns.LastCompleteSync(record.CharacterId);
-            Characters.Add(new CharacterRowViewModel(record, available, lastSync, traders.Contains(long.Parse(record.CharacterId, CultureInfo.InvariantCulture))));
+            Characters.Add(new CharacterRowViewModel(record, lastSync, traders.Contains(long.Parse(record.CharacterId, CultureInfo.InvariantCulture))));
         }
 
         OnPropertyChanged(nameof(HasNoCharacters));

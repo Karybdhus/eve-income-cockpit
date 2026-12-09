@@ -63,12 +63,4 @@ public static class SyncSourceCatalog
             new WealthSnapshotSource(stores, clock),
         ];
     }
-
-    /// <summary>Modules the user can enable: only those with at least one implemented source.</summary>
-    public static IReadOnlySet<DataModule> AvailableModules(IReadOnlyList<ISyncSource> sources)
-    {
-        ArgumentNullException.ThrowIfNull(sources);
-
-        return sources.Select(source => source.OwningModule).ToHashSet();
-    }
 }
