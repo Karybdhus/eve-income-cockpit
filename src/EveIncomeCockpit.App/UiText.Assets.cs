@@ -50,7 +50,6 @@ public static partial class UiText
     public static string ColumnValue => T("Wert", "Value");
     public static string NoPrice => T("kein Preis", "no price");
     public static string BlueprintCopy => T("Kopie, kein Preis", "copy, no price");
-    public static string FallbackPriceMark => T(" (CCP-Ø)", " (CCP avg)");
     public static string PrimeThreshold => T("Wertvolle Items ab (Mio ISK)", "Valuable items from (million ISK)");
     public static string AssetSettings => T("Vermögen", "Assets");
 
@@ -58,6 +57,19 @@ public static partial class UiText
     {
         return T($"Unvollständig: {characters} Charakter(e) ohne alle Teile. Bekannter Teil:",
             $"Incomplete: {characters} character(s) without all parts. Known part:");
+    }
+
+    // A doubtful price wins over the source label: it is the one the user has to act on.
+    public static string PriceMark(PriceSource? source, bool doubtful)
+    {
+        if (doubtful)
+        {
+            return source == PriceSource.JitaOneSide
+                ? T(" (prüfen: nur eine Jita-Seite)", " (check: one Jita side only)")
+                : T(" (prüfen: weit vom CCP-Ø)", " (check: far from CCP avg)");
+        }
+
+        return source == PriceSource.CcpAverage ? T(" (CCP-Ø)", " (CCP avg)") : "";
     }
 
     public static string AssetCount(int shown, int total)

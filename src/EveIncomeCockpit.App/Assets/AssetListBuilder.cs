@@ -25,6 +25,7 @@ public sealed class AssetListBuilder(
             var stack = AssetValuation.StackValue(item, prices);
             var value = stack is { } known ? AssetValuation.RoundToCents(known.Exact) : (decimal?)null;
             var place = places.GetValueOrDefault(item.ItemId);
+            var price = stack is null ? null : prices.Find(item.TypeId);
 
             yield return new AssetListRow(
                 characterId,
@@ -35,9 +36,10 @@ public sealed class AssetListBuilder(
                 place?.LocationId,
                 ContainerName(item, byId),
                 WealthCategories.Of(type),
-                stack is null ? null : prices.Find(item.TypeId)?.Price,
+                price?.Price,
                 value,
-                stack?.Source == PriceSource.CcpAverage,
+                price?.Source,
+                price?.IsDoubtful ?? false,
                 item.IsBlueprintCopy,
                 PrimePieces.IsPrime(item, type, value, threshold));
         }
