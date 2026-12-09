@@ -21,8 +21,8 @@ public static partial class UiText
     public static string FeeNetResult => T("Netto", "Net");
 
     public static string FeeBasisMissing => T(
-        "Für keinen Charakter ist die Gebührenbasis bekannt. Bitte das Modul „Gebührenbasis“ bei einem Charakter freischalten und synchronisieren.",
-        "No character has a known fee basis yet. Please enable the \"Fee basis\" module for a character and sync.");
+        "Für keinen Charakter ist die Gebührenbasis bekannt. Bitte das Modul „Skills und Standings“ bei einem Charakter freischalten und synchronisieren.",
+        "No character has a known fee basis yet. Please enable the \"Skills and standings\" module for a character and sync.");
 
     public static string StationOwnerMissing => T(
         "Der Betreiber dieser Station ist noch nicht bekannt; er wird beim nächsten Sync gelesen.",

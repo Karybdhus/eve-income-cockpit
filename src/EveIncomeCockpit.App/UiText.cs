@@ -58,8 +58,8 @@ public static partial class UiText
     public static string SyncNow => T("Jetzt synchronisieren", "Sync now");
     public static string SyncRunning => T("Synchronisiere …", "Syncing …");
     public static string SyncNothingToDo => T(
-        "Nichts zu synchronisieren: noch kein Modul mit Datenquelle aktiv.",
-        "Nothing to sync: no module with a data source is active yet.");
+        "Nichts zu synchronisieren: noch kein Modul aktiv.",
+        "Nothing to sync: no module is active yet.");
     public static string NeverSynced => T("noch nie vollständig synchronisiert", "never fully synced");
 
     // Settings

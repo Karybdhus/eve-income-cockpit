@@ -32,6 +32,17 @@ public static partial class UiText
         ["contract_brokers_fee_corp"] = ("Vertragsgebühr (Corp)", "Contract fee (corporation)"),
         ["project_discovery_reward"] = ("Project Discovery", "Project Discovery"),
         ["campaign_objective_isk_reward"] = ("Kampagnenbelohnung", "Campaign reward"),
+        ["achievement_milestone_reward"] = ("Erfolgsbelohnung", "Achievement reward"),
+        ["air_career_program_reward"] = ("Karriereprogramm", "Career program reward"),
+        ["contract_reward_deposited"] = ("Kurierlohn hinterlegt", "Courier reward deposited"),
+        ["industry_job_tax"] = ("Industriesteuer", "Industry job tax"),
+        ["manufacturing"] = ("Fertigungsgebühr", "Manufacturing fee"),
+        ["reprocessing_tax"] = ("Aufbereitungssteuer", "Reprocessing tax"),
+        ["repair_bill"] = ("Reparatur", "Repair"),
+        ["inheritance"] = ("Erbschaft", "Inheritance"),
+        ["jump_clone_activation_fee"] = ("Klonsprung", "Jump clone activation"),
+        ["jump_clone_installation_fee"] = ("Klon-Installation", "Jump clone installation"),
+        ["skill_purchase"] = ("Skillkauf", "Skill purchase"),
     };
 
     /// <summary>A readable journal type; a market transaction says whether it was a sale or a purchase.</summary>

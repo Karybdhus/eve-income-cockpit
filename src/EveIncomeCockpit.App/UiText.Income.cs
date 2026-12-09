@@ -20,11 +20,11 @@ public static partial class UiText
     public static string Unknown => T("unbekannt", "unknown");
     public static string Unassigned => T("Nicht zugeordnet", "Unassigned");
     public static string UnknownHint => T(
-        "Schraffiert: noch keine Daten, kommt mit dem jeweiligen Modul. Unbekannt ist nicht 0.",
-        "Hatched: no data yet, comes with its module. Unknown is not 0.");
+        "Schraffiert: noch keine Daten. Unbekannt ist nicht 0.",
+        "Hatched: no data yet. Unknown is not 0.");
     public static string NoWalletData => T(
-        "Noch keine Wallet-Daten. Unter „Charaktere“ das Modul „Einnahmen“ wählen, Freigaben erteilen und synchronisieren.",
-        "No wallet data yet. Under \"Characters\", select the \"Income\" module, grant permissions and sync.");
+        "Noch keine Wallet-Daten. Unter „Charaktere“ das Modul „Wallet“ wählen, Freigaben erteilen und synchronisieren.",
+        "No wallet data yet. Under \"Characters\", select the \"Wallet\" module, grant permissions and sync.");
     public static string PreviousPage => T("Zurück", "Previous");
     public static string NextPage => T("Weiter", "Next");
     public static string Payments => T("Transaktionen", "Transactions");
