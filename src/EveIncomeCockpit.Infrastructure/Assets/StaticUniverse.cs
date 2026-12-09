@@ -31,6 +31,9 @@ public sealed class StaticUniverse
     /// <summary>The files the static data update refreshes.</summary>
     public IReadOnlyList<IStaticDataFile> Files => _types is null || _systems is null ? [] : [_types, _systems];
 
+    /// <summary>Every published type of the static data; empty without it.</summary>
+    public IReadOnlyCollection<ItemType> AllTypes => (IReadOnlyCollection<ItemType>?)_types?.Current.Values ?? [];
+
     public ItemType? Type(int typeId)
     {
         return _types?.Current.GetValueOrDefault(typeId);

@@ -10,10 +10,11 @@ using EveIncomeCockpit.Infrastructure.Mining;
 namespace EveIncomeCockpit.App.Mining;
 
 /// <summary>
-/// Loads the mining page of a period: what CCP's mining ledger says was mined, valued at today's price as an
-/// estimate, beside the mining income the sales of the period proved.
+/// Loads the mining page of a period: what CCP's mining ledger says was mined, valued as an estimate at today's price of
+/// its compressed form (ore is compressed before it moves; the raw price stands in where the compressed one is
+/// missing), with the raw value beside it, and the mining income the sales of the period proved.
 /// </summary>
-public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock)
+public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock, StaticUniverse? universe = null)
 {
     public TimeProvider Clock => clock;
 
@@ -28,7 +29,10 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
 
         var entries = ledger.All();
         var prices = stores.Prices.Book();
-        var summary = MiningSummary.Of(entries, period, typeId => prices.Find(typeId)?.Price);
+        var compressed = CompressedOre.Pairs((universe ?? StaticUniverse.None).AllTypes);
+        decimal? RawPrice(int typeId) => prices.Find(typeId)?.Price;
+        decimal? CompressedPrice(int typeId) => (compressed.TryGetValue(typeId, out var form) ? RawPrice(form) : null) ?? RawPrice(typeId);
+        var summary = MiningSummary.Of(entries, period, CompressedPrice);
         var types = stores.Types.All();
         var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
         var systems = stores.Locations.All();
@@ -42,6 +46,7 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
             proven.Known.TryGetValue(IncomeCategory.Mining, out var sold) ? sold : null)
         {
             HasLedger = entries.Count > 0,
+            RawEstimatedValue = MiningSummary.Of(entries, period, RawPrice).EstimatedValue,
         };
     }
 

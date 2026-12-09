@@ -1,4 +1,5 @@
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Colonies;
@@ -26,6 +27,9 @@ public static class SyncSourceCatalog
         ArgumentNullException.ThrowIfNull(industry);
         ArgumentNullException.ThrowIfNull(buyback);
 
+        // The mining page values raw ore at its compressed price, so those prices are fetched with the raw ones.
+        var compressed = new Lazy<IReadOnlyDictionary<int, int>>(() => CompressedOre.Pairs(universe.AllTypes));
+
         return
         [
             new WalletBalanceSource(stores.Wallet),
@@ -42,7 +46,7 @@ public static class SyncSourceCatalog
             new MiningLedgerSource(mining, clock),
             new ItemTypeSource(stores.Types, "mining-item-types", DataModule.Mining, mining.TypesOf, universe),
             new MiningSystemNameSource(stores.Locations, mining, universe),
-            new JitaPriceSource(stores.Prices, "mining-prices", DataModule.Mining, mining.TypesOf, clock),
+            new JitaPriceSource(stores.Prices, "mining-prices", DataModule.Mining, characterId => WithCompressedForms(mining.TypesOf(characterId), compressed.Value), clock),
             new ColonySource(colonies, clock),
             new ItemTypeSource(stores.Types, "colony-item-types", DataModule.PlanetaryIndustry, colonies.TypesOf, universe),
             new ColonyNameSource(stores.Locations, colonies, universe),
@@ -62,5 +66,10 @@ public static class SyncSourceCatalog
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
             new WealthSnapshotSource(stores, clock),
         ];
+    }
+
+    private static IEnumerable<int> WithCompressedForms(IReadOnlyList<int> mined, IReadOnlyDictionary<int, int> compressed)
+    {
+        return mined.Concat(mined.Where(compressed.ContainsKey).Select(typeId => compressed[typeId]));
     }
 }

@@ -116,7 +116,7 @@ public sealed class AppServices : IDisposable
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider);
-        MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider);
+        MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);

@@ -88,7 +88,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, IRefreshOnShow
 
         return
         [
-            new(UiText.MinedValue, Known(UiText.Isk(summary.EstimatedValue)), UiText.MinedValueNote, HasData ? UiText.UnpricedUnits(summary.UnitsWithoutPrice) : ""),
+            new(UiText.MinedValue, Known(UiText.Isk(summary.EstimatedValue)), UiText.MinedValueNote, HasData ? UiText.MinedValueDetail(result.RawEstimatedValue, summary.UnitsWithoutPrice) : ""),
             new(UiText.MiningIncome, Known(UiText.Isk(result.ProvenIncome ?? 0m)), UiText.MiningIncomeNote),
             new(UiText.MinedUnits, Known(UiText.Quantity(summary.Units)), UiText.MinedUnitsNote),
             new(UiText.MiningDays, Known(UiText.Quantity(summary.Days.Count)), UiText.MiningDaysNote, HasData ? UiText.MiningCharactersDetail(summary.CharacterCount) : ""),

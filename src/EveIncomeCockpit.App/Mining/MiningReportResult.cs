@@ -15,6 +15,9 @@ public sealed record MiningReportResult(
 {
     /// <summary>False until any mining ledger was read: then the page explains how to enable the module.</summary>
     public bool HasLedger { get; init; }
+
+    /// <summary>The same ore valued at its raw price, shown beside the compressed estimate.</summary>
+    public decimal RawEstimatedValue { get; init; }
 }
 
 /// <summary>One line of a mining list: an ore type, character or system with its units and estimated value.</summary>

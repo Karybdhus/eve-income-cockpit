@@ -8,8 +8,8 @@ public static partial class UiText
     public static string MiningPage => "Mining";
     public static string MinedValue => T("Abgebauter Wert", "Mined value");
     public static string MinedValueNote => T(
-        "Schätzwert des abgebauten Erzes zum heutigen Jita-Preis. Vermögen, kein Einkommen: Mining verdient erst beim Verkauf.",
-        "Estimated value of the ore mined at today's Jita price. Wealth, not income: mining earns only on sale.");
+        "Schätzwert des abgebauten Erzes zum heutigen Jita-Preis der komprimierten Form, darunter der Wert unkomprimiert. Vermögen, kein Einkommen: Mining verdient erst beim Verkauf.",
+        "Estimated value of the ore mined at today's Jita price of its compressed form, the uncompressed value below. Wealth, not income: mining earns only on sale.");
     public static string MiningIncome => T("Mining-Einnahmen", "Mining income");
     public static string MiningIncomeNote => T(
         "Verkauftes Erz, Eis, Gas und Mondmaterial des Zeitraums nach Steuern und Gebühren, egal welcher Charakter verkauft.",
@@ -31,6 +31,13 @@ public static partial class UiText
     public static string MiningCharactersDetail(int characters)
     {
         return T($"{characters} Charaktere", $"{characters} characters");
+    }
+
+    public static string MinedValueDetail(decimal rawValue, long unitsWithoutPrice)
+    {
+        var raw = T($"unkomprimiert {ShortIsk(rawValue)}", $"uncompressed {ShortIsk(rawValue)}");
+
+        return unitsWithoutPrice > 0 ? $"{raw} · {UnpricedUnits(unitsWithoutPrice)}" : raw;
     }
 
     public static string UnpricedUnits(long units)
