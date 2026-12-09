@@ -53,11 +53,12 @@ public sealed class RattingReport(
         var names = known.ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
         var types = stores.Types.All();
 
-        var entries = RattingEntries(period, own);
+        var decided = assignments.All();
+        var entries = RattingEntries(period, own, decided);
         var tradingLedger = trading.Load(own);
         var contractLedger = contracts.Load(own, tradingLedger.CoverBySale.GetValueOrDefault);
-        var incomes = entries.Select(entry => new RattingIncome(entry.Entry.Date, entry.Kind, entry.Entry.Amount!.Value))
-            .Concat(RattingLoot.Of(tradingLedger, contractLedger, types, period))
+        var incomes = entries.SelectMany(entry => RattingIncome.FromJournal(entry.Entry.Date, entry.Kind, entry.Entry.Amount!.Value, entry.Entry.Tax))
+            .Concat(RattingLoot.Of(tradingLedger, contractLedger, types, period, decided))
             .Concat(ConsumedGoods(tradingLedger, types, period))
             .ToList();
         var origin = provenance.Load(own, withDrops: true);
@@ -80,10 +81,9 @@ public sealed class RattingReport(
 
     // Only entries the journal proves count, plus the escalation sales the user assigned; unvalidated bounties and ESS
     // stay on the income page's review list.
-    private List<(JournalEntry Entry, RattingIncomeKind Kind)> RattingEntries(ReportingPeriod period, IReadOnlySet<long> own)
+    private List<(JournalEntry Entry, RattingIncomeKind Kind)> RattingEntries(
+        ReportingPeriod period, IReadOnlySet<long> own, IReadOnlyDictionary<(long CharacterId, long RefId), ManualAssignment> decided)
     {
-        var decided = assignments.All();
-
         return wallet.Journal(period.From, period.To)
             .Where(entry => entry.Amount is not null)
             .Select(entry => (Entry: entry, Kind: KindOf(entry, own, decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)))))
@@ -98,7 +98,12 @@ public sealed class RattingReport(
     {
         if (assignment is not null)
         {
-            return assignment.Kind == AssignmentKind.EscalationSale ? RattingIncomeKind.EscalationSale : null;
+            if (assignment.Kind == AssignmentKind.EscalationSale)
+            {
+                return RattingIncomeKind.EscalationSale;
+            }
+
+            return assignment.Category == IncomeCategory.Loot ? RattingIncomeKind.Loot : null;
         }
 
         var classification = JournalClassifier.Classify(entry, own);

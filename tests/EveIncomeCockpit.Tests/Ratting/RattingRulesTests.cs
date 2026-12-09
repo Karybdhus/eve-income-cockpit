@@ -33,6 +33,17 @@ public sealed class RattingRulesTests
         Assert.Equal([new RattingDay(new DateOnly(2026, 12, 1), 0m, 300m, 0m), new RattingDay(new DateOnly(2026, 12, 2), 900m, 0m, 50m)], balance.Days);
     }
 
+    // The journal pays a bounty net of corporation tax and names the withheld tax; gross and tax add up to the payment.
+    [Fact]
+    public void A_bounty_with_withheld_tax_splits_into_gross_and_tax()
+    {
+        var incomes = RattingIncome.FromJournal(Day, RattingIncomeKind.Bounty, 900m, 100m).ToList();
+
+        Assert.Equal([new RattingIncome(Day, RattingIncomeKind.Bounty, 1_000m), new RattingIncome(Day, RattingIncomeKind.BountyTax, -100m)], incomes);
+        Assert.Equal([new RattingIncome(Day, RattingIncomeKind.Ess, 300m)], RattingIncome.FromJournal(Day, RattingIncomeKind.Ess, 300m, 30m));
+        Assert.Equal([new RattingIncome(Day, RattingIncomeKind.Bounty, 900m)], RattingIncome.FromJournal(Day, RattingIncomeKind.Bounty, 900m, null));
+    }
+
     [Theory]
     [InlineData("Asteroid Angel Cartel Commander Battleship", NpcRank.Commander)]
     [InlineData("Asteroid Guristas Officer", NpcRank.Officer)]

@@ -11,17 +11,20 @@ namespace EveIncomeCockpit.App.Ratting;
 /// <summary>
 /// Loot sold in a period, counted as on the income page: on the market the dropped units and units of loot types sold
 /// without a receipt, after their share of tax and fees; by contract the loot part of the receipt. Whoever sold it,
-/// it is ratting income; opening stock never is, even of loot types.
+/// it is ratting income; opening stock never is, even of loot types. A contract payment the user assigned counts as
+/// assigned, as on the income page.
 /// </summary>
 internal static class RattingLoot
 {
-    public static IEnumerable<RattingIncome> Of(TradingLedger trading, ContractLedger contracts, IReadOnlyDictionary<int, ItemType> types, ReportingPeriod period)
+    public static IEnumerable<RattingIncome> Of(
+        TradingLedger trading, ContractLedger contracts, IReadOnlyDictionary<int, ItemType> types, ReportingPeriod period, IReadOnlyDictionary<(long CharacterId, long RefId), ManualAssignment> decided)
     {
         var market = trading.Sales
             .Where(sale => period.Contains(sale.Sale.Date))
             .Select(sale => new RattingIncome(sale.Sale.Date, RattingIncomeKind.Loot, MarketLoot(sale, types)));
         var byContract = contracts.Views
             .Where(view => view.Payment?.Entry is { } entry && period.Contains(entry.Date))
+            .Where(view => !decided.ContainsKey((view.Payment!.Entry!.OwnerCharacterId, view.Payment.Entry.Id)))
             .Where(view => contracts.IncomeByContract.ContainsKey(view.Contract.ContractId))
             .Select(view => new RattingIncome(view.Payment!.Entry!.Date, RattingIncomeKind.Loot, ContractLoot(contracts.IncomeByContract[view.Contract.ContractId])));
 
