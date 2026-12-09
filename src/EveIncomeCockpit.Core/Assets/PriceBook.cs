@@ -6,14 +6,12 @@ namespace EveIncomeCockpit.Core.Assets;
 /// a joke sell order on a blueprint), so it never overrides the average (user, 2026-12-09).
 /// The adjusted price (an industry figure) is never a market price and is not accepted here.
 /// A type without any of them stays unpriced instead of becoming 0.
-/// A one-sided price, and a midpoint whose CCP average lies far outside the Jita book, is flagged as doubtful but
-/// still used: Jita stays the market (user, 2026-12-07), the flag only tells the user which item to check
-/// (user, 2026-12-09). An average near or inside a wide gap means real trades fill it (e.g. tracking enhancers sold
-/// by the thousand), so a wide spread alone is never flagged.
+/// A one-sided price, and a midpoint far from the CCP average, is flagged as doubtful but still used: Jita stays
+/// the market (user, 2026-12-07), the flag only tells the user which item to check (user, 2026-12-09).
 /// </summary>
 public sealed class PriceBook
 {
-    // An average more than this factor below the best bid or above the best ask flags the midpoint.
+    // A midpoint more than this factor above or below the CCP average is flagged.
     private const decimal DoubtfulFactor = 3m;
 
     private readonly Dictionary<int, UnitPrice> _prices = [];
@@ -29,7 +27,7 @@ public sealed class PriceBook
         {
             if (quote.Midpoint is { } midpoint)
             {
-                var doubtful = IsDoubtful(quote, ccpAverages.GetValueOrDefault(quote.TypeId));
+                var doubtful = IsFarFrom(midpoint, ccpAverages.GetValueOrDefault(quote.TypeId));
                 _prices[quote.TypeId] = new UnitPrice(quote.TypeId, midpoint, PriceSource.JitaMidpoint, doubtful);
             }
         }
@@ -51,9 +49,9 @@ public sealed class PriceBook
         }
     }
 
-    private static bool IsDoubtful(JitaQuote quote, decimal average)
+    private static bool IsFarFrom(decimal midpoint, decimal average)
     {
-        return average > 0m && (average * DoubtfulFactor < quote.BestBid || average > quote.BestAsk * DoubtfulFactor);
+        return average > 0m && (midpoint > average * DoubtfulFactor || midpoint * DoubtfulFactor < average);
     }
 
     public UnitPrice? Find(int typeId)

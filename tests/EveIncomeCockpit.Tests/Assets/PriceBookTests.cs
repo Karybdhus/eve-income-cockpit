@@ -61,21 +61,4 @@ public sealed class PriceBookTests
         Assert.Equal(new UnitPrice(3, 110m, PriceSource.JitaMidpoint), book.Find(3));
         Assert.Equal(new UnitPrice(4, 110m, PriceSource.JitaMidpoint), book.Find(4));
     }
-
-    // Trades in or near a wide gap put the average there: the market is genuine, not a stale order.
-    [Fact]
-    public void A_wide_gap_with_the_ccp_average_inside_the_book_is_not_flagged()
-    {
-        JitaQuote[] jita =
-        [
-            new(1, 6_000m, 168_000m, AssetSamples.At),
-            new(2, 9_500m, 60_000m, AssetSamples.At),
-        ];
-        var averages = new Dictionary<int, decimal> { [1] = 11_500m, [2] = 9_400m };
-
-        var book = new PriceBook(jita, averages);
-
-        Assert.Equal(new UnitPrice(1, 87_000m, PriceSource.JitaMidpoint), book.Find(1));
-        Assert.Equal(new UnitPrice(2, 34_750m, PriceSource.JitaMidpoint), book.Find(2));
-    }
 }
