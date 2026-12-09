@@ -40,4 +40,21 @@ public sealed class PriceBookTests
         Assert.Equal(new UnitPrice(2, 6m, PriceSource.JitaOneSide), book.Find(2));
         Assert.Equal(new UnitPrice(3, 9m, PriceSource.CcpAverage), book.Find(3));
     }
+
+    // A capital cannot enter highsec, so its lone Jita buy order is no price.
+    [Fact]
+    public void Types_not_sold_in_jita_ignore_their_jita_orders()
+    {
+        JitaQuote[] jita =
+        [
+            new(23757, 45_000_000m, null, AssetSamples.At),
+            new(23758, 40_000_000m, null, AssetSamples.At),
+        ];
+        var averages = new Dictionary<int, decimal> { [23757] = 2_250_000_000m };
+
+        var book = new PriceBook(jita, averages, new HashSet<int> { 23757, 23758 });
+
+        Assert.Equal(new UnitPrice(23757, 2_250_000_000m, PriceSource.CcpAverage), book.Find(23757));
+        Assert.Null(book.Find(23758));
+    }
 }

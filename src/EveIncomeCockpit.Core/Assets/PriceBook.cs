@@ -3,7 +3,8 @@ namespace EveIncomeCockpit.Core.Assets;
 /// <summary>
 /// Picks one unit price per type: the most precise active Jita price, i.e. the midpoint of a two-sided book or the
 /// only side of a one-sided one, even when it is far off the CCP average; outliers level out over time (user,
-/// 2026-12-09). The CCP average is only used for types without any Jita order.
+/// 2026-12-09). The CCP average is only used for types without any Jita order, and for types that cannot be sold
+/// in Jita at all (<see cref="HighsecBannedShips"/>), whose Jita orders are ignored.
 /// The adjusted price (an industry figure) is never a market price and is not accepted here.
 /// A type without any of them stays unpriced instead of becoming 0.
 /// </summary>
@@ -11,12 +12,12 @@ public sealed class PriceBook
 {
     private readonly Dictionary<int, UnitPrice> _prices = [];
 
-    public PriceBook(IEnumerable<JitaQuote> jita, IReadOnlyDictionary<int, decimal> ccpAverages)
+    public PriceBook(IEnumerable<JitaQuote> jita, IReadOnlyDictionary<int, decimal> ccpAverages, IReadOnlySet<int>? notSoldInJita = null)
     {
         ArgumentNullException.ThrowIfNull(jita);
         ArgumentNullException.ThrowIfNull(ccpAverages);
 
-        var quotes = jita.ToList();
+        var quotes = jita.Where(quote => notSoldInJita?.Contains(quote.TypeId) != true).ToList();
 
         foreach (var quote in quotes)
         {
