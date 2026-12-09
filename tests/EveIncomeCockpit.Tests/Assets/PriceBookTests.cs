@@ -22,9 +22,9 @@ public sealed class PriceBookTests
         Assert.Null(book.Find(37));
     }
 
-    // A lone order can be far off (45 M bid on a 2.2 bn capital), so it only prices types CCP has no average for.
+    // The active Jita side beats the CCP average; a book without a positive order falls back to the average.
     [Fact]
-    public void A_one_sided_jita_book_prices_only_types_without_a_ccp_average()
+    public void A_one_sided_jita_book_prices_its_type_before_the_ccp_average()
     {
         JitaQuote[] jita =
         [
@@ -37,7 +37,7 @@ public sealed class PriceBookTests
         var book = new PriceBook(jita, averages);
 
         Assert.Equal(new UnitPrice(1, 135.8m, PriceSource.JitaOneSide), book.Find(1));
-        Assert.Equal(new UnitPrice(2, 7m, PriceSource.CcpAverage), book.Find(2));
+        Assert.Equal(new UnitPrice(2, 6m, PriceSource.JitaOneSide), book.Find(2));
         Assert.Equal(new UnitPrice(3, 9m, PriceSource.CcpAverage), book.Find(3));
     }
 }

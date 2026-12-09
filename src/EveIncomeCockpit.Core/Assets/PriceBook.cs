@@ -1,9 +1,9 @@
 namespace EveIncomeCockpit.Core.Assets;
 
 /// <summary>
-/// Picks one unit price per type: the Jita midpoint first, otherwise a positive CCP average price, and only without
-/// either the single side of a one-sided Jita book. A lone order is easily far off (a lowball buy order on a capital,
-/// a joke sell order on a blueprint), so it never overrides the average (user, 2026-12-09).
+/// Picks one unit price per type: the most precise active Jita price, i.e. the midpoint of a two-sided book or the
+/// only side of a one-sided one, even when it is far off the CCP average; outliers level out over time (user,
+/// 2026-12-09). The CCP average is only used for types without any Jita order.
 /// The adjusted price (an industry figure) is never a market price and is not accepted here.
 /// A type without any of them stays unpriced instead of becoming 0.
 /// </summary>
@@ -26,19 +26,19 @@ public sealed class PriceBook
             }
         }
 
-        foreach (var (typeId, average) in ccpAverages)
-        {
-            if (average > 0m && !_prices.ContainsKey(typeId))
-            {
-                _prices[typeId] = new UnitPrice(typeId, average, PriceSource.CcpAverage);
-            }
-        }
-
         foreach (var quote in quotes)
         {
             if (quote.OneSide is { } side && !_prices.ContainsKey(quote.TypeId))
             {
                 _prices[quote.TypeId] = new UnitPrice(quote.TypeId, side, PriceSource.JitaOneSide);
+            }
+        }
+
+        foreach (var (typeId, average) in ccpAverages)
+        {
+            if (average > 0m && !_prices.ContainsKey(typeId))
+            {
+                _prices[typeId] = new UnitPrice(typeId, average, PriceSource.CcpAverage);
             }
         }
     }
