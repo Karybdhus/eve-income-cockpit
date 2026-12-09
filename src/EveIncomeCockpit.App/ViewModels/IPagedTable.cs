@@ -9,6 +9,9 @@ public interface IPagedTable
     /// <summary>The column sorted by the user, or null while the rows keep their loaded order.</summary>
     TableSort? Sort { get; }
 
+    /// <summary>Rows every page keeps room for: a full page once there is more than one, else none.</summary>
+    int ReservedRows { get; }
+
     void FitRows(int rowsThatFit);
 
     void SortBy(TableSort sort);

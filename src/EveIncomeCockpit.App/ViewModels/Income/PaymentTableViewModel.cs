@@ -48,6 +48,8 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
     }
 
     /// <summary>Called by the view when the window height changes.</summary>
+    public int ReservedRows => IsPaged && PageCount > 1 ? _pageSize : 0;
+
     public void FitRows(int rowsThatFit)
     {
         var size = Math.Max(MinimumPageSize, rowsThatFit);
@@ -119,5 +121,6 @@ public sealed partial class PaymentTableViewModel(string tableKey, bool showSour
 
         PageText = UiText.PageOf(Page + 1, PageCount);
         NextPageCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ReservedRows));
     }
 }

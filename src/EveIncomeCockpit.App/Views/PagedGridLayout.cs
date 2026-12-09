@@ -1,8 +1,8 @@
+using System.ComponentModel;
+
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
-using Avalonia.VisualTree;
 
 using EveIncomeCockpit.App.ViewModels;
 
@@ -10,8 +10,8 @@ namespace EveIncomeCockpit.App.Views;
 
 /// <summary>
 /// Shared behaviour of the table views: applies the saved column widths as shares of the card, saves them
-/// after the user resized a column, tells the table how many rows fit into the window, and sorts the whole table
-/// instead of only the page on screen when a header is clicked.
+/// after the user resized a column, tells the table how many rows fit into the window, keeps a short last page as tall
+/// as a full one, and sorts the whole table instead of only the page on screen when a header is clicked.
 /// </summary>
 internal sealed class PagedGridLayout
 {
@@ -22,6 +22,7 @@ internal sealed class PagedGridLayout
     private readonly DataGrid _grid;
     private readonly double _spaceAroundTable;
     private TopLevel? _window;
+    private INotifyPropertyChanged? _observed;
 
     public PagedGridLayout(Control owner, DataGrid grid, double spaceAroundTable)
     {
@@ -57,6 +58,7 @@ internal sealed class PagedGridLayout
     /// <summary>Called when the table changes: saved widths become shares, so the table never scrolls sideways.</summary>
     public void ApplyWidths()
     {
+        Observe();
         FitRows();
 
         if (Table?.SavedWidths() is not { } widths || widths.Count != _grid.Columns.Count)
@@ -79,10 +81,40 @@ internal sealed class PagedGridLayout
     {
         if (Table is { } table && _window is not null)
         {
-            // The shell zooms the whole frame, so the usable height in layout units shrinks with the zoom.
-            var zoom = _owner.FindAncestorOfType<LayoutTransformControl>()?.LayoutTransform is ScaleTransform scale ? scale.ScaleY : 1.0;
-            table.FitRows((int)((_window.ClientSize.Height / zoom - _spaceAroundTable) / RowHeight));
+            table.FitRows((int)((_window.ClientSize.Height - _spaceAroundTable) / RowHeight));
         }
+
+        ReserveRows();
+    }
+
+    private void Observe()
+    {
+        if (_observed is not null)
+        {
+            _observed.PropertyChanged -= OnTableChanged;
+        }
+
+        _observed = Table as INotifyPropertyChanged;
+
+        if (_observed is not null)
+        {
+            _observed.PropertyChanged += OnTableChanged;
+        }
+    }
+
+    private void OnTableChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(IPagedTable.ReservedRows))
+        {
+            ReserveRows();
+        }
+    }
+
+    // A short last page keeps the height of a full one (plus the header), so the pager and the cards beside it stay put.
+    private void ReserveRows()
+    {
+        var rows = Table?.ReservedRows ?? 0;
+        _grid.MinHeight = rows > 0 ? (rows + 1) * RowHeight : 0;
     }
 
     // The grid sorts and marks the page on screen, the table sorts every page the same way.

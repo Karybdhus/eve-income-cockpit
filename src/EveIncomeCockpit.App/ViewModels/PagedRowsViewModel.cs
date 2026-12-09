@@ -38,6 +38,8 @@ public abstract partial class PagedRowsViewModel<TRow>(string tableKey, ColumnLa
         ShowPage();
     }
 
+    public int ReservedRows => PageCount > 1 ? _pageSize : 0;
+
     public void FitRows(int rowsThatFit)
     {
         var size = Math.Max(MinimumPageSize, rowsThatFit);
@@ -109,5 +111,6 @@ public abstract partial class PagedRowsViewModel<TRow>(string tableKey, ColumnLa
 
         PageText = UiText.PageOf(Page + 1, PageCount);
         NextPageCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(ReservedRows));
     }
 }
