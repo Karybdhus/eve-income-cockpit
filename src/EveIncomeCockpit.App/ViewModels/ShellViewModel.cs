@@ -3,7 +3,6 @@ using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
-using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Review;
 
 namespace EveIncomeCockpit.App.ViewModels;
@@ -38,7 +37,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         Navigation[0].IsSelected = true;
         SyncBar = new SyncBarViewModel(services, DataChanged);
         Review = new ReviewViewModel(services, RefreshPage);
-        _callbacks.ApplyTheme(ThemeCatalog.Find(_preferences.ThemeId));
+        _callbacks.ApplyTheme(_preferences.ThemeId);
     }
 
     public string Title { get; } = UiText.AppTitle;
@@ -55,7 +54,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         set
         {
             _preferences.ThemeId = value;
-            _callbacks.ApplyTheme(ThemeCatalog.Find(value));
+            _callbacks.ApplyTheme(value);
             OnPropertyChanged();
         }
     }

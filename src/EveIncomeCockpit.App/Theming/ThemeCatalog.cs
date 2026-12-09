@@ -6,11 +6,15 @@ namespace EveIncomeCockpit.App.Theming;
 /// <summary>
 /// The seven themes agreed in the design mockups. Names are inspired by EVE, without game art.
 /// Colour order per theme: background, sidebar, panel, line, text, strong, muted,
-/// accent, text on accent, positive, warning.
+/// accent, text on accent, positive, warning. "Follow system" is the default: it picks the dark or light theme from the
+/// operating system.
 /// </summary>
 public static class ThemeCatalog
 {
-    public const string DefaultId = "cockpit";
+    public const string SystemId = "system";
+    public const string DefaultId = SystemId;
+    public const string SystemDarkId = "cockpit";
+    public const string SystemLightId = "daylight";
 
     public static IReadOnlyList<ThemePalette> All { get; } =
     [
@@ -32,7 +36,13 @@ public static class ThemeCatalog
 
     public static bool Contains(string? id)
     {
-        return All.Any(theme => theme.Id == id);
+        return id == SystemId || All.Any(theme => theme.Id == id);
+    }
+
+    /// <summary>The palette to show for a stored choice; "follow system" depends on the system's dark setting.</summary>
+    public static ThemePalette Resolve(string? id, bool systemIsDark)
+    {
+        return id == SystemId ? Find(systemIsDark ? SystemDarkId : SystemLightId) : Find(id);
     }
 
     public static ThemePalette Find(string? id)

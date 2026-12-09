@@ -66,6 +66,7 @@ public static partial class UiText
     // Settings
     public static string Appearance => T("Darstellung", "Appearance");
     public static string Theme => "Theme";
+    public static string ThemeFollowSystem => T("Wie System", "Follow system");
     public static string LanguageLabel => T("Sprache", "Language");
     public static string CompactSidebar => T("Seitenleiste nur mit Symbolen", "Sidebar with icons only");
 

@@ -19,12 +19,22 @@ public sealed class ThemeCatalogTests
     }
 
     [Fact]
-    public void The_seven_agreed_themes_exist_with_unique_ids_and_cockpit_as_default()
+    public void The_seven_agreed_themes_exist_with_unique_ids_and_cockpit_for_an_unknown_id()
     {
         Assert.Equal(
             ["cockpit", "graphite", "daylight", "amarr", "gallente", "caldari", "minmatar"],
             ThemeCatalog.All.Select(theme => theme.Id));
         Assert.Equal("cockpit", ThemeCatalog.Find("unknown").Id);
+    }
+
+    [Fact]
+    public void Following_the_system_is_the_default_and_picks_the_dark_or_light_theme()
+    {
+        Assert.Equal(ThemeCatalog.SystemId, ThemeCatalog.DefaultId);
+        Assert.True(ThemeCatalog.Contains(ThemeCatalog.SystemId));
+        Assert.Equal("cockpit", ThemeCatalog.Resolve(ThemeCatalog.SystemId, systemIsDark: true).Id);
+        Assert.Equal("daylight", ThemeCatalog.Resolve(ThemeCatalog.SystemId, systemIsDark: false).Id);
+        Assert.Equal("amarr", ThemeCatalog.Resolve("amarr", systemIsDark: false).Id);
     }
 
     [Theory]

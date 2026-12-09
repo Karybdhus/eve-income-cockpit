@@ -31,7 +31,7 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
         _shell = shell;
         _walletImport = walletImport;
         Janice = janice;
-        Themes = ThemeCatalog.All.Select(theme => new ThemeOptionViewModel(theme)).ToList();
+        Themes = [ThemeOptionViewModel.FollowSystem(), .. ThemeCatalog.All.Select(theme => new ThemeOptionViewModel(theme))];
         _selectedTheme = Themes.First(option => option.Id == shell.ThemeId);
         Languages = Enum.GetValues<UiLanguage>()
             .Select(language => new LanguageOptionViewModel(language, UiLanguages.DisplayName(language)))

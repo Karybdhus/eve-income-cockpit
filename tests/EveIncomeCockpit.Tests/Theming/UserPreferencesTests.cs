@@ -20,9 +20,9 @@ public sealed class UserPreferencesTests : IDisposable
     }
 
     [Fact]
-    public void Defaults_are_cockpit_theme_and_full_sidebar()
+    public void Defaults_are_following_the_system_theme_and_full_sidebar()
     {
-        Assert.Equal("cockpit", _preferences.ThemeId);
+        Assert.Equal("system", _preferences.ThemeId);
         Assert.False(_preferences.CompactSidebar);
     }
 
@@ -41,7 +41,7 @@ public sealed class UserPreferencesTests : IDisposable
     {
         _preferences.ThemeId = "high-contrast";
 
-        Assert.Equal("cockpit", _preferences.ThemeId);
+        Assert.Equal("system", _preferences.ThemeId);
     }
 
     [Fact]

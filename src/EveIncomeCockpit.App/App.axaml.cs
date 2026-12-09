@@ -28,6 +28,9 @@ public sealed partial class App : Application, IDisposable
     private UpdateNoticeViewModel? _startupNotice;
     private RecipeUpdateNoticeViewModel? _recipeNotice;
     private string? _installedVersion;
+    private ThemeFollower? _themes;
+
+    private ThemeFollower Themes => _themes ??= new ThemeFollower(this);
     private Mutex? _singleInstance;
 
     public override void Initialize()
@@ -66,7 +69,7 @@ public sealed partial class App : Application, IDisposable
             // Only the running instance may download and install updates.
             _singleInstance.Dispose();
             _singleInstance = null;
-            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+            Themes.Use(ThemeCatalog.DefaultId);
             return new StartupErrorViewModel(UiText.AlreadyRunning, new UpdateNoticeViewModel(() => { }));
         }
 
@@ -76,7 +79,7 @@ public sealed partial class App : Application, IDisposable
         }
         catch (IOException)
         {
-            ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+            Themes.Use(ThemeCatalog.DefaultId);
             return new StartupErrorViewModel(UiText.DataMoveBlocked, new UpdateNoticeViewModel(RestartIntoUpdate));
         }
 
@@ -106,7 +109,7 @@ public sealed partial class App : Application, IDisposable
 
     private ShellViewModel CreateShell()
     {
-        var callbacks = new ShellCallbacks(theme => ThemeApplier.Apply(this, theme), ChangeLanguage);
+        var callbacks = new ShellCallbacks(Themes.Use, ChangeLanguage);
 
         var shell = new ShellViewModel(_services!, _preferences!, callbacks)
         {
@@ -191,7 +194,7 @@ public sealed partial class App : Application, IDisposable
     // The app cannot be used with this database; only a newer app version helps, so the check is shown.
     private StartupErrorViewModel NewerDatabaseScreen()
     {
-        ThemeApplier.Apply(this, ThemeCatalog.Find(ThemeCatalog.DefaultId));
+        Themes.Use(ThemeCatalog.DefaultId);
 
         _startupNotice = new UpdateNoticeViewModel(RestartIntoUpdate);
         _startupNotice.ShowChecking();
