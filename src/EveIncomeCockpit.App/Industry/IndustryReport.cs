@@ -16,10 +16,11 @@ namespace EveIncomeCockpit.App.Industry;
 
 /// <summary>
 /// Loads the industry page of a period: the result of sold output, the job list with each output's cost, the
-/// blueprint library and the value of output still owned. Structure profiles are edited through <see cref="Structures"/>.
+/// blueprint library with the NPC value of each original and the value of output still owned. Structure profiles are edited through <see cref="Structures"/>.
 /// </summary>
 public sealed class IndustryReport(
-    WalletStore wallet, CharacterStore characters, ContractBook contracts, TradingBook trading, IndustryStores industry, AssetModuleStores stores, TimeProvider clock)
+    WalletStore wallet, CharacterStore characters, ContractBook contracts, TradingBook trading, IndustryStores industry, AssetModuleStores stores, TimeProvider clock,
+    BlueprintNpcPrices npcPrices)
 {
     public TimeProvider Clock => clock;
 
@@ -148,10 +149,24 @@ public sealed class IndustryReport(
     private List<BlueprintRow> Library(IReadOnlyDictionary<string, string> names, Func<int, string> typeName)
     {
         return industry.Blueprints.All()
-            .SelectMany(library => library.Value.Select(blueprint => new BlueprintRow(blueprint, typeName(blueprint.TypeId), names.GetValueOrDefault(library.Key, ""))))
+            .SelectMany(library => library.Value.Select(blueprint => new BlueprintRow(blueprint, typeName(blueprint.TypeId), names.GetValueOrDefault(library.Key, ""))
+            {
+                NpcValue = NpcValueOf(blueprint),
+            }))
             .OrderBy(row => row.Name, StringComparer.CurrentCultureIgnoreCase)
             .ThenByDescending(row => row.Blueprint.MaterialEfficiency)
             .ToList();
+    }
+
+    // Copies have no NPC value; neither has an original no NPC sells.
+    private decimal? NpcValueOf(OwnedBlueprint blueprint)
+    {
+        if (blueprint.IsCopy || !npcPrices.Current.TryGetValue(blueprint.TypeId, out var price))
+        {
+            return null;
+        }
+
+        return price;
     }
 
     private (decimal? Value, decimal? Cost) Unsold(TradingLedger ledger, IEnumerable<string> characterIds)

@@ -73,6 +73,7 @@
       <StackPanel Spacing="12">
         <TextBlock Classes="h2" Text="{x:Static app:UiText.IndustryLibraryTab}" />
         <TextBlock Classes="muted" Text="{x:Static app:UiText.NoBlueprints}" IsVisible="{Binding !HasBlueprints}" />
+        <TextBlock Classes="muted" Text="{Binding LibraryValue}" IsVisible="{Binding HasBlueprints}" TextWrapping="Wrap" />
         <Panel IsVisible="{Binding HasBlueprints}">
           <views:BlueprintTableView DataContext="{Binding Library}" />
         </Panel>

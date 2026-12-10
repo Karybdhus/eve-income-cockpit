@@ -22,4 +22,8 @@ public sealed class BlueprintRowViewModel(BlueprintRow row)
     public string Runs { get; } = row.Blueprint.RemainingRuns is { } runs ? UiText.Quantity(runs) : UiText.Unlimited;
 
     public int RunsSort { get; } = row.Blueprint.RemainingRuns ?? int.MaxValue;
+
+    public string NpcValue { get; } = row.NpcValue is { } value ? UiText.Isk(value) : "";
+
+    public decimal NpcValueSort { get; } = row.NpcValue ?? -1m;
 }

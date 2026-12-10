@@ -22,6 +22,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnMe}" Binding="{Binding MaterialEfficiency}" SortMemberPath="MaterialEfficiencySort" Width="0.5*" MinWidth="50" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnTe}" Binding="{Binding TimeEfficiency}" SortMemberPath="TimeEfficiencySort" Width="0.5*" MinWidth="50" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnRuns}" Binding="{Binding Runs}" SortMemberPath="RunsSort" Width="0.7*" MinWidth="70" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnNpcValue}" Binding="{Binding NpcValue}" SortMemberPath="NpcValueSort" Width="1*" MinWidth="90" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

@@ -63,7 +63,9 @@ public sealed class IndustryPageScenarioTests : IDisposable
 
         var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
-        var report = new IndustryReport(stores.Wallet, new CharacterStore(_database.FilePath, clock), contracts, trading, industry, stores, clock);
+        File.WriteAllText(Path.Combine(_database.Folder, BlueprintNpcPrices.FileName), "# CCP static data build 99999999. blueprint, NPC base price\n681\t1500.0\n");
+        var report = new IndustryReport(stores.Wallet, new CharacterStore(_database.FilePath, clock), contracts, trading, industry, stores, clock,
+            new BlueprintNpcPrices(_database.Folder));
         _page = new IndustryPageViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
     }
@@ -98,6 +100,14 @@ public sealed class IndustryPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(400m), job.UnitCost);
         Assert.Equal(UiText.Isk(130m), job.Fee);
         Assert.Equal(UiText.BlueprintOriginalShort, _page.Library.Rows.Single().Kind);
+    }
+
+    // Originals count only in the library, at what an NPC seeds them for.
+    [Fact]
+    public void The_library_shows_each_original_at_its_npc_value_and_the_total()
+    {
+        Assert.Equal(UiText.Isk(1_500m), _page.Library.Rows.Single().NpcValue);
+        Assert.Equal(UiText.LibraryNpcValue(1_500m), _page.LibraryValue);
     }
 
     [Fact]

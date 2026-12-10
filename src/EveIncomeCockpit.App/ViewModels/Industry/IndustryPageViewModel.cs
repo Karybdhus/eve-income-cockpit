@@ -34,6 +34,9 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
     [ObservableProperty]
     private bool _hasBlueprints;
 
+    [ObservableProperty]
+    private string _libraryValue = "";
+
     public IndustryPageViewModel(IndustryReport report, ColumnLayoutStore layout)
     {
         ArgumentNullException.ThrowIfNull(report);
@@ -90,6 +93,7 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
         HasUnknownProductCost = result.Products.Any(product => product.Result.Cost is null);
         HasJobs = result.Jobs.Count > 0;
         HasBlueprints = result.Library.Count > 0;
+        LibraryValue = UiText.LibraryNpcValue(result.Library.Sum(row => row.NpcValue ?? 0m));
         Structures.Load();
     }
 

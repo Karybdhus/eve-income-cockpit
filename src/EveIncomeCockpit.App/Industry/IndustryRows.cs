@@ -11,7 +11,11 @@ public sealed record IndustryJobRow(
 }
 
 /// <summary>One blueprint of a character's library.</summary>
-public sealed record BlueprintRow(OwnedBlueprint Blueprint, string Name, string Character);
+public sealed record BlueprintRow(OwnedBlueprint Blueprint, string Name, string Character)
+{
+    /// <summary>What an NPC seeds the original for; null for copies and for originals no NPC sells.</summary>
+    public decimal? NpcValue { get; init; }
+}
 
 /// <summary>A product's market result with its name.</summary>
 public sealed record ProductRow(ProductResult Result, string Name);

@@ -94,7 +94,8 @@ public sealed class AppServices : IDisposable
         _downloadClient = CreateDownloadClient();
         var itemGroups = new ItemGroupLibrary(dataFolder);
         var universe = new StaticUniverse(dataFolder);
-        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, .. universe.Files]);
+        var blueprintPrices = new BlueprintNpcPrices(dataFolder);
+        RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, blueprintPrices, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
         SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
@@ -115,7 +116,7 @@ public sealed class AppServices : IDisposable
         ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
-        IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider);
+        IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);

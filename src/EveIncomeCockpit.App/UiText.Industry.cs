@@ -53,6 +53,15 @@ public static partial class UiText
     public static string Unlimited => T("unbegrenzt", "unlimited");
     public static string BlueprintOriginalShort => "BPO";
     public static string BlueprintCopyShort => "BPC";
+    public static string ColumnNpcValue => T("NPC-Wert", "NPC value");
+
+    // Blueprint originals count only here, at what an NPC seeds them for; they are not part of the wealth.
+    public static string LibraryNpcValue(decimal total)
+    {
+        return T(
+            $"BPOs zum NPC-Einkaufspreis: {Isk(total)}. Nicht im Vermögen enthalten, Forschung (ME/TE) nicht bewertet.",
+            $"BPOs at their NPC price: {Isk(total)}. Not part of the wealth, research (ME/TE) not valued.");
+    }
 
     public static string StructureProfiles => T("Strukturprofile", "Structure profiles");
     public static string StructureProfilesNote => T(
