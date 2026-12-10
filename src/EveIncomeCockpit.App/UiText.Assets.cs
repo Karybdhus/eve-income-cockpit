@@ -50,7 +50,6 @@ public static partial class UiText
     public static string ColumnValue => T("Wert", "Value");
     public static string NoPrice => T("kein Preis", "no price");
     public static string BlueprintCopy => T("Kopie, kein Preis", "copy, no price");
-    public static string FallbackPriceMark => T(" (CCP-Ø)", " (CCP avg)");
     public static string PrimeThreshold => T("Wertvolle Items ab (Mio ISK)", "Valuable items from (million ISK)");
     public static string AssetSettings => T("Vermögen", "Assets");
 
@@ -58,6 +57,18 @@ public static partial class UiText
     {
         return T($"Unvollständig: {characters} Charakter(e) ohne alle Teile. Bekannter Teil:",
             $"Incomplete: {characters} character(s) without all parts. Known part:");
+    }
+
+    // A blueprint original on the CCP average says why: no public contract offers it at its ME/TE.
+    public static string PriceMark(PriceSource? source, bool isBlueprintOriginal)
+    {
+        return source switch
+        {
+            PriceSource.ContractOffer => T(" (Vertrag)", " (contract)"),
+            PriceSource.CcpAverage when isBlueprintOriginal => T(" (CCP-Ø, ohne Vertragsvergleich)", " (CCP avg, no contract match)"),
+            PriceSource.CcpAverage => T(" (CCP-Ø)", " (CCP avg)"),
+            _ => "",
+        };
     }
 
     public static string AssetCount(int shown, int total)

@@ -16,6 +16,7 @@ public sealed record AssetListRow(
     WealthCategory Category,
     decimal? UnitPrice,
     decimal? Value,
-    bool IsFallbackPrice,
+    PriceSource? PriceSource,
+    bool IsBlueprintOriginal,
     bool IsBlueprintCopy,
     bool IsPrime);

@@ -81,7 +81,7 @@ public sealed class PriceStore(string databasePath)
 
     public PriceBook Book()
     {
-        return new PriceBook(Quotes(), Averages(), NoJitaPriceTypeIds());
+        return new PriceBook(Quotes(), Averages(), NoJitaPriceTypeIds(), new BlueprintOfferStore(databasePath).OwnedOriginalPrices());
     }
 
     // From the stored types: a type the app has not named yet keeps its Jita price until it is stored.

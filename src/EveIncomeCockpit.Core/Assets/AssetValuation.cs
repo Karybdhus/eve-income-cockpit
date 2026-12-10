@@ -52,7 +52,7 @@ public static class AssetValuation
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(prices);
 
-        if (item.IsBlueprintCopy || item.Quantity <= 0 || prices.Find(item.TypeId) is not { } price)
+        if (item.IsBlueprintCopy || item.Quantity <= 0 || prices.Find(item) is not { } price)
         {
             return null;
         }

@@ -20,7 +20,7 @@ public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
         AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, TimeProvider clock,
-        StaticUniverse universe)
+        StaticUniverse universe, BlueprintOfferSource blueprintOffers)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -42,6 +42,7 @@ public static class SyncSourceCatalog
             new JitaPriceSource(stores.Prices, "buyback-prices", DataModule.Contracts, contracts.OpenBuybackTypesOf, clock),
             new IndustryJobSource(industry.Jobs, clock),
             new BlueprintSource(industry.Blueprints, clock),
+            blueprintOffers,
             new ItemTypeSource(stores.Types, "industry-item-types", DataModule.Industry, characterId => industry.Jobs.TypesOf(characterId).Concat(industry.Blueprints.TypesOf(characterId)), universe),
             new MiningLedgerSource(mining, clock),
             new ItemTypeSource(stores.Types, "mining-item-types", DataModule.Mining, mining.TypesOf, universe),

@@ -12,6 +12,8 @@ public sealed class AssetListBuilder(
     PriceBook prices,
     decimal threshold)
 {
+    private const int BlueprintCategory = 9;
+
     public IEnumerable<AssetListRow> Rows(string characterId, string characterName, IReadOnlyList<AssetItem> items)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -35,9 +37,10 @@ public sealed class AssetListBuilder(
                 place?.LocationId,
                 ContainerName(item, byId),
                 WealthCategories.Of(type),
-                stack is null ? null : prices.Find(item.TypeId)?.Price,
+                stack is null ? null : prices.Find(item)?.Price,
                 value,
-                stack?.Source == PriceSource.CcpAverage,
+                stack?.Source,
+                type?.CategoryId == BlueprintCategory && !item.IsBlueprintCopy,
                 item.IsBlueprintCopy,
                 PrimePieces.IsPrime(item, type, value, threshold));
         }

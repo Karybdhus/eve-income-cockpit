@@ -10,4 +10,7 @@ public enum PriceSource
     /// <summary>Only buy or only sell orders in Jita: that side is the estimate, ahead of the CCP average (user, 2026-12-09).</summary>
     JitaOneSide,
     CcpAverage,
+
+    /// <summary>The lowest public contract offering a blueprint original at exactly its research level.</summary>
+    ContractOffer,
 }
