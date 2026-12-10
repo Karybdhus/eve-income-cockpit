@@ -7,22 +7,13 @@ namespace EveIncomeCockpit.Core.Assets;
 /// say nothing about their value (<see cref="NoJitaPriceTypes"/>), whose Jita orders are ignored.
 /// The adjusted price (an industry figure) is never a market price and is not accepted here.
 /// A type without any of them stays unpriced instead of becoming 0.
-/// A single item can carry its own price that beats its type's: a researched blueprint original priced from public
-/// contracts at exactly its ME/TE (user, 2026-12-10).
 /// </summary>
 public sealed class PriceBook
 {
     private readonly Dictionary<int, UnitPrice> _prices = [];
-    private readonly IReadOnlyDictionary<long, UnitPrice> _itemPrices;
 
-    public PriceBook(
-        IEnumerable<JitaQuote> jita,
-        IReadOnlyDictionary<int, decimal> ccpAverages,
-        IReadOnlySet<int>? notSoldInJita = null,
-        IReadOnlyDictionary<long, UnitPrice>? itemPrices = null)
+    public PriceBook(IEnumerable<JitaQuote> jita, IReadOnlyDictionary<int, decimal> ccpAverages, IReadOnlySet<int>? notSoldInJita = null)
     {
-        _itemPrices = itemPrices ?? new Dictionary<long, UnitPrice>();
-
         ArgumentNullException.ThrowIfNull(jita);
         ArgumentNullException.ThrowIfNull(ccpAverages);
 
@@ -56,13 +47,5 @@ public sealed class PriceBook
     public UnitPrice? Find(int typeId)
     {
         return _prices.GetValueOrDefault(typeId);
-    }
-
-    /// <summary>The item's own price when it has one, otherwise its type's.</summary>
-    public UnitPrice? Find(AssetItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-
-        return _itemPrices.GetValueOrDefault(item.ItemId) ?? Find(item.TypeId);
     }
 }

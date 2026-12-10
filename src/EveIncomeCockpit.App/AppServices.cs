@@ -96,8 +96,7 @@ public sealed class AppServices : IDisposable
         var universe = new StaticUniverse(dataFolder);
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe,
-            new BlueprintOfferSource(_downloadClient, new BlueprintOfferStore(databasePath), timeProvider));
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);

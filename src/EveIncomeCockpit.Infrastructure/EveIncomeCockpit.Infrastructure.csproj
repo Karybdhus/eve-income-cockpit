@@ -19,8 +19,6 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
-    <!-- The public contract snapshot comes as tar.bz2; .NET has no bzip2 decoder. -->
-    <PackageReference Include="SharpZipLib" />
   </ItemGroup>
 
 </Project>
