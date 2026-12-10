@@ -5,10 +5,13 @@ namespace EveIncomeCockpit.Core.Assets;
 /// <summary>
 /// Values a set of assets with a price book. Every stack is quantity times unit price, kept exact; the sum
 /// is rounded to cents once at the end. The category slices are cent-exact shares of that rounded total.
-/// Blueprint copies have no market price and are marked, never estimated.
+/// Blueprints are counted, never valued: copies have no market price, and originals carry their NPC value in the
+/// blueprint library only (user, 2026-12-10).
 /// </summary>
 public static class AssetValuation
 {
+    private const int BlueprintCategory = 9;
+
     public static AssetValue Value(IEnumerable<AssetItem> items, PriceBook prices, Func<int, ItemType?> typeOf)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -19,13 +22,13 @@ public static class AssetValuation
         var exactFallback = 0m;
         var priced = 0;
         var unpriced = 0;
-        var copies = 0;
+        var blueprints = 0;
 
         foreach (var item in items)
         {
-            if (item.IsBlueprintCopy)
+            if (IsBlueprint(item, typeOf(item.TypeId)))
             {
-                copies++;
+                blueprints++;
                 continue;
             }
 
@@ -43,7 +46,7 @@ public static class AssetValuation
 
         var total = RoundToCents(exactByCategory.Values.Sum());
 
-        return new AssetValue(total, RoundToCents(exactFallback), SplitByCategory(total, exactByCategory), priced, unpriced, copies);
+        return new AssetValue(total, RoundToCents(exactFallback), SplitByCategory(total, exactByCategory), priced, unpriced, blueprints);
     }
 
     /// <summary>The exact value of one stack, or null without a price (blueprint copies never have one).</summary>
@@ -58,6 +61,14 @@ public static class AssetValuation
         }
 
         return (item.Quantity * price.Price, price.Source);
+    }
+
+    /// <summary>Whether the item is a blueprint, original or copy, which the wealth never includes.</summary>
+    public static bool IsBlueprint(AssetItem item, ItemType? type)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        return item.IsBlueprintCopy || type?.CategoryId == BlueprintCategory;
     }
 
     public static decimal RoundToCents(decimal exact)

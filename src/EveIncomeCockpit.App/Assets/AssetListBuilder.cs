@@ -22,7 +22,7 @@ public sealed class AssetListBuilder(
         foreach (var item in items)
         {
             var type = types.GetValueOrDefault(item.TypeId);
-            var stack = AssetValuation.StackValue(item, prices);
+            var stack = AssetValuation.IsBlueprint(item, type) ? null : AssetValuation.StackValue(item, prices);
             var value = stack is { } known ? AssetValuation.RoundToCents(known.Exact) : (decimal?)null;
             var place = places.GetValueOrDefault(item.ItemId);
 
@@ -39,6 +39,7 @@ public sealed class AssetListBuilder(
                 value,
                 stack?.Source == PriceSource.CcpAverage,
                 item.IsBlueprintCopy,
+                AssetValuation.IsBlueprint(item, type) && !item.IsBlueprintCopy,
                 PrimePieces.IsPrime(item, type, value, threshold));
         }
     }

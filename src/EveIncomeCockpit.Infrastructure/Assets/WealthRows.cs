@@ -37,7 +37,7 @@ internal static class WealthRows
         command.Parameters.AddWithValue("$fallback", Text(snapshot.Assets?.FallbackTotal));
         command.Parameters.AddWithValue("$priced", (object?)snapshot.Assets?.PricedStacks ?? DBNull.Value);
         command.Parameters.AddWithValue("$unpriced", (object?)snapshot.Assets?.UnpricedStacks ?? DBNull.Value);
-        command.Parameters.AddWithValue("$copies", (object?)snapshot.Assets?.BlueprintCopies ?? DBNull.Value);
+        command.Parameters.AddWithValue("$copies", (object?)snapshot.Assets?.Blueprints ?? DBNull.Value);
         command.Parameters.AddWithValue("$escrow", Text(snapshot.BuyEscrow));
         command.Parameters.AddWithValue("$pending", Text(snapshot.SellPending));
         command.ExecuteNonQuery();

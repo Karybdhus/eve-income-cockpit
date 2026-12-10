@@ -9,7 +9,20 @@ public sealed class AssetValuationTests
         [34] = AssetSamples.Type(34, EveIds.CategoryMaterial),
         [587] = AssetSamples.Type(587, EveIds.CategoryShip),
         [2048] = AssetSamples.Type(2048, EveIds.CategoryModule),
+        [971] = AssetSamples.Type(971, 9),
     };
+
+    // A priced blueprint original still stays out of the wealth: its NPC value lives in the blueprint library.
+    [Fact]
+    public void Blueprint_originals_are_counted_but_never_valued()
+    {
+        var prices = AssetSamples.Prices((971, 80_000_000m, 90_000_000m), (34, 5m, 5m));
+
+        var value = AssetValuation.Value([AssetSamples.InStation(1, 971, 1), AssetSamples.InStation(2, 34, 1)], prices, Types.GetValueOrDefault);
+
+        Assert.Equal(5m, value.Total);
+        Assert.Equal(1, value.Blueprints);
+    }
 
     [Fact]
     public void Asset_valuation_includes_fitted_and_cargo_quantities_and_marks_unknown_prices_and_copies()
@@ -29,7 +42,7 @@ public sealed class AssetValuationTests
         Assert.Equal(1_000_065.03m, value.Total);
         Assert.Equal(3, value.PricedStacks);
         Assert.Equal(1, value.UnpricedStacks);
-        Assert.Equal(1, value.BlueprintCopies);
+        Assert.Equal(1, value.Blueprints);
         Assert.False(value.IsFullyPriced);
     }
 

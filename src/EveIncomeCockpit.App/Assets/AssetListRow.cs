@@ -18,4 +18,5 @@ public sealed record AssetListRow(
     decimal? Value,
     bool IsFallbackPrice,
     bool IsBlueprintCopy,
+    bool IsBlueprintOriginal,
     bool IsPrime);

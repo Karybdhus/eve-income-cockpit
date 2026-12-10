@@ -33,6 +33,6 @@ public sealed record WealthTotal(
             allPending ? snapshots.Sum(snapshot => snapshot.SellPending!.Value) : null,
             slices,
             incomplete,
-            snapshots.Sum(snapshot => (snapshot.Assets?.UnpricedStacks ?? 0) + (snapshot.Assets?.BlueprintCopies ?? 0)));
+            snapshots.Sum(snapshot => (snapshot.Assets?.UnpricedStacks ?? 0) + (snapshot.Assets?.Blueprints ?? 0)));
     }
 }

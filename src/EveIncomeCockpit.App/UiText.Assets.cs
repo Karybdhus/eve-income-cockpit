@@ -28,8 +28,8 @@ public static partial class UiText
 
     public static string UnpricedItems => T("Ohne Preis", "Without price");
     public static string UnpricedItemsNote => T(
-        "Stapel ohne Jita- oder CCP-Preis und Blueprint-Kopien. Nicht geschätzt.",
-        "Stacks without a Jita or CCP price and blueprint copies. Not estimated.");
+        "Stapel ohne Jita- oder CCP-Preis und Blueprints. Nicht geschätzt; BPOs stehen mit NPC-Wert in der Industry-Bibliothek.",
+        "Stacks without a Jita or CCP price and blueprints. Not estimated; BPOs show their NPC value in the industry library.");
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
     public static string WealthHistoryHint => T(
@@ -50,6 +50,7 @@ public static partial class UiText
     public static string ColumnValue => T("Wert", "Value");
     public static string NoPrice => T("kein Preis", "no price");
     public static string BlueprintCopy => T("Kopie, kein Preis", "copy, no price");
+    public static string BlueprintOriginalInLibrary => T("Original, Wert in der Bibliothek", "original, value in the library");
     public static string FallbackPriceMark => T(" (CCP-Ø)", " (CCP avg)");
     public static string PrimeThreshold => T("Wertvolle Items ab (Mio ISK)", "Valuable items from (million ISK)");
     public static string AssetSettings => T("Vermögen", "Assets");
