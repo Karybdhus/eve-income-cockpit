@@ -3,9 +3,11 @@ namespace EveIncomeCockpit.Core.Provenance;
 /// <summary>
 /// Finds unexplained increases of a watched item type. The account quantity is corrected by all proven
 /// flows (purchases added back out, sales added back in), so listing, moving, contracting and fitting only
-/// dip it. Only a rise above every earlier corrected level that holds at the next measurement counts; the
-/// very first measurement is the opening level. One-off spikes from characters scanned at different moments
-/// therefore never become drops.
+/// dip it. Only a rise above every earlier corrected level counts, and only once it held at every measurement
+/// until each character that showed units at the rise was measured again; the very first measurement is the
+/// opening level. An item moved between two characters that are scanned at different moments shows up on both for
+/// a while, so such a spike never becomes a drop (seen 2026-12-11 after a day without sync). A rise not yet
+/// re-measured waits for the next sync.
 /// </summary>
 public static class DropDetection
 {
@@ -27,15 +29,33 @@ public static class DropDetection
 
         for (var index = 1; index < corrected.Count - 1; index++)
         {
-            var held = Math.Min(corrected[index], corrected[index + 1]);
+            var held = HeldAfter(ordered, corrected, index);
 
-            if (held > highest)
+            if (held is { } level && level > highest)
             {
-                candidates.Add(new DropCandidate(typeId, held - highest, ordered[index].At));
-                highest = held;
+                candidates.Add(new DropCandidate(typeId, level - highest, ordered[index].At));
+                highest = level;
             }
         }
 
         return candidates;
+    }
+
+    // The lowest corrected level from the rise until every holder was measured after it; null while one was not yet.
+    private static long? HeldAfter(List<QuantityPoint> ordered, List<long> corrected, int rise)
+    {
+        var held = corrected[rise];
+
+        for (var index = rise + 1; index < ordered.Count; index++)
+        {
+            held = Math.Min(held, corrected[index]);
+
+            if (ordered[index].HoldersMeasuredSince is not { } oldest || oldest >= ordered[rise].At)
+            {
+                return held;
+            }
+        }
+
+        return null;
     }
 }

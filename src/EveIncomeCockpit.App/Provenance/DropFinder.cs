@@ -34,13 +34,18 @@ public sealed class DropFinder(ProvenanceSources sources)
     // The account total at every measurement: each character contributes its latest quantity up to then.
     private static List<QuantityPoint> AccountPoints(IReadOnlyList<CharacterQuantities> series, int typeId)
     {
-        var latest = new Dictionary<string, long>(StringComparer.Ordinal);
+        var latest = new Dictionary<string, (long Quantity, DateTimeOffset At)>(StringComparer.Ordinal);
         var points = new List<QuantityPoint>();
 
         foreach (var measurement in series.OrderBy(entry => entry.At))
         {
-            latest[measurement.CharacterId] = measurement.ByType.GetValueOrDefault(typeId);
-            points.Add(new QuantityPoint(measurement.At, latest.Values.Sum()));
+            latest[measurement.CharacterId] = (measurement.ByType.GetValueOrDefault(typeId), measurement.At);
+            var holders = latest.Values.Where(entry => entry.Quantity > 0).ToList();
+
+            points.Add(new QuantityPoint(measurement.At, latest.Values.Sum(entry => entry.Quantity))
+            {
+                HoldersMeasuredSince = holders.Count > 0 ? holders.Min(entry => entry.At) : null,
+            });
         }
 
         return points;
