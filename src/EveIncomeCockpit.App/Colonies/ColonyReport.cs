@@ -55,6 +55,7 @@ public sealed class ColonyReport(
             HasColonies = all.Count > 0,
             Purchases = proven.PlanetaryPurchases,
             UnpricedPurchases = proven.PlanetaryPurchasesUnpriced,
+            Measured = ColonyOutputReport.Daily(proven.PlanetaryOutput, types, stores.Prices.Book()),
         };
     }
 

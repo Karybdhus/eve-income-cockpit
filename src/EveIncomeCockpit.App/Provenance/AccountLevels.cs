@@ -6,13 +6,24 @@ using EveIncomeCockpit.Infrastructure.Provenance;
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
-/// Looks for unexplained rises of watched item types (rare modules, implants) across all characters.
+/// Builds the account levels of item types across all characters and finds the unexplained rises of watched types
+/// (rare modules, implants) among them.
 /// </summary>
-public sealed class DropFinder(ProvenanceSources sources)
+public sealed class AccountLevels(ProvenanceSources sources)
 {
-    public IReadOnlyList<DropCandidate> Find(
-        IReadOnlyList<CharacterQuantities> openingScans, List<Acquisition> purchases, List<Disposal> sales, OpeningEvidence evidence)
+    public static IReadOnlyList<DropCandidate> Find(IEnumerable<AccountLevel> watchedLevels)
     {
+        return watchedLevels
+            .SelectMany(level => DropDetection.Find(level.TypeId, level.Points, level.Flows))
+            .OrderByDescending(candidate => candidate.FirstSeen)
+            .ToList();
+    }
+
+    /// <summary>The level of each given type, read from every asset scan in one pass.</summary>
+    public IReadOnlyList<AccountLevel> Levels(
+        IReadOnlyCollection<int> typeIds, IReadOnlyList<CharacterQuantities> openingScans, List<Acquisition> purchases, List<Disposal> sales, OpeningEvidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(typeIds);
         ArgumentNullException.ThrowIfNull(openingScans);
         ArgumentNullException.ThrowIfNull(purchases);
         ArgumentNullException.ThrowIfNull(sales);
@@ -21,13 +32,10 @@ public sealed class DropFinder(ProvenanceSources sources)
         var listedAtOpening = SoldFromOrdersListedAtOpening(openingScans, evidence);
         var assetSales = sales.Where(sale => !listedAtOpening.Contains(sale.SaleId)).ToList();
 
-        var known = sources.Assets.Types.All();
-        var watched = known.Values.Where(DropTracking.IsTracked).Select(type => type.TypeId).ToHashSet();
-        var series = sources.Scans.TrackedQuantities(watched);
+        var series = sources.Scans.TrackedQuantities(typeIds);
 
-        return watched
-            .SelectMany(typeId => DropDetection.Find(typeId, AccountPoints(series, typeId), Flows(typeId, openingScans, purchases, assetSales)))
-            .OrderByDescending(candidate => candidate.FirstSeen)
+        return typeIds
+            .Select(typeId => new AccountLevel(typeId, AccountPoints(series, typeId), Flows(typeId, openingScans, purchases, assetSales)))
             .ToList();
     }
 

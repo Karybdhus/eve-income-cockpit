@@ -48,7 +48,11 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
             ProducedFlows = ProducedFlows(industry),
         };
-        var detected = new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence);
+        var watched = typeOf.Values.Where(DropTracking.IsTracked).Select(type => type.TypeId).ToHashSet();
+        var planetaryTypes = typeOf.Values.Where(PlanetaryGoods.Is).Select(type => type.TypeId).ToHashSet();
+        var levels = new AccountLevels(sources).Levels(
+            watched.Union(planetaryTypes).ToList(), openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence);
+        var detected = AccountLevels.Find(levels.Where(level => watched.Contains(level.TypeId)));
         var drops = AutoDrops.Of(detected, decisions).Select(DropLot);
         var opening = new OpeningLots(sources);
         // Bought planetary goods only feed jobs; their sold units count as own production.
@@ -68,6 +72,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             AutoDrops.Rejected(detected, decisions))
         {
             Industry = industry,
+            PlanetaryLevels = levels.Where(level => planetaryTypes.Contains(level.TypeId)).ToList(),
             PlanetaryPurchases = PlanetaryPurchases.Of(planetary, PlanetaryLots.UsedByJobs(coverBySale, industry), contractViews, sources.Assets.Prices.Book()),
         };
     }

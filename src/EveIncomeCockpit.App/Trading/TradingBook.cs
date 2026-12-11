@@ -40,6 +40,7 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
             CoverBySale = ledger.CoverBySale,
             Industry = ledger.Industry,
             PlanetaryPurchases = ledger.PlanetaryPurchases,
+            PlanetaryLevels = ledger.PlanetaryLevels,
             FeeRefunds = AutomaticRefunds(journal, ownCharacterIds),
         };
     }

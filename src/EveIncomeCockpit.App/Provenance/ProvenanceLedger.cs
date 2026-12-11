@@ -23,6 +23,9 @@ public sealed record ProvenanceLedger(
     /// <summary>The industry jobs with their costing facts and the steps they added to FIFO.</summary>
     public IndustrySteps Industry { get; init; } = IndustrySteps.None;
 
+    /// <summary>The account levels of planetary goods: what was picked up from the colonies and brought back to them.</summary>
+    public IReadOnlyList<AccountLevel> PlanetaryLevels { get; init; } = [];
+
     /// <summary>Bought planetary goods no industry job used: a cost of planetary industry on the day they were bought.</summary>
     public IReadOnlyList<PlanetaryPurchase> PlanetaryPurchases { get; init; } = [];
 

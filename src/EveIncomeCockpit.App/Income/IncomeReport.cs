@@ -2,6 +2,7 @@ using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
@@ -113,6 +114,7 @@ public sealed class IncomeReport(
             PlanetaryConstruction = construction,
             PlanetaryPurchases = planetaryCost,
             PlanetaryPurchasesUnpriced = planetaryBought.Count(purchase => purchase.Cost is null),
+            PlanetaryOutput = PlanetaryOutput.Of(tradingLedger.PlanetaryLevels, period.From, period.To),
             MarketProductionByType = balance.ProductionByType,
             ContractSales = entries.Where(item => item.Assignment is null && item.Contract is not null).SelectMany(item => item.Contract!.Lines).ToList(),
             UnassignedByType = WalletIncome.UnassignedByType(shares),

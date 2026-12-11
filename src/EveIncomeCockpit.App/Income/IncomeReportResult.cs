@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 
@@ -22,6 +23,9 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
 
     /// <summary>Bought planetary goods of the period whose cost is unknown; they are missing from <see cref="PlanetaryPurchases"/>.</summary>
     public int PlanetaryPurchasesUnpriced { get; init; }
+
+    /// <summary>Planetary goods picked up from the colonies and brought back to them in the period, measured in the assets.</summary>
+    public PlanetaryOutputResult PlanetaryOutput { get; init; } = PlanetaryOutputResult.None;
 
     /// <summary>Market sales of own production by item type, after tax and fees.</summary>
     public IReadOnlyDictionary<int, decimal> MarketProductionByType { get; init; } = new Dictionary<int, decimal>();

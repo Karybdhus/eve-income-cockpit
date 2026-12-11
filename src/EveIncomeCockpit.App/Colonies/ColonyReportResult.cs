@@ -22,6 +22,9 @@ public sealed record ColonyReportResult(
     /// <summary>Planetary goods bought in the period (negative), already deducted from <see cref="ProvenIncome"/>.</summary>
     public decimal Purchases { get; init; }
 
+    /// <summary>The output measured in the assets, as daily averages over the period.</summary>
+    public MeasuredOutput Measured { get; init; } = MeasuredOutput.None;
+
     /// <summary>Bought planetary goods without a known cost; they are missing from <see cref="Purchases"/>.</summary>
     public int UnpricedPurchases { get; init; }
 

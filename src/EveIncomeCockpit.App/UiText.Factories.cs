@@ -7,10 +7,28 @@ namespace EveIncomeCockpit.App;
 /// </summary>
 public static partial class UiText
 {
-    public static string PiProduction => T("Fabrikproduktion pro Tag", "Factory output per day");
+    public static string PiProduction => T("Produktion pro Tag", "Output per day");
+    public static string PiMeasured => T("Gemessen, Ø im Zeitraum", "Measured, average in the period");
+    public static string PiEstimated => T("Laut Rezept, Schätzung", "By recipe, estimate");
     public static string PiProductionLegend => T(
-        "Laufende Fabriken, solange ihr Vorrat reicht. Schätzung aus Rezepten und Lagerstand der letzten Aktualisierung, zum heutigen Preis, kein Einkommen",
-        "Running factories while their stock lasts. Estimate from recipes and stock at the last update, at today's price, not income");
+        "Gemessen: PI, die ohne Kauf in den Assets auftaucht (abgeholt), minus PI, die ohne Verkauf verschwindet (zu den Planeten gebracht, auch Zukauf). Schätzung: laufende Fabriken laut Rezept und Lagerstand der letzten Aktualisierung. Beides zum heutigen Preis, kein Einkommen",
+        "Measured: PI appearing in the assets without a purchase (picked up), minus PI vanishing without a sale (brought to the planets, bought inputs too). Estimate: running factories by recipe and stock at the last update. Both at today's price, not income");
+
+    public static string MeasuredOutputSummary(MeasuredOutput measured)
+    {
+        ArgumentNullException.ThrowIfNull(measured);
+
+        if (measured.Observed is not { } observed)
+        {
+            return T("Zu wenig Messungen im Zeitraum (mindestens ein Tag mit Syncs).", "Too few measurements in the period (at least one day of syncs).");
+        }
+
+        static string Value(decimal? value) => value is { } known ? ShortIsk(known) : Unknown;
+        var days = Quantity((long)Math.Round(observed.TotalDays));
+
+        return T($"Eingesetzt {Value(-measured.InputValue)} · netto {Value(measured.NetValue)} pro Tag · gemessen über {days} Tage",
+            $"Fed in {Value(-measured.InputValue)} · net {Value(measured.NetValue)} per day · measured over {days} days");
+    }
     public static string NoPiProduction => T("Keine laufende Fabrik mit Vorrat.", "No running factory with stock left.");
 
     public static string UnknownSchematic(int schematicId)

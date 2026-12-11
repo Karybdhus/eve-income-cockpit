@@ -26,6 +26,9 @@ public sealed record TradingLedger(
     /// <summary>Bought planetary goods, a cost of planetary industry instead of trade stock.</summary>
     public IReadOnlyList<PlanetaryPurchase> PlanetaryPurchases { get; init; } = [];
 
+    /// <summary>The account levels of planetary goods, for the output measured in the assets.</summary>
+    public IReadOnlyList<AccountLevel> PlanetaryLevels { get; init; } = [];
+
     /// <summary>GM refunds of broker fees: they reduce the running fees on the day they were paid back.</summary>
     public IReadOnlyList<FeeRefund> FeeRefunds { get; init; } = [];
 

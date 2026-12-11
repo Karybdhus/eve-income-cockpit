@@ -8,7 +8,8 @@ namespace EveIncomeCockpit.App.ViewModels.Colonies;
 
 /// <summary>
 /// The planetary industry page: proven PI income, PI costs, colonies and the next extractor end; the colonies in one
-/// section per character; the largest PI sales by market and contract, the factory output and the PI goods in the assets.
+/// section per character; the largest PI sales by market and contract, the output measured in the assets next to the recipe estimate, and
+/// the PI goods in the assets.
 /// </summary>
 public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 {
@@ -30,6 +31,12 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _production = [];
+
+    [ObservableProperty]
+    private IReadOnlyList<HighlightRowViewModel> _measured = [];
+
+    [ObservableProperty]
+    private string _measuredSummary = "";
 
     [ObservableProperty]
     private bool _hasColonies;
@@ -69,6 +76,8 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
         Sold = Rows(result.Sold);
         Stored = Rows(result.Stored);
         Production = Rows(result.DailyProduction);
+        Measured = Rows(result.Measured.Products);
+        MeasuredSummary = UiText.MeasuredOutputSummary(result.Measured);
         OnPropertyChanged(nameof(HasNoSales));
         OnPropertyChanged(nameof(HasNoProduction));
     }

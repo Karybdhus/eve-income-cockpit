@@ -107,12 +107,23 @@
       <Border Grid.Column="2" Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.PiProduction}" />
-          <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoPiProduction}" IsVisible="{Binding HasNoProduction}" />
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Production}" ItemTemplate="{StaticResource RowTemplate}">
-            <ItemsControl.ItemsPanel>
-              <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-          </ItemsControl>
+          <!-- Measured first: it is what really came out; the recipe estimate below is the plan. -->
+          <StackPanel Grid.Row="1" Spacing="8">
+            <TextBlock Text="{x:Static app:UiText.PiMeasured}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Measured}" ItemTemplate="{StaticResource RowTemplate}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <TextBlock Classes="muted" Text="{Binding MeasuredSummary}" TextWrapping="Wrap" />
+            <TextBlock Text="{x:Static app:UiText.PiEstimated}" FontWeight="SemiBold" Margin="0,8,0,0" />
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.NoPiProduction}" IsVisible="{Binding HasNoProduction}" />
+            <ItemsControl ItemsSource="{Binding Production}" ItemTemplate="{StaticResource RowTemplate}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </StackPanel>
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiProductionLegend}" TextWrapping="Wrap" />
         </Grid>
       </Border>
