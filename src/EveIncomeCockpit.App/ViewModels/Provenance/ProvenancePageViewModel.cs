@@ -7,8 +7,8 @@ using EveIncomeCockpit.App.ViewModels.Income;
 namespace EveIncomeCockpit.App.ViewModels.Provenance;
 
 /// <summary>
-/// The stock page: today's stock by item and origin, drops to confirm or reject, the latest drops and the best
-/// drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
+/// The stock page: today's stock by item and origin, the latest drops (detected without
+/// confirmation, each can be marked as no drop), those marked as no drop, and the best drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
 /// </summary>
 public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnShow
 {
@@ -18,7 +18,7 @@ public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnS
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<DropRowViewModel> _openDrops = [];
+    private IReadOnlyList<DropRowViewModel> _rejectedDrops = [];
 
     [ObservableProperty]
     private IReadOnlyList<DropRowViewModel> _confirmedDrops = [];
@@ -46,11 +46,11 @@ public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnS
             new(UiText.OpeningStockValue, UiText.Isk(result.OpeningValueToday), UiText.OpeningStockValueNote,
                 UiText.OpeningDetail(result.OpeningValueAtStart, result.OpeningValueToday)),
             new(UiText.PurchaseLots, UiText.Isk(result.PurchaseCost), UiText.PurchaseLotsNote, UiText.PurchaseDetail(result.PurchaseValueToday)),
-            new(UiText.ConfirmedDrops, UiText.Isk(result.ConfirmedDropValue), UiText.ConfirmedDropsNote, UiText.OpenDropsDetail(result.OpenDrops.Count)),
+            new(UiText.ConfirmedDrops, UiText.Isk(result.ConfirmedDropValue), UiText.ConfirmedDropsNote),
             new(UiText.UnexplainedStock, UiText.Quantity(result.UnexplainedTypes), UiText.UnexplainedStockNote),
         ];
-        OpenDrops = result.OpenDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
-        ConfirmedDrops = result.ConfirmedDrops.Select(drop => new DropRowViewModel(drop)).ToList();
+        RejectedDrops = result.RejectedDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
+        ConfirmedDrops = result.ConfirmedDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
         DropSales = result.TopDropSales.Select(sale => new DropSaleRowViewModel(sale)).ToList();
         Stock.Show(result.Stock);
     }

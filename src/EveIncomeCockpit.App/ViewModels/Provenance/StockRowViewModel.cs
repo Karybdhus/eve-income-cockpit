@@ -21,6 +21,8 @@ public sealed class StockRowViewModel(StockRow row)
 
     public double Dropped { get; } = row.Dropped;
 
+    public double Produced { get; } = row.Produced;
+
     public double Unexplained { get; } = row.Unexplained;
 
     public string Split { get; } = UiText.OriginSplit(row);

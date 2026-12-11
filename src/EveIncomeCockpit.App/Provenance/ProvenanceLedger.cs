@@ -9,7 +9,7 @@ namespace EveIncomeCockpit.App.Provenance;
 /// <summary>
 /// The origin picture of all characters as one whole: every lot, every sale with the lots it used, the lots
 /// still unused, the market sales by transaction, when the order each transaction filled was placed, the listing fees by transaction, and the unexplained
-/// rises of watched item types that still wait for the user's decision.
+/// rises of watched item types the user marked as no drop.
 /// </summary>
 public sealed record ProvenanceLedger(
     IReadOnlyList<Acquisition> Lots,
@@ -18,7 +18,7 @@ public sealed record ProvenanceLedger(
     IReadOnlyList<WalletTransaction> MarketSales,
     IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> OrderPlacedByTransaction,
     ListingFeeSplit ListingFees,
-    IReadOnlyList<DropCandidate> OpenDropCandidates)
+    IReadOnlyList<DropCandidate> RejectedDrops)
 {
     /// <summary>The industry jobs with their costing facts and the steps they added to FIFO.</summary>
     public IndustrySteps Industry { get; init; } = IndustrySteps.None;

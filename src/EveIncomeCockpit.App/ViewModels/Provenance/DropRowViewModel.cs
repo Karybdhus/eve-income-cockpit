@@ -5,7 +5,7 @@ using EveIncomeCockpit.App.Provenance;
 namespace EveIncomeCockpit.App.ViewModels.Provenance;
 
 /// <summary>
-/// One drop in a list. Open candidates offer confirm and reject; the page reloads after a decision.
+/// One drop in a list. A drop can be marked as none and a rejected one restored; the page reloads after a decision.
 /// </summary>
 public sealed partial class DropRowViewModel(DropRow row, Action<DropRow, bool>? decide = null)
 {
@@ -16,8 +16,6 @@ public sealed partial class DropRowViewModel(DropRow row, Action<DropRow, bool>?
     public string Quantity { get; } = UiText.Quantity(row.Candidate.Quantity);
 
     public string Value { get; } = row.Value is { } value ? UiText.ShortIsk(value) : UiText.NoPrice;
-
-    public bool CanDecide { get; } = decide is not null;
 
     [RelayCommand]
     private void Confirm()

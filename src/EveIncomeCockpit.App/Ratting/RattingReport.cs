@@ -61,7 +61,7 @@ public sealed class RattingReport(
             .Concat(RattingLoot.Of(tradingLedger, contractLedger, types, period, decided))
             .Concat(ConsumedGoods(tradingLedger, types, period))
             .ToList();
-        var origin = provenance.Load(own, withDrops: true);
+        var origin = provenance.Load(own);
         var ranks = new NpcRanks(types, stores.Types.GroupNames());
 
         return new RattingReportResult(
@@ -116,9 +116,9 @@ public sealed class RattingReport(
     {
         var known = stores.Types.All();
         var prices = stores.Prices.Book();
-        var confirmed = origin.Lots.Where(lot => lot.Origin == LotOrigin.Drop).Select(lot => new DropCandidate(lot.TypeId, lot.Quantity, lot.At));
+        var drops = origin.Lots.Where(lot => lot.Origin == LotOrigin.Drop).Select(lot => new DropCandidate(lot.TypeId, lot.Quantity, lot.At));
 
-        return origin.OpenDropCandidates.Concat(confirmed)
+        return drops
             .Where(drop => period.Contains(drop.FirstSeen))
             .Select(drop => (Drop: drop, Type: known.GetValueOrDefault(drop.TypeId), Value: prices.Find(drop.TypeId)?.Price * drop.Quantity))
             .Where(item => RattingHighlights.IsSpecialDrop(item.Type, item.Value))

@@ -23,8 +23,9 @@
             <DataTemplate x:DataType="vm:StockRowViewModel">
               <Grid RowDefinitions="Auto,Auto" Margin="6,2" ToolTip.Tip="{Binding Split}">
                 <charts:OriginBar Height="10" Opening="{Binding Opening}" Bought="{Binding Bought}" Dropped="{Binding Dropped}"
-                                  Unexplained="{Binding Unexplained}" OpeningBrush="{DynamicResource Brush.Muted}"
+                                  Produced="{Binding Produced}" Unexplained="{Binding Unexplained}" OpeningBrush="{DynamicResource Brush.Muted}"
                                   BoughtBrush="{DynamicResource Brush.Accent}" DroppedBrush="{DynamicResource Brush.Positive}"
+                                  ProducedBrush="{x:Static charts:SeriesPalette.Violet}"
                                   UnexplainedBrush="{DynamicResource Brush.Warning}" />
                 <TextBlock Grid.Row="1" Classes="muted" Text="{Binding Split}" TextTrimming="CharacterEllipsis" />
               </Grid>

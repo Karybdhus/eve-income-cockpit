@@ -27,23 +27,21 @@ public static partial class UiText
         return T($"Heute wert {ShortIsk(valueToday)}", $"Worth {ShortIsk(valueToday)} today");
     }
 
-    public static string ConfirmedDrops => T("Bestätigte Drops", "Confirmed drops");
-    public static string ConfirmedDropsNote => T("Bestätigte Drops, die noch da sind, zum heutigen Preis. Einstand 0.", "Confirmed drops still owned, at today's price. Cost 0.");
+    public static string ConfirmedDrops => T("Drops im Lager", "Drops in stock");
+    public static string ConfirmedDropsNote => T(
+        "Drops, die noch da sind, zum heutigen Preis. Einstand 0. Erkannt automatisch: seltene Module und Implantate, die ohne Kauf, Vertrag oder Startbestand auftauchen.",
+        "Drops still owned, at today's price. Cost 0. Detected automatically: rare modules and implants that appear without a purchase, contract or opening stock.");
 
-    public static string OpenDropsDetail(int open)
-    {
-        return T($"{open} mögliche Drops warten auf Entscheidung", $"{open} possible drops wait for a decision");
-    }
-
+    public static string OwnProduction => T("Eigenproduktion", "Own production");
     public static string UnexplainedStock => T("Ohne Erklärung", "Unexplained");
     public static string UnexplainedStockNote => T(
-        "Gegenstände, von denen heute mehr da ist als Startbestand, Käufe und Drops erklären (Industrie, Mining, unbestätigter Drop, gemischter Vertrag).",
-        "Items owned beyond what opening stock, purchases and drops explain (industry, mining, an unconfirmed drop, a mixed contract).");
-    public static string PossibleDrops => T("Mögliche Drops", "Possible drops");
+        "Gegenstände, von denen heute mehr da ist als Startbestand, Käufe, Drops und Eigenproduktion (Industrie, Abbau, PI) erklären, etwa ein unbestätigter Drop oder ein Geschenk.",
+        "Items owned beyond what opening stock, purchases, drops and own production (industry, mining, PI) explain, such as an unconfirmed drop or a gift.");
+    public static string RejectedDrops => T("Als kein Drop markiert", "Marked as no drop");
     public static string LatestDrops => T("Letzte 10 Drops", "Latest 10 drops");
     public static string TopDropSales => T("Top 10 Drop-Verkäufe", "Top 10 drop sales");
-    public static string NoDrops => T("Keine unerklärten seltenen Items gefunden.", "No unexplained rare items found.");
-    public static string NoConfirmedDrops => T("Noch keine bestätigten Drops.", "No confirmed drops yet.");
+    public static string NoRejectedDrops => T("Nichts. Ein falsch erkannter Drop lässt sich links mit \"Kein Drop\" herausnehmen.", "Nothing. A wrongly detected drop can be taken out on the left with \"No drop\".");
+    public static string NoConfirmedDrops => T("Noch keine Drops erkannt.", "No drops detected yet.");
     public static string NoDropSales => T("Noch keine Verkäufe von Drops.", "No drop sales yet.");
     public static string ConfirmDrop => T("Ist Drop", "Is a drop");
     public static string RejectDrop => T("Kein Drop", "No drop");
@@ -71,6 +69,7 @@ public static partial class UiText
         Add(row.Opening, T("Start", "opening"));
         Add(row.Bought, T("gekauft", "bought"));
         Add(row.Dropped, T("Drop", "drop"));
+        Add(row.Produced, T("Eigenproduktion", "own production"));
         Add(row.Unexplained, T("ohne Erklärung", "unexplained"));
 
         return string.Join(" · ", parts);

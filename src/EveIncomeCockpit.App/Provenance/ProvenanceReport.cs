@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -8,20 +9,19 @@ using EveIncomeCockpit.Infrastructure.Provenance;
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
-/// Loads the origin page: what of the opening stock, the purchases and the confirmed drops is still owned,
-/// what is owned without explanation, and which watched items appeared without explanation. Lots and FIFO
+/// Loads the origin page: what of the opening stock, the purchases and the drops is still owned,
+/// what came from own production (industry, mining, planetary goods), what is owned without explanation, and which detected drops the user marked as none. Lots and FIFO
 /// cover all characters as one whole, because items move between characters.
 /// </summary>
 public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore characters, AssetModuleStores stores, DropDecisionStore decisions)
 {
     private const int ListLength = 10;
 
-    /// <param name="withDrops">Drop detection reads every scan; the trading page only needs the stock.</param>
-    public ProvenanceReportResult Load(bool withDrops = true)
+    public ProvenanceReportResult Load()
     {
         var chosen = characters.List();
         var own = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
-        var ledger = book.Load(own, withDrops);
+        var ledger = book.Load(own);
         var known = stores.Types.All();
         var prices = stores.Prices.Book();
         var owned = CurrentHoldings.Of(stores, chosen.Select(character => character.CharacterId));
@@ -30,12 +30,12 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
         decimal? ValueOf(int typeId, long quantity) => prices.Find(typeId)?.Price * quantity;
 
-        var stock = Stock(kept, owned, NameOf, ValueOf);
+        var stock = Stock(kept, owned, typeId => PlanetaryGoods.Is(known.GetValueOrDefault(typeId)), NameOf, ValueOf);
         var confirmed = ConfirmedDrops(ledger);
 
         return new ProvenanceReportResult(
             stock,
-            ledger.OpenDropCandidates.Select(drop => new DropRow(drop, NameOf(drop.TypeId), ValueOf(drop.TypeId, drop.Quantity))).ToList(),
+            ledger.RejectedDrops.Take(ListLength).Select(drop => new DropRow(drop, NameOf(drop.TypeId), ValueOf(drop.TypeId, drop.Quantity))).ToList(),
             confirmed.Take(ListLength).Select(drop => new DropRow(drop, NameOf(drop.TypeId), ValueOf(drop.TypeId, drop.Quantity))).ToList(),
             DropSales(ledger, NameOf),
             Sum(kept, LotOrigin.OpeningStock, lot => lot.UnitCost * lot.Quantity),
@@ -51,7 +51,7 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         decisions.Decide(candidate, confirmed);
     }
 
-    private static List<StockRow> Stock(IReadOnlyList<Acquisition> kept, Dictionary<int, long> owned, Func<int, string> nameOf, Func<int, long, decimal?> valueOf)
+    private static List<StockRow> Stock(IReadOnlyList<Acquisition> kept, Dictionary<int, long> owned, Func<int, bool> isPlanetary, Func<int, string> nameOf, Func<int, long, decimal?> valueOf)
     {
         var lotsByType = kept.ToLookup(lot => lot.TypeId);
 
@@ -60,17 +60,9 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
             .Select(pair =>
             {
                 var lots = lotsByType[pair.Key].ToList();
-                long Of(Func<LotOrigin, bool> origin) => lots.Where(lot => origin(lot.Origin)).Sum(lot => lot.Quantity);
-                var explained = lots.Sum(lot => lot.Quantity);
+                var cost = lots.Count > 0 && lots.TrueForAll(lot => lot.UnitCost is not null) ? lots.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : (decimal?)null;
 
-                return new StockRow(
-                    nameOf(pair.Key),
-                    Of(origin => origin == LotOrigin.OpeningStock),
-                    Of(origin => origin is LotOrigin.MarketPurchase or LotOrigin.ContractPurchase),
-                    Of(origin => origin == LotOrigin.Drop),
-                    Math.Max(0, pair.Value - explained),
-                    lots.Count > 0 && lots.TrueForAll(lot => lot.UnitCost is not null) ? lots.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : null,
-                    valueOf(pair.Key, pair.Value));
+                return new StockRow(nameOf(pair.Key), StockSplit.Of(lots, pair.Value, isPlanetary(pair.Key)), cost, valueOf(pair.Key, pair.Value));
             })
             .OrderByDescending(row => row.Value ?? -1m)
             .ToList();

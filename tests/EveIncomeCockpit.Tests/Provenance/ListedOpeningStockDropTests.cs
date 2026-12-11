@@ -1,5 +1,6 @@
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -38,9 +39,9 @@ public sealed class ListedOpeningStockDropTests : IDisposable
         stores.Wallet.SaveTransactions([new WalletTransaction(1, 1, Day.AddHours(36), FactionModule, 1, 1000m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 10)]);
         var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
 
-        var ledger = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock).Load(new HashSet<long> { 1 }, withDrops: true);
+        var ledger = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock).Load(new HashSet<long> { 1 });
 
-        Assert.Empty(ledger.OpenDropCandidates);
+        Assert.DoesNotContain(ledger.Lots, lot => lot.Origin == LotOrigin.Drop);
     }
 
     public void Dispose()

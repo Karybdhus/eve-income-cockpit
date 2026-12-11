@@ -19,8 +19,7 @@ namespace EveIncomeCockpit.App.Provenance;
 public sealed class ProvenanceBook(ProvenanceSources sources)
 {
     /// <param name="ownCharacterIds">All of the user's characters.</param>
-    /// <param name="withDrops">Drop detection reads every scan, so only the origin page asks for it.</param>
-    public ProvenanceLedger Load(IReadOnlySet<long> ownCharacterIds, bool withDrops = false)
+    public ProvenanceLedger Load(IReadOnlySet<long> ownCharacterIds)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
@@ -49,16 +48,13 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
             ProducedFlows = ProducedFlows(industry),
         };
-        var drops = decisions.Values.Where(decision => decision.Confirmed).Select(decision => DropLot(decision.Candidate));
+        var detected = new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence);
+        var drops = AutoDrops.Of(detected, decisions).Select(DropLot);
         var opening = new OpeningLots(sources);
         // Bought planetary goods only feed jobs; their sold units count as own production.
         var lots = purchases.Except(planetary).Concat(planetary.Select(PlanetaryLots.Reserve)).Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
             .Concat(MiningLots.Of(mined, pools)).ToList();
         var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. planetaryLots.ForTransfers(Transfers(contractViews, pools))], openingScans, opening.OwnedAtOpening(openingScans, evidence));
-        var candidates = withDrops
-            ? new DropFinder(sources).Find(openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence)
-            : [];
-
         var coverBySale = fifo.Covers.ToDictionary(cover => cover.Disposal.SaleId, StringComparer.Ordinal);
 
         // What is left of bought planetary goods is already a planetary cost, so it is no stock of the other areas.
@@ -69,7 +65,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources)
             marketSales,
             placed,
             listingFees,
-            candidates.Where(candidate => !decisions.ContainsKey((candidate.TypeId, candidate.FirstSeen))).ToList())
+            AutoDrops.Rejected(detected, decisions))
         {
             Industry = industry,
             PlanetaryPurchases = PlanetaryPurchases.Of(planetary, PlanetaryLots.UsedByJobs(coverBySale, industry), contractViews, sources.Assets.Prices.Book()),

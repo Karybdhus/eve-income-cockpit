@@ -219,39 +219,42 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.True(result.Entries.Single(entry => entry.Entry.Id == 401).IsOpen);
     }
 
+    // The module that appeared without a purchase is a drop without any confirmation (user, 2026-12-11).
     [Fact]
-    public void The_origin_page_shows_stock_by_item_and_the_unexplained_module()
+    public void The_origin_page_shows_stock_by_item_and_the_detected_drop()
     {
         Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[0].Value);
         Assert.Equal(UiText.Isk(52m), _provenance.Tiles[1].Value);
-        Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
-        Assert.Equal(UiText.Quantity(1), _provenance.OpenDrops.Single().Quantity);
+        Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[2].Value);
+        Assert.Equal(UiText.Quantity(0), _provenance.Tiles[3].Value);
+        Assert.Equal(UiText.Quantity(1), _provenance.ConfirmedDrops.Single().Quantity);
+        Assert.Empty(_provenance.RejectedDrops);
 
-        var module = _provenance.Stock.Table.Rows.Single(row => row.Row.ItemName.Length > 0 && row.Unexplained > 0);
+        var module = _provenance.Stock.Table.Rows.Single(row => row.Dropped > 0);
         Assert.Equal(1, module.Opening);
-        Assert.Equal(1, module.Unexplained);
+        Assert.Equal(1, module.Dropped);
         Assert.Equal(10, _provenance.Stock.Table.Rows.Single(row => row.Bought > 0).Bought);
     }
 
     [Fact]
-    public void Confirming_the_drop_moves_it_out_of_the_unexplained_stock()
+    public void Marking_a_detected_drop_as_none_keeps_it_unexplained()
     {
-        _provenance.OpenDrops.Single().ConfirmCommand.Execute(null);
+        _provenance.ConfirmedDrops.Single().RejectCommand.Execute(null);
 
-        Assert.Empty(_provenance.OpenDrops);
-        Assert.Single(_provenance.ConfirmedDrops);
-        Assert.Equal(UiText.Isk(1000m), _provenance.Tiles[2].Value);
-        Assert.Equal(UiText.Quantity(0), _provenance.Tiles[3].Value);
+        Assert.Empty(_provenance.ConfirmedDrops);
+        Assert.Single(_provenance.RejectedDrops);
+        Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
     }
 
     [Fact]
-    public void Rejecting_the_drop_keeps_it_unexplained()
+    public void A_rejected_drop_can_be_restored()
     {
-        _provenance.OpenDrops.Single().RejectCommand.Execute(null);
+        _provenance.ConfirmedDrops.Single().RejectCommand.Execute(null);
+        _provenance.RejectedDrops.Single().ConfirmCommand.Execute(null);
 
-        Assert.Empty(_provenance.OpenDrops);
-        Assert.Empty(_provenance.ConfirmedDrops);
-        Assert.Equal(UiText.Quantity(1), _provenance.Tiles[3].Value);
+        Assert.Single(_provenance.ConfirmedDrops);
+        Assert.Empty(_provenance.RejectedDrops);
+        Assert.Equal(UiText.Quantity(0), _provenance.Tiles[3].Value);
     }
 
     [Fact]

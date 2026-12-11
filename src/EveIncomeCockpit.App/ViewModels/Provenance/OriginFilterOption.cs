@@ -13,6 +13,7 @@ public sealed record OriginFilterOption(string Label, Func<StockRow, bool> Match
         new(UiText.OpeningStockValue, row => row.Opening > 0),
         new(UiText.PurchaseLots, row => row.Bought > 0),
         new(UiText.ConfirmedDrops, row => row.Dropped > 0),
+        new(UiText.OwnProduction, row => row.Produced > 0),
         new(UiText.UnexplainedStock, row => row.Unexplained > 0),
     ];
 
