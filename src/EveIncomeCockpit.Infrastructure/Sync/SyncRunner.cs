@@ -55,7 +55,8 @@ public sealed class SyncRunner(SyncRunnerServices services)
         return runId;
     }
 
-    // An open run waits for its retry times, but a module enabled meanwhile must not wait for them too.
+    // An open run waits for its retry times, but a module enabled meanwhile must not wait for them too, and
+    // sources read long ago are read again so the run does not finish on stale data.
     private long OpenOrStartRun()
     {
         var plan = services.Planner.Plan();
@@ -63,6 +64,7 @@ public sealed class SyncRunner(SyncRunnerServices services)
         if (services.Store.OpenRunId() is { } openRunId)
         {
             services.Store.MergePlan(openRunId, plan);
+            services.Store.ReopenReadBefore(openRunId, services.Clock.GetUtcNow() - SyncStepRules.ReadStaysCurrent);
             return openRunId;
         }
 

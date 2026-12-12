@@ -7,6 +7,13 @@ namespace EveIncomeCockpit.Core.Sync;
 public static class SyncStepRules
 {
     /// <summary>
+    /// How long a read source counts as current inside an open run. A run continued later reads older sources again:
+    /// the wealth snapshot at its end needs assets and orders from the last 90 minutes, and a lookup must not work on
+    /// data that has moved on since. ETag and cache times keep the repeated reads cheap.
+    /// </summary>
+    public static readonly TimeSpan ReadStaysCurrent = TimeSpan.FromMinutes(30);
+
+    /// <summary>
     /// A partial import counts as succeeded because its data is in; an error with a retry time only waits,
     /// while a missing login or an error without a retry time needs the user.
     /// </summary>

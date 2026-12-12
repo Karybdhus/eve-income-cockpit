@@ -83,6 +83,26 @@ public sealed class SyncRunnerTests : IDisposable
         Assert.Null(_sync.Store.OpenRunId());
     }
 
+    // A run continued hours later took the wealth snapshot with assets read at its start (seen in real data, 2026-12-12).
+    [Fact]
+    public async Task A_run_continued_later_reads_its_old_sources_again_but_not_recent_ones()
+    {
+        _sync.AddCharacter("1", connected: true, [EsiScopes.Wallet, EsiScopes.Mining], DataModule.Income, DataModule.Mining);
+        _journal.Behaviour = (_, _) => throw new EsiException(EsiErrorKind.RateLimited, "limit", _sync.Clock.GetUtcNow().AddMinutes(5), 429);
+        await _sync.RunAsync();
+
+        _sync.Clock.Advance(TimeSpan.FromMinutes(10));
+        await _sync.RunAsync();
+        Assert.Equal(1, _mining.Calls);
+
+        _sync.Clock.Advance(SyncStepRules.ReadStaysCurrent);
+        _journal.Behaviour = (_, _) => Task.FromResult(SyncSourceResult.Complete);
+        await _sync.RunAsync();
+
+        Assert.Equal(2, _mining.Calls);
+        Assert.Null(_sync.Store.OpenRunId());
+    }
+
     [Fact]
     public async Task A_module_enabled_while_a_run_waits_is_synced_by_the_next_start()
     {

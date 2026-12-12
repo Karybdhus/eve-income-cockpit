@@ -114,6 +114,19 @@ public sealed class SyncRunStore(string databasePath, TimeProvider clock)
         command.ExecuteNonQuery();
     }
 
+    /// <summary>Steps of an open run that read their data before <paramref name="cutoff"/> become pending again.</summary>
+    public void ReopenReadBefore(long runId, DateTimeOffset cutoff)
+    {
+        Execute(
+            "UPDATE sync_steps SET status = $pending, updated_at = $now WHERE run_id = $run AND status IN ($success, $partial) AND updated_at < $cutoff;",
+            ("$pending", nameof(SyncStepStatus.Pending)),
+            ("$success", nameof(SyncStepStatus.Success)),
+            ("$partial", nameof(SyncStepStatus.Partial)),
+            ("$now", Format(clock.GetUtcNow())),
+            ("$run", runId),
+            ("$cutoff", Format(cutoff)));
+    }
+
     /// <summary>After a restart nothing is running anymore: running steps become interrupted.</summary>
     public void InterruptRunningSteps()
     {
