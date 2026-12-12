@@ -5,6 +5,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 
+using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
@@ -63,6 +64,7 @@ public sealed partial class App : Application, IDisposable
     private ViewModelBase StartUp()
     {
         PageLoader.InBackground = true;
+        ErrorReporting.WatchInterface();
 
         UseLanguage(UiLanguages.FromSystem(CultureInfo.CurrentUICulture));
 
@@ -119,6 +121,7 @@ public sealed partial class App : Application, IDisposable
         {
             UpdateNotice = new UpdateNoticeViewModel(RestartIntoUpdate),
             RecipeNotice = _recipeNotice!,
+            ErrorNotice = ErrorReporting.Notice ??= new ErrorNoticeViewModel(ErrorReporting.OpenLogFolder),
         };
         ShowUpdate(shell.UpdateNotice);
 

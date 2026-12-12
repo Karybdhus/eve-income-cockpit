@@ -1,5 +1,7 @@
 using Avalonia;
 
+using EveIncomeCockpit.App.Diagnostics;
+
 using Velopack;
 
 namespace EveIncomeCockpit.App;
@@ -11,6 +13,7 @@ internal static class Program
     {
         // Must run first: handles install, update and uninstall hooks before any UI starts.
         VelopackApp.Build().Run();
+        ErrorReporting.WatchProcess();
 
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
     }

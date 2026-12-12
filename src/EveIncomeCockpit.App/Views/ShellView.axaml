@@ -53,6 +53,7 @@
         </DockPanel>
         <views:UpdateNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding UpdateNotice}" />
         <views:RecipeUpdateNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding RecipeNotice}" />
+        <views:ErrorNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding ErrorNotice}" />
         <Panel>
           <ScrollViewer x:Name="PageScroller">
             <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Margin="28,24,28,28" />

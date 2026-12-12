@@ -1,5 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
+using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -75,6 +77,12 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
         }
 
         ImportStatus = string.Join(Environment.NewLine, lines);
+    }
+
+    [RelayCommand]
+    private static void OpenErrorLog()
+    {
+        ErrorReporting.OpenLogFolder();
     }
 
     partial void OnSelectedThemeChanged(ThemeOptionViewModel value)

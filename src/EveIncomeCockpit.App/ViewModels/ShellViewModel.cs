@@ -27,6 +27,10 @@ public sealed partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private RecipeUpdateNoticeViewModel _recipeNotice = new((_, _, _) => Task.CompletedTask);
 
+    /// <summary>Shown above every page after an unexpected error, with the way to the error log.</summary>
+    [ObservableProperty]
+    private ErrorNoticeViewModel _errorNotice = new(() => { });
+
     public ShellViewModel(AppServices services, UserPreferences preferences, ShellCallbacks callbacks)
     {
         ArgumentNullException.ThrowIfNull(callbacks);
