@@ -26,10 +26,69 @@ public static class ListingRate
         var plausible = rates.Where(rate => rate > 0m && rate <= HighestPlausibleRate).ToList();
         var support = Math.Max(Math.Min(MinimumSupport, plausible.Count), (int)Math.Ceiling(plausible.Count * MinimumSupportShare));
 
-        return plausible
-            .OrderDescending()
-            .Cast<decimal?>()
-            .FirstOrDefault(rate => plausible.Count(other => other >= rate / ClusterWidth && other <= rate * ClusterWidth) >= support);
+        // Sorted once, the neighbours of a rate are one range found by binary search: a year of listings stays fast.
+        var sorted = plausible.Order().ToArray();
+
+        for (var index = sorted.Length - 1; index >= 0; index--)
+        {
+            var rate = sorted[index];
+
+            if (CountBetween(sorted, rate / ClusterWidth, rate * ClusterWidth) >= support)
+            {
+                return rate;
+            }
+        }
+
+        return null;
+    }
+
+    private static int CountBetween(decimal[] sorted, decimal lowest, decimal highest)
+    {
+        return FirstAbove(sorted, highest) - FirstAtLeast(sorted, lowest);
+    }
+
+    private static int FirstAtLeast(decimal[] sorted, decimal value)
+    {
+        var low = 0;
+        var high = sorted.Length;
+
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+
+            if (sorted[middle] < value)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
+    }
+
+    private static int FirstAbove(decimal[] sorted, decimal value)
+    {
+        var low = 0;
+        var high = sorted.Length;
+
+        while (low < high)
+        {
+            var middle = (low + high) / 2;
+
+            if (sorted[middle] <= value)
+            {
+                low = middle + 1;
+            }
+            else
+            {
+                high = middle;
+            }
+        }
+
+        return low;
     }
 
     /// <summary>

@@ -32,4 +32,31 @@ public sealed class ListingRateTests
         Assert.Null(reference);
         Assert.False(ListingRate.IsListing(0.02m, reference));
     }
+
+    // The reference is searched by binary search since a year of listings made the pairwise count take seconds.
+    [Fact]
+    public void The_reference_matches_the_pairwise_count_on_many_rates()
+    {
+        var random = new Random(7);
+
+        for (var round = 0; round < 200; round++)
+        {
+            var rates = Enumerable.Range(0, random.Next(0, 40))
+                .Select(_ => Math.Round((decimal)random.NextDouble() * 0.12m, 4))
+                .ToList();
+
+            Assert.Equal(PairwiseReference(rates), ListingRate.Reference(rates));
+        }
+    }
+
+    private static decimal? PairwiseReference(List<decimal> rates)
+    {
+        var plausible = rates.Where(rate => rate > 0m && rate <= 0.1m).ToList();
+        var support = Math.Max(Math.Min(3, plausible.Count), (int)Math.Ceiling(plausible.Count * 0.1m));
+
+        return plausible
+            .OrderDescending()
+            .Cast<decimal?>()
+            .FirstOrDefault(rate => plausible.Count(other => other >= rate / 1.2m && other <= rate * 1.2m) >= support);
+    }
 }
