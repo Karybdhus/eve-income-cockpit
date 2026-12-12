@@ -28,8 +28,9 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     private string _importStatus = "";
 
-    public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice)
+    public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice, BackupSettingsViewModel backups)
     {
+        Backups = backups;
         _shell = shell;
         _walletImport = walletImport;
         Janice = janice;
@@ -48,6 +49,8 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     public ShellViewModel Shell => _shell;
 
     public JaniceKeySettingsViewModel Janice { get; }
+
+    public BackupSettingsViewModel Backups { get; }
 
     public string VersionText { get; } = UiText.AppVersion(AppServices.Version);
 

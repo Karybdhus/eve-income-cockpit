@@ -91,6 +91,8 @@ public sealed partial class App : Application, IDisposable
 
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
+        _services.RestoreStatus = RestoreScheduledBackup(_services.Restore);
+
         try
         {
             _services.Migrator.Migrate(_services.DatabasePath);
@@ -111,6 +113,19 @@ public sealed partial class App : Application, IDisposable
         UseLanguage(_preferences.Language);
 
         return CreateShell();
+    }
+
+    private static string RestoreScheduledBackup(BackupRestore restore)
+    {
+        try
+        {
+            return restore.ApplyPending() is { } restored ? UiText.BackupRestoredAtStart(BackupRowViewModel.Describe(restored)) : "";
+        }
+        catch (Exception error) when (error is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            ErrorReporting.Log.Write("backup restore", error);
+            return UiText.BackupRestoreFailed;
+        }
     }
 
     private ShellViewModel CreateShell()

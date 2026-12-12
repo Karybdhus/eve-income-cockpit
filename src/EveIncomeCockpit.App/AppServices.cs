@@ -50,7 +50,9 @@ public sealed class AppServices : IDisposable
     {
         DatabasePath = databasePath;
         Clock = timeProvider;
-        Migrator = new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(timeProvider));
+        Backup = new DatabaseBackup(timeProvider);
+        Migrator = new DatabaseMigrator(MigrationCatalog.All, Backup);
+        Restore = new BackupRestore(databasePath, Backup);
         _httpClient = CreateHttpClient();
         _signingKeys = new SigningKeyCache(_httpClient, timeProvider);
 
@@ -133,6 +135,13 @@ public sealed class AppServices : IDisposable
     public TimeProvider Clock { get; }
 
     public DatabaseMigrator Migrator { get; }
+
+    public DatabaseBackup Backup { get; }
+
+    public BackupRestore Restore { get; }
+
+    /// <summary>What happened to a restore scheduled for this start, for the settings to mention; empty on a normal start.</summary>
+    public string RestoreStatus { get; set; } = "";
 
     public AppSettingsStore Settings { get; }
 

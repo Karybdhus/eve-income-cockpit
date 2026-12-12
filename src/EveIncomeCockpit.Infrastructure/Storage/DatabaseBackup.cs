@@ -25,9 +25,21 @@ public sealed class DatabaseBackup(TimeProvider timeProvider)
         return backupPath;
     }
 
+    public static string FolderOf(string databasePath)
+    {
+        return Path.Combine(Path.GetDirectoryName(databasePath)!, BackupFolder);
+    }
+
+    public static bool PassesIntegrityCheck(string path)
+    {
+        using var connection = SqliteConnections.OpenReadOnly(path);
+
+        return PassesIntegrityCheck(connection);
+    }
+
     private string BackupPathFor(string databasePath, string reason)
     {
-        var folder = Path.Combine(Path.GetDirectoryName(databasePath)!, BackupFolder);
+        var folder = FolderOf(databasePath);
         Directory.CreateDirectory(folder);
 
         var timestamp = timeProvider.GetUtcNow().ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);

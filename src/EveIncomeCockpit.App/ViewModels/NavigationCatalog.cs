@@ -41,8 +41,22 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.BuybackPage, NavigationIcons.Buyback, () => new BuybackPageViewModel(services.BuybackReport, new ColumnLayoutStore(services.Settings), AppServices.OpenInBrowser)),
             new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
-            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters), new JaniceKeySettingsViewModel(services.JaniceKeys))),
+            new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters), new JaniceKeySettingsViewModel(services.JaniceKeys), BackupsOf(services))),
         ];
+    }
+
+    private static BackupSettingsViewModel BackupsOf(AppServices services)
+    {
+        return new BackupSettingsViewModel(services.Restore, () => services.Backup.Create(services.DatabasePath, "manual"),
+            QuitApp, services.RestoreStatus);
+    }
+
+    private static void QuitApp()
+    {
+        if (Avalonia.Application.Current?.ApplicationLifetime is Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.Shutdown();
+        }
     }
 
     private static FeeCalculatorViewModel FeeCalculatorFor(AppServices services)
