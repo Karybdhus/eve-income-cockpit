@@ -17,6 +17,8 @@ public sealed class ItemGroupLibrary(string dataFolder) : IStaticDataFile
 
     public IReadOnlyList<ItemGroup> Current => _groups ?? Load();
 
+    public IReadOnlyList<string> Tables { get; } = ["categories", "groups"];
+
     public string Extract(Stream zip)
     {
         return SdeGroupExtractor.Extract(zip);

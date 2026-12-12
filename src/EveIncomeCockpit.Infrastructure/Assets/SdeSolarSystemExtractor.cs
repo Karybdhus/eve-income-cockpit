@@ -42,7 +42,7 @@ public static class SdeSolarSystemExtractor
         var root = document.RootElement;
 
         return string.Join('\t',
-            root.GetProperty("_key").GetInt64().ToString(CultureInfo.InvariantCulture),
+            SdeRecipeExtractor.Key(root, "solarSystemID").GetInt64().ToString(CultureInfo.InvariantCulture),
             root.GetProperty("constellationID").GetInt64().ToString(CultureInfo.InvariantCulture),
             root.GetProperty("regionID").GetInt64().ToString(CultureInfo.InvariantCulture),
             root.GetProperty("securityStatus").GetDecimal().ToString(CultureInfo.InvariantCulture),

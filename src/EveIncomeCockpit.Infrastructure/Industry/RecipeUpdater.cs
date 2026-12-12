@@ -3,23 +3,26 @@ using System.Text.Json;
 namespace EveIncomeCockpit.Infrastructure.Industry;
 
 /// <summary>
-/// Checks CCP's static data for a build newer than the recipes in use and, only when the user agrees, downloads the
-/// export (about 100 MB), extracts the recipes and every further static data file into the data folder and removes
-/// the download again.
+/// Keeps the static data files (recipes, item types and groups, solar systems, schematics, blueprint prices) in step
+/// with CCP's static data. It compares the version of every table the files are built from and, only when the user
+/// agrees, downloads just the tables that changed, rebuilds the files that depend on them and removes the download.
 /// </summary>
 public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, params IReadOnlyList<IStaticDataFile> files)
 {
-    private const string LatestUrl = "https://developers.eveonline.com/static-data/tranquility/latest.jsonl";
+    private const string LatestUrl = "https://sde.evetech.net/tranquility/latest/";
 
-    /// <summary>The newer SDE build, or null when the recipes are current or the check failed.</summary>
+    private static readonly string[] RecipeTables = ["blueprints"];
+
+    private readonly SdeTableVersions _versions = new(Path.GetDirectoryName(library.DownloadedPath)!);
+
+    /// <summary>The build of newer static data, or null when the files are current or the check failed.</summary>
     public async Task<long?> NewerBuildAsync(CancellationToken cancellationToken)
     {
         try
         {
-            var latest = await http.GetStringAsync(new Uri(LatestUrl), cancellationToken).ConfigureAwait(false);
-            var build = BuildIn(latest);
+            var release = await LatestAsync(cancellationToken).ConfigureAwait(false);
 
-            return build > library.Build ? build : null;
+            return HasNewerData(release) ? release.Build : null;
         }
         catch (Exception error) when (error is HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -27,110 +30,123 @@ public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, params
         }
     }
 
-    public Task DownloadAsync(long build, CancellationToken cancellationToken)
+    public Task<long> DownloadAsync(CancellationToken cancellationToken)
     {
-        return DownloadAsync(build, null, cancellationToken);
+        return DownloadAsync(null, cancellationToken);
     }
 
-    /// <param name="build">The SDE build to install.</param>
-    /// <param name="progress">Receives the downloaded share in percent, when the server tells the size.</param>
+    /// <summary>Installs the newest release, which may be later than the one offered, and returns its build.</summary>
+    /// <param name="progress">Receives the downloaded share in percent, when the server tells the sizes.</param>
     /// <param name="cancellationToken">Stops the download.</param>
-    public async Task DownloadAsync(long build, IProgress<int>? progress, CancellationToken cancellationToken)
+    public async Task<long> DownloadAsync(IProgress<int>? progress, CancellationToken cancellationToken)
     {
-        var url = new Uri($"https://developers.eveonline.com/static-data/tranquility/eve-online-static-data-{build}-jsonl.zip");
-        var folder = Path.GetDirectoryName(library.DownloadedPath)!;
-        var zipPath = Path.Combine(folder, "sde-download.zip");
-        var tempPath = library.DownloadedPath + ".new";
+        var release = await LatestAsync(cancellationToken).ConfigureAwait(false);
+        var installed = _versions.Installed() ?? new Dictionary<string, string>();
+        var outdated = Outdated(release, installed);
+        var zipPath = Path.Combine(Path.GetDirectoryName(library.DownloadedPath)!, "sde-download.zip");
 
         try
         {
-            await SaveAsync(url, zipPath, progress, cancellationToken).ConfigureAwait(false);
+            // A table the release lacks is left out; the files needing it then stay as they are.
+            var tables = outdated.SelectMany(file => file.Tables).Append(SdeRelease.BuildTable).Distinct(StringComparer.Ordinal)
+                .Where(release.Tables.ContainsKey)
+                .ToDictionary(table => table, table => release.Tables[table].Url);
+            await new SdeTableDownload(http).SaveAsync(tables, zipPath, progress, cancellationToken).ConfigureAwait(false);
 
-            await using (var zip = File.OpenRead(zipPath))
-            {
-                await File.WriteAllTextAsync(tempPath, SdeRecipeExtractor.Extract(zip), cancellationToken).ConfigureAwait(false);
-            }
+            var rebuilt = await RebuildAsync(outdated, zipPath, cancellationToken).ConfigureAwait(false);
+            _versions.Save(Versions(release, installed, rebuilt, outdated.Except(rebuilt)));
 
-            File.Move(tempPath, library.DownloadedPath, overwrite: true);
-            library.Reload();
-
-            foreach (var file in files)
-            {
-                await SaveAsync(file, zipPath, cancellationToken).ConfigureAwait(false);
-            }
+            return release.Build;
         }
         finally
         {
             File.Delete(zipPath);
-            File.Delete(tempPath);
         }
     }
 
-    // An export without what a file needs leaves that file in use as it is.
-    private static async Task SaveAsync(IStaticDataFile file, string zipPath, CancellationToken cancellationToken)
+    private bool HasNewerData(SdeRelease release)
     {
-        try
+        // The shipped files already hold this release or a later one.
+        if (release.Build <= RecipeCatalog.ShippedBuild)
         {
-            await using var zip = File.OpenRead(zipPath);
-            await File.WriteAllTextAsync(file.DownloadedPath, file.Extract(zip), cancellationToken).ConfigureAwait(false);
-            file.Reload();
+            return false;
         }
-        catch (InvalidDataException)
+
+        // Before the first table-wise update only the build tells, as the files carry no table versions.
+        return _versions.Installed() is { } installed
+            ? Outdated(release, installed).Count > 0
+            : release.Build > library.Build;
+    }
+
+    private List<UpdatedFile> Outdated(SdeRelease release, IReadOnlyDictionary<string, string> installed)
+    {
+        return AllFiles()
+            .Where(file => release.ChangedSince(installed, file.Tables).Count > 0)
+            .ToList();
+    }
+
+    private IEnumerable<UpdatedFile> AllFiles()
+    {
+        yield return new UpdatedFile(library.DownloadedPath, RecipeTables, SdeRecipeExtractor.Extract, library.Reload);
+
+        foreach (var file in files)
         {
-            // Keep the file in use.
+            yield return new UpdatedFile(file.DownloadedPath, file.Tables, file.Extract, file.Reload);
         }
     }
 
-    private async Task SaveAsync(Uri url, string path, IProgress<int>? progress, CancellationToken cancellationToken)
+    // A file the tables no longer fit stays in use as it is, and its tables count as not installed.
+    private static async Task<List<UpdatedFile>> RebuildAsync(IEnumerable<UpdatedFile> outdated, string zipPath, CancellationToken cancellationToken)
     {
-        using var response = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellationToken).ConfigureAwait(false);
-        response.EnsureSuccessStatusCode();
-        var total = response.Content.Headers.ContentLength;
-        await using var source = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
-        await using var target = File.Create(path);
-        var buffer = new byte[81_920];
-        long done = 0;
-        var reported = -1;
+        var rebuilt = new List<UpdatedFile>();
 
-        while (await source.ReadAsync(buffer, cancellationToken).ConfigureAwait(false) is var read and > 0)
+        foreach (var file in outdated)
         {
-            await target.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
-            done += read;
-            reported = Report(progress, done, total, reported);
-        }
-    }
-
-    // Only whole new percents are reported, so the notice is not redrawn for every block.
-    private static int Report(IProgress<int>? progress, long done, long? total, int reported)
-    {
-        if (progress is null || total is not > 0)
-        {
-            return reported;
-        }
-
-        var percent = (int)(done * 100 / total.Value);
-
-        if (percent != reported)
-        {
-            progress.Report(percent);
-        }
-
-        return percent;
-    }
-
-    // latest.jsonl lists several records; the one keyed "sde" carries the build number.
-    private static long BuildIn(string latest)
-    {
-        foreach (var line in latest.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
-        {
-            using var document = JsonDocument.Parse(line);
-
-            if (document.RootElement.TryGetProperty("_key", out var key) && key.ValueKind == JsonValueKind.String && key.GetString() == "sde")
+            try
             {
-                return document.RootElement.GetProperty("buildNumber").GetInt64();
+                string text;
+
+                await using (var zip = File.OpenRead(zipPath))
+                {
+                    text = file.Extract(zip);
+                }
+
+                var temporary = file.Path + ".new";
+                await File.WriteAllTextAsync(temporary, text, cancellationToken).ConfigureAwait(false);
+                File.Move(temporary, file.Path, overwrite: true);
+                file.Reload();
+                rebuilt.Add(file);
+            }
+            catch (InvalidDataException)
+            {
+                // Keep the file in use.
             }
         }
 
-        throw new JsonException("No SDE record in latest.jsonl.");
+        return rebuilt;
     }
+
+    // A table counts as installed only when every file built from it was rebuilt, so a failed file is retried.
+    private static Dictionary<string, string> Versions(SdeRelease release, IReadOnlyDictionary<string, string> installed,
+        IEnumerable<UpdatedFile> rebuilt, IEnumerable<UpdatedFile> failed)
+    {
+        var versions = new Dictionary<string, string>(installed, StringComparer.Ordinal);
+        var retried = failed.SelectMany(file => file.Tables).ToHashSet(StringComparer.Ordinal);
+
+        foreach (var table in rebuilt.SelectMany(file => file.Tables).Where(table => !retried.Contains(table) && release.Tables.ContainsKey(table)))
+        {
+            versions[table] = release.Tables[table].Version;
+        }
+
+        return versions;
+    }
+
+    private async Task<SdeRelease> LatestAsync(CancellationToken cancellationToken)
+    {
+        var listing = await http.GetStringAsync(new Uri(LatestUrl), cancellationToken).ConfigureAwait(false);
+
+        return SdeRelease.Parse(listing);
+    }
+
+    private sealed record UpdatedFile(string Path, IReadOnlyList<string> Tables, Func<Stream, string> Extract, Action Reload);
 }

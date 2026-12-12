@@ -48,7 +48,7 @@ public static class SdeGroupExtractor
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
-        return (root.GetProperty("_key").GetInt32(), root.TryGetProperty("published", out var published) && published.GetBoolean());
+        return (SdeRecipeExtractor.Key(root, "categoryID").GetInt32(), root.TryGetProperty("published", out var published) && published.GetBoolean());
     }
 
     private static string? GroupLine(string json, HashSet<int> publishedCategories)
@@ -66,7 +66,7 @@ public static class SdeGroupExtractor
         var english = SdeNames.Clean(names.GetProperty("en").GetString());
         var german = names.TryGetProperty("de", out var de) ? SdeNames.Clean(de.GetString()) : english;
 
-        return string.Join('\t', root.GetProperty("_key").GetInt32().ToString(CultureInfo.InvariantCulture), category.ToString(CultureInfo.InvariantCulture),
+        return string.Join('\t', SdeRecipeExtractor.Key(root, "groupID").GetInt32().ToString(CultureInfo.InvariantCulture), category.ToString(CultureInfo.InvariantCulture),
             english, german.Length > 0 ? german : english);
     }
 }

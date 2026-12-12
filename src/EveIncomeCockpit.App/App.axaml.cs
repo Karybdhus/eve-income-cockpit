@@ -172,10 +172,12 @@ public sealed partial class App : Application, IDisposable
     }
 
     // New static data files change what the cached books compute, without a commit to the database.
-    private async Task DownloadStaticDataAsync(long build, IProgress<int> progress, CancellationToken cancellationToken)
+    private async Task<long> DownloadStaticDataAsync(IProgress<int> progress, CancellationToken cancellationToken)
     {
-        await _services!.RecipeUpdater.DownloadAsync(build, progress, cancellationToken);
+        var build = await _services!.RecipeUpdater.DownloadAsync(progress, cancellationToken);
         _services.DataVersion.Bump();
+
+        return build;
     }
 
     // Only a check at startup; the download waits for the user's consent in the notice.

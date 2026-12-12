@@ -64,6 +64,14 @@ public static class SdeRecipeExtractor
         return document.RootElement.GetProperty("buildNumber").GetInt64().ToString(CultureInfo.InvariantCulture);
     }
 
+    /// <summary>
+    /// A record's id: "_key" in the full export, the named field (e.g. "typeID") in single tables from sde.evetech.net.
+    /// </summary>
+    internal static JsonElement Key(JsonElement record, string idName)
+    {
+        return record.TryGetProperty("_key", out var key) ? key : record.GetProperty(idName);
+    }
+
     internal static IEnumerable<string> ReadLines(ZipArchive archive, string name)
     {
         var entry = archive.GetEntry(name) ?? throw new InvalidDataException($"The SDE has no {name}.");

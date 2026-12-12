@@ -15,6 +15,8 @@ public sealed class PlanetSchematicLibrary(string dataFolder) : IStaticDataFile
 
     public string DownloadedPath => Path.Combine(dataFolder, FileName);
 
+    public IReadOnlyList<string> Tables { get; } = ["planetSchematics"];
+
     public IReadOnlyDictionary<int, PlanetSchematic> Current => _schematics ?? Load();
 
     public string Extract(Stream zip)

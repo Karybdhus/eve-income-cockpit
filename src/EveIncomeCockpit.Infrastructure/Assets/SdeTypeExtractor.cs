@@ -44,7 +44,7 @@ public static class SdeTypeExtractor
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
-        return (root.GetProperty("_key").GetInt32(), root.GetProperty("categoryID").GetInt32());
+        return (SdeRecipeExtractor.Key(root, "groupID").GetInt32(), root.GetProperty("categoryID").GetInt32());
     }
 
     private static string? TypeLine(string json, Dictionary<int, int> categories)
@@ -65,7 +65,7 @@ public static class SdeTypeExtractor
 
         return english.Length == 0
             ? null
-            : string.Join('\t', root.GetProperty("_key").GetInt32().ToString(CultureInfo.InvariantCulture), group.ToString(CultureInfo.InvariantCulture),
+            : string.Join('\t', SdeRecipeExtractor.Key(root, "typeID").GetInt32().ToString(CultureInfo.InvariantCulture), group.ToString(CultureInfo.InvariantCulture),
                 category.ToString(CultureInfo.InvariantCulture), meta, english, german.Length > 0 ? german : english);
     }
 }

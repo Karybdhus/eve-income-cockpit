@@ -251,7 +251,7 @@ public sealed class AppServices : IDisposable
         return client;
     }
 
-    // The static data export is about 100 MB, far beyond the API client's short timeout.
+    // Changed static data tables can reach about 30 MB, far beyond the API client's short timeout.
     private static HttpClient CreateDownloadClient()
     {
         var client = new HttpClient { Timeout = TimeSpan.FromMinutes(30) };

@@ -17,6 +17,8 @@ public sealed class BlueprintNpcPrices(string dataFolder) : IStaticDataFile
 
     public string DownloadedPath => Path.Combine(dataFolder, FileName);
 
+    public IReadOnlyList<string> Tables { get; } = ["groups", "types"];
+
     public IReadOnlyDictionary<int, decimal> Current => _prices ?? Load();
 
     public string Extract(Stream zip)

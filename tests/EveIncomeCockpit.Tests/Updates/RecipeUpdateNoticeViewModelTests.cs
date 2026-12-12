@@ -5,7 +5,7 @@ namespace EveIncomeCockpit.Tests.Updates;
 
 public sealed class RecipeUpdateNoticeViewModelTests
 {
-    private readonly List<long> _downloads = [];
+    private int _downloads;
 
     [Fact]
     public void Nothing_is_shown_or_downloaded_before_a_newer_build_is_offered()
@@ -13,7 +13,7 @@ public sealed class RecipeUpdateNoticeViewModelTests
         var notice = new RecipeUpdateNoticeViewModel(Record);
 
         Assert.False(notice.IsVisible);
-        Assert.Empty(_downloads);
+        Assert.Equal(0, _downloads);
     }
 
     [Fact]
@@ -24,12 +24,13 @@ public sealed class RecipeUpdateNoticeViewModelTests
 
         Assert.Equal(UiText.RecipeUpdateOffered(3_772_124), notice.Message);
         Assert.True(notice.CanDownload);
-        Assert.Empty(_downloads);
+        Assert.Equal(0, _downloads);
 
         await notice.DownloadCommand.ExecuteAsync(null);
 
-        Assert.Equal([3_772_124], _downloads);
+        Assert.Equal(1, _downloads);
         Assert.Equal(RecipeUpdateState.Done, notice.State);
+        Assert.Equal(UiText.RecipeUpdateDone(3_772_125), notice.Message);
         Assert.False(notice.CanDownload);
     }
 
@@ -42,13 +43,13 @@ public sealed class RecipeUpdateNoticeViewModelTests
         notice.DismissCommand.Execute(null);
 
         Assert.False(notice.IsVisible);
-        Assert.Empty(_downloads);
+        Assert.Equal(0, _downloads);
     }
 
     [Fact]
     public async Task A_failed_download_can_be_retried()
     {
-        var notice = new RecipeUpdateNoticeViewModel((_, _, _) => throw new HttpRequestException("offline"));
+        var notice = new RecipeUpdateNoticeViewModel((_, _) => throw new HttpRequestException("offline"));
         notice.Offer(3_772_124);
 
         await notice.DownloadCommand.ExecuteAsync(null);
@@ -58,10 +59,11 @@ public sealed class RecipeUpdateNoticeViewModelTests
         Assert.True(notice.CanDownload);
     }
 
-    private Task Record(long build, IProgress<int> progress, CancellationToken cancellationToken)
+    // Installs a release one build later than offered, as when CCP published again in between.
+    private Task<long> Record(IProgress<int> progress, CancellationToken cancellationToken)
     {
-        _downloads.Add(build);
+        _downloads++;
 
-        return Task.CompletedTask;
+        return Task.FromResult(3_772_125L);
     }
 }

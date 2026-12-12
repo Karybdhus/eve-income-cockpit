@@ -47,7 +47,7 @@ public static class SdeSchematicExtractor
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         var items = root.GetProperty("types").EnumerateArray()
-            .Select(item => (Input: item.GetProperty("isInput").GetBoolean(), Type: item.GetProperty("_key").GetInt32(), Quantity: item.GetProperty("quantity").GetInt64()))
+            .Select(item => (Input: item.GetProperty("isInput").GetBoolean(), Type: SdeRecipeExtractor.Key(item, "typeID").GetInt32(), Quantity: item.GetProperty("quantity").GetInt64()))
             .ToList();
         var outputs = items.Where(item => !item.Input).ToList();
 
@@ -57,7 +57,7 @@ public static class SdeSchematicExtractor
         }
 
         return string.Join('\t',
-            root.GetProperty("_key").GetInt32().ToString(CultureInfo.InvariantCulture),
+            SdeRecipeExtractor.Key(root, "schematicID").GetInt32().ToString(CultureInfo.InvariantCulture),
             root.GetProperty("cycleTime").GetInt32().ToString(CultureInfo.InvariantCulture),
             Pair(outputs[0].Type, outputs[0].Quantity),
             string.Join(',', items.Where(item => item.Input).OrderBy(item => item.Type).Select(item => Pair(item.Type, item.Quantity))));

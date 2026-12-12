@@ -43,7 +43,7 @@ public static class SdeBlueprintPriceExtractor
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
 
-        return (root.GetProperty("_key").GetInt32(), root.GetProperty("categoryID").GetInt32());
+        return (SdeRecipeExtractor.Key(root, "groupID").GetInt32(), root.GetProperty("categoryID").GetInt32());
     }
 
     private static string? PriceLine(string json, HashSet<int> blueprintGroups)
@@ -58,6 +58,6 @@ public static class SdeBlueprintPriceExtractor
             return null;
         }
 
-        return root.GetProperty("_key").GetInt32().ToString(CultureInfo.InvariantCulture) + '\t' + basePrice.GetDecimal().ToString(CultureInfo.InvariantCulture);
+        return SdeRecipeExtractor.Key(root, "typeID").GetInt32().ToString(CultureInfo.InvariantCulture) + '\t' + basePrice.GetDecimal().ToString(CultureInfo.InvariantCulture);
     }
 }

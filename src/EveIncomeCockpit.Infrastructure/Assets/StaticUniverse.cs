@@ -52,6 +52,8 @@ public sealed class StaticUniverse
 
         public IReadOnlyDictionary<int, ItemType> Current => _current ??= Load();
 
+        public IReadOnlyList<string> Tables { get; } = ["groups", "types"];
+
         public string Extract(Stream zip)
         {
             return SdeTypeExtractor.Extract(zip);
@@ -87,6 +89,8 @@ public sealed class StaticUniverse
         public string DownloadedPath => Path.Combine(dataFolder, "solar-systems.tsv");
 
         public IReadOnlyDictionary<long, StaticSolarSystem> Current => _current ??= Load();
+
+        public IReadOnlyList<string> Tables { get; } = ["mapSolarSystems"];
 
         public string Extract(Stream zip)
         {

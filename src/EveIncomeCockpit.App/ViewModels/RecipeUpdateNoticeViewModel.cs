@@ -4,10 +4,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// Offers newer recipes from CCP's static data above every page. Nothing is downloaded until the user agrees,
-/// because the export is about 100 MB. The message is read from the state each time, so it follows a language change.
+/// Offers newer static data (recipes, item names and groups, systems, schematics) above every page. Nothing is
+/// downloaded until the user agrees, because the changed tables can reach about 30 MB. The message is read from the state each time, so it follows a language change.
 /// </summary>
-public sealed partial class RecipeUpdateNoticeViewModel(Func<long, IProgress<int>, CancellationToken, Task> download) : ViewModelBase
+public sealed partial class RecipeUpdateNoticeViewModel(Func<IProgress<int>, CancellationToken, Task<long>> download) : ViewModelBase
 {
     private long _build;
 
@@ -48,7 +48,7 @@ public sealed partial class RecipeUpdateNoticeViewModel(Func<long, IProgress<int
 
         try
         {
-            await download(_build, new Progress<int>(percent => Percent = percent), CancellationToken.None);
+            _build = await download(new Progress<int>(percent => Percent = percent), CancellationToken.None);
             State = RecipeUpdateState.Done;
         }
         catch (Exception error) when (error is HttpRequestException or IOException or InvalidDataException or TaskCanceledException or UnauthorizedAccessException)

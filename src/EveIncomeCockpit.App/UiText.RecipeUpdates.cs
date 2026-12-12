@@ -1,7 +1,7 @@
 namespace EveIncomeCockpit.App;
 
 /// <summary>
-/// Texts of the notice that offers newer industry recipes.
+/// Texts of the notice that offers newer static game data.
 /// </summary>
 public static partial class UiText
 {
@@ -13,27 +13,27 @@ public static partial class UiText
     {
         return percent switch
         {
-            null => T("Lade die neuen Industrie-Rezepte herunter (etwa 100 MB) …", "Downloading the new industry recipes (about 100 MB) …"),
-            < 100 => T($"Lade die neuen Industrie-Rezepte herunter (etwa 100 MB) … {percent} %", $"Downloading the new industry recipes (about 100 MB) … {percent} %"),
-            _ => T("Lese die Rezepte aus den Spieldaten …", "Reading the recipes from the game data …"),
+            null => T("Lade die geänderten Spieldaten …", "Downloading the changed game data …"),
+            < 100 => T($"Lade die geänderten Spieldaten … {percent} %", $"Downloading the changed game data … {percent} %"),
+            _ => T("Lese die Spieldaten ein …", "Reading the game data …"),
         };
     }
 
     public static string RecipeUpdateFailed => T(
-        "Das Laden der Industrie-Rezepte ist fehlgeschlagen. Die bisherigen Rezepte bleiben in Gebrauch.",
-        "Downloading the industry recipes failed. The current recipes stay in use.");
+        "Das Laden der Spieldaten ist fehlgeschlagen. Die bisherigen Daten bleiben in Gebrauch.",
+        "Downloading the game data failed. The current data stays in use.");
 
     public static string RecipeUpdateOffered(long build)
     {
         return T(
-            $"CCP hat neue Spieldaten veröffentlicht (Build {build}). Sollen die Industrie-Rezepte daraus geladen werden? Der Download ist etwa 100 MB groß.",
-            $"CCP has published new game data (build {build}). Download the industry recipes from it? The download is about 100 MB.");
+            $"CCP hat neue Spieldaten veröffentlicht (Build {build}). Daraus stammen Industrie-Rezepte, Item-Namen und -Gruppen, Sonnensysteme und PI-Schemata, ohne dass ESI dafür gefragt wird. Laden? Es kommen nur die geänderten Teile, meist wenige MB, höchstens etwa 30 MB.",
+            $"CCP has published new game data (build {build}). It provides industry recipes, item names and groups, solar systems and PI schematics without asking ESI. Download it? Only the changed parts are fetched, usually a few MB, at most about 30 MB.");
     }
 
     public static string RecipeUpdateDone(long build)
     {
         return T(
-            $"Die Industrie-Rezepte stammen jetzt aus Build {build}. Sie gelten ab dem nächsten Laden einer Seite.",
-            $"The industry recipes now come from build {build}. They apply the next time a page loads.");
+            $"Die Spieldaten stammen jetzt aus Build {build}. Sie gelten ab dem nächsten Laden einer Seite.",
+            $"The game data now comes from build {build}. It applies the next time a page loads.");
     }
 }
