@@ -14,6 +14,4 @@ public sealed class RankedItemViewModel(TradeItemRow row)
     public string Profit { get; } = UiText.ShortIsk(row.TradeProfit ?? 0m);
 
     public string Margin { get; } = row.TradeMarginPercent is { } percent ? UiText.CappedPercent(percent / 100m) : "";
-
-    public bool IsLoss { get; } = row.TradeProfit < 0m;
 }

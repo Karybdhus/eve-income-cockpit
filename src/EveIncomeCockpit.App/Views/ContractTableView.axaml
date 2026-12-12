@@ -36,7 +36,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCosts}" Width="0.8*" MinWidth="70" SortMemberPath="CostsSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCosts}" CellStyleClasses="signed" Width="0.8*" MinWidth="70" SortMemberPath="CostsSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
               <TextBlock Text="{Binding Costs}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />

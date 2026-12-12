@@ -20,7 +20,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnits}" Binding="{Binding Units}" SortMemberPath="UnitsSort" Width="0.7*" MinWidth="60" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1*" MinWidth="100" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCost}" Binding="{Binding Cost}" SortMemberPath="CostSort" Width="1*" MinWidth="100" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" CellStyleClasses="signed" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1*" MinWidth="100" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

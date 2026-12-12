@@ -12,7 +12,7 @@
       <Grid ColumnDefinitions="*,Auto,Auto,56" ColumnSpacing="12" VerticalAlignment="Center">
         <TextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="2" Text="{Binding Profit}" Classes.warning="{Binding IsLoss}" HorizontalAlignment="Right" />
+        <TextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" />
         <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Margin}" HorizontalAlignment="Right" />
       </Grid>
     </DataTemplate>
@@ -48,7 +48,7 @@
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.DailyCourse}" />
           <charts:DailyColumnsChart Grid.Row="1" MinHeight="220" Days="{Binding Days}" ProfitBrush="{DynamicResource Brush.Positive}" ShowRevenue="False"
-                                    LossBrush="{DynamicResource Brush.Warning}" MutedBrush="{DynamicResource Brush.Muted}" />
+                                    LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" />
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.DailyCourseLegend}" />
         </Grid>
       </Border>

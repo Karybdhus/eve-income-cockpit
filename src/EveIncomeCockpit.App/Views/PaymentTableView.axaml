@@ -37,7 +37,7 @@
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
             <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"
-                       Classes.positive="{Binding IsIncoming}" Classes.warning="{Binding IsOutgoing}" />
+                       Classes.positive="{Binding IsIncoming}" Classes.negative="{Binding IsOutgoing}" />
           </DataTemplate>
         </DataGridTemplateColumn.CellTemplate>
       </DataGridTemplateColumn>

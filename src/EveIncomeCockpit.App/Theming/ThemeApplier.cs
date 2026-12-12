@@ -32,6 +32,7 @@ public static class ThemeApplier
         resources["Brush.OnAccent"] = new SolidColorBrush(theme.OnAccent);
         resources["Brush.Positive"] = new SolidColorBrush(theme.Positive);
         resources["Brush.Warning"] = new SolidColorBrush(theme.Warning);
+        resources["Brush.Negative"] = new SolidColorBrush(theme.Negative);
         resources["Radius.Card"] = theme.Radius;
         FluentControlColors.Apply(resources, theme);
         Charts.SeriesPalette.Use(theme.IsDark);

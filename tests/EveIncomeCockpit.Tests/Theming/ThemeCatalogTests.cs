@@ -49,6 +49,37 @@ public sealed class ThemeCatalogTests
         Assert.True(Contrast(theme.OnAccent, theme.Accent) >= 4.5, "button text on accent");
     }
 
+    // Money in and out must read at a glance: readable, and apart from each other, the accent and the warnings.
+    [Theory]
+    [MemberData(nameof(ThemeIds))]
+    public void Incoming_and_outgoing_amounts_are_readable_and_distinct(string id)
+    {
+        var theme = ThemeCatalog.Find(id);
+
+        Assert.True(Contrast(theme.Positive, theme.Panel) >= 4.5, "incoming on panel");
+        Assert.True(Contrast(theme.Negative, theme.Panel) >= 4.5, "outgoing on panel");
+        Assert.True(Distance(theme.Negative, theme.Positive) >= 120, "outgoing apart from incoming");
+        Assert.True(Distance(theme.Negative, theme.Accent) >= 60, "outgoing apart from the accent");
+        Assert.True(Distance(theme.Negative, theme.Warning) >= 60, "outgoing apart from warnings");
+    }
+
+    // Republic Rust already stands for red; Imperial Gold keeps its surfaces free of a red cast.
+    [Fact]
+    public void Imperial_gold_has_no_red_cast()
+    {
+        var amarr = ThemeCatalog.Find("amarr");
+
+        foreach (var surface in new[] { amarr.Background, amarr.Sidebar, amarr.Panel })
+        {
+            Assert.True(surface.G >= surface.B && surface.R - surface.G <= 8, $"surface {surface}");
+        }
+    }
+
+    private static double Distance(Color first, Color second)
+    {
+        return Math.Sqrt(Math.Pow(first.R - second.R, 2) + Math.Pow(first.G - second.G, 2) + Math.Pow(first.B - second.B, 2));
+    }
+
     // WCAG 2.x contrast ratio.
     private static double Contrast(Color first, Color second)
     {

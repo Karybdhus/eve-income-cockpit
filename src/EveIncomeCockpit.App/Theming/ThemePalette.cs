@@ -21,4 +21,5 @@ public sealed record ThemePalette(
     Color OnAccent,
     Color Positive,
     Color Warning,
+    Color Negative,
     CornerRadius Radius);
