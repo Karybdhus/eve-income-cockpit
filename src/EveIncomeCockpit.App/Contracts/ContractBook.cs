@@ -3,6 +3,7 @@ using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Contracts;
+using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.Contracts;
@@ -11,8 +12,11 @@ namespace EveIncomeCockpit.App.Contracts;
 /// Puts the stored contracts together with the journal: purpose (a manual one wins), proven payment and, for paid sales,
 /// buybacks and courier jobs, how the receipt counts as income. Shared by income, wealth and contract pages.
 /// </summary>
-public sealed class ContractBook(ContractStore contracts, WalletStore wallet, ItemTypeStore types, PriceStore prices, ContractPurposeStore? purposes = null)
+public sealed class ContractBook(
+    ContractStore contracts, WalletStore wallet, ItemTypeStore types, PriceStore prices, ContractPurposeStore? purposes = null, DataVersion? version = null)
 {
+    private readonly VersionedCache<ContractLedger> _cache = new(version);
+
     private static readonly HashSet<string> FeeTypes = ["contract_brokers_fee", "contract_sales_tax", "contract_deposit_sales_tax"];
 
     public (DateTimeOffset Oldest, DateTimeOffset Newest)? IssuedRange()
@@ -31,10 +35,18 @@ public sealed class ContractBook(ContractStore contracts, WalletStore wallet, It
     /// The lots each sold contract line used, by its sale id. The origin picture itself reads the contracts, so the
     /// pages that count income pass it in; without it a line counts by its item type.
     /// </param>
+    /// <remarks>Without <paramref name="coverOf"/> the result depends on the database alone and is kept until it changes.</remarks>
     public ContractLedger Load(IReadOnlySet<long> ownCharacterIds, Func<string, DisposalCover?>? coverOf = null)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
+        return coverOf is null
+            ? _cache.Get(ownCharacterIds, () => Build(ownCharacterIds, null))
+            : Build(ownCharacterIds, coverOf);
+    }
+
+    private ContractLedger Build(IReadOnlySet<long> ownCharacterIds, Func<string, DisposalCover?>? coverOf)
+    {
         var journal = wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue);
         var payments = ContractPayment.Match(journal, ownCharacterIds);
         var manual = purposes?.All() ?? new Dictionary<long, ContractPurpose>();

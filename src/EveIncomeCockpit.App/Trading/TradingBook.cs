@@ -3,6 +3,7 @@ using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.Trading;
@@ -11,12 +12,20 @@ namespace EveIncomeCockpit.App.Trading;
 /// Every market sale of the own characters with its FIFO lots, its linked sales tax and listing fee share, plus
 /// the broker fees (less GM refunds) that are running costs of trading and the courier rewards, which are costs of the whole account.
 /// </summary>
-public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet, AssignmentStore? assignments = null)
+public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet, AssignmentStore? assignments = null, DataVersion? version = null)
 {
+    private readonly VersionedCache<TradingLedger> _cache = new(version);
+
+    /// <summary>Built from the whole history, so a result is kept until the database changes.</summary>
     public TradingLedger Load(IReadOnlySet<long> ownCharacterIds)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
+        return _cache.Get(ownCharacterIds, () => Build(ownCharacterIds));
+    }
+
+    private TradingLedger Build(IReadOnlySet<long> ownCharacterIds)
+    {
         var ledger = provenance.Load(ownCharacterIds);
         var journal = wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue);
         var taxes = SalesTaxLinks.Link(journal);

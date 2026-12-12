@@ -8,6 +8,7 @@ using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Storage;
 
 namespace EveIncomeCockpit.App.Provenance;
 
@@ -16,13 +17,21 @@ namespace EveIncomeCockpit.App.Provenance;
 /// (market and paid contracts, materials consumed by jobs), with mined ore as lots of its own, of all own characters and runs FIFO over them. A market purchase costs its price plus its
 /// share of the buy order's listing fee; other broker fees are running costs of the period, not part of any lot. Trades between own characters are neither purchases nor sales.
 /// </summary>
-public sealed class ProvenanceBook(ProvenanceSources sources)
+public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? version = null)
 {
+    private readonly VersionedCache<ProvenanceLedger> _cache = new(version);
+
+    /// <summary>The ledger is rebuilt from the whole history, so a result is kept until the database changes.</summary>
     /// <param name="ownCharacterIds">All of the user's characters.</param>
     public ProvenanceLedger Load(IReadOnlySet<long> ownCharacterIds)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
+        return _cache.Get(ownCharacterIds, () => Build(ownCharacterIds));
+    }
+
+    private ProvenanceLedger Build(IReadOnlySet<long> ownCharacterIds)
+    {
         var transactions = sources.Scans.Transactions().Where(row => row.IsPersonal && !ownCharacterIds.Contains(row.ClientId)).ToList();
         var orders = sources.OrderArchive.All();
         var fills = OrderFills.Match(orders, transactions);

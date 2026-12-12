@@ -101,7 +101,7 @@ public sealed partial class App : Application, IDisposable
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 
-        _recipeNotice = new RecipeUpdateNoticeViewModel(_services.RecipeUpdater.DownloadAsync);
+        _recipeNotice = new RecipeUpdateNoticeViewModel(DownloadStaticDataAsync);
         _preferences = new UserPreferences(_services.Settings);
         _installedVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
         UseLanguage(_preferences.Language);
@@ -148,6 +148,13 @@ public sealed partial class App : Application, IDisposable
         }
 
         _startupNotice?.ShowResult(_update, reportEveryOutcome: true);
+    }
+
+    // New static data files change what the cached books compute, without a commit to the database.
+    private async Task DownloadStaticDataAsync(long build, IProgress<int> progress, CancellationToken cancellationToken)
+    {
+        await _services!.RecipeUpdater.DownloadAsync(build, progress, cancellationToken);
+        _services.DataVersion.Bump();
     }
 
     // Only a check at startup; the download waits for the user's consent in the notice.

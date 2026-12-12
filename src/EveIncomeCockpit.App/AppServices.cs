@@ -96,7 +96,7 @@ public sealed class AppServices : IDisposable
         var universe = new StaticUniverse(dataFolder);
         var blueprintPrices = new BlueprintNpcPrices(dataFolder);
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, blueprintPrices, .. universe.Files]);
-        Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider));
+        Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider), DataVersion);
         SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
@@ -108,8 +108,8 @@ public sealed class AppServices : IDisposable
             Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet, Wealth.Locations),
             Mining = Mining,
             Consumed = new ConsumedGoodsStore(databasePath),
-        });
-        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments);
+        }, DataVersion);
+        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, Buyback.Appraisals, timeProvider);
@@ -126,6 +126,9 @@ public sealed class AppServices : IDisposable
     }
 
     public string DatabasePath { get; }
+
+    /// <summary>Changes with every commit while the database is held open; caches of whole-account books follow it.</summary>
+    public DataVersion DataVersion { get; } = new();
 
     public TimeProvider Clock { get; }
 
@@ -220,7 +223,7 @@ public sealed class AppServices : IDisposable
     /// <summary>Called once the database is migrated; from then on writes are checkpointed in batches.</summary>
     public void KeepDatabaseOpen()
     {
-        _openDatabase ??= new OpenDatabase(DatabasePath);
+        _openDatabase ??= new OpenDatabase(DatabasePath, DataVersion);
     }
 
     public void Dispose()
