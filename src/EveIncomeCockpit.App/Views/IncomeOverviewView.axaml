@@ -82,7 +82,7 @@
 
       <Border Grid.Column="1" Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*,Auto" RowSpacing="12">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.AreaComparison}" />
+          <views:HintedHeading Text="{x:Static app:UiText.AreaComparison}" Hint="{x:Static app:UiText.AreaComparisonLegend}" />
           <Grid Grid.Row="1" ColumnDefinitions="18,*,110,110,110">
             <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.ColumnArea}" />
             <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.ColumnPeriod}" HorizontalAlignment="Right" />
@@ -107,7 +107,6 @@
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
-          <TextBlock Grid.Row="3" Classes="muted" Text="{x:Static app:UiText.AreaComparisonLegend}" IsVisible="{Binding HasPrevious}" TextWrapping="Wrap" />
           <TextBlock Grid.Row="3" Classes="muted" Text="{x:Static app:UiText.NoComparison}" IsVisible="{Binding !HasPrevious}" />
         </Grid>
       </Border>

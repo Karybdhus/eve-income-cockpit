@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Sessions"
              xmlns:assets="using:EveIncomeCockpit.App.ViewModels.Assets"
              x:Class="EveIncomeCockpit.App.Views.SessionsPageView"
@@ -33,7 +34,7 @@
 
     <Border Classes="panel">
       <StackPanel Spacing="12">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.NewSession}" />
+        <views:HintedHeading Text="{x:Static app:UiText.NewSession}" Hint="{x:Static app:UiText.SessionsNote}" />
         <ItemsControl ItemsSource="{Binding Characters}">
           <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
@@ -63,7 +64,6 @@
                   Content="{x:Static app:UiText.EnterSession}" Command="{Binding EnterCommand}" />
         </Grid>
         <TextBlock Text="{Binding Problem}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.SessionsNote}" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
 

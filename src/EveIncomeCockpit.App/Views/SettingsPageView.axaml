@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
              x:Class="EveIncomeCockpit.App.Views.SettingsPageView"
              x:DataType="vm:SettingsPageViewModel">
@@ -60,8 +61,7 @@
 
     <Border Classes="panel">
       <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.WalletImport}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.WalletImportHint}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.WalletImport}" Hint="{x:Static app:UiText.WalletImportHint}" />
         <Button Content="{x:Static app:UiText.ChooseWalletExports}" Click="OnChooseWalletExports" />
         <TextBlock Text="{Binding ImportStatus}" TextWrapping="Wrap" />
       </StackPanel>
@@ -69,16 +69,14 @@
 
     <Border Classes="panel">
       <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.ReviewAssignments}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.ReviewAssignmentsHint}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.ReviewAssignments}" Hint="{x:Static app:UiText.ReviewAssignmentsHint}" />
         <Button Content="{x:Static app:UiText.ShowAssignments}" Command="{Binding Shell.Review.OpenSheetCommand}" HorizontalAlignment="Left" />
       </StackPanel>
     </Border>
 
     <Border Classes="panel" DataContext="{Binding Janice}" x:DataType="vm:JaniceKeySettingsViewModel">
       <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.JaniceKey}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.JaniceKeyHint}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.JaniceKey}" Hint="{x:Static app:UiText.JaniceKeyHint}" />
         <TextBlock Text="{Binding Status}" />
         <StackPanel Orientation="Horizontal" Spacing="10">
           <TextBox Text="{Binding KeyText}" PasswordChar="•" MinWidth="320" AutomationProperties.Name="{x:Static app:UiText.JaniceKey}" />
@@ -90,8 +88,7 @@
 
     <Border Classes="panel" DataContext="{Binding Backups}" x:DataType="vm:BackupSettingsViewModel">
       <StackPanel Spacing="10">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.Backups}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.BackupsNote}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.Backups}" Hint="{x:Static app:UiText.BackupsNote}" />
         <TextBlock Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
         <TextBlock Classes="muted" Text="{x:Static app:UiText.NoBackups}" IsVisible="{Binding !HasBackups}" />
         <ItemsControl ItemsSource="{Binding Backups}">
@@ -146,8 +143,7 @@
 
     <Border Classes="panel">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.ErrorLog}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.ErrorLogNote}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.ErrorLog}" Hint="{x:Static app:UiText.ErrorLogNote}" />
         <Button Content="{x:Static app:UiText.OpenErrorLog}" Command="{Binding OpenErrorLogCommand}" />
       </StackPanel>
     </Border>

@@ -24,6 +24,16 @@
     <Setter Property="Foreground" Value="{DynamicResource Brush.Strong}" />
   </Style>
 
+  <Style Selector="TextBlock.hint">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="Cursor" Value="Help" />
+  </Style>
+
+  <Style Selector="TextBlock.hint:pointerover">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+  </Style>
+
   <Style Selector="TextBlock.muted">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
     <Setter Property="FontSize" Value="13" />

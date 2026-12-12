@@ -90,15 +90,14 @@
       </Border>
 
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16">
+        <Grid RowDefinitions="Auto,*" RowSpacing="16">
           <DockPanel>
             <TextBlock DockPanel.Dock="Right" Classes="muted" Text="{Binding ChangeText}" VerticalAlignment="Bottom" />
-            <TextBlock Classes="h2" Text="{x:Static app:UiText.WealthHistory}" />
+            <views:HintedHeading Text="{x:Static app:UiText.WealthHistory}" Hint="{x:Static app:UiText.WealthHistoryHint}" />
           </DockPanel>
           <charts:WealthHistoryChart Grid.Row="1" MinHeight="220" Points="{Binding History}"
                                      RangeStart="{Binding HistoryFrom}" RangeEnd="{Binding HistoryUntil}" ShowTimes="{Binding HistoryShowsTimes}"
                                      LineBrush="{DynamicResource Brush.Accent}" MutedBrush="{DynamicResource Brush.Muted}" />
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.WealthHistoryHint}" TextWrapping="Wrap" />
         </Grid>
       </Border>
     </Grid>

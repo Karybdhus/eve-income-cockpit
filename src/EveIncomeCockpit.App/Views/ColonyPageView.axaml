@@ -92,9 +92,8 @@
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.PiSold}" />
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiSoldLegend}" TextWrapping="Wrap" />
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+          <views:HintedHeading Text="{x:Static app:UiText.PiSold}" Hint="{x:Static app:UiText.PiSoldLegend}" />
           <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoPiSales}" IsVisible="{Binding HasNoSales}" />
           <!-- Top-aligned: the colony list beside it can be far taller, and spread rows would drift apart. -->
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Sold}" ItemTemplate="{StaticResource RowTemplate}">
@@ -105,8 +104,8 @@
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="panel">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.PiProduction}" />
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+          <views:HintedHeading Text="{x:Static app:UiText.PiProduction}" Hint="{x:Static app:UiText.PiProductionLegend}" />
           <!-- Measured first: it is what really came out; the recipe estimate below is the plan. -->
           <StackPanel Grid.Row="1" Spacing="8">
             <TextBlock Text="{x:Static app:UiText.PiMeasured}" FontWeight="SemiBold" />
@@ -124,18 +123,16 @@
               </ItemsControl.ItemsPanel>
             </ItemsControl>
           </StackPanel>
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiProductionLegend}" TextWrapping="Wrap" />
         </Grid>
       </Border>
       <Border Grid.Column="3" Classes="panel">
-        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.PiStored}" />
+        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+          <views:HintedHeading Text="{x:Static app:UiText.PiStored}" Hint="{x:Static app:UiText.PiStoredLegend}" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Stored}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
           </ItemsControl>
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.PiStoredLegend}" TextWrapping="Wrap" />
         </Grid>
       </Border>
     </Grid>

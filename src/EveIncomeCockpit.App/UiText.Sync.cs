@@ -29,9 +29,6 @@ public static partial class UiText
     public static string SyncScopeMissingOnly => T("Nicht freigegeben", "Not permitted");
     public static string SyncOpenOnly => T("Offen oder läuft", "Open or running");
     public static string ResetFilter => T("Filter zurücksetzen", "Reset filter");
-    public static string SyncSourcesNote => T(
-        "Für jede Quelle und jeden Charakter der neueste Stand über alle Läufe.",
-        "The newest state of every source and character across all runs.");
 
     public static string SyncProgressShort(SyncProgress progress)
     {

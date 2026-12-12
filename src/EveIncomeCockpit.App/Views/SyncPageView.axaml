@@ -68,7 +68,6 @@
     </StackPanel>
 
     <StackPanel Spacing="16" IsVisible="{Binding IsSourcesTab}">
-      <TextBlock Classes="muted" Text="{x:Static app:UiText.SyncSourcesNote}" TextWrapping="Wrap" />
       <StackPanel Spacing="8">
         <views:SyncFilterView DataContext="{Binding Filter}" />
         <TextBlock Classes="muted" Text="{Binding SourcesFilterSummary}" IsVisible="{Binding Filter.IsActive}" />

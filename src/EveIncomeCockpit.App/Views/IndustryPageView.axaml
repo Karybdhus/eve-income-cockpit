@@ -84,8 +84,7 @@
       <Grid ColumnDefinitions="3*,2*" ColumnSpacing="16" DataContext="{Binding Structures}" x:DataType="vm:StructureEditorViewModel">
         <Border Classes="panel">
           <StackPanel Spacing="12">
-            <TextBlock Classes="h2" Text="{x:Static app:UiText.StructureProfiles}" />
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.StructureProfilesNote}" TextWrapping="Wrap" />
+            <views:HintedHeading Text="{x:Static app:UiText.StructureProfiles}" Hint="{x:Static app:UiText.StructureProfilesNote}" />
             <TextBlock Classes="muted" Text="{x:Static app:UiText.NoStructureProfiles}" IsVisible="{Binding HasNoProfiles}" />
             <ItemsControl ItemsSource="{Binding Profiles}">
               <ItemsControl.ItemTemplate>

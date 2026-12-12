@@ -52,9 +52,11 @@
         <StackPanel Spacing="12">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.BuybackCheckNow}" Command="{Binding CheckCommand}" />
-            <CheckBox Content="{x:Static app:UiText.BuybackShowClosed}" IsChecked="{Binding ShowClosed}" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <CheckBox Content="{x:Static app:UiText.BuybackShowClosed}" IsChecked="{Binding ShowClosed}" />
+              <TextBlock Classes="hint" Text="ⓘ" VerticalAlignment="Center" ToolTip.Tip="{x:Static app:UiText.BuybackNote}" ToolTip.ShowDelay="100" />
+            </StackPanel>
           </DockPanel>
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackNote}" TextWrapping="Wrap" />
           <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackOwnCheckNote}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
           <TextBlock Classes="muted" Text="{Binding JitaPricesAt}" IsVisible="{Binding JitaPricesAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackOwnOnly}" TextWrapping="Wrap" IsVisible="{Binding SeesOnlyOwn}" />
@@ -111,8 +113,7 @@
           DataContext="{Binding Groups}" x:DataType="vm:GroupPickerViewModel">
     <DockPanel>
       <StackPanel DockPanel.Dock="Top" Spacing="8">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.GroupPickerTitle}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.GroupPickerHint}" TextWrapping="Wrap" />
+        <views:HintedHeading Text="{x:Static app:UiText.GroupPickerTitle}" Hint="{x:Static app:UiText.GroupPickerHint}" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.GroupSearch}" />
         <TextBlock Classes="muted" Text="{x:Static app:UiText.NoKnownGroups}" IsVisible="{Binding HasNoGroups}" TextWrapping="Wrap" />
       </StackPanel>
