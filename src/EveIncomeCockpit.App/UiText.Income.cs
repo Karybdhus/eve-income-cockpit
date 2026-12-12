@@ -37,7 +37,14 @@ public static partial class UiText
     public static string ColumnKind => T("Einkommensart", "Income type");
     public static string ColumnSource => T("Beleg", "Evidence");
     public static string AllPayments => T("Alle Transaktionen", "All transactions");
-    public static string IncomeTotalNote => T("belegte Einnahmen im Zeitraum, abzüglich Kurierlöhne", "proven income in the period, less courier rewards");
+    public static string IncomeTotalNote => T(
+        "belegte Einnahmen im Zeitraum, abzüglich Kurierlöhne, ohne Verkauf von Startbestand",
+        "proven income in the period, less courier rewards, without opening stock sales");
+    public static string LiquidationOutsideTotal => T("Startbestand verkauft *", "Opening stock sold *");
+    public static string LiquidationTile => T("Verkauf von Startbestand (nicht in der Summe)", "Opening stock sales (not in the total)");
+    public static string LiquidationNote => T(
+        "* Verkauf von Startbestand macht Vermögen zu ISK und zählt nicht zu den Einnahmen.",
+        "* Selling opening stock turns wealth into ISK and does not count as income.");
     public static string CourierCosts => T("Kurierlöhne", "Courier rewards");
     public static string WalletBalance => T("Wallet-Saldo", "Wallet balance");
     public static string WalletBalanceNote => T("letzter Stand aller Charaktere, kein Einkommen", "latest balance of all characters, not income");

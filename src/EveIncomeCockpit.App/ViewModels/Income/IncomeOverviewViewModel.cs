@@ -46,6 +46,9 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
     [ObservableProperty]
     private bool _hasPrevious;
 
+    [ObservableProperty]
+    private bool _hasLiquidation;
+
     public IncomeOverviewViewModel(OverviewReport report, ColumnLayoutStore layout)
     {
         _report = report;
@@ -80,6 +83,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
         Tiles = SummaryTiles(result);
         Slices = IncomeBreakdown.Slices(income.Summary);
         Legend = IncomeBreakdown.Legend(income.Summary);
+        HasLiquidation = income.Summary.Liquidation is { } sold && sold != 0m;
         Areas = result.Categories.Select(row => ComparisonRowViewModel.Of(row, HasPrevious)).ToList();
         Hints = result.Hints;
         Recent.SetRows(income.Entries

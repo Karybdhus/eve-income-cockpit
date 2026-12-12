@@ -8,12 +8,13 @@ public sealed record CategoryComparison(IncomeCategory Category, decimal? Curren
 {
     public decimal? Change => Current is { } current && Previous is { } previous ? current - previous : null;
 
-    /// <summary>Every category known in either period, largest current amount first.</summary>
+    /// <summary>Every earned category known in either period, largest current amount first; liquidation is no income area.</summary>
     public static IReadOnlyList<CategoryComparison> Of(IncomeSummary current, IncomeSummary? previous)
     {
         ArgumentNullException.ThrowIfNull(current);
 
         return Enum.GetValues<IncomeCategory>()
+            .Where(IncomeSummary.IsEarned)
             .Select(category => new CategoryComparison(category, AmountOf(current, category), previous is null ? null : AmountOf(previous, category)))
             .Where(row => row.Current is not null || row.Previous is not null)
             .OrderByDescending(row => row.Current ?? decimal.MinValue)

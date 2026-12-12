@@ -178,8 +178,17 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(96m, summary.Known[IncomeCategory.TradeProfit]);
         Assert.Equal(890m, summary.Known[IncomeCategory.OpeningStockSale]);
         Assert.Equal(-100m, summary.SharedCosts);
-        Assert.Equal(summary.Known.Values.Sum() - 100m, summary.KnownTotal);
         Assert.Equal(0m, summary.Known[IncomeCategory.Loot]);
+    }
+
+    // Selling opening stock turns wealth into ISK: it is shown, but the income total leaves it out (user, 2026-12-12).
+    [Fact]
+    public void Opening_stock_sales_stay_out_of_the_income_total()
+    {
+        var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
+
+        Assert.Equal(890m, summary.Liquidation);
+        Assert.Equal(summary.Known.Values.Sum() - 890m - 100m, summary.KnownTotal);
     }
 
     // The journal starts on 30 Nov: a quiet day after it earned 0 in every category, a day before it is unknown.

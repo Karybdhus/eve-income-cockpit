@@ -73,7 +73,10 @@
               </ItemsControl.ItemTemplate>
             </ItemsControl>
           </Grid>
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.UnknownHint}" TextWrapping="Wrap" />
+          <StackPanel Grid.Row="2" Spacing="2">
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.UnknownHint}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{x:Static app:UiText.LiquidationNote}" TextWrapping="Wrap" IsVisible="{Binding HasLiquidation}" />
+          </StackPanel>
         </Grid>
       </Border>
 

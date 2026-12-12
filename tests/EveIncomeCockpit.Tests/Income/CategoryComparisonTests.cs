@@ -29,4 +29,15 @@ public sealed class CategoryComparisonTests
         Assert.Null(row.Previous);
         Assert.Null(row.Change);
     }
+
+    [Fact]
+    public void Opening_stock_sales_are_no_income_area()
+    {
+        var current = new IncomeSummary(new Dictionary<IncomeCategory, decimal> { [IncomeCategory.Ratting] = 1_000m, [IncomeCategory.OpeningStockSale] = 9_000m }, 0m);
+
+        var row = Assert.Single(CategoryComparison.Of(current, null));
+
+        Assert.Equal(IncomeCategory.Ratting, row.Category);
+        Assert.Equal(1_000m, current.KnownTotal);
+    }
 }

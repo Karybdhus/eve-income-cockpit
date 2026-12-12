@@ -12,7 +12,22 @@ public sealed record IncomeSummary(IReadOnlyDictionary<IncomeCategory, decimal> 
     /// </summary>
     public decimal SharedCosts { get; init; }
 
-    public decimal KnownTotal => Known.Values.Sum() + SharedCosts;
+    /// <summary>
+    /// What the account earned: every earned category plus shared costs. Opening stock sales are left out, because
+    /// selling what was already there turns wealth into ISK and earns nothing (user decision 2026-12-12).
+    /// </summary>
+    public decimal KnownTotal => Earned.Sum(pair => pair.Value) + SharedCosts;
+
+    /// <summary>Known categories that count as income, without liquidated opening stock.</summary>
+    public IEnumerable<KeyValuePair<IncomeCategory, decimal>> Earned => Known.Where(pair => IsEarned(pair.Key));
+
+    /// <summary>ISK from selling opening stock in the period; null when trading is unknown.</summary>
+    public decimal? Liquidation => Known.TryGetValue(IncomeCategory.OpeningStockSale, out var amount) ? amount : null;
+
+    public static bool IsEarned(IncomeCategory category)
+    {
+        return category != IncomeCategory.OpeningStockSale;
+    }
 
     public bool IsKnown(IncomeCategory category)
     {
