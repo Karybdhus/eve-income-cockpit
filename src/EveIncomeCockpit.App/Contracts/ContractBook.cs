@@ -16,6 +16,7 @@ public sealed class ContractBook(
     ContractStore contracts, WalletStore wallet, ItemTypeStore types, PriceStore prices, ContractPurposeStore? purposes = null, DataVersion? version = null)
 {
     private readonly VersionedCache<ContractLedger> _cache = new(version);
+    private readonly VersionedCache<CoveredLedger> _coveredCache = new(version);
 
     private static readonly HashSet<string> FeeTypes = ["contract_brokers_fee", "contract_sales_tax", "contract_deposit_sales_tax"];
 
@@ -31,18 +32,26 @@ public sealed class ContractBook(
     }
 
     /// <param name="ownCharacterIds">All of the user's characters.</param>
-    /// <param name="coverOf">
+    /// <param name="coverBySale">
     /// The lots each sold contract line used, by its sale id. The origin picture itself reads the contracts, so the
     /// pages that count income pass it in; without it a line counts by its item type.
     /// </param>
-    /// <remarks>Without <paramref name="coverOf"/> the result depends on the database alone and is kept until it changes.</remarks>
-    public ContractLedger Load(IReadOnlySet<long> ownCharacterIds, Func<string, DisposalCover?>? coverOf = null)
+    /// <remarks>
+    /// The result is kept until the database changes. With covers it is kept only for that same cover picture, which
+    /// the cached origin picture hands out again until the database changes.
+    /// </remarks>
+    public ContractLedger Load(IReadOnlySet<long> ownCharacterIds, IReadOnlyDictionary<string, DisposalCover>? coverBySale = null)
     {
         ArgumentNullException.ThrowIfNull(ownCharacterIds);
 
-        return coverOf is null
-            ? _cache.Get(ownCharacterIds, () => Build(ownCharacterIds, null))
-            : Build(ownCharacterIds, coverOf);
+        if (coverBySale is null)
+        {
+            return _cache.Get(ownCharacterIds, () => Build(ownCharacterIds, null));
+        }
+
+        var cached = _coveredCache.Get(ownCharacterIds, () => new CoveredLedger(coverBySale, Build(ownCharacterIds, coverBySale.GetValueOrDefault)));
+
+        return ReferenceEquals(cached.Covers, coverBySale) ? cached.Ledger : Build(ownCharacterIds, coverBySale.GetValueOrDefault);
     }
 
     private ContractLedger Build(IReadOnlySet<long> ownCharacterIds, Func<string, DisposalCover?>? coverOf)
@@ -89,4 +98,6 @@ public sealed class ContractBook(
     {
         purposes?.Set(contractId, purpose);
     }
+
+    private sealed record CoveredLedger(IReadOnlyDictionary<string, DisposalCover> Covers, ContractLedger Ledger);
 }

@@ -12,8 +12,10 @@ namespace EveIncomeCockpit.Infrastructure.Wallet;
 /// Stores wallet data. Journal entries and transactions are immutable at CCP, so a repeated sync only adds
 /// new ids and never overwrites or duplicates stored ones. Each batch is written in one transaction.
 /// </summary>
-public sealed class WalletStore(string databasePath)
+public sealed class WalletStore(string databasePath, DataVersion? version = null)
 {
+    private readonly VersionedCache<List<JournalEntry>> _journal = new(version);
+
     public void SaveBalance(string characterId, DateTimeOffset observedAt, decimal balance)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
@@ -149,7 +151,23 @@ public sealed class WalletStore(string databasePath)
     }
 
     /// <summary>Journal entries of all characters in [from, to), newest first.</summary>
+    /// <remarks>
+    /// Several pages and the origin picture read the whole history after every sync. With a watched database the
+    /// history is read once per change and each period is cut from it.
+    /// </remarks>
     public IReadOnlyList<JournalEntry> Journal(DateTimeOffset from, DateTimeOffset to)
+    {
+        if (version is null)
+        {
+            return ReadJournal(from, to);
+        }
+
+        return _journal.Get([], () => ReadJournal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue))
+            .Where(entry => entry.Date >= from && entry.Date < to)
+            .ToList();
+    }
+
+    private List<JournalEntry> ReadJournal(DateTimeOffset from, DateTimeOffset to)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();

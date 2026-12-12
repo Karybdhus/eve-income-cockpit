@@ -56,7 +56,7 @@ public sealed class RattingReport(
         var decided = assignments.All();
         var entries = RattingEntries(period, own, decided);
         var tradingLedger = trading.Load(own);
-        var contractLedger = contracts.Load(own, tradingLedger.CoverBySale.GetValueOrDefault);
+        var contractLedger = contracts.Load(own, tradingLedger.CoverBySale);
         var incomes = entries.SelectMany(entry => RattingIncome.FromJournal(entry.Entry.Date, entry.Kind, entry.Entry.Amount!.Value, entry.Entry.Tax))
             .Concat(RattingLoot.Of(tradingLedger, contractLedger, types, period, decided))
             .Concat(ConsumedGoods(tradingLedger, types, period))

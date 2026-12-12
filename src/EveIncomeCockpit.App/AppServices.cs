@@ -74,7 +74,7 @@ public sealed class AppServices : IDisposable
             Modules));
         Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
             tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
-        Wallet = new WalletStore(databasePath);
+        Wallet = new WalletStore(databasePath, DataVersion);
         Wealth = new AssetModuleStores(Wallet, new AssetStore(databasePath), new MarketOrderStore(databasePath),
             new PriceStore(databasePath), new ItemTypeStore(databasePath), new LocationNameStore(databasePath),
             new WealthStore(databasePath));

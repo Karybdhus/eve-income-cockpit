@@ -111,7 +111,7 @@ public sealed class OpeningStockScenarioTests : IDisposable
     public void A_contract_sale_counts_by_the_origin_of_its_units_not_by_item_type()
     {
         var covers = _provenance.Load(Own).CoverBySale;
-        var income = _contracts.Load(Own, covers.GetValueOrDefault).IncomeByContract[12];
+        var income = _contracts.Load(Own, covers).IncomeByContract[12];
 
         Assert.Equal([new IncomeShare(IncomeCategory.OpeningStockSale, 5_000m)], income.Shares);
     }

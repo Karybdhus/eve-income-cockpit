@@ -45,7 +45,7 @@ public sealed class IndustryReport(
         string FacilityName(long id) => places.TryGetValue(id, out var name) ? name : id.ToString(CultureInfo.InvariantCulture);
 
         var tradingLedger = trading.Load(own);
-        var contractLedger = contracts.Load(own, tradingLedger.CoverBySale.GetValueOrDefault);
+        var contractLedger = contracts.Load(own, tradingLedger.CoverBySale);
         var journal = wallet.Journal(period.From, period.To).Select(entry => (entry, JournalClassifier.Classify(entry, own))).ToList();
         var contractShares = journal.SelectMany(item => contractLedger.IncomeOf(item.entry)?.Shares ?? []);
         var balance = IndustryBalance.Of(tradingLedger.Sales, contractShares, journal, tradingLedger.ProductionJobIds, tradingLedger.CancelledLossOf(period), period);

@@ -66,7 +66,7 @@ public sealed class IncomeReport(
             ownIds,
             assignments.All(),
             tradingLedger,
-            contracts.Load(ownIds, tradingLedger.CoverBySale.GetValueOrDefault),
+            contracts.Load(ownIds, tradingLedger.CoverBySale),
             tradingLedger.FeeRefunds.Select(refund => (refund.OwnerCharacterId, refund.JournalRefId)).ToHashSet());
     }
 

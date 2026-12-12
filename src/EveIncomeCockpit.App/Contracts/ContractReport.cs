@@ -36,7 +36,7 @@ public sealed class ContractReport(ContractBook book, ProvenanceBook provenance,
         var known = characters.List();
         var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
         var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
-        var ledger = book.Load(own, provenance.Load(own).CoverBySale.GetValueOrDefault);
+        var ledger = book.Load(own, provenance.Load(own).CoverBySale);
         var now = clock.GetUtcNow();
 
         var rows = new ContractRows(ledger, own, names, stores.Types.All(), stores.Prices.Book(), appraisals.All(), now);
