@@ -62,8 +62,8 @@
     <Grid ColumnDefinitions="2*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasCorporation}">
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.CorporationCourse}" />
-          <charts:DailyColumnsChart Grid.Row="1" MinHeight="220" Days="{Binding Days}" ProfitBrush="{DynamicResource Brush.Accent}"
+          <TextBlock Classes="h2" Text="{Binding CourseTitle}" />
+          <charts:ColumnsChart Grid.Row="1" MinHeight="220" Columns="{Binding Columns}" Size="{Binding SlotSize}" ValueBrush="{DynamicResource Brush.Positive}"
                                     LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" IsVisible="{Binding HasEntries}" />
           <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoCorporationEntries}" IsVisible="{Binding !HasEntries}" />
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.CorporationCourseLegend}" />

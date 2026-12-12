@@ -53,7 +53,7 @@
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <TextBlock Classes="h2" Text="{x:Static app:UiText.MiningCourse}" />
-          <charts:DailyColumnsChart Grid.Row="1" MinHeight="220" Days="{Binding Days}" ProfitBrush="{DynamicResource Brush.Accent}"
+          <charts:ColumnsChart Grid.Row="1" MinHeight="220" Columns="{Binding Columns}" ValueBrush="{DynamicResource Brush.Accent}"
                                     LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" />
           <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.MiningCourseLegend}" />
         </Grid>

@@ -73,7 +73,7 @@ public sealed class RattingScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(900m), _page.Tiles[1].Value);
         Assert.Equal(UiText.Isk(300m), _page.Tiles[2].Value);
         Assert.Equal(UiText.Isk(500m), _page.Tiles[3].Value);
-        Assert.Equal([1_200m, 500m], _page.Days.Select(day => day.Total));
+        Assert.Equal([1_200m, 500m], _page.Slots.Select(slot => slot.Total));
     }
 
     [Fact]
@@ -87,7 +87,7 @@ public sealed class RattingScenarioTests : IDisposable
 
         Assert.Equal(UiText.Isk(1_900m), _page.Tiles[0].Value);
         Assert.Equal(UiText.Isk(200m), _page.Tiles[4].Value);
-        Assert.Equal([1_200m, 700m], _page.Days.Select(day => day.Total));
+        Assert.Equal([1_200m, 700m], _page.Slots.Select(slot => slot.Total));
         Assert.Equal(4, _page.Entries.Rows.Count);
     }
 

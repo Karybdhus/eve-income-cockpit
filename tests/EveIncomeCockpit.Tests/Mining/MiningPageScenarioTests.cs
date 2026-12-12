@@ -68,7 +68,7 @@ public sealed class MiningPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(11_880m), _page.Tiles[1].Value);
         Assert.Equal(UiText.Quantity(1_500), _page.Tiles[2].Value);
         Assert.Equal(UiText.Quantity(2), _page.Tiles[3].Value);
-        Assert.Equal([10_000m, 5_000m], _page.Days.Select(day => day.Profit));
+        Assert.Equal([10_000m, 5_000m], _page.Columns.Select(column => column.Value));
         Assert.EndsWith("1230", _page.Types.Single().Text, StringComparison.Ordinal);
         Assert.Equal("Alpha", _page.Characters.Single().Text);
         Assert.Equal("Jita", _page.Systems.Single().Text);

@@ -19,8 +19,16 @@ public static partial class UiText
     public static string CorporationDivisions => T("Divisionen", "Divisions");
     public static string CorporationByType => T("Nach Buchungsart", "By entry type");
     public static string CorporationLatest => T("Journal (letzte 10)", "Journal (latest 10)");
-    public static string CorporationCourse => T("Saldo nach Tagen", "Net by day");
-    public static string CorporationCourseLegend => T("Eingänge minus Ausgänge je Tag, ohne interne Umbuchungen", "Incoming minus outgoing per day, without internal transfers");
+    public static string CorporationCourse(Core.Income.BucketSize size)
+    {
+        return size switch
+        {
+            Core.Income.BucketSize.Hour => T("Saldo nach Stunden", "Net by hour"),
+            Core.Income.BucketSize.Week => T("Saldo nach Wochen", "Net by week"),
+            _ => T("Saldo nach Tagen", "Net by day"),
+        };
+    }
+    public static string CorporationCourseLegend => T("Eingänge minus Ausgänge, ohne interne Umbuchungen", "Incoming minus outgoing, without internal transfers");
     public static string NoCorporation => T(
         "Keine Corporation lesbar. Aktiviere das Modul \"Corporation\" bei einem Charakter mit der Rolle Director, Accountant oder Junior Accountant; die Rollen werden bei jedem Sync neu geprüft.",
         "No corporation readable. Enable the \"Corporation\" module on a character with the Director, Accountant or Junior Accountant role; roles are checked again on every sync.");

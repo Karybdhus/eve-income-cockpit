@@ -86,8 +86,18 @@ public static partial class UiText
         return T($"Rendite {roiText} · Umschlag {turnoverText} im Zeitraum", $"Return {roiText} · turnover {turnoverText} in the period");
     }
 
-    public static string DailyCourse => T("Verlauf nach Tagen", "Course by day");
-    public static string DailyCourseLegend => T("Handelsgewinn der Verkäufe je Tag (ohne Startbestand); Verluste reichen unter die Nulllinie. Umsatz je Tag: Verkäufe \"Nach Zeit\".", "Trading profit of the sales per day (without opening stock); losses reach below the zero line. Revenue per day: sales \"By time\".");
+    public static string CourseBy(Core.Income.BucketSize size)
+    {
+        return size switch
+        {
+            Core.Income.BucketSize.Hour => T("Verlauf nach Stunden", "Course by hour"),
+            Core.Income.BucketSize.Week => T("Verlauf nach Wochen", "Course by week"),
+            _ => T("Verlauf nach Tagen", "Course by day"),
+        };
+    }
+    public static string DailyCourseLegend => T(
+        "Grün: Marge über Einkaufspreis · Rot: Verkaufssteuer · Hellrot: Maklergebühren · Strich: Handelsgewinn",
+        "Green: margin over price paid · Red: sales tax · Light red: broker fees · Bar: trading profit");
     public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
     public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
     public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");
@@ -142,6 +152,16 @@ public static partial class UiText
     public static string Day(DateOnly day)
     {
         return day.ToString("d", Localization.UiLanguages.Culture(Language));
+    }
+
+    public static string Hour(DateTime start)
+    {
+        return start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    public static string WeekOf(string firstDay)
+    {
+        return T($"Woche ab {firstDay}", $"Week of {firstDay}");
     }
 
     /// <summary>Compact ISK for lines of several figures: 33,6 Mrd, 450 Mio, 12 Tsd.</summary>

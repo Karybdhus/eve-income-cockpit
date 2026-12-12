@@ -28,7 +28,7 @@ public sealed class CorporationSummaryTests
         Assert.Equal(380m, summary.Net);
         Assert.Equal(200m, summary.Internal);
         Assert.Equal(["player_donation", "contract_price_payment_corp"], summary.ByRefType.Select(row => row.RefType));
-        Assert.Equal([-120m, 500m], summary.Days.Select(day => day.Net));
+        Assert.Equal([-120m, 500m], summary.Slots.Select(slot => slot.Net));
     }
 
     [Fact]

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Ratting;
 
 namespace EveIncomeCockpit.App.ViewModels.Ratting;
@@ -13,6 +14,8 @@ namespace EveIncomeCockpit.App.ViewModels.Ratting;
 /// </summary>
 public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+
+    public string CourseTitle => UiText.CourseBy(SlotSize);
     public PageLoader Loader { get; } = new();
 
     private const int HighlightCount = 10;
@@ -23,7 +26,11 @@ public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, 
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<RattingDay> _days = [];
+    private IReadOnlyList<RattingSlot> _slots = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CourseTitle))]
+    private BucketSize _slotSize = BucketSize.Day;
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _drops = [];
@@ -67,9 +74,10 @@ public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, 
 
     private void Apply(RattingReportResult result)
     {
-        HasData = result.Balance.Days.Count > 0;
+        HasData = result.Balance.Slots.Count > 0;
         Tiles = TilesOf(result);
-        Days = result.Balance.Days;
+        Slots = result.Balance.Slots;
+        SlotSize = result.Balance.SlotSize;
         Drops = result.Drops.Take(HighlightCount)
             .Select(drop => new HighlightRowViewModel(UiText.Date(drop.FirstSeen), UiText.TradedItem(drop.Item, drop.Quantity), drop.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown))
             .ToList();

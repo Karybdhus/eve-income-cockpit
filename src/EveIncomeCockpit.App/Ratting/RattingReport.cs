@@ -65,7 +65,7 @@ public sealed class RattingReport(
         var ranks = new NpcRanks(types, stores.Types.GroupNames());
 
         return new RattingReportResult(
-            RattingBalance.Of(incomes, clock.LocalTimeZone),
+            RattingBalance.Of(incomes, clock.LocalTimeZone, TimeBuckets.SizeFor(period, incomes.Select(income => income.At), clock.GetUtcNow())),
             entries.Select(entry => new RattingEntryRow(entry.Entry.Date, names.GetValueOrDefault(entry.Entry.OwnerCharacterId, ""), entry.Kind, entry.Entry.Amount!.Value)).ToList(),
             SpecialDrops(origin, period),
             ranks.CountByRank(entries.Where(entry => entry.Kind == RattingIncomeKind.Bounty).Select(entry => entry.Entry)),

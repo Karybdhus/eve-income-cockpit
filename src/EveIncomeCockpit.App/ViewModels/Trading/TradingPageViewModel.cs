@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.ViewModels.Trading;
 
@@ -13,6 +14,8 @@ namespace EveIncomeCockpit.App.ViewModels.Trading;
 /// </summary>
 public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+
+    public string CourseTitle => UiText.CourseBy(SlotSize);
     public PageLoader Loader { get; } = new();
 
     private const int RankedCount = 10;
@@ -23,7 +26,11 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<TradeDay> _days = [];
+    private IReadOnlyList<TradeSlot> _slots = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CourseTitle))]
+    private BucketSize _slotSize = BucketSize.Day;
 
     [ObservableProperty]
     private IReadOnlyList<RankedItemViewModel> _topItems = [];
@@ -107,7 +114,8 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
             new(UiText.TiedCapital, capital is { } total ? UiText.Isk(total) : UiText.Unknown, UiText.TiedCapitalNote,
                 capital == 0m ? "" : UiText.CapitalDetail(Ratio(balance.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))),
         ];
-        Days = result.Days;
+        Slots = result.Slots;
+        SlotSize = result.SlotSize;
         var ranked = result.Items.Where(row => row.TradeProfit is not null).OrderByDescending(row => row.TradeProfit).ToList();
         var top = ranked.Take(RankedCount).ToList();
         TopItems = top.Select(row => new RankedItemViewModel(row)).ToList();

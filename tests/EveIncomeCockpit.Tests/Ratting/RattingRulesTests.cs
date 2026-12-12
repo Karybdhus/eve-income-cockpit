@@ -30,7 +30,7 @@ public sealed class RattingRulesTests
 
         Assert.Equal(900m, balance.NetBounties);
         Assert.Equal(1_250m, balance.Total);
-        Assert.Equal([new RattingDay(new DateOnly(2026, 12, 1), 0m, 300m, 0m), new RattingDay(new DateOnly(2026, 12, 2), 900m, 0m, 50m)], balance.Days);
+        Assert.Equal([new RattingSlot(new DateTime(2026, 12, 1), 0m, 300m, 0m), new RattingSlot(new DateTime(2026, 12, 2), 900m, 0m, 50m)], balance.Slots);
     }
 
     // The journal pays a bounty net of corporation tax and names the withheld tax; gross and tax add up to the payment.

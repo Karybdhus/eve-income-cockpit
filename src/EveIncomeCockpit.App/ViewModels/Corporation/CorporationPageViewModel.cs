@@ -1,9 +1,10 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Corporation;
-using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Ratting;
+using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.ViewModels.Corporation;
 
@@ -13,6 +14,8 @@ namespace EveIncomeCockpit.App.ViewModels.Corporation;
 /// </summary>
 public sealed partial class CorporationPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+
+    public string CourseTitle => UiText.CorporationCourse(SlotSize);
     public PageLoader Loader { get; } = new();
 
     private const int ListCount = 10;
@@ -30,7 +33,11 @@ public sealed partial class CorporationPageViewModel : ViewModelBase, ILoadingPa
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<TradeDay> _days = [];
+    private IReadOnlyList<ChartColumn> _columns = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CourseTitle))]
+    private BucketSize _slotSize = BucketSize.Day;
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _divisions = [];
@@ -96,7 +103,8 @@ public sealed partial class CorporationPageViewModel : ViewModelBase, ILoadingPa
         HasEntries = result.Summary.Incoming is not null;
         GrantedBy = result.Selected is { } selected ? UiText.CorporationGrantedBy(selected.GrantedBy) : "";
         Tiles = TilesOf(result);
-        Days = result.Summary.Days.Select(day => new TradeDay(day.Date, 0m, day.Net)).ToList();
+        Columns = result.Summary.Slots.Select(slot => new ChartColumn(slot.Start, slot.Net)).ToList();
+        SlotSize = result.Summary.SlotSize;
         Divisions = result.Divisions
             .Select(division => new HighlightRowViewModel("", UiText.DivisionName(division.Division, division.Name), division.Balance is { } balance ? UiText.ShortIsk(balance) : UiText.Unknown))
             .ToList();

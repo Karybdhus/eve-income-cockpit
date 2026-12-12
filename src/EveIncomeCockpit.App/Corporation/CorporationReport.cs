@@ -42,7 +42,7 @@ public sealed class CorporationReport(CorporationStore store, CharacterStore cha
             corporations,
             selected,
             store.Divisions(selected.CorporationId),
-            CorporationSummary.Of(journal, period, clock.LocalTimeZone),
+            CorporationSummary.Of(journal, period, clock.LocalTimeZone, TimeBuckets.SizeFor(period, journal.Select(entry => entry.Date), clock.GetUtcNow())),
             journal.Where(entry => period.Contains(entry.Date)).Take(LatestCount).ToList());
     }
 

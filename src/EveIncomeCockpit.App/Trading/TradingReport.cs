@@ -32,6 +32,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         var own = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
         var ledger = book.Load(own);
         var sales = ledger.Sales.Where(result => period.Contains(result.Sale.Date)).ToList();
+        var size = TimeBuckets.SizeFor(period, sales.Select(result => result.Sale.Date), clock.GetUtcNow());
         var known = stores.Types.All();
 
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
@@ -46,9 +47,10 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             items,
             ledger.BalanceOf(period),
             Capital(ledger, chosen.Select(character => character.CharacterId).ToList()),
-            Days(sales),
+            Slots(sales, RunningFeesOf(ledger, period), size),
             sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
         {
+            SlotSize = size,
             Sales = SalesByTime(sales, NameOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
         };
     }
@@ -144,12 +146,29 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         return new TradingCapital(CurrentHoldings.BuyEscrow(stores, characterIds), goods);
     }
 
-    private List<TradeDay> Days(List<TradeResult> sales)
+    // Broker fees not tied to one sale (order changes, unmatched listings) and GM refunds of them, at their booking time.
+    private static List<BrokerFee> RunningFeesOf(TradingLedger ledger, ReportingPeriod period)
     {
-        return sales
-            .GroupBy(result => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(result.Sale.Date, clock.LocalTimeZone).Date))
-            .Select(group => new TradeDay(group.Key, group.Sum(result => result.Revenue), group.Sum(result => result.TradeProfit ?? 0m)))
-            .OrderBy(day => day.Day)
+        return ledger.BrokerFees
+            .Concat(ledger.FeeRefunds.Select(refund => new BrokerFee(refund.At, refund.Amount)))
+            .Where(fee => period.Contains(fee.At))
+            .ToList();
+    }
+
+    // Each sale at its own transaction time, not at the time of the sync that read it.
+    private List<TradeSlot> Slots(List<TradeResult> sales, List<BrokerFee> runningFees, BucketSize size)
+    {
+        var zone = clock.LocalTimeZone;
+        var traded = sales
+            .Where(result => result.TradeProfit is not null)
+            .Select(result => (Start: TimeBuckets.StartOf(result.Sale.Date, size, zone), Tax: result.TradePart(result.Tax!.Value), Fee: result.TradePart(result.ListingFee), Profit: result.TradeProfit!.Value))
+            .Select(sale => new TradeSlot(sale.Start, sale.Profit - sale.Tax - sale.Fee, sale.Tax, sale.Fee));
+        var running = runningFees.Select(fee => new TradeSlot(TimeBuckets.StartOf(fee.At, size, zone), 0m, 0m, fee.Amount));
+
+        return traded.Concat(running)
+            .GroupBy(slot => slot.Start)
+            .Select(group => new TradeSlot(group.Key, group.Sum(slot => slot.Margin), group.Sum(slot => slot.SalesTax), group.Sum(slot => slot.BrokerFees)))
+            .OrderBy(slot => slot.Start)
             .ToList();
     }
 }

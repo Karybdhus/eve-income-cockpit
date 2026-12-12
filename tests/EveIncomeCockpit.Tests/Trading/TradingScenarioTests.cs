@@ -136,16 +136,18 @@ public sealed class TradingScenarioTests : IDisposable
 
         Assert.False(_trading.HasData);
         Assert.Equal(UiText.Isk(0m), _trading.Tiles[0].Value);
-        Assert.Empty(_trading.Days);
+        Assert.Empty(_trading.Slots);
     }
 
     [Fact]
-    public void Each_sales_day_is_one_column()
+    public void Thirty_days_show_one_column_per_day_whose_parts_add_up_to_the_trading_profit()
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
-        Assert.Equal([140m, 960m, 240m], _trading.Days.Select(day => day.Revenue));
-        Assert.Equal([0m, 46.2m, 66.8m], _trading.Days.Select(day => day.Profit));
+        Assert.Equal(BucketSize.Day, _trading.SlotSize);
+        Assert.Equal(96m, _trading.Slots.Sum(slot => slot.Net));
+        Assert.All(_trading.Slots, slot => Assert.True(slot.SalesTax <= 0m && slot.BrokerFees <= 0m));
+        Assert.Contains(_trading.Slots, slot => slot.SalesTax < 0m);
     }
 
     [Fact]

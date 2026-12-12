@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 
+using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Mining;
-using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Ratting;
 
@@ -23,7 +23,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
     [ObservableProperty]
-    private IReadOnlyList<TradeDay> _days = [];
+    private IReadOnlyList<ChartColumn> _columns = [];
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _types = [];
@@ -71,7 +71,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
         HasLedger = result.HasLedger;
         HasData = result.Summary.Days.Count > 0;
         Tiles = TilesOf(result);
-        Days = result.Summary.Days.Select(day => new TradeDay(day.Date, 0m, day.EstimatedValue)).ToList();
+        Columns = result.Summary.Days.Select(day => new ChartColumn(day.Date.ToDateTime(TimeOnly.MinValue), day.EstimatedValue)).ToList();
         Types = Rows(result.ByType, withValue: true);
         Characters = Rows(result.ByCharacter, withValue: true);
         Systems = Rows(result.BySystem, withValue: false);

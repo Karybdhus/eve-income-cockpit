@@ -6,11 +6,13 @@ namespace EveIncomeCockpit.Core.Corporation;
 /// A corporation's money in a period: what came in and went out, by journal type, without transfers between its own
 /// divisions. Without any journal entry the figures are unknown, not 0.
 /// </summary>
-public sealed record CorporationSummary(decimal? Incoming, decimal? Outgoing, decimal Internal, IReadOnlyList<RefTypeAmount> ByRefType, IReadOnlyList<CorporationDay> Days)
+public sealed record CorporationSummary(decimal? Incoming, decimal? Outgoing, decimal Internal, IReadOnlyList<RefTypeAmount> ByRefType, IReadOnlyList<CorporationSlot> Slots)
 {
     public decimal? Net => Incoming + Outgoing;
 
-    public static CorporationSummary Of(IReadOnlyList<CorporationJournalEntry> entries, ReportingPeriod period, TimeZoneInfo zone)
+    public BucketSize SlotSize { get; init; } = BucketSize.Day;
+
+    public static CorporationSummary Of(IReadOnlyList<CorporationJournalEntry> entries, ReportingPeriod period, TimeZoneInfo zone, BucketSize size = BucketSize.Day)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(period);
@@ -33,15 +35,18 @@ public sealed record CorporationSummary(decimal? Incoming, decimal? Outgoing, de
                 .Select(group => new RefTypeAmount(group.Key, group.Count(), group.Sum(entry => entry.Amount!.Value)))
                 .OrderByDescending(row => Math.Abs(row.Amount))
                 .ToList(),
-            external.GroupBy(entry => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(entry.Date, zone).Date))
+            external.GroupBy(entry => TimeBuckets.StartOf(entry.Date, size, zone))
                 .OrderBy(group => group.Key)
-                .Select(group => new CorporationDay(group.Key, group.Sum(entry => entry.Amount!.Value)))
-                .ToList());
+                .Select(group => new CorporationSlot(group.Key, group.Sum(entry => entry.Amount!.Value)))
+                .ToList())
+        {
+            SlotSize = size,
+        };
     }
 }
 
 /// <summary>The external money of one journal type in a period.</summary>
 public sealed record RefTypeAmount(string RefType, int Count, decimal Amount);
 
-/// <summary>The external net money of one local day.</summary>
-public sealed record CorporationDay(DateOnly Date, decimal Net);
+/// <summary>The external net money of one chart column (an hour, day or week).</summary>
+public sealed record CorporationSlot(DateTime Start, decimal Net);
