@@ -18,6 +18,7 @@ public sealed class UserPreferences(AppSettingsStore store)
     private const string SyncOnStartKey = "sync.on-start";
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string PrimeThresholdKey = "assets.prime-threshold";
+    private const string WindowPlacementKey = "ui.window";
 
     public string ThemeId
     {
@@ -52,5 +53,12 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => store.Get(CompactSidebarKey) == "true";
         set => store.Set(CompactSidebarKey, value ? "true" : "false");
+    }
+
+    /// <summary>The main window's size and position from the last session; null before the first close.</summary>
+    public WindowPlacement? WindowPlacement
+    {
+        get => WindowPlacement.Parse(store.Get(WindowPlacementKey));
+        set => store.Set(WindowPlacementKey, value?.Format() ?? "");
     }
 }

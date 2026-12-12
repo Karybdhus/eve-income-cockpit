@@ -43,6 +43,8 @@ public sealed partial class App : Application, IDisposable
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _window = new MainWindow { DataContext = StartUp() };
+            _window.Restore(_preferences?.WindowPlacement);
+            _window.Closing += (_, _) => SaveWindowPlacement();
             desktop.MainWindow = _window;
             desktop.Exit += (_, _) => OnExit();
 
@@ -207,6 +209,15 @@ public sealed partial class App : Application, IDisposable
         (_window?.DataContext as ShellViewModel)?.SyncBar.Dispose();
         Dispose();
         _updater.RestartIntoUpdate();
+    }
+
+    // Only a started shell has preferences; a startup error screen leaves the last good placement alone.
+    private void SaveWindowPlacement()
+    {
+        if (_preferences is not null && _window is not null)
+        {
+            _preferences.WindowPlacement = _window.Placement();
+        }
     }
 
     private void OnExit()

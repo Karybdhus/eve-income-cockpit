@@ -45,6 +45,16 @@ public sealed class UserPreferencesTests : IDisposable
     }
 
     [Fact]
+    public void The_window_placement_is_remembered_and_absent_before_the_first_close()
+    {
+        Assert.Null(_preferences.WindowPlacement);
+
+        _preferences.WindowPlacement = new WindowPlacement(40, 60, 1600, 900, Maximized: true);
+
+        Assert.Equal(new WindowPlacement(40, 60, 1600, 900, Maximized: true), _preferences.WindowPlacement);
+    }
+
+    [Fact]
     public void A_chosen_language_is_remembered()
     {
         _preferences.Language = UiLanguage.English;
