@@ -66,7 +66,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             kinds.Count switch { 0 => SaleKind.UnknownBasis, 1 => kinds[0], _ => SaleKind.Mixed },
             sales.Sum(result => result.Sale.Quantity),
             sales.Sum(result => result.Revenue),
-            AveragePurchaseCost(sales),
+            AverageAcquisitionCost(sales),
             sales.Sum(result => (result.Tax ?? 0m) + result.ListingFee),
             profit,
             withProfit.Count > 0 && withProfit.Count < sales.Count)
@@ -74,6 +74,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             MarginPercent = profit is { } value && coveredRevenue > 0m ? value / coveredRevenue * 100m : null,
             TradeProfit = TradedProfit(withProfit),
             TradeMarginPercent = TradedMargin(withProfit),
+            NothingAcquired = AcquiredUnits(sales) == 0,
         };
     }
 
@@ -111,19 +112,26 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         return revenue > 0m ? traded.Sum(result => result.TradeProfit!.Value) / revenue * 100m : null;
     }
 
-    // Per bought unit only: opening stock and drops have no purchase price to average.
-    private static decimal? AveragePurchaseCost(List<TradeResult> sales)
+    private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry];
+
+    // Per bought or built unit: opening stock, drops and own production have no price paid to average.
+    private static decimal? AverageAcquisitionCost(List<TradeResult> sales)
     {
         var covers = sales.Select(result => result.Cover).OfType<DisposalCover>().ToList();
-        var units = covers.Sum(cover => cover.QuantityFrom(LotOrigin.MarketPurchase) + cover.QuantityFrom(LotOrigin.ContractPurchase));
-        var costs = covers.Select(cover => (cover.CostFrom(LotOrigin.MarketPurchase), cover.CostFrom(LotOrigin.ContractPurchase))).ToList();
+        var units = AcquiredUnits(sales);
+        var costs = covers.SelectMany(cover => Acquired.Select(cover.CostFrom)).ToList();
 
-        if (units == 0 || costs.Exists(cost => cost.Item1 is null || cost.Item2 is null))
+        if (units == 0 || costs.Exists(cost => cost is null))
         {
             return null;
         }
 
-        return costs.Sum(cost => cost.Item1!.Value + cost.Item2!.Value) / units;
+        return costs.Sum(cost => cost!.Value) / units;
+    }
+
+    private static long AcquiredUnits(List<TradeResult> sales)
+    {
+        return sales.Select(result => result.Cover).OfType<DisposalCover>().Sum(cover => Acquired.Sum(cover.QuantityFrom));
     }
 
     private TradingCapital Capital(TradingLedger ledger, List<string> characterIds)

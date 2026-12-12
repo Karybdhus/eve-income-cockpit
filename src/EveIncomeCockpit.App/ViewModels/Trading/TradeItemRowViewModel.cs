@@ -1,5 +1,4 @@
 using EveIncomeCockpit.App.Trading;
-using EveIncomeCockpit.Core.Trading;
 
 namespace EveIncomeCockpit.App.ViewModels.Trading;
 
@@ -21,7 +20,7 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
     public decimal AveragePriceSort { get; } = row.AveragePrice;
 
     public string AverageCost { get; } = row.AverageCost is { } cost ? UiText.Isk(cost)
-        : row.Kind is SaleKind.OpeningStock or SaleKind.Drop or SaleKind.OwnProduction ? UiText.NotBought : UiText.Unknown;
+        : row.NothingAcquired ? UiText.NotBought : UiText.Unknown;
 
     public decimal AverageCostSort { get; } = row.AverageCost ?? decimal.MinValue;
 
