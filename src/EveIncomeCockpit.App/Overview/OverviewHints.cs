@@ -1,5 +1,4 @@
 using EveIncomeCockpit.App.Income;
-using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Colonies;
 
 namespace EveIncomeCockpit.App.Overview;
@@ -13,7 +12,7 @@ internal static class OverviewHints
     private static readonly TimeSpan SoonExpiring = TimeSpan.FromHours(24);
     private static readonly TimeSpan StaleSync = TimeSpan.FromHours(24);
 
-    public static IReadOnlyList<OverviewHint> Of(IncomeReportResult income, WealthTotal wealth, ColonyOverview colonies, DateTimeOffset now)
+    public static IReadOnlyList<OverviewHint> Of(IncomeReportResult income, IEnumerable<OverviewHint> wealthGaps, ColonyOverview colonies, DateTimeOffset now)
     {
         var hints = new List<OverviewHint>();
 
@@ -21,10 +20,7 @@ internal static class OverviewHints
         AddColonies(hints, colonies, now);
         AddUnassigned(hints, income);
 
-        if (wealth.IncompleteCharacters.Count > 0)
-        {
-            hints.Add(new OverviewHint(UiText.HintIncompleteWealth(wealth.IncompleteCharacters.Count), IsWarning: false));
-        }
+        hints.AddRange(wealthGaps);
 
         return hints.OrderByDescending(hint => hint.IsWarning).ToList();
     }

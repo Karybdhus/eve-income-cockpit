@@ -55,7 +55,7 @@ public sealed class OverviewScenarioTests : IDisposable
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
         var income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
-        var report = new OverviewReport(income, new WealthReport(stores, characters, contracts, clock), colonies, clock);
+        var report = new OverviewReport(income, new WealthReport(stores, characters, contracts, clock), colonies, characters, clock);
         _page = new IncomeOverviewViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
     }
 

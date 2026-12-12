@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Localization;
+using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.App.ViewModels.Review;
@@ -132,6 +133,19 @@ public sealed partial class ShellViewModel : ViewModelBase
     private void OpenSync()
     {
         Navigate(Navigation[^3]);
+    }
+
+    /// <summary>Opens the page an overview hint leads to.</summary>
+    public void Open(HintTarget target)
+    {
+        if (target == HintTarget.Characters)
+        {
+            Navigate(Navigation[^2]);
+        }
+        else if (target == HintTarget.Sync)
+        {
+            OpenSync();
+        }
     }
 
     /// <summary>The visible page's loader, for the loading bar above the page; null for pages that load at once.</summary>

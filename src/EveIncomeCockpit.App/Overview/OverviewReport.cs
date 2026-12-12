@@ -2,6 +2,7 @@ using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Colonies;
 
 namespace EveIncomeCockpit.App.Overview;
@@ -10,7 +11,7 @@ namespace EveIncomeCockpit.App.Overview;
 /// Loads the overview: income of the period and of the period before it on one load of the books, today's wealth,
 /// the colonies and the hints built from them.
 /// </summary>
-public sealed class OverviewReport(IncomeReport income, WealthReport wealth, ColonyStore colonies, TimeProvider clock)
+public sealed class OverviewReport(IncomeReport income, WealthReport wealth, ColonyStore colonies, CharacterStore characters, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -29,7 +30,7 @@ public sealed class OverviewReport(IncomeReport income, WealthReport wealth, Col
         var now = clock.GetUtcNow();
         var colonyOverview = ColonyOverview.Of(colonies.All(), now);
 
-        return new OverviewResult(results[0], previous is null ? null : results[1], current, change, OverviewHints.Of(results[0], current, colonyOverview, now))
+        return new OverviewResult(results[0], previous is null ? null : results[1], current, change, OverviewHints.Of(results[0], WealthGapHints.Of(current, characters.List()), colonyOverview, now))
         {
             Colonies = colonyOverview,
         };

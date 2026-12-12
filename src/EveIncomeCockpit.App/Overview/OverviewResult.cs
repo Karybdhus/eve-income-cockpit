@@ -25,5 +25,23 @@ public sealed record OverviewResult(
     public ColonyOverview? Colonies { get; init; }
 }
 
-/// <summary>One note on the overview; a warning asks the player to act.</summary>
-public sealed record OverviewHint(string Text, bool IsWarning);
+/// <summary>One note on the overview; a warning asks the player to act. A target opens the page where it is fixed.</summary>
+public sealed record OverviewHint(string Text, bool IsWarning, HintTarget Target = HintTarget.None)
+{
+    public bool HasTarget => Target != HintTarget.None;
+
+    public string TargetLabel => Target switch
+    {
+        HintTarget.Characters => UiText.OpenCharacters,
+        HintTarget.Sync => UiText.OpenSyncPage,
+        _ => "",
+    };
+}
+
+/// <summary>The page a hint leads to.</summary>
+public enum HintTarget
+{
+    None,
+    Characters,
+    Sync,
+}

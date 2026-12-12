@@ -124,10 +124,12 @@
             </ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="overview:OverviewHint">
-                <Panel>
-                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding !IsWarning}" />
-                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding IsWarning}" />
-                </Panel>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" IsVisible="{Binding !IsWarning}" />
+                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Warning}" IsVisible="{Binding IsWarning}" />
+                  <Button Grid.Column="1" Content="{Binding TargetLabel}" IsVisible="{Binding HasTarget}" VerticalAlignment="Center"
+                          Command="{Binding $parent[UserControl].((vm:IncomeOverviewViewModel)DataContext).OpenHintCommand}" CommandParameter="{Binding}" />
+                </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>

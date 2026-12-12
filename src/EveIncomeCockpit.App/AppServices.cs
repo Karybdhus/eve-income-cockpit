@@ -121,7 +121,7 @@ public sealed class AppServices : IDisposable
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
-        OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, timeProvider);
+        OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, Characters, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
         BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, itemGroups, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider), timeProvider);
         SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Overview;
@@ -17,6 +18,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     private const int RecentCount = 10;
 
     private readonly OverviewReport _report;
+    private readonly Action<HintTarget> _openPage;
 
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
@@ -51,9 +53,10 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     [ObservableProperty]
     private bool _hasLiquidation;
 
-    public IncomeOverviewViewModel(OverviewReport report, ColumnLayoutStore layout)
+    public IncomeOverviewViewModel(OverviewReport report, ColumnLayoutStore layout, Action<HintTarget>? openPage = null)
     {
         _report = report;
+        _openPage = openPage ?? (_ => { });
         Recent = new PaymentTableViewModel("overview.recent", showSource: false, paged: false, layout);
         Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
         Period.Changed += (_, _) => Load();
@@ -65,6 +68,14 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     public PaymentTableViewModel Recent { get; }
 
     public bool HasNoHints => Hints.Count == 0;
+
+    [RelayCommand]
+    private void OpenHint(OverviewHint hint)
+    {
+        ArgumentNullException.ThrowIfNull(hint);
+
+        _openPage(hint.Target);
+    }
 
     /// <summary>Called when the page is shown, e.g. after a sync: new months may have appeared.</summary>
     public void Refresh()

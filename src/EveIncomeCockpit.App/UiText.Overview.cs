@@ -66,10 +66,6 @@ public static partial class UiText
         return T($"{ShortIsk(amount)} nicht zugeordnet, {payments} Zahlungen warten auf Prüfung (unten).", $"{ShortIsk(amount)} unassigned, {payments} payments wait for review (below).");
     }
 
-    public static string HintIncompleteWealth(int characters)
-    {
-        return T($"Vermögen unvollständig bei {CharacterCount(characters)} (fehlende Berechtigung oder Preise).", $"Wealth incomplete for {CharacterCount(characters)} (missing permission or prices).");
-    }
 
     public static string PartialWealthDetail(decimal knownSecured, int incompleteCharacters)
     {

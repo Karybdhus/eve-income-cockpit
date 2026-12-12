@@ -9,9 +9,12 @@ public sealed record WealthTotal(
     decimal KnownSecured,
     decimal? Pending,
     IReadOnlyDictionary<WealthCategory, decimal> Slices,
-    IReadOnlyList<string> IncompleteCharacters,
+    IReadOnlyDictionary<string, IReadOnlyList<WealthPart>> MissingParts,
     int UnpricedStacks)
 {
+    /// <summary>The characters with at least one unmeasured part, in snapshot order.</summary>
+    public IReadOnlyList<string> IncompleteCharacters => MissingParts.Keys.ToList();
+
     public static WealthTotal Combine(IReadOnlyCollection<WealthSnapshot> snapshots)
     {
         ArgumentNullException.ThrowIfNull(snapshots);
@@ -23,7 +26,8 @@ public sealed record WealthTotal(
             slices[category] = slices.GetValueOrDefault(category) + value;
         }
 
-        var incomplete = snapshots.Where(snapshot => snapshot.MissingParts.Count > 0).Select(snapshot => snapshot.CharacterId).ToList();
+        var incomplete = snapshots.Where(snapshot => snapshot.MissingParts.Count > 0)
+            .ToDictionary(snapshot => snapshot.CharacterId, snapshot => snapshot.MissingParts);
         var allSecured = snapshots.Count > 0 && snapshots.All(snapshot => snapshot.Secured is not null);
         var allPending = snapshots.Count > 0 && snapshots.All(snapshot => snapshot.SellPending is not null);
 
