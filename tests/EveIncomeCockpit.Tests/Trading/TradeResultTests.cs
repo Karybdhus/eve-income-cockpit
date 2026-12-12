@@ -42,13 +42,18 @@ public sealed class TradeResultTests
         Assert.Equal(-3m, links[(2, 11)].Amount);
     }
 
+    // CCP sometimes books the tax in the following second (seen in real data, 2026-12-12).
     [Fact]
-    public void A_tax_in_another_second_is_not_linked()
+    public void A_tax_booked_one_second_later_is_still_linked_but_not_a_later_or_oversized_one()
     {
         var sale = Entry("market_transaction", 100m, id: 10);
-        var tax = Entry("transaction_tax", -4m, id: 12) with { Date = sale.Date.AddSeconds(1) };
+        var nextSecond = Entry("transaction_tax", -4m, id: 12) with { Date = sale.Date.AddSeconds(1) };
+        var later = nextSecond with { Date = sale.Date.AddSeconds(2) };
+        var oversized = nextSecond with { Amount = -40m };
 
-        Assert.Empty(SalesTaxLinks.Link([sale, tax]));
+        Assert.Equal(-4m, SalesTaxLinks.Link([sale, nextSecond])[(1, 10)].Amount);
+        Assert.Empty(SalesTaxLinks.Link([sale, later]));
+        Assert.Empty(SalesTaxLinks.Link([sale, oversized]));
     }
 
     [Fact]
