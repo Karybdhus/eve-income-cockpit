@@ -18,6 +18,21 @@ public sealed class SyncStepRulesTests
         Assert.Equal(expected, SyncStepRules.IsResumable(status, hasRetryTime));
     }
 
+    [Theory]
+    [InlineData(SyncStepStatus.Pending, false, SyncOutcome.Open)]
+    [InlineData(SyncStepStatus.Interrupted, false, SyncOutcome.Open)]
+    [InlineData(SyncStepStatus.Running, false, SyncOutcome.Running)]
+    [InlineData(SyncStepStatus.Success, false, SyncOutcome.Succeeded)]
+    [InlineData(SyncStepStatus.Partial, false, SyncOutcome.Succeeded)]
+    [InlineData(SyncStepStatus.Error, true, SyncOutcome.Waiting)]
+    [InlineData(SyncStepStatus.Error, false, SyncOutcome.Failed)]
+    [InlineData(SyncStepStatus.AuthorizationMissing, true, SyncOutcome.Failed)]
+    [InlineData(SyncStepStatus.ScopeMissing, false, SyncOutcome.ScopeMissing)]
+    public void Every_state_has_one_outcome_for_the_user(SyncStepStatus status, bool hasRetryTime, SyncOutcome expected)
+    {
+        Assert.Equal(expected, SyncStepRules.Outcome(status, hasRetryTime));
+    }
+
     [Fact]
     public void A_complete_sync_needs_every_step_to_succeed()
     {

@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Sync"
+             x:Class="EveIncomeCockpit.App.Views.SyncFilterView"
+             x:DataType="vm:SyncResultFilterViewModel">
+  <!-- The search takes the free width, so the row ends on the same right edge as the panels below. -->
+  <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="12">
+    <Grid.Styles>
+      <!-- One height for the whole row. -->
+      <Style Selector="Grid > :is(TemplatedControl)">
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+      </Style>
+    </Grid.Styles>
+    <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.SearchSyncResult}" />
+    <ComboBox Grid.Column="1" ItemsSource="{Binding CharacterOptions}" SelectedItem="{Binding SelectedCharacter}" MinWidth="200" />
+    <ComboBox Grid.Column="2" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" MinWidth="220" />
+    <Button Grid.Column="3" Content="{x:Static app:UiText.ResetFilter}" Command="{Binding ResetCommand}" />
+  </Grid>
+</UserControl>

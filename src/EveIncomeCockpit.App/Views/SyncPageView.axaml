@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:EveIncomeCockpit.App"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Sync"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              x:Class="EveIncomeCockpit.App.Views.SyncPageView"
              x:DataType="vm:SyncPageViewModel">
   <StackPanel Spacing="16">
@@ -32,13 +33,17 @@
         </StackPanel>
       </Border>
 
+      <StackPanel Spacing="8" IsVisible="{Binding HasRun}">
+        <views:SyncFilterView DataContext="{Binding Filter}" />
+        <TextBlock Classes="muted" Text="{Binding RunFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
+      </StackPanel>
+
       <ItemsControl ItemsSource="{Binding Characters}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:SyncCharacterViewModel">
             <Border Classes="panel" Margin="0,0,0,16">
               <StackPanel Spacing="10">
-                <ToggleButton IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                              Background="Transparent" BorderThickness="0" Padding="0">
+                <ToggleButton Classes="fold" IsChecked="{Binding IsExpanded}">
                   <StackPanel Orientation="Horizontal" Spacing="10">
                     <TextBlock Text="▸" IsVisible="{Binding !IsExpanded}" VerticalAlignment="Center" />
                     <TextBlock Text="▾" IsVisible="{Binding IsExpanded}" VerticalAlignment="Center" />
@@ -64,6 +69,10 @@
 
     <StackPanel Spacing="16" IsVisible="{Binding IsSourcesTab}">
       <TextBlock Classes="muted" Text="{x:Static app:UiText.SyncSourcesNote}" TextWrapping="Wrap" />
+      <StackPanel Spacing="8">
+        <views:SyncFilterView DataContext="{Binding Filter}" />
+        <TextBlock Classes="muted" Text="{Binding SourcesFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
+      </StackPanel>
       <ItemsControl ItemsSource="{Binding Sources}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:SyncSourceGroupViewModel">

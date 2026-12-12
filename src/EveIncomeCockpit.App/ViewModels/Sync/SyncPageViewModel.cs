@@ -10,7 +10,8 @@ namespace EveIncomeCockpit.App.ViewModels.Sync;
 
 /// <summary>
 /// What the sync does and did: the current run with its progress and every step, the data state of every source,
-/// and the history of past runs. Follows a running sync through the header's progress events.
+/// and the history of past runs. Follows a running sync through the header's progress events. The run and the data
+/// state share one filter; a refresh keeps it and the fold state of every character.
 /// </summary>
 public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
 {
@@ -18,6 +19,10 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
 
     private readonly AppServices _services;
     private readonly SyncBarViewModel _bar;
+    private readonly SyncFoldState _folds = new();
+    private IReadOnlyList<SyncStep> _steps = [];
+    private IReadOnlyList<SyncSourceState> _states = [];
+    private Func<string, string> _nameOf = id => id;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRunTab), nameof(IsSourcesTab), nameof(IsHistoryTab))]
@@ -37,6 +42,12 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
 
     [ObservableProperty]
     private string _runningNow = "";
+
+    [ObservableProperty]
+    private string _runFilterSummary = "";
+
+    [ObservableProperty]
+    private string _sourcesFilterSummary = "";
 
     [ObservableProperty]
     private double _progressDone;
@@ -61,7 +72,10 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
         _services = services;
         _bar = bar;
         _bar.Progressed += (_, _) => Refresh();
+        Filter.Changed += (_, _) => ApplyFilter(filterChanged: true);
     }
+
+    public SyncResultFilterViewModel Filter { get; } = new();
 
     public bool IsRunTab => Tab == SyncTab.Run;
 
@@ -80,10 +94,12 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
     public void Refresh()
     {
         var names = _services.Characters.List().ToDictionary(character => character.CharacterId, character => character.Name, StringComparer.Ordinal);
-        string NameOf(string id) => names.TryGetValue(id, out var name) ? name : id;
+        _nameOf = id => names.TryGetValue(id, out var name) ? name : id;
 
-        LoadRun(NameOf);
-        LoadSources(NameOf);
+        LoadRun();
+        _states = _services.SyncHistory.SourceStates();
+        OfferCharacters();
+        ApplyFilter(filterChanged: false);
         LoadHistory();
     }
 
@@ -117,14 +133,14 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
         return Page + 1 < PageCount;
     }
 
-    private void LoadRun(Func<string, string> nameOf)
+    private void LoadRun()
     {
         var run = _services.SyncHistory.Latest();
         HasRun = run is not null;
+        _steps = run?.Steps ?? [];
 
         if (run is null)
         {
-            Characters.Clear();
             return;
         }
 
@@ -135,32 +151,34 @@ public sealed partial class SyncPageViewModel : ViewModelBase, IRefreshOnShow
         RunCounts = UiText.SyncCounts(progress);
         ProgressTotal = Math.Max(1, progress.Total);
         ProgressDone = progress.Done;
-        RunningNow = RunningText(run.Steps, nameOf);
-        ReplaceCharacters(run.Steps, nameOf);
+        RunningNow = RunningText(run.Steps, _nameOf);
     }
 
-    // The fold state survives every refresh, so the list does not jump closed while the user reads it.
-    private void ReplaceCharacters(IReadOnlyList<SyncStep> steps, Func<string, string> nameOf)
+    private void OfferCharacters()
     {
-        var expanded = Characters.Where(character => character.IsExpanded).Select(character => character.CharacterId).ToHashSet(StringComparer.Ordinal);
-        Characters.Clear();
-
-        foreach (var character in steps.GroupBy(step => step.CharacterId).OrderBy(group => nameOf(group.Key), StringComparer.CurrentCulture))
-        {
-            var characterSteps = character.ToList();
-            var rows = characterSteps.Select(step => new SyncStepRowViewModel(step)).ToList();
-            var summary = UiText.CharacterSyncSummary(nameOf(character.Key), ProgressOf(characterSteps));
-            Characters.Add(new SyncCharacterViewModel(character.Key, summary, rows, expanded.Contains(character.Key)));
-        }
+        var ids = _steps.Select(step => step.CharacterId).Concat(_states.Select(state => state.Latest.CharacterId)).Distinct(StringComparer.Ordinal);
+        Filter.OfferCharacters(ids.Select(id => (id, _nameOf(id))));
     }
 
-    private void LoadSources(Func<string, string> nameOf)
+    private void ApplyFilter(bool filterChanged)
     {
-        Sources.Clear();
+        _folds.Remember(Characters);
+        var isOpen = _folds.OpenFor(Filter.IsActive, filterChanged);
 
-        foreach (var character in _services.SyncHistory.SourceStates().GroupBy(state => state.Latest.CharacterId).OrderBy(group => nameOf(group.Key), StringComparer.CurrentCulture))
+        Replace(Characters, SyncResultGroups.Characters(_steps, _nameOf, Filter, isOpen));
+        Replace(Sources, SyncResultGroups.Sources(_states, _nameOf, Filter));
+
+        RunFilterSummary = UiText.SyncFilterSummary(Characters.Sum(character => character.Steps.Count), _steps.Count);
+        SourcesFilterSummary = UiText.SyncFilterSummary(Sources.Sum(group => group.Rows.Count), _states.Count);
+    }
+
+    private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
+    {
+        target.Clear();
+
+        foreach (var item in items)
         {
-            Sources.Add(new SyncSourceGroupViewModel(nameOf(character.Key), character.Select(state => new SyncSourceRowViewModel(state)).ToList()));
+            target.Add(item);
         }
     }
 

@@ -1,10 +1,29 @@
 namespace EveIncomeCockpit.Core.Sync;
 
 /// <summary>
-/// Which step states a later manual run continues and which count as a complete character sync.
+/// Which step states a later manual run continues, what each state means for the user and which count as a
+/// complete character sync.
 /// </summary>
 public static class SyncStepRules
 {
+    /// <summary>
+    /// A partial import counts as succeeded because its data is in; an error with a retry time only waits,
+    /// while a missing login or an error without a retry time needs the user.
+    /// </summary>
+    public static SyncOutcome Outcome(SyncStepStatus status, bool hasRetryTime)
+    {
+        return status switch
+        {
+            SyncStepStatus.Pending or SyncStepStatus.Interrupted => SyncOutcome.Open,
+            SyncStepStatus.Running => SyncOutcome.Running,
+            SyncStepStatus.Success or SyncStepStatus.Partial => SyncOutcome.Succeeded,
+            SyncStepStatus.Error => hasRetryTime ? SyncOutcome.Waiting : SyncOutcome.Failed,
+            SyncStepStatus.ScopeMissing => SyncOutcome.ScopeMissing,
+            SyncStepStatus.AuthorizationMissing => SyncOutcome.Failed,
+            _ => SyncOutcome.Failed,
+        };
+    }
+
     /// <summary>
     /// Steps a manual run picks up again. Errors with a retry time (rate limit, ESI down, timeout)
     /// are resumable; authorization problems and missing scopes need the user first.

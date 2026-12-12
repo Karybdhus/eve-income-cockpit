@@ -32,6 +32,12 @@ public sealed class SyncSourceCatalogTests : IDisposable
     }
 
     [Fact]
+    public void Every_source_has_a_name_for_the_sync_page()
+    {
+        Assert.All(Catalog(), source => Assert.NotEqual(source.Id, EveIncomeCockpit.App.UiText.SourceName(source.Id)));
+    }
+
+    [Fact]
     public void A_module_requests_exactly_the_scopes_its_sources_use()
     {
         var sources = Catalog();

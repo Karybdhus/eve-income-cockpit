@@ -7,8 +7,7 @@
   <!-- Collapsed to one header line until the user opens it, so it takes no room when not needed. -->
   <Border Classes="panel">
     <StackPanel Spacing="12">
-      <ToggleButton IsChecked="{Binding IsExpanded}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
-                    Background="Transparent" BorderThickness="0" Padding="0">
+      <ToggleButton Classes="fold" IsChecked="{Binding IsExpanded}">
         <TextBlock Classes="h2" Text="{x:Static app:UiText.FeeCalculatorTitle}" />
       </ToggleButton>
       <StackPanel Spacing="12" IsVisible="{Binding IsExpanded}">

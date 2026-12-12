@@ -14,15 +14,15 @@ public sealed record SyncProgress(int Total, int Open, int Running, int Succeede
     {
         ArgumentNullException.ThrowIfNull(steps);
 
-        var list = steps.ToList();
+        var outcomes = steps.Select(step => SyncStepRules.Outcome(step.Status, step.HasRetryTime)).ToList();
 
         return new SyncProgress(
-            list.Count,
-            list.Count(step => step.Status is SyncStepStatus.Pending or SyncStepStatus.Interrupted),
-            list.Count(step => step.Status == SyncStepStatus.Running),
-            list.Count(step => step.Status is SyncStepStatus.Success or SyncStepStatus.Partial),
-            list.Count(step => step.Status == SyncStepStatus.AuthorizationMissing || (step.Status == SyncStepStatus.Error && !step.HasRetryTime)),
-            list.Count(step => step.Status == SyncStepStatus.Error && step.HasRetryTime),
-            list.Count(step => step.Status == SyncStepStatus.ScopeMissing));
+            outcomes.Count,
+            outcomes.Count(outcome => outcome == SyncOutcome.Open),
+            outcomes.Count(outcome => outcome == SyncOutcome.Running),
+            outcomes.Count(outcome => outcome == SyncOutcome.Succeeded),
+            outcomes.Count(outcome => outcome == SyncOutcome.Failed),
+            outcomes.Count(outcome => outcome == SyncOutcome.Waiting),
+            outcomes.Count(outcome => outcome == SyncOutcome.ScopeMissing));
     }
 }

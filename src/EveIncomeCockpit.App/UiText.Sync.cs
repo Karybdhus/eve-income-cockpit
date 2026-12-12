@@ -20,6 +20,15 @@ public static partial class UiText
     public static string Never => T("nie", "never");
     public static string NewerRuns => T("Neuere Läufe", "Newer runs");
     public static string OlderRuns => T("Ältere Läufe", "Older runs");
+    public static string AllCharacters => T("Alle Charaktere", "All characters");
+    public static string SearchSyncResult => T("Quelle, Status oder Meldung suchen", "Search source, status or message");
+    public static string SyncProblemsOnly => T("Nur Probleme", "Problems only");
+    public static string SyncFailedOnly => T("Fehlgeschlagen", "Failed");
+    public static string SyncWaitingOnly => T("Wartet auf neuen Versuch", "Waiting for a retry");
+    public static string SyncSucceededOnly => T("Erfolgreich", "Succeeded");
+    public static string SyncScopeMissingOnly => T("Nicht freigegeben", "Not permitted");
+    public static string SyncOpenOnly => T("Offen oder läuft", "Open or running");
+    public static string ResetFilter => T("Filter zurücksetzen", "Reset filter");
     public static string SyncSourcesNote => T(
         "Für jede Quelle und jeden Charakter der neueste Stand über alle Läufe.",
         "The newest state of every source and character across all runs.");
@@ -38,6 +47,13 @@ public static partial class UiText
         return T(
             $"{progress.Succeeded} erfolgreich · {progress.Failed} Fehler · {progress.Waiting} warten · {progress.ScopeMissing} ohne Freigabe · {progress.Open + progress.Running} offen",
             $"{progress.Succeeded} succeeded · {progress.Failed} failed · {progress.Waiting} waiting · {progress.ScopeMissing} without permission · {progress.Open + progress.Running} open");
+    }
+
+    public static string SyncFilterSummary(int shown, int total)
+    {
+        return shown == 0
+            ? T("Kein Eintrag passt zum Filter.", "No entry matches the filter.")
+            : T($"{shown} von {total} Einträgen", $"{shown} of {total} entries");
     }
 
     public static string SyncRunState(bool running, DateTimeOffset? finishedAt, SyncProgress progress)
@@ -80,7 +96,9 @@ public static partial class UiText
 
         return problems == 0
             ? T($"{name} · {progress.Succeeded} von {progress.Total} erfolgreich", $"{name} · {progress.Succeeded} of {progress.Total} succeeded")
-            : T($"{name} · {progress.Succeeded} von {progress.Total} erfolgreich · {problems} Probleme", $"{name} · {progress.Succeeded} of {progress.Total} succeeded · {problems} problems");
+            : problems == 1
+                ? T($"{name} · {progress.Succeeded} von {progress.Total} erfolgreich · 1 Problem", $"{name} · {progress.Succeeded} of {progress.Total} succeeded · 1 problem")
+                : T($"{name} · {progress.Succeeded} von {progress.Total} erfolgreich · {problems} Probleme", $"{name} · {progress.Succeeded} of {progress.Total} succeeded · {problems} problems");
     }
 
     public static string StepStatus(SyncStepStatus status, string? errorKind, DateTimeOffset? retryAt)
@@ -130,6 +148,17 @@ public static partial class UiText
             "mining-prices" => T("Jita-Preise der Erze", "Jita prices of ores"),
             "colony-prices" => T("Jita-Preise der PI-Waren", "Jita prices of PI goods"),
             "wealth-snapshot" => T("Vermögensstand", "Wealth snapshot"),
+            "buyback-prices" => T("Jita-Preise der Buyback-Verträge", "Jita prices of buyback contracts"),
+            "mining-ledger" => T("Mining-Ledger", "Mining ledger"),
+            "mining-item-types" => T("Itemnamen des Minings", "Item names of mining"),
+            "mining-system-names" => T("Systemnamen des Minings", "System names of mining"),
+            "colonies" => T("PI-Kolonien", "PI colonies"),
+            "colony-item-types" => T("Itemnamen der PI", "Item names of PI"),
+            "colony-names" => T("Planetennamen der PI", "Planet names of PI"),
+            "corporation" => T("Corporation", "Corporation"),
+            "corporation-contracts" => T("Corp-Verträge", "Corporation contracts"),
+            "corporation-contract-item-types" => T("Itemnamen der Corp-Verträge", "Item names of corporation contracts"),
+            "corporation-buyback-prices" => T("Jita-Preise der Corp-Buybacks", "Jita prices of corporation buybacks"),
             _ => sourceId,
         };
     }
