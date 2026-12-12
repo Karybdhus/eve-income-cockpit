@@ -57,6 +57,9 @@
           <ScrollViewer x:Name="PageScroller">
             <ContentControl x:Name="PageHost" Content="{Binding CurrentPage}" Margin="28,24,28,28" />
           </ScrollViewer>
+          <!-- The page's figures load in the background; the bar shows that new ones are on their way. -->
+          <ProgressBar Classes="loading" IsIndeterminate="True" VerticalAlignment="Top" Margin="28,8,28,0"
+                       IsVisible="{Binding PageLoader.IsLoading, FallbackValue=False}" />
           <!-- Shows once the page is scrolled further than one screen, so a long list is one click from its top. -->
           <Button x:Name="BackToTop" Classes="primary" Content="{x:Static app:UiText.BackToTop}"
                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,40,20" IsVisible="False"

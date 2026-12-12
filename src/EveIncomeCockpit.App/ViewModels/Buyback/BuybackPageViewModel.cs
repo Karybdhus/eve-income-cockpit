@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Buyback;
 /// The buyback page: the item exchanges to the chosen corporation with their check, the corporation's rule and the
 /// button that reads the next appraisals from Janice.
 /// </summary>
-public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class BuybackPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private readonly BuybackReport _report;
     private readonly Action<Uri> _openInBrowser;
     private bool _loading;
@@ -166,8 +168,13 @@ public sealed partial class BuybackPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void Load()
     {
-        var result = _report.Load(SelectedCorporation?.CorporationId, openOnly: !ShowClosed);
+        var corporationId = SelectedCorporation?.CorporationId;
+        var openOnly = !ShowClosed;
+        Loader.Run(() => _report.Load(corporationId, openOnly: openOnly), Apply);
+    }
 
+    private void Apply(BuybackReportResult result)
+    {
         _loading = true;
         Corporations = result.Corporations;
         SelectedCorporation = result.Selected;

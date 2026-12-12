@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Mining;
 /// The mining page: estimated value of what was mined, proven mining income, units and days; the mined value by day;
 /// the largest ore types, characters and systems.
 /// </summary>
-public sealed partial class MiningPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int ListCount = 10;
 
     private readonly MiningReport _report;
@@ -60,8 +62,12 @@ public sealed partial class MiningPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
 
+    private void Apply(MiningReportResult result)
+    {
         HasLedger = result.HasLedger;
         HasData = result.Summary.Days.Count > 0;
         Tiles = TilesOf(result);

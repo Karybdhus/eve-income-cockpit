@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Trading;
 /// The trading page: trading profit, revenue by origin, fees and tied capital; the course by day, the best
 /// and worst items and the sales grouped by item or listed by time. Today's stock has a page of its own.
 /// </summary>
-public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int RankedCount = 10;
 
     private readonly TradingReport _report;
@@ -86,7 +88,12 @@ public sealed partial class TradingPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
+
+    private void Apply(TradingReportResult result)
+    {
         var balance = result.Balance;
         var capital = result.Capital.Total;
         var fees = balance.SalesTax + balance.ListingFees + balance.BrokerFees;

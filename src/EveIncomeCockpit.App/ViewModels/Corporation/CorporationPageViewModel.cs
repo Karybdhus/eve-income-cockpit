@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Corporation;
 /// The corporation page: balance of all divisions, incoming, outgoing and net money of the period; the net by day; the
 /// divisions; the money by entry type and the latest entries. A choice appears when several corporations are readable.
 /// </summary>
-public sealed partial class CorporationPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class CorporationPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int ListCount = 10;
 
     private readonly CorporationReport _report;
@@ -78,8 +80,13 @@ public sealed partial class CorporationPageViewModel : ViewModelBase, IRefreshOn
 
     private void Load()
     {
-        var result = _report.Load(Period.Current(), SelectedCorporation?.CorporationId);
+        var period = Period.Current();
+        var corporationId = SelectedCorporation?.CorporationId;
+        Loader.Run(() => _report.Load(period, corporationId), Apply);
+    }
 
+    private void Apply(CorporationReportResult result)
+    {
         _loading = true;
         Corporations = result.Corporations;
         SelectedCorporation = result.Selected;

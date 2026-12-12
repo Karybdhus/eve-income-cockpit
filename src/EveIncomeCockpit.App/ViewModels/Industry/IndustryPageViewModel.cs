@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Industry;
 /// The industry page with four tabs: the result of sold output, the job list, the blueprint library and the
 /// structure profiles.
 /// </summary>
-public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class IndustryPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private readonly IndustryReport _report;
 
     [ObservableProperty]
@@ -83,8 +85,12 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, IRefreshOnSho
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
 
+    private void Apply(IndustryReportResult result)
+    {
         Tiles = TilesOf(result);
         Products.SetRows(result.Products.Select(product => new ProductRowViewModel(product)).ToList());
         Jobs.SetRows(result.Jobs.Select(job => new IndustryJobRowViewModel(job)).ToList());

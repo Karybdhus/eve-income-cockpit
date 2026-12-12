@@ -62,6 +62,8 @@ public sealed partial class App : Application, IDisposable
 
     private ViewModelBase StartUp()
     {
+        PageLoader.InBackground = true;
+
         UseLanguage(UiLanguages.FromSystem(CultureInfo.CurrentUICulture));
 
         _singleInstance = new Mutex(initiallyOwned: true, SingleInstanceName, out var isFirstInstance);

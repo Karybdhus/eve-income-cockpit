@@ -13,8 +13,10 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// The income page: category tiles that filter the table, every payment of the period with its type and
 /// evidence, and the "to review" list of unassigned money by journal type.
 /// </summary>
-public sealed partial class IncomePaymentsViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class IncomePaymentsViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private static readonly IBrush AllMarker = SeriesPalette.Grey;
 
     private readonly IncomeReport _report;
@@ -59,8 +61,12 @@ public sealed partial class IncomePaymentsViewModel : ViewModelBase, IRefreshOnS
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
 
+    private void Apply(IncomeReportResult result)
+    {
         _allRows = result.Entries.Select(entry => new PaymentRowViewModel(entry)).ToList();
         HasData = _allRows.Count > 0;
         Tiles = IncomeBreakdown.Tiles(result.Summary, AllMarker);

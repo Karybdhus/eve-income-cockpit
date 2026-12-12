@@ -10,8 +10,10 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// The overview: summary tiles, one pie for the whole period with its legend, every area beside the previous period,
 /// what needs attention and the latest income entries.
 /// </summary>
-public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int RecentCount = 10;
 
     private readonly OverviewReport _report;
@@ -73,7 +75,12 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, IRefreshOnS
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
+
+    private void Apply(OverviewResult result)
+    {
         var income = result.Income;
 
         HasData = result.HasIncome;

@@ -15,8 +15,10 @@ namespace EveIncomeCockpit.App.ViewModels.Assets;
 /// the period, and the asset list filtered to prime pieces unless the user asks for all items. The ticked
 /// characters count as one whole in everything on the page; unticking one removes it everywhere.
 /// </summary>
-public sealed partial class WealthPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class WealthPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const string UnknownPlaceKey = "unknown";
 
     private readonly WealthReport _report;
@@ -113,7 +115,13 @@ public sealed partial class WealthPageViewModel : ViewModelBase, IRefreshOnShow
     private void Load()
     {
         var included = Characters.Where(toggle => toggle.IsSelected).Select(toggle => toggle.CharacterId).ToHashSet(StringComparer.Ordinal);
-        var result = _report.Load(Period.Current(), _preferences.PrimeThreshold, included);
+        var period = Period.Current();
+        var threshold = _preferences.PrimeThreshold;
+        Loader.Run(() => _report.Load(period, threshold, included), Apply);
+    }
+
+    private void Apply(WealthReportResult result)
+    {
         var current = result.Current;
 
         HasData = current.KnownSecured != 0m || result.Assets.Count > 0;

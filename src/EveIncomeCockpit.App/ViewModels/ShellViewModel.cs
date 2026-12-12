@@ -16,6 +16,7 @@ public sealed partial class ShellViewModel : ViewModelBase
     private readonly ShellCallbacks _callbacks;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PageLoader))]
     private ViewModelBase _currentPage;
 
     /// <summary>Shown above every page: a downloaded or a just installed update.</summary>
@@ -116,6 +117,9 @@ public sealed partial class ShellViewModel : ViewModelBase
     {
         Navigate(Navigation[^3]);
     }
+
+    /// <summary>The visible page's loader, for the loading bar above the page; null for pages that load at once.</summary>
+    public PageLoader? PageLoader => (CurrentPage as ILoadingPage)?.Loader;
 
     // After a sync: new payments may need review, and the visible page shows new numbers.
     private void DataChanged()

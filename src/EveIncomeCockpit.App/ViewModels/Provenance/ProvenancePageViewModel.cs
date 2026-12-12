@@ -10,8 +10,10 @@ namespace EveIncomeCockpit.App.ViewModels.Provenance;
 /// The stock page: today's stock by item and origin, the latest drops (detected without
 /// confirmation, each can be marked as no drop), those marked as no drop, and the best drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
 /// </summary>
-public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class ProvenancePageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private readonly ProvenanceReport _report;
 
     [ObservableProperty]
@@ -39,8 +41,11 @@ public sealed partial class ProvenancePageViewModel : ViewModelBase, IRefreshOnS
 
     public void Refresh()
     {
-        var result = _report.Load();
+        Loader.Run(() => _report.Load(), Apply);
+    }
 
+    private void Apply(ProvenanceReportResult result)
+    {
         Tiles =
         [
             new(UiText.OpeningStockValue, UiText.Isk(result.OpeningValueToday), UiText.OpeningStockValueNote,

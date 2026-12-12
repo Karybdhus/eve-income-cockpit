@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Colonies;
 /// section per character; the largest PI sales by market and contract, the output measured in the assets next to the recipe estimate, and
 /// the PI goods in the assets.
 /// </summary>
-public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int ListCount = 10;
 
     private readonly ColonyReport _report;
@@ -65,7 +67,12 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
+
+    private void Apply(ColonyReportResult result)
+    {
         var now = _report.Clock.GetUtcNow();
 
         HasColonies = result.HasColonies;

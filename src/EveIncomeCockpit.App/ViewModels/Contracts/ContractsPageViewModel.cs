@@ -12,8 +12,10 @@ namespace EveIncomeCockpit.App.ViewModels.Contracts;
 /// list of contracts with filters and search, and the detail of the selected contract. All characters count as
 /// one whole.
 /// </summary>
-public sealed partial class ContractsPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class ContractsPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private readonly ContractReport _report;
     private IReadOnlyList<ContractRowViewModel> _allRows = [];
 
@@ -102,7 +104,12 @@ public sealed partial class ContractsPageViewModel : ViewModelBase, IRefreshOnSh
     private void Load()
     {
         var shownId = Table.SelectedRow?.Row.ContractId;
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), result => Apply(result, shownId));
+    }
+
+    private void Apply(ContractReportResult result, long? shownId)
+    {
         var totals = result.Totals;
 
         HasData = result.Rows.Count > 0;

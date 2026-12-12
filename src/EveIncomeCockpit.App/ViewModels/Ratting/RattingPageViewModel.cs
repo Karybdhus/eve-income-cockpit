@@ -11,8 +11,10 @@ namespace EveIncomeCockpit.App.ViewModels.Ratting;
 /// The ratting page: total, net bounties, ESS payouts and loot sales; the course by day; special drops and special kills counted by rank;
 /// every ratting entry of the period.
 /// </summary>
-public sealed partial class RattingPageViewModel : ViewModelBase, IRefreshOnShow
+public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
+    public PageLoader Loader { get; } = new();
+
     private const int HighlightCount = 10;
 
     private readonly RattingReport _report;
@@ -59,8 +61,12 @@ public sealed partial class RattingPageViewModel : ViewModelBase, IRefreshOnShow
 
     private void Load()
     {
-        var result = _report.Load(Period.Current());
+        var period = Period.Current();
+        Loader.Run(() => _report.Load(period), Apply);
+    }
 
+    private void Apply(RattingReportResult result)
+    {
         HasData = result.Balance.Days.Count > 0;
         Tiles = TilesOf(result);
         Days = result.Balance.Days;
