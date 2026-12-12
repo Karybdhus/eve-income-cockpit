@@ -55,6 +55,27 @@ public sealed class TokenClientTests
         await Assert.ThrowsAsync<SsoException>(() => Client(handler).RefreshAsync("r", CancellationToken.None));
     }
 
+    [Fact]
+    public async Task Revoke_posts_the_refresh_token_with_its_hint_and_the_client_id()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.OK, "");
+
+        await Client(handler).RevokeAsync("refresh-1", CancellationToken.None);
+
+        Assert.Equal("https://login.eveonline.com/v2/oauth/revoke", handler.RequestUri?.ToString());
+        Assert.Equal("token_type_hint=refresh_token&token=refresh-1&client_id=test-client-id", handler.Body);
+    }
+
+    [Fact]
+    public async Task A_refused_revoke_reports_the_status_only()
+    {
+        var handler = new RecordingHandler(HttpStatusCode.BadRequest, """{"echo":"refresh-1"}""");
+
+        var error = await Assert.ThrowsAsync<SsoException>(() => Client(handler).RevokeAsync("refresh-1", CancellationToken.None));
+
+        Assert.Equal("SSO revoke request failed with HTTP 400.", error.Message);
+    }
+
     private static TokenClient Client(RecordingHandler handler)
     {
         return new TokenClient(new HttpClient(handler), new SsoOptions("test-client-id"), new FixedTimeProvider());

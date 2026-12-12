@@ -9,6 +9,8 @@ public static class SsoEndpoints
 
     public static Uri Token { get; } = new("https://login.eveonline.com/v2/oauth/token");
 
+    public static Uri Revoke { get; } = new("https://login.eveonline.com/v2/oauth/revoke");
+
     public static Uri Jwks { get; } = new("https://login.eveonline.com/oauth/jwks");
 
     public static IReadOnlyList<string> AcceptedIssuers { get; } = ["https://login.eveonline.com", "login.eveonline.com"];

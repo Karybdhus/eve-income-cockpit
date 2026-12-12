@@ -33,6 +33,23 @@ public sealed class TokenClient(HttpClient httpClient, SsoOptions options, TimeP
             cancellationToken);
     }
 
+    /// <summary>Tells EVE SSO to drop the refresh token, so the app's access ends at CCP and not only on this machine.</summary>
+    public async Task RevokeAsync(string refreshToken, CancellationToken cancellationToken)
+    {
+        using var content = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["token_type_hint"] = "refresh_token",
+            ["token"] = refreshToken,
+            ["client_id"] = options.ClientId,
+        });
+        using var response = await httpClient.PostAsync(SsoEndpoints.Revoke, content, cancellationToken).ConfigureAwait(false);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new SsoException($"SSO revoke request failed with HTTP {(int)response.StatusCode}.");
+        }
+    }
+
     private async Task<TokenSet> RequestAsync(Dictionary<string, string> form, CancellationToken cancellationToken)
     {
         using var content = new FormUrlEncodedContent(form);

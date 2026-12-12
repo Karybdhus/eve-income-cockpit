@@ -91,7 +91,7 @@ public sealed partial class App : Application, IDisposable
 
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
-        _services.RestoreStatus = RestoreScheduledBackup(_services.Restore);
+        _services.RestoreStatus = WipeScheduledData(_services.Wipe) ? UiText.DataWipedAtStart : RestoreScheduledBackup(_services.Restore);
 
         try
         {
@@ -113,6 +113,19 @@ public sealed partial class App : Application, IDisposable
         UseLanguage(_preferences.Language);
 
         return CreateShell();
+    }
+
+    private static bool WipeScheduledData(DataWipe wipe)
+    {
+        try
+        {
+            return wipe.ApplyPending();
+        }
+        catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+        {
+            ErrorReporting.Log.Write("data wipe", error);
+            return false;
+        }
     }
 
     private static string RestoreScheduledBackup(BackupRestore restore)

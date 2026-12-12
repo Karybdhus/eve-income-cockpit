@@ -28,6 +28,8 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     [ObservableProperty]
     private string _importStatus = "";
 
+    public DataWipeSettingsViewModel? Wipe { get; init; }
+
     public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice, BackupSettingsViewModel backups)
     {
         Backups = backups;

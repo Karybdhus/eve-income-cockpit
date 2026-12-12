@@ -60,8 +60,10 @@ public sealed class AppServices : IDisposable
         var tokens = new TokenClient(_httpClient, options, timeProvider);
         var validator = new AccessTokenValidator(options, timeProvider);
 
+        Wipe = new DataWipe(databasePath);
         Settings = new AppSettingsStore(databasePath, timeProvider);
         Characters = new CharacterStore(databasePath, timeProvider);
+        SignOut = new CharacterSignOut(Characters, tokens);
         Modules = new CharacterModuleStore(databasePath, timeProvider);
         Login = new CharacterLogin(new CharacterLoginServices(
             options,
@@ -139,6 +141,10 @@ public sealed class AppServices : IDisposable
     public DatabaseBackup Backup { get; }
 
     public BackupRestore Restore { get; }
+
+    public DataWipe Wipe { get; }
+
+    public CharacterSignOut SignOut { get; }
 
     /// <summary>What happened to a restore scheduled for this start, for the settings to mention; empty on a normal start.</summary>
     public string RestoreStatus { get; set; } = "";

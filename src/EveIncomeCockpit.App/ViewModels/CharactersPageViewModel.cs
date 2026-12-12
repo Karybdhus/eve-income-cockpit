@@ -92,9 +92,12 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnS
     }
 
     [RelayCommand]
-    private void Disconnect(CharacterRowViewModel character)
+    private async Task DisconnectAsync(CharacterRowViewModel character)
     {
-        _services.Characters.Disconnect(character.CharacterId);
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        var revoked = await _services.SignOut.DisconnectAsync(character.CharacterId, timeout.Token);
+
+        StatusMessage = revoked ? UiText.DisconnectedAtCcp(character.Name) : UiText.DisconnectedLocallyOnly(character.Name);
         ReloadCharacters();
     }
 
