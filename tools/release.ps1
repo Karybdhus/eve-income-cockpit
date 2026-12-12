@@ -131,7 +131,8 @@ function Get-InstallationSection([string] $previousTag) {
         return ''
     }
 
-    $body = gh release view $previousTag --json body --jq '.body'
+    # gh prints one line per array element; joined, the body is one string again.
+    $body = (gh release view $previousTag --json body --jq '.body') -join "`n"
     $start = $body.IndexOf('Installation')
 
     return $(if ($start -ge 0) { $body.Substring($start).Trim() } else { '' })
