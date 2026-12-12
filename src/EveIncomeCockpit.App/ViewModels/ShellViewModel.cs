@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.App.ViewModels.Review;
 
 namespace EveIncomeCockpit.App.ViewModels;
@@ -77,6 +78,17 @@ public sealed partial class ShellViewModel : ViewModelBase
 
             _preferences.Language = value;
             _callbacks.ChangeLanguage(value);
+        }
+    }
+
+    /// <summary>Takes effect with the next update check, at the next start.</summary>
+    public bool BetaUpdates
+    {
+        get => UpdateChannel.WantsBetas(_preferences.BetaUpdates, AppServices.Version);
+        set
+        {
+            _preferences.BetaUpdates = value;
+            OnPropertyChanged();
         }
     }
 

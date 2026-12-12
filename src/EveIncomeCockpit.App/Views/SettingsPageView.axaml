@@ -42,6 +42,8 @@
 
         <CheckBox Content="{x:Static app:UiText.CompactSidebar}" IsChecked="{Binding Shell.CompactSidebar}" />
         <CheckBox Content="{x:Static app:UiText.SyncOnStart}" IsChecked="{Binding Shell.SyncOnStart}" />
+        <CheckBox Content="{x:Static app:UiText.BetaUpdates}" IsChecked="{Binding Shell.BetaUpdates}"
+                  ToolTip.Tip="{x:Static app:UiText.BetaUpdatesNote}" />
       </StackPanel>
     </Border>
 

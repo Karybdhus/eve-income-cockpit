@@ -19,6 +19,7 @@ public sealed class UserPreferences(AppSettingsStore store)
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string PrimeThresholdKey = "assets.prime-threshold";
     private const string WindowPlacementKey = "ui.window";
+    private const string BetaUpdatesKey = "updates.beta";
 
     public string ThemeId
     {
@@ -53,6 +54,23 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => store.Get(CompactSidebarKey) == "true";
         set => store.Set(CompactSidebarKey, value ? "true" : "false");
+    }
+
+    /// <summary>Whether the user chose to receive beta versions; null until they decide (see UpdateChannel).</summary>
+    public bool? BetaUpdates
+    {
+        get => store.Get(BetaUpdatesKey) switch
+        {
+            "true" => true,
+            "false" => false,
+            _ => null,
+        };
+        set => store.Set(BetaUpdatesKey, value switch
+        {
+            true => "true",
+            false => "false",
+            null => "",
+        });
     }
 
     /// <summary>The main window's size and position from the last session; null before the first close.</summary>

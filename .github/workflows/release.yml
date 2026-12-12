@@ -1,8 +1,8 @@
 name: Release
 
 # Runs only when a version tag (v1.2.3 or v1.2.3-beta.1) is pushed. Windows and Linux are built,
-# tested and packed with Velopack and land in the same draft pre-release. Nothing is public until
-# the draft is published on GitHub by hand.
+# tested and packed with Velopack and land in the same draft release: a pre-release for 0.x and suffixed
+# versions (betas), a normal release otherwise. Nothing is public until the draft is published on GitHub by hand.
 on:
   push:
     tags: ['v*']
@@ -38,6 +38,9 @@ jobs:
           $version = '${{ github.ref_name }}'.TrimStart('v')
           if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Tag '${{ github.ref_name }}' is not a version." }
           "value=$version" >> $env:GITHUB_OUTPUT
+          # 0.x and suffixed versions (1.1.0-beta.1) are betas; only they reach users who opted into betas.
+          $beta = $version.StartsWith('0.') -or $version.Contains('-')
+          "pre=$(if ($beta) { '--pre' } else { '' })" >> $env:GITHUB_OUTPUT
 
       - name: Build and test
         run: |
@@ -50,20 +53,20 @@ jobs:
       # Earlier releases let Velopack build small delta updates; a first release has none.
       - name: Download previous release
         continue-on-error: true
-        run: dotnet vpk download github --repoUrl ${{ github.server_url }}/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} --pre --channel ${{ matrix.channel }} --outputDir Releases
+        run: dotnet vpk download github --repoUrl ${{ github.server_url }}/${{ github.repository }} --token ${{ secrets.GITHUB_TOKEN }} ${{ steps.version.outputs.pre }} --channel ${{ matrix.channel }} --outputDir Releases
 
       - name: Pack
         shell: pwsh
         run: ./tools/pack-release.ps1 -Version ${{ steps.version.outputs.value }} -Runtime ${{ matrix.runtime }}
 
-      - name: Upload to draft pre-release
+      - name: Upload to draft release
         run: >
           dotnet vpk upload github
           --repoUrl ${{ github.server_url }}/${{ github.repository }}
           --token ${{ secrets.GITHUB_TOKEN }}
           --outputDir Releases
           --channel ${{ matrix.channel }}
-          --pre
+          ${{ steps.version.outputs.pre }}
           --merge
           --tag ${{ github.ref_name }}
           --releaseName "Eve Income Cockpit ${{ steps.version.outputs.value }}"

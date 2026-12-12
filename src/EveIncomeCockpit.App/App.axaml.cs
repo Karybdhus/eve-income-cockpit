@@ -24,7 +24,7 @@ public sealed partial class App : Application, IDisposable
     private AppServices? _services;
     private UserPreferences? _preferences;
     private MainWindow? _window;
-    private readonly AppUpdater _updater = new();
+    private AppUpdater _updater = new(includeBetas: false);
     private UpdateResult _update = UpdateResult.NotInstalled;
     private UpdateNoticeViewModel? _startupNotice;
     private RecipeUpdateNoticeViewModel? _recipeNotice;
@@ -145,6 +145,7 @@ public sealed partial class App : Application, IDisposable
 
     private async Task CheckForUpdatesAsync()
     {
+        _updater = new AppUpdater(UpdateChannel.WantsBetas(_preferences?.BetaUpdates, AppServices.Version));
         _update = await _updater.PrepareUpdateAsync(CancellationToken.None);
 
         if (_window?.DataContext is ShellViewModel shell)

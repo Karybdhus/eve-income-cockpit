@@ -32,8 +32,8 @@ dotnet run --project src/EveIncomeCockpit.App
 ## Releasing
 
 1. Push a version tag, e.g. `git tag v0.1.0` and `git push origin v0.1.0`.
-2. The release workflow builds, tests and packs Windows and Linux and uploads both into one draft pre-release.
-3. Review the draft on GitHub and publish it; only then do testers and the auto-update see it.
+2. The release workflow builds, tests and packs Windows and Linux and uploads both into one draft release. Versions below 1.0 and versions with a suffix (`v1.1.0-beta.1`) become pre-releases (betas), all others stable releases.
+3. Review the draft on GitHub and publish it; only then does the auto-update see it. Installations receive stable releases, and betas too when "Receive beta versions" is on in the settings (default for 0.x and beta installations).
 
 A local installer build for testing: `./tools/pack-release.ps1 -Version 0.1.0` (output in `Releases/`).
 

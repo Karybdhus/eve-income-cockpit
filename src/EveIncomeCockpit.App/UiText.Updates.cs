@@ -19,6 +19,12 @@ public static partial class UiText
 
     public static string RestartNow => T("Jetzt neu starten", "Restart now");
 
+    public static string BetaUpdates => T("Beta-Versionen erhalten", "Receive beta versions");
+
+    public static string BetaUpdatesNote => T(
+        "Betas bringen Neues früher, können aber Fehler haben. Gilt ab dem nächsten Start.",
+        "Betas bring new features earlier but may contain bugs. Applies from the next start.");
+
     public static string WhatsNew => T("Was ist neu?", "What's new?");
 
     public static string Dismiss => T("Ausblenden", "Dismiss");

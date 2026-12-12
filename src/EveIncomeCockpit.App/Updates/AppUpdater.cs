@@ -8,12 +8,12 @@ namespace EveIncomeCockpit.App.Updates;
 /// into it at once; otherwise Velopack replaces the installation when the app exits. User data lives outside
 /// the installation folder. A development build (not installed through Setup.exe) never updates itself.
 /// </summary>
-public sealed class AppUpdater
+public sealed class AppUpdater(bool includeBetas)
 {
     public const string RepositoryUrl = "https://github.com/Karybdhus/eve-income-cockpit";
 
-    // Test builds are published as pre-releases, so testers receive them too.
-    private readonly UpdateManager _manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: true));
+    // Betas are published as GitHub pre-releases; without the user's wish only stable releases are offered.
+    private readonly UpdateManager _manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: includeBetas));
 
     private VelopackAsset? _downloaded;
 
