@@ -56,6 +56,7 @@ public static partial class UiText
 
     // Sync
     public static string SyncNow => T("Jetzt synchronisieren", "Sync now");
+    public static string BackToTop => T("Nach oben", "Back to top");
     public static string SyncRunning => T("Synchronisiere …", "Syncing …");
     public static string SyncNothingToDo => T(
         "Nichts zu synchronisieren: noch kein Modul aktiv.",
