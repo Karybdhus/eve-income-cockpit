@@ -26,7 +26,7 @@ public static partial class UiText
     public static string NoMiningLedger => T(
         "Noch kein Mining-Ledger gelesen. Aktiviere das Modul \"Mining\" auf der Charakterseite und gib die Berechtigung frei; CCP liefert die letzten 30 Tage.",
         "No mining ledger read yet. Enable the \"Mining\" module on the characters page and grant the permission; CCP provides the last 30 days.");
-    public static string NoMiningInPeriod => T("Im Zeitraum wurde nichts abgebaut.", "Nothing was mined in this period.");
+    public static string NoMiningInPeriod => T("Dein Mining-Ledger ist für diesen Zeitraum leer.", "Your mining ledger is empty for this period.");
 
     public static string MiningCharactersDetail(int characters)
     {

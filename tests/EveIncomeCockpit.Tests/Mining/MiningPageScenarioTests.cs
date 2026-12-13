@@ -32,6 +32,7 @@ public sealed class MiningPageScenarioTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly MiningPageViewModel _page;
+    private readonly Func<Func<bool>, MiningPageViewModel> _pageWithReadMarker;
 
     public MiningPageScenarioTests()
     {
@@ -57,6 +58,7 @@ public sealed class MiningPageScenarioTests : IDisposable
         var income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
         _page = new MiningPageViewModel(new MiningReport(ledger, characters, stores, income, clock));
+        _pageWithReadMarker = ledgerRead => new MiningPageViewModel(new MiningReport(ledger, characters, stores, income, clock, ledgerRead: ledgerRead));
     }
 
     [Fact]
@@ -87,6 +89,26 @@ public sealed class MiningPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(0m), _page.Tiles[0].Value);
         Assert.True(_page.ShowNothingMined);
         Assert.True(_page.HasLedger);
+    }
+
+    // A ledger CCP returned empty was read: the figures are 0 and the page says it is empty (user, 2026-12-13).
+    [Fact]
+    public void An_empty_ledger_that_was_read_shows_zero_not_unknown()
+    {
+        _database.Execute("DELETE FROM mining_ledger;");
+
+        var page = _pageWithReadMarker(() => true);
+        page.Period.SelectCommand.Execute(page.Period.Fixed[0]);
+
+        Assert.True(page.HasLedger);
+        Assert.True(page.ShowNothingMined);
+        Assert.Equal(UiText.Isk(0m), page.Tiles[0].Value);
+        Assert.Equal(UiText.Quantity(0), page.Tiles[3].Value);
+
+        var neverRead = _pageWithReadMarker(() => false);
+
+        Assert.False(neverRead.HasLedger);
+        Assert.Equal(UiText.Unknown, neverRead.Tiles[0].Value);
     }
 
     public void Dispose()

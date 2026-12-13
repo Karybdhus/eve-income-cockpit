@@ -71,6 +71,19 @@ public sealed class SyncHistory(string databasePath)
         return runs;
     }
 
+    /// <summary>Whether the source ever finished for any character, also with an empty answer.</summary>
+    public bool EverSucceeded(string sourceId)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT EXISTS (SELECT 1 FROM sync_steps WHERE source_id = $source AND status IN ($success, $partial));";
+        command.Parameters.AddWithValue("$source", sourceId);
+        command.Parameters.AddWithValue("$success", nameof(SyncStepStatus.Success));
+        command.Parameters.AddWithValue("$partial", nameof(SyncStepStatus.Partial));
+
+        return Convert.ToInt64(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 1;
+    }
+
     private static Dictionary<(string, string), DateTimeOffset> LastSuccesses(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();

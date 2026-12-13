@@ -13,7 +13,9 @@ namespace EveIncomeCockpit.Infrastructure.Mining;
 /// </summary>
 public sealed class MiningLedgerSource(MiningLedgerStore store, TimeProvider clock) : ISyncSource
 {
-    public string Id => "mining-ledger";
+    public const string SourceId = "mining-ledger";
+
+    public string Id => SourceId;
 
     public DataModule OwningModule => DataModule.Mining;
 

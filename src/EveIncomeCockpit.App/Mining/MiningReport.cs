@@ -12,9 +12,10 @@ namespace EveIncomeCockpit.App.Mining;
 /// <summary>
 /// Loads the mining page of a period: what CCP's mining ledger says was mined, valued as an estimate at today's price of
 /// its compressed form (ore is compressed before it moves; the raw price stands in where the compressed one is
-/// missing), with the raw value beside it, and the mining income the sales of the period proved.
+/// missing), with the raw value beside it, and the mining income the sales of the period proved. <c>ledgerRead</c> tells
+/// whether a ledger was ever read, also an empty one; without it only stored entries tell.
 /// </summary>
-public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock, StaticUniverse? universe = null)
+public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock, StaticUniverse? universe = null, Func<bool>? ledgerRead = null)
 {
     public TimeProvider Clock => clock;
 
@@ -45,7 +46,8 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
             Systems(entries, period, systems),
             proven.Known.TryGetValue(IncomeCategory.Mining, out var sold) ? sold : null)
         {
-            HasLedger = entries.Count > 0,
+            // An empty ledger is a read ledger: nothing mined is 0, not unknown (user, 2026-12-13).
+            HasLedger = entries.Count > 0 || ledgerRead?.Invoke() == true,
             RawEstimatedValue = MiningSummary.Of(entries, period, RawPrice).EstimatedValue,
         };
     }

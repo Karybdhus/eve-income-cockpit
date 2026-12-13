@@ -121,7 +121,7 @@ public sealed class AppServices : IDisposable
         TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
-        MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe);
+        MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe, () => SyncHistory.EverSucceeded(MiningLedgerSource.SourceId));
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, Characters, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
@@ -196,7 +196,7 @@ public sealed class AppServices : IDisposable
 
     public JaniceKeyStore JaniceKeys { get; }
 
-    /// <summary>The industry recipes in use: shipped, or a newer download the user agreed to.</summary>
+    /// <summary>The industry recipes in use: shipped, or the newer release installed before a sync.</summary>
     public RecipeLibrary Recipes { get; }
 
     public RecipeUpdater RecipeUpdater { get; }
