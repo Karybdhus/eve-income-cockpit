@@ -32,10 +32,10 @@
         </ComboBox.ItemTemplate>
       </ComboBox>
 
-      <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.From}" VerticalAlignment="Center" Margin="8,0,0,0" />
+      <SelectableTextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.From}" VerticalAlignment="Center" Margin="8,0,0,0" />
       <CalendarDatePicker Grid.Column="3" SelectedDate="{Binding CustomFrom}" Width="140"
                           AutomationProperties.Name="{x:Static app:UiText.From}" />
-      <TextBlock Grid.Column="4" Classes="muted" Text="{x:Static app:UiText.To}" VerticalAlignment="Center" />
+      <SelectableTextBlock Grid.Column="4" Classes="muted" Text="{x:Static app:UiText.To}" VerticalAlignment="Center" />
       <CalendarDatePicker Grid.Column="5" SelectedDate="{Binding CustomTo}" Width="140"
                           AutomationProperties.Name="{x:Static app:UiText.To}" />
     </Grid>

@@ -8,44 +8,48 @@
   <Border Classes="panel">
     <StackPanel Spacing="12">
       <ToggleButton Classes="fold" IsChecked="{Binding IsExpanded}">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.FeeCalculatorTitle}" />
+        <DockPanel>
+          <Path DockPanel.Dock="Right" Classes="chevron" Data="M 1,1 L 7,7 L 13,1" IsVisible="{Binding IsExpanded}" />
+          <Path DockPanel.Dock="Right" Classes="chevron" Data="M 4,0 L 10,6 L 4,12" IsVisible="{Binding !IsExpanded}" />
+          <TextBlock Classes="h2" Text="{x:Static app:UiText.FeeCalculatorTitle}" />
+        </DockPanel>
       </ToggleButton>
       <StackPanel Spacing="12" IsVisible="{Binding IsExpanded}">
-        <TextBlock Classes="warning" Text="{Binding Hint}" TextWrapping="Wrap"
+        <SelectableTextBlock Classes="warning" Text="{Binding Hint}" TextWrapping="Wrap"
                    IsVisible="{Binding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
         <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeCharacter}" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.FeeCharacter}" />
           <ComboBox Grid.Row="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" />
-          <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeePlace}" />
+          <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeePlace}" />
           <ComboBox Grid.Row="1" Grid.Column="1" HorizontalAlignment="Stretch" ItemsSource="{Binding Places}" SelectedItem="{Binding SelectedPlace}" />
-          <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeeOperationLabel}" />
+          <SelectableTextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeeOperationLabel}" />
           <ComboBox Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" ItemsSource="{Binding Operations}" SelectedItem="{Binding SelectedOperation}" />
-          <TextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.StructureOwnerPercent}" IsVisible="{Binding IsStructure}" />
+          <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.StructureOwnerPercent}" IsVisible="{Binding IsStructure}" />
           <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding StructureOwnerPercent}" Minimum="0" Maximum="100" Increment="0.1"
                          FormatString="0.###" IsVisible="{Binding IsStructure}" />
 
-          <TextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.FeeQuantity}" />
+          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.FeeQuantity}" />
           <NumericUpDown Grid.Row="3" Value="{Binding Quantity}" Minimum="1" Increment="1" FormatString="N0" />
-          <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeeUnitPrice}" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.FeeUnitPrice}" />
           <NumericUpDown Grid.Row="3" Grid.Column="1" Value="{Binding UnitPrice}" Minimum="0" Increment="1000" FormatString="N2" />
-          <TextBlock Grid.Row="2" Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeePreviousUnitPrice}" IsVisible="{Binding IsPriceChange}" />
+          <SelectableTextBlock Grid.Row="2" Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.FeePreviousUnitPrice}" IsVisible="{Binding IsPriceChange}" />
           <NumericUpDown Grid.Row="3" Grid.Column="2" Value="{Binding PreviousUnitPrice}" Minimum="0" Increment="1000" FormatString="N2"
                          IsVisible="{Binding IsPriceChange}" />
         </Grid>
         <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="16">
           <StackPanel Spacing="2">
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeBrokerResult}" />
-            <TextBlock Classes="kpi" Text="{Binding BrokerFee}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.FeeBrokerResult}" />
+            <SelectableTextBlock Classes="kpi" Text="{Binding BrokerFee}" />
           </StackPanel>
           <StackPanel Grid.Column="1" Spacing="2">
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeTaxResult}" />
-            <TextBlock Classes="kpi" Text="{Binding SalesTax}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.FeeTaxResult}" />
+            <SelectableTextBlock Classes="kpi" Text="{Binding SalesTax}" />
           </StackPanel>
           <StackPanel Grid.Column="2" Spacing="2">
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.FeeNetResult}" />
-            <TextBlock Classes="kpi" Text="{Binding Net}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.FeeNetResult}" />
+            <SelectableTextBlock Classes="kpi" Text="{Binding Net}" />
           </StackPanel>
-          <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Rates}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+          <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{Binding Rates}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
         </Grid>
       </StackPanel>
     </StackPanel>

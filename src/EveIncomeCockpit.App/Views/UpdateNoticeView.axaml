@@ -15,7 +15,7 @@
         <Button Content="{x:Static app:UiText.Dismiss}" Command="{Binding DismissCommand}"
                 IsVisible="{Binding CanDismiss}" />
       </StackPanel>
-      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
     </DockPanel>
   </Border>
 </UserControl>

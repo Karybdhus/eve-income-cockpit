@@ -10,17 +10,17 @@
     <DataTemplate x:Key="SessionTemplate" x:DataType="vm:SessionRowViewModel">
       <Grid ColumnDefinitions="2*,2*,*,2*,Auto" ColumnSpacing="16" Margin="0,4">
         <StackPanel Spacing="2">
-          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-          <TextBlock Classes="muted" Text="{Binding Started}" />
+          <SelectableTextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+          <SelectableTextBlock Classes="muted" Text="{Binding Started}" />
         </StackPanel>
         <StackPanel Grid.Column="1" Spacing="2">
-          <TextBlock Text="{Binding Members}" TextTrimming="CharacterEllipsis" />
-          <TextBlock Classes="muted" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+          <SelectableTextBlock Text="{Binding Members}" TextTrimming="CharacterEllipsis" />
+          <SelectableTextBlock Classes="muted" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
         </StackPanel>
-        <TextBlock Grid.Column="2" Text="{Binding Earned}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="2" Text="{Binding Earned}" HorizontalAlignment="Right" VerticalAlignment="Center" />
         <StackPanel Grid.Column="3" Spacing="2" VerticalAlignment="Center">
-          <TextBlock Text="{Binding PerHour}" HorizontalAlignment="Right" />
-          <TextBlock Classes="muted" Text="{Binding Ess}" HorizontalAlignment="Right" IsVisible="{Binding HasEss}" />
+          <SelectableTextBlock Text="{Binding PerHour}" HorizontalAlignment="Right" />
+          <SelectableTextBlock Classes="muted" Text="{Binding Ess}" HorizontalAlignment="Right" IsVisible="{Binding HasEss}" />
         </StackPanel>
         <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <Button Content="{x:Static app:UiText.EndSession}" Command="{Binding EndCommand}" IsVisible="{Binding IsRunning}" />
@@ -30,7 +30,7 @@
     </DataTemplate>
   </UserControl.Resources>
   <StackPanel Spacing="16">
-    <TextBlock Classes="h1" Text="{x:Static app:UiText.SessionsPage}" />
+    <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.SessionsPage}" />
 
     <Border Classes="panel">
       <StackPanel Spacing="12">
@@ -47,37 +47,37 @@
         </ItemsControl>
         <!-- The name belongs to both ways; starting now needs nothing else, entering afterwards needs day and window. -->
         <Grid ColumnDefinitions="160,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="12">
-          <TextBlock Text="{x:Static app:UiText.SessionName}" VerticalAlignment="Center" />
+          <SelectableTextBlock Text="{x:Static app:UiText.SessionName}" VerticalAlignment="Center" />
           <TextBox Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Name}" PlaceholderText="{x:Static app:UiText.SessionNameHint}" />
-          <TextBlock Grid.Row="1" Text="{x:Static app:UiText.StartNowLabel}" VerticalAlignment="Center" />
-          <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.StartNowHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <SelectableTextBlock Grid.Row="1" Text="{x:Static app:UiText.StartNowLabel}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.StartNowHint}" VerticalAlignment="Center" TextWrapping="Wrap" />
           <Button Grid.Row="1" Grid.Column="2" Classes="primary" MinWidth="140" HorizontalContentAlignment="Center"
                   Content="{x:Static app:UiText.StartSession}" Command="{Binding StartCommand}" />
-          <TextBlock Grid.Row="2" Text="{x:Static app:UiText.EnterAfterwardsLabel}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Row="2" Text="{x:Static app:UiText.EnterAfterwardsLabel}" VerticalAlignment="Center" />
           <Grid Grid.Row="2" Grid.Column="1" ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="12">
             <CalendarDatePicker SelectedDate="{Binding Day}" Width="150" />
             <TextBox Grid.Column="1" Text="{Binding FromTime}" PlaceholderText="{x:Static app:UiText.SessionFrom}" />
-            <TextBlock Grid.Column="2" Text="–" VerticalAlignment="Center" />
+            <SelectableTextBlock Grid.Column="2" Text="–" VerticalAlignment="Center" />
             <TextBox Grid.Column="3" Text="{Binding ToTime}" PlaceholderText="{x:Static app:UiText.SessionTo}" />
           </Grid>
           <Button Grid.Row="2" Grid.Column="2" MinWidth="140" HorizontalContentAlignment="Center"
                   Content="{x:Static app:UiText.EnterSession}" Command="{Binding EnterCommand}" />
         </Grid>
-        <TextBlock Text="{Binding Problem}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
+        <SelectableTextBlock Text="{Binding Problem}" Foreground="{DynamicResource Brush.Warning}" TextWrapping="Wrap" IsVisible="{Binding HasProblem}" />
       </StackPanel>
     </Border>
 
     <Border Classes="panel" IsVisible="{Binding HasRunning}">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.RunningSessions}" />
+        <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.RunningSessions}" />
         <ItemsControl ItemsSource="{Binding Running}" ItemTemplate="{StaticResource SessionTemplate}" />
       </StackPanel>
     </Border>
 
     <Border Classes="panel">
       <StackPanel Spacing="8">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.FinishedSessions}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoSessions}" IsVisible="{Binding HasNoFinished}" />
+        <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.FinishedSessions}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoSessions}" IsVisible="{Binding HasNoFinished}" />
         <ItemsControl ItemsSource="{Binding Finished}" ItemTemplate="{StaticResource SessionTemplate}" />
       </StackPanel>
     </Border>

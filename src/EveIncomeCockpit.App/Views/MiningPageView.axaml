@@ -11,18 +11,18 @@
   <UserControl.Resources>
     <DataTemplate x:Key="RowTemplate" x:DataType="ratting:HighlightRowViewModel">
       <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Center">
-        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding At}" HorizontalAlignment="Right" />
-        <TextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" />
+        <SelectableTextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+        <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding At}" HorizontalAlignment="Right" />
+        <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" />
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
   <StackPanel Spacing="16">
-    <TextBlock Classes="h1" Text="{x:Static app:UiText.MiningPage}" />
+    <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.MiningPage}" />
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 
     <Border Classes="panel" IsVisible="{Binding !HasLedger}">
-      <TextBlock Text="{x:Static app:UiText.NoMiningLedger}" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="{x:Static app:UiText.NoMiningLedger}" TextWrapping="Wrap" />
     </Border>
 
     <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
@@ -34,11 +34,11 @@
         <DataTemplate x:DataType="income:KpiTileViewModel">
           <Border Classes="panel" Margin="0,0,16,0">
             <StackPanel Spacing="4">
-              <TextBlock Classes="muted" Text="{Binding Label}" />
-              <TextBlock Classes="kpi" Text="{Binding Value}" />
+              <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+              <SelectableTextBlock Classes="kpi" Text="{Binding Value}" />
               <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
-              <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
-              <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
+              <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+              <SelectableTextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
             </StackPanel>
           </Border>
         </DataTemplate>
@@ -46,7 +46,7 @@
     </ItemsControl>
 
     <Border Classes="panel" IsVisible="{Binding ShowNothingMined}">
-      <TextBlock Classes="muted" Text="{x:Static app:UiText.NoMiningInPeriod}" />
+      <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoMiningInPeriod}" />
     </Border>
 
     <Grid ColumnDefinitions="2*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
@@ -59,7 +59,7 @@
       </Border>
       <Border Grid.Column="1" Classes="panel">
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.MinedByType}" />
+          <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedByType}" />
           <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Types}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
@@ -73,7 +73,7 @@
     <Grid ColumnDefinitions="*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.MinedByCharacter}" />
+          <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedByCharacter}" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
@@ -83,7 +83,7 @@
       </Border>
       <Border Grid.Column="1" Classes="panel">
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.MinedBySystem}" />
+          <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedBySystem}" />
           <ItemsControl Grid.Row="1" ItemsSource="{Binding Systems}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>

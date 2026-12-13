@@ -12,29 +12,36 @@
     <Setter Property="FontSize" Value="14" />
   </Style>
 
-  <Style Selector="TextBlock.h1">
+  <!-- Every text outside buttons can be marked and copied (user, 2026-12-13); the mark uses the theme accent. -->
+  <Style Selector="SelectableTextBlock">
+    <Setter Property="SelectionBrush" Value="{DynamicResource Brush.Accent}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource Brush.OnAccent}" />
+    <Setter Property="Cursor" Value="IBeam" />
+  </Style>
+
+  <Style Selector=":is(TextBlock).h1">
     <Setter Property="FontSize" Value="22" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Strong}" />
   </Style>
 
-  <Style Selector="TextBlock.h2">
+  <Style Selector=":is(TextBlock).h2">
     <Setter Property="FontSize" Value="15" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Strong}" />
   </Style>
 
-  <Style Selector="TextBlock.hint">
+  <Style Selector=":is(TextBlock).hint">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
     <Setter Property="FontSize" Value="15" />
     <Setter Property="Cursor" Value="Help" />
   </Style>
 
-  <Style Selector="TextBlock.hint:pointerover">
+  <Style Selector=":is(TextBlock).hint:pointerover">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
   </Style>
 
-  <Style Selector="TextBlock.muted">
+  <Style Selector=":is(TextBlock).muted">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
     <Setter Property="FontSize" Value="13" />
   </Style>
@@ -64,7 +71,7 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
-  <Style Selector="TextBlock.kpi">
+  <Style Selector=":is(TextBlock).kpi">
     <Setter Property="FontSize" Value="24" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Strong}" />
@@ -76,7 +83,7 @@
     <Setter Property="BorderThickness" Value="2" />
   </Style>
 
-  <Style Selector="TextBlock.kpi-small">
+  <Style Selector=":is(TextBlock).kpi-small">
     <Setter Property="FontSize" Value="17" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="Foreground" Value="{DynamicResource Brush.Strong}" />
@@ -105,20 +112,20 @@
     </Setter>
   </Style>
 
-  <Style Selector="TextBlock.positive">
+  <Style Selector=":is(TextBlock).positive">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Positive}" />
   </Style>
 
-  <Style Selector="TextBlock.warning">
+  <Style Selector=":is(TextBlock).warning">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}" />
   </Style>
 
-  <Style Selector="TextBlock.negative">
+  <Style Selector=":is(TextBlock).negative">
     <Setter Property="Foreground" Value="{DynamicResource Brush.Negative}" />
   </Style>
 
   <!-- Flow columns (profit, fees, costs, amounts) show money in and out in their colours. -->
-  <Style Selector="DataGridCell.signed TextBlock">
+  <Style Selector="DataGridCell.signed :is(TextBlock)">
     <Setter Property="views:SignedAmount.IsSigned" Value="True" />
   </Style>
 
@@ -217,12 +224,37 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
   </Style>
   <!-- Fold headers: a plain line in every state, so an open section does not turn into a coloured bar. -->
+  <!-- A fold header reaches over the card padding, so the whole closed card and the full width of its header row react
+       to a click (user, 2026-12-13). The negative bottom margin keeps the content below where it was. -->
   <Style Selector="ToggleButton.fold">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderThickness" Value="0" />
-    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="-22,-20,-22,-20" />
+    <Setter Property="Padding" Value="22,20" />
+    <Setter Property="CornerRadius" Value="{DynamicResource Radius.Card}" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
-    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="RenderTransform" Value="none" />
+    <Setter Property="Transitions" Value="{x:Null}" />
+  </Style>
+
+  <Style Selector="ToggleButton.fold:pressed">
+    <Setter Property="RenderTransform" Value="none" />
+  </Style>
+
+  <!-- The arrow at the right end of every fold header says that it opens; it turns to the accent on hover. -->
+  <Style Selector="ToggleButton.fold Path.chevron">
+    <Setter Property="Stroke" Value="{DynamicResource Brush.Muted}" />
+    <Setter Property="StrokeThickness" Value="2" />
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Margin" Value="16,0,0,0" />
+  </Style>
+
+  <Style Selector="ToggleButton.fold:pointerover Path.chevron">
+    <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
   </Style>
 
   <Style Selector="ToggleButton.fold:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.fold:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.fold:checked /template/ ContentPresenter#PART_ContentPresenter">

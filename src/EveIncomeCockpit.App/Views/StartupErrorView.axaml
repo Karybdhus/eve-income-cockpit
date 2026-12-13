@@ -6,7 +6,7 @@
              x:DataType="vm:StartupErrorViewModel">
   <StackPanel Margin="48" MaxWidth="720" VerticalAlignment="Center" Spacing="16">
     <Border Classes="panel">
-      <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="16" />
+      <SelectableTextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="16" />
     </Border>
     <views:UpdateNoticeView DataContext="{Binding UpdateNotice}" />
   </StackPanel>

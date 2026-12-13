@@ -12,12 +12,12 @@
         <Button Content="{x:Static app:UiText.CancelLogin}" Command="{Binding CancelLoginCommand}"
                 IsVisible="{Binding IsLoggingIn}" />
       </StackPanel>
-      <TextBlock Classes="h1" Text="{x:Static app:UiText.Characters}" />
+      <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Characters}" />
     </DockPanel>
 
-    <TextBlock Classes="muted" Text="{x:Static app:UiText.ConsentExplanation}" TextWrapping="Wrap" />
-    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-    <TextBlock Classes="muted" Text="{x:Static app:UiText.NoCharacters}" IsVisible="{Binding HasNoCharacters}" />
+    <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ConsentExplanation}" TextWrapping="Wrap" />
+    <SelectableTextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" IsVisible="{Binding StatusMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoCharacters}" IsVisible="{Binding HasNoCharacters}" />
 
     <ItemsControl ItemsSource="{Binding Characters}">
       <ItemsControl.ItemsPanel>
@@ -34,13 +34,13 @@
                         Command="{Binding #Page.((vm:CharactersPageViewModel)DataContext).DisconnectCommand}"
                         CommandParameter="{Binding}" />
                 <StackPanel Spacing="4">
-                  <TextBlock Classes="h2" Text="{Binding Name}" />
-                  <TextBlock Classes="muted" Text="{Binding Status}" />
-                  <TextBlock Classes="muted" Text="{Binding LastSync}" />
+                  <SelectableTextBlock Classes="h2" Text="{Binding Name}" />
+                  <SelectableTextBlock Classes="muted" Text="{Binding Status}" />
+                  <SelectableTextBlock Classes="muted" Text="{Binding LastSync}" />
                 </StackPanel>
               </DockPanel>
 
-              <TextBlock Classes="muted" Text="{x:Static app:UiText.Modules}" IsVisible="{Binding IsConnected}" />
+              <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.Modules}" IsVisible="{Binding IsConnected}" />
               <ItemsControl ItemsSource="{Binding Modules}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:ModuleToggleViewModel">
@@ -69,7 +69,7 @@
                         IsEnabled="{Binding CanGrant}"
                         Command="{Binding #Page.((vm:CharactersPageViewModel)DataContext).GrantPermissionsCommand}"
                         CommandParameter="{Binding}" />
-                <TextBlock Classes="muted" Text="{Binding Permissions}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <SelectableTextBlock Classes="muted" Text="{Binding Permissions}" TextWrapping="Wrap" VerticalAlignment="Center" />
               </DockPanel>
             </StackPanel>
           </Border>

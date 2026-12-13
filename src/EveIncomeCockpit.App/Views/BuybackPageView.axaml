@@ -32,7 +32,7 @@
   <Panel>
   <StackPanel Spacing="16">
     <StackPanel Orientation="Horizontal" Spacing="16">
-      <TextBlock Classes="h1" Text="{x:Static app:UiText.BuybackPage}" />
+      <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.BuybackPage}" />
       <ComboBox ItemsSource="{Binding Corporations}" SelectedItem="{Binding SelectedCorporation}" MinWidth="220"
                 VerticalAlignment="Center" IsVisible="{Binding HasChoice}">
         <ComboBox.ItemTemplate>
@@ -44,11 +44,11 @@
     </StackPanel>
 
     <Border Classes="panel" IsVisible="{Binding !HasCorporation}">
-      <TextBlock Text="{x:Static app:UiText.NoBuybackContracts}" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="{x:Static app:UiText.NoBuybackContracts}" TextWrapping="Wrap" />
     </Border>
 
     <Grid ColumnDefinitions="3*,1*" ColumnSpacing="16" IsVisible="{Binding HasCorporation}">
-      <Border Classes="panel" MinHeight="480">
+      <Border Classes="panel" MinHeight="480" VerticalAlignment="Top">
         <StackPanel Spacing="12">
           <DockPanel>
             <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.BuybackCheckNow}" Command="{Binding CheckCommand}" />
@@ -57,53 +57,53 @@
               <TextBlock Classes="hint" Text="ⓘ" VerticalAlignment="Center" ToolTip.Tip="{x:Static app:UiText.BuybackNote}" ToolTip.ShowDelay="100" />
             </StackPanel>
           </DockPanel>
-          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackOwnCheckNote}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
-          <TextBlock Classes="muted" Text="{Binding JitaPricesAt}" IsVisible="{Binding JitaPricesAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackOwnOnly}" TextWrapping="Wrap" IsVisible="{Binding SeesOnlyOwn}" />
-          <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackNoKey}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
-          <TextBlock Text="{Binding CheckStatus}" TextWrapping="Wrap" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoBuybackContracts}" IsVisible="{Binding !HasRows}" />
+          <SelectableTextBlock Classes="warning" Text="{x:Static app:UiText.BuybackOwnCheckNote}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
+          <SelectableTextBlock Classes="muted" Text="{Binding JitaPricesAt}" IsVisible="{Binding JitaPricesAt, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.BuybackOwnOnly}" TextWrapping="Wrap" IsVisible="{Binding SeesOnlyOwn}" />
+          <SelectableTextBlock Classes="warning" Text="{x:Static app:UiText.BuybackNoKey}" TextWrapping="Wrap" IsVisible="{Binding HasNoKey}" />
+          <SelectableTextBlock Text="{Binding CheckStatus}" TextWrapping="Wrap" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoBuybackContracts}" IsVisible="{Binding !HasRows}" />
           <Panel IsVisible="{Binding HasRows}">
             <views:BuybackTableView DataContext="{Binding Table}" />
           </Panel>
         </StackPanel>
       </Border>
 
-      <!-- The contract summary fills the height the table leaves above the compact rule card; a long one makes the
-           row taller instead of scrolling inside the card. -->
-      <Grid Grid.Column="1" RowDefinitions="*,Auto" RowSpacing="16">
+      <!-- Rules on top, the contract below: a long contract makes its own card taller and leaves the rules and the
+           table where they are (user, 2026-12-13). -->
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto" RowSpacing="16" VerticalAlignment="Top">
         <Border Classes="panel">
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Classes="h2" Text="{x:Static app:UiText.ContractDetailTitle}" Margin="0,0,0,12" />
-            <Panel>
-              <TextBlock Classes="muted" Text="{x:Static app:UiText.SelectBuybackContract}" IsVisible="{Binding !HasSummary}" TextWrapping="Wrap" />
-              <views:ContractSummaryView DataContext="{Binding Summary}" IsVisible="{Binding $parent[UserControl].((vm:BuybackPageViewModel)DataContext).HasSummary}" />
-            </Panel>
-          </DockPanel>
-        </Border>
-
-        <Border Grid.Row="1" Classes="panel">
           <StackPanel Spacing="8">
-            <TextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
+            <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.BuybackRules}" />
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
-              <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
-              <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.BuybackTolerance}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.BuybackPercent}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
+              <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.BuybackTolerance}" TextWrapping="Wrap" VerticalAlignment="Bottom" />
               <TextBox Grid.Row="1" Text="{Binding Percent}" PlaceholderText="90" />
               <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Tolerance}" PlaceholderText="2" />
             </Grid>
             <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="4">
-              <TextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
-              <TextBlock Grid.Column="1" Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
-              <TextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
-              <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
+              <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.BuybackAllowedGroups}" />
+              <SelectableTextBlock Grid.Column="1" Text="{Binding AllowedGroups}" TextWrapping="Wrap" />
+              <SelectableTextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.BuybackBlockedGroups}" />
+              <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BlockedGroups}" TextWrapping="Wrap" />
             </Grid>
-            <TextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" IsVisible="{Binding RuleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <SelectableTextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" IsVisible="{Binding RuleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <DockPanel>
               <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" />
               <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}" />
             </DockPanel>
           </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Classes="panel">
+          <DockPanel>
+            <SelectableTextBlock DockPanel.Dock="Top" Classes="h2" Text="{x:Static app:UiText.ContractDetailTitle}" Margin="0,0,0,12" />
+            <Panel>
+              <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.SelectBuybackContract}" IsVisible="{Binding !HasSummary}" TextWrapping="Wrap" />
+              <views:ContractSummaryView DataContext="{Binding Summary}" IsVisible="{Binding $parent[UserControl].((vm:BuybackPageViewModel)DataContext).HasSummary}" />
+            </Panel>
+          </DockPanel>
         </Border>
       </Grid>
     </Grid>
@@ -115,7 +115,7 @@
       <StackPanel DockPanel.Dock="Top" Spacing="8">
         <views:HintedHeading Text="{x:Static app:UiText.GroupPickerTitle}" Hint="{x:Static app:UiText.GroupPickerHint}" />
         <TextBox Text="{Binding Search}" PlaceholderText="{x:Static app:UiText.GroupSearch}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoKnownGroups}" IsVisible="{Binding HasNoGroups}" TextWrapping="Wrap" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoKnownGroups}" IsVisible="{Binding HasNoGroups}" TextWrapping="Wrap" />
       </StackPanel>
       <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,12,0,0">
         <Button Content="{x:Static app:UiText.CancelChoice}" Command="{Binding CloseCommand}" />

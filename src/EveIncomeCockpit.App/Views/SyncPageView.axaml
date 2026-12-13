@@ -6,7 +6,7 @@
              x:Class="EveIncomeCockpit.App.Views.SyncPageView"
              x:DataType="vm:SyncPageViewModel">
   <StackPanel Spacing="16">
-    <TextBlock Classes="h1" Text="{x:Static app:UiText.Sync}" />
+    <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Sync}" />
 
     <Border Classes="toolbar">
       <UniformGrid Rows="1">
@@ -22,20 +22,20 @@
     <StackPanel Spacing="16" IsVisible="{Binding IsRunTab}">
       <Border Classes="panel">
         <StackPanel Spacing="10">
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
           <StackPanel Spacing="10" IsVisible="{Binding HasRun}">
-            <TextBlock Classes="h2" Text="{Binding RunState}" />
-            <TextBlock Text="{Binding RunTimes}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="h2" Text="{Binding RunState}" />
+            <SelectableTextBlock Text="{Binding RunTimes}" TextWrapping="Wrap" />
             <ProgressBar Classes="sync" Maximum="{Binding ProgressTotal}" Value="{Binding ProgressDone}" />
-            <TextBlock Text="{Binding RunCounts}" TextWrapping="Wrap" />
-            <TextBlock Classes="muted" Text="{Binding RunningNow}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding RunCounts}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="muted" Text="{Binding RunningNow}" TextWrapping="Wrap" />
           </StackPanel>
         </StackPanel>
       </Border>
 
       <StackPanel Spacing="8" IsVisible="{Binding HasRun}">
         <views:SyncFilterView DataContext="{Binding Filter}" />
-        <TextBlock Classes="muted" Text="{Binding RunFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
+        <SelectableTextBlock Classes="muted" Text="{Binding RunFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
       </StackPanel>
 
       <ItemsControl ItemsSource="{Binding Characters}">
@@ -44,18 +44,18 @@
             <Border Classes="panel" Margin="0,0,0,16">
               <StackPanel Spacing="10">
                 <ToggleButton Classes="fold" IsChecked="{Binding IsExpanded}">
-                  <StackPanel Orientation="Horizontal" Spacing="10">
-                    <TextBlock Text="▸" IsVisible="{Binding !IsExpanded}" VerticalAlignment="Center" />
-                    <TextBlock Text="▾" IsVisible="{Binding IsExpanded}" VerticalAlignment="Center" />
+                  <DockPanel>
+                    <Path DockPanel.Dock="Right" Classes="chevron" Data="M 1,1 L 7,7 L 13,1" IsVisible="{Binding IsExpanded}" />
+                    <Path DockPanel.Dock="Right" Classes="chevron" Data="M 4,0 L 10,6 L 4,12" IsVisible="{Binding !IsExpanded}" />
                     <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Classes.warning="{Binding HasProblems}" TextWrapping="Wrap" />
-                  </StackPanel>
+                  </DockPanel>
                 </ToggleButton>
                 <ItemsControl ItemsSource="{Binding Steps}" IsVisible="{Binding IsExpanded}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SyncStepRowViewModel">
                       <Grid ColumnDefinitions="2*,3*" ColumnSpacing="16" Margin="0,3" ToolTip.Tip="{Binding Detail}">
-                        <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
-                        <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
+                        <SelectableTextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+                        <SelectableTextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -70,28 +70,28 @@
     <StackPanel Spacing="16" IsVisible="{Binding IsSourcesTab}">
       <StackPanel Spacing="8">
         <views:SyncFilterView DataContext="{Binding Filter}" />
-        <TextBlock Classes="muted" Text="{Binding SourcesFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
+        <SelectableTextBlock Classes="muted" Text="{Binding SourcesFilterSummary}" IsVisible="{Binding Filter.IsActive}" />
       </StackPanel>
       <ItemsControl ItemsSource="{Binding Sources}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="vm:SyncSourceGroupViewModel">
             <Border Classes="panel" Margin="0,0,0,16">
               <StackPanel Spacing="6">
-                <TextBlock Classes="h2" Text="{Binding Name}" />
+                <SelectableTextBlock Classes="h2" Text="{Binding Name}" />
                 <Grid ColumnDefinitions="2*,3*,2*,2*" ColumnSpacing="16">
-                  <TextBlock Classes="muted" Text="{x:Static app:UiText.ColumnDataSource}" />
-                  <TextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.ColumnStatus}" />
-                  <TextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.ColumnLastSuccess}" />
-                  <TextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.ColumnLastAttempt}" />
+                  <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ColumnDataSource}" />
+                  <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.ColumnStatus}" />
+                  <SelectableTextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.ColumnLastSuccess}" />
+                  <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.ColumnLastAttempt}" />
                 </Grid>
                 <ItemsControl ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SyncSourceRowViewModel">
                       <Grid ColumnDefinitions="2*,3*,2*,2*" ColumnSpacing="16" Margin="0,3" ToolTip.Tip="{Binding Detail}">
-                        <TextBlock Text="{Binding Source}" TextWrapping="Wrap" />
-                        <TextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
-                        <TextBlock Grid.Column="2" Text="{Binding LastSuccess}" />
-                        <TextBlock Grid.Column="3" Text="{Binding LastAttempt}" />
+                        <SelectableTextBlock Text="{Binding Source}" TextWrapping="Wrap" />
+                        <SelectableTextBlock Grid.Column="1" Text="{Binding Status}" TextWrapping="Wrap" Classes.warning="{Binding IsProblem}" />
+                        <SelectableTextBlock Grid.Column="2" Text="{Binding LastSuccess}" />
+                        <SelectableTextBlock Grid.Column="3" Text="{Binding LastAttempt}" />
                       </Grid>
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
@@ -105,21 +105,21 @@
 
     <Border Classes="panel" IsVisible="{Binding IsHistoryTab}">
       <StackPanel Spacing="12">
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoSyncYet}" IsVisible="{Binding !HasRun}" />
         <ItemsControl ItemsSource="{Binding Runs}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="vm:SyncRunRowViewModel">
               <StackPanel Spacing="2" Margin="0,6">
-                <TextBlock Text="{Binding State}" FontWeight="SemiBold" />
-                <TextBlock Text="{Binding Times}" TextWrapping="Wrap" />
-                <TextBlock Classes="muted" Text="{Binding Counts}" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding State}" FontWeight="SemiBold" />
+                <SelectableTextBlock Text="{Binding Times}" TextWrapping="Wrap" />
+                <SelectableTextBlock Classes="muted" Text="{Binding Counts}" TextWrapping="Wrap" />
               </StackPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <Grid ColumnDefinitions="*,Auto,*">
           <Button Content="{x:Static app:UiText.NewerRuns}" Command="{Binding NewerCommand}" HorizontalAlignment="Left" />
-          <TextBlock Grid.Column="1" Text="{Binding PageLabel}" VerticalAlignment="Center" />
+          <SelectableTextBlock Grid.Column="1" Text="{Binding PageLabel}" VerticalAlignment="Center" />
           <Button Grid.Column="2" Content="{x:Static app:UiText.OlderRuns}" Command="{Binding OlderCommand}" HorizontalAlignment="Right" />
         </Grid>
       </StackPanel>

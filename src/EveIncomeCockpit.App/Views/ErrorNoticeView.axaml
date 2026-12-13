@@ -11,7 +11,7 @@
         <Button Classes="primary" Content="{x:Static app:UiText.OpenErrorLog}" Command="{Binding OpenLogCommand}" />
         <Button Content="{x:Static app:UiText.Close}" Command="{Binding DismissCommand}" />
       </StackPanel>
-      <TextBlock Classes="warning" Text="{x:Static vm:ErrorNoticeViewModel.Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      <SelectableTextBlock Classes="warning" Text="{x:Static vm:ErrorNoticeViewModel.Message}" TextWrapping="Wrap" VerticalAlignment="Center" />
     </DockPanel>
   </Border>
 </UserControl>

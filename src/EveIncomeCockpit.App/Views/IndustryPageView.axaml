@@ -9,7 +9,7 @@
              x:DataType="vm:IndustryPageViewModel"
              x:Name="Page">
   <StackPanel Spacing="16">
-    <TextBlock Classes="h1" Text="{x:Static app:UiText.Industry}" />
+    <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Industry}" />
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 
     <!-- Tabs as one segment bar in the theme colours, like the period buttons. -->
@@ -36,11 +36,11 @@
           <DataTemplate x:DataType="income:KpiTileViewModel">
             <Border Classes="panel" Margin="0,0,16,0">
               <StackPanel Spacing="4">
-                <TextBlock Classes="muted" Text="{Binding Label}" />
-                <TextBlock Classes="kpi" Text="{Binding Value}" />
+                <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+                <SelectableTextBlock Classes="kpi" Text="{Binding Value}" />
                 <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
-                <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
-                <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
+                <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+                <SelectableTextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
               </StackPanel>
             </Border>
           </DataTemplate>
@@ -49,9 +49,9 @@
 
       <Border Classes="panel">
         <StackPanel Spacing="12">
-          <TextBlock Classes="h2" Text="{x:Static app:UiText.IndustryProducts}" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.NoIndustryProducts}" IsVisible="{Binding !HasProducts}" />
-          <TextBlock Classes="muted" Text="{x:Static app:UiText.UnknownProductCost}" IsVisible="{Binding HasUnknownProductCost}" TextWrapping="Wrap" />
+          <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.IndustryProducts}" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoIndustryProducts}" IsVisible="{Binding !HasProducts}" />
+          <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.UnknownProductCost}" IsVisible="{Binding HasUnknownProductCost}" TextWrapping="Wrap" />
           <Panel IsVisible="{Binding HasProducts}">
             <views:ProductTableView DataContext="{Binding Products}" />
           </Panel>
@@ -61,8 +61,8 @@
 
     <Border Classes="panel" IsVisible="{Binding IsJobsTab}">
       <StackPanel Spacing="12">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.IndustryJobsTab}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoIndustryJobs}" IsVisible="{Binding !HasJobs}" TextWrapping="Wrap" />
+        <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.IndustryJobsTab}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoIndustryJobs}" IsVisible="{Binding !HasJobs}" TextWrapping="Wrap" />
         <Panel IsVisible="{Binding HasJobs}">
           <views:IndustryJobsTableView DataContext="{Binding Jobs}" />
         </Panel>
@@ -71,9 +71,9 @@
 
     <Border Classes="panel" IsVisible="{Binding IsLibraryTab}">
       <StackPanel Spacing="12">
-        <TextBlock Classes="h2" Text="{x:Static app:UiText.IndustryLibraryTab}" />
-        <TextBlock Classes="muted" Text="{x:Static app:UiText.NoBlueprints}" IsVisible="{Binding !HasBlueprints}" />
-        <TextBlock Classes="muted" Text="{Binding LibraryValue}" IsVisible="{Binding HasBlueprints}" TextWrapping="Wrap" />
+        <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.IndustryLibraryTab}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoBlueprints}" IsVisible="{Binding !HasBlueprints}" />
+        <SelectableTextBlock Classes="muted" Text="{Binding LibraryValue}" IsVisible="{Binding HasBlueprints}" TextWrapping="Wrap" />
         <Panel IsVisible="{Binding HasBlueprints}">
           <views:BlueprintTableView DataContext="{Binding Library}" />
         </Panel>
@@ -85,18 +85,18 @@
         <Border Classes="panel">
           <StackPanel Spacing="12">
             <views:HintedHeading Text="{x:Static app:UiText.StructureProfiles}" Hint="{x:Static app:UiText.StructureProfilesNote}" />
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.NoStructureProfiles}" IsVisible="{Binding HasNoProfiles}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoStructureProfiles}" IsVisible="{Binding HasNoProfiles}" />
             <ItemsControl ItemsSource="{Binding Profiles}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:StructureProfileRowViewModel">
                   <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,4">
                     <StackPanel Spacing="2">
-                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                      <TextBlock Classes="muted" TextWrapping="Wrap">
+                      <SelectableTextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                      <SelectableTextBlock Classes="muted" TextWrapping="Wrap">
                         <Run Text="{Binding Facility}" /><Run Text=" · " /><Run Text="{Binding Factor}" /><Run Text=" · " /><Run Text="{x:Static app:UiText.ProfileValidFrom}" /><Run Text=" " /><Run Text="{Binding ValidFrom}" />
-                      </TextBlock>
-                      <TextBlock Classes="muted" Text="{Binding Products}" TextWrapping="Wrap" />
-                      <TextBlock Classes="muted" Text="{Binding Details}" TextWrapping="Wrap" />
+                      </SelectableTextBlock>
+                      <SelectableTextBlock Classes="muted" Text="{Binding Products}" TextWrapping="Wrap" />
+                      <SelectableTextBlock Classes="muted" Text="{Binding Details}" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button Grid.Column="1" VerticalAlignment="Top" Content="{x:Static app:UiText.EditProfile}"
                             Command="{Binding #Page.((vm:IndustryPageViewModel)DataContext).Structures.EditCommand}" CommandParameter="{Binding}" />
@@ -112,12 +112,12 @@
         <Border Grid.Column="1" Classes="panel">
           <StackPanel Spacing="8">
             <Grid ColumnDefinitions="*,Auto">
-              <TextBlock Classes="h2" Text="{x:Static app:UiText.SaveProfile}" />
+              <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.SaveProfile}" />
               <Button Grid.Column="1" Content="{x:Static app:UiText.NewProfile}" Command="{Binding NewCommand}" />
             </Grid>
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileName}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileName}" />
             <TextBox Text="{Binding Name}" />
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileFacility}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileFacility}" />
             <ComboBox ItemsSource="{Binding Facilities}" SelectedItem="{Binding Facility}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="industry:FacilityChoice">
@@ -125,7 +125,7 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileRig}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileRig}" TextWrapping="Wrap" />
             <ComboBox ItemsSource="{Binding RigChoices}" SelectedItem="{Binding Rig}" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:RigChoice">
@@ -133,27 +133,27 @@
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileFactor}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileFactor}" />
             <TextBox Text="{Binding FactorText}" PlaceholderText="0,94842" />
-            <TextBlock Classes="muted" Text="{Binding FactorBasis}" IsVisible="{Binding HasFactorBasis}" TextWrapping="Wrap" />
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileProducts}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="muted" Text="{Binding FactorBasis}" IsVisible="{Binding HasFactorBasis}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileProducts}" TextWrapping="Wrap" />
             <TextBox Text="{Binding ProductsText}" />
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileValidFrom}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileValidFrom}" />
             <CalendarDatePicker SelectedDate="{Binding ValidFrom}" HorizontalAlignment="Stretch" />
             <CheckBox IsChecked="{Binding Automatic}" Content="{x:Static app:UiText.ProfileAutomatic}" />
             <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
               <StackPanel Spacing="4">
-                <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileSystem}" />
+                <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileSystem}" />
                 <TextBox Text="{Binding System}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Spacing="4">
-                <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileStructureType}" />
+                <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileStructureType}" />
                 <TextBox Text="{Binding StructureType}" />
               </StackPanel>
             </Grid>
-            <TextBlock Classes="muted" Text="{x:Static app:UiText.ProfileNote}" />
+            <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ProfileNote}" />
             <TextBox Text="{Binding Note}" />
-            <TextBlock Classes="warning" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
+            <SelectableTextBlock Classes="warning" Text="{Binding Error}" IsVisible="{Binding HasError}" TextWrapping="Wrap" />
             <Button Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveCommand}" HorizontalAlignment="Right" />
           </StackPanel>
         </Border>
