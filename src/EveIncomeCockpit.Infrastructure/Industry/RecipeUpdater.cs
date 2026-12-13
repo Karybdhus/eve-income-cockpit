@@ -4,8 +4,8 @@ namespace EveIncomeCockpit.Infrastructure.Industry;
 
 /// <summary>
 /// Keeps the static data files (recipes, item types and groups, solar systems, schematics, blueprint prices) in step
-/// with CCP's static data. It compares the version of every table the files are built from and, only when the user
-/// agrees, downloads just the tables that changed, rebuilds the files that depend on them and removes the download.
+/// with CCP's static data. It compares the version of every table the files are built from and, before every sync,
+/// downloads just the tables that changed, rebuilds the files that depend on them and removes the download.
 /// </summary>
 public sealed class RecipeUpdater(HttpClient http, RecipeLibrary library, params IReadOnlyList<IStaticDataFile> files)
 {

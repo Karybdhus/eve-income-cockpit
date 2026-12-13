@@ -3,6 +3,8 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using EveIncomeCockpit.App.Diagnostics;
+using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.Core.Sync;
 using EveIncomeCockpit.Infrastructure.Sync;
 
@@ -21,6 +23,7 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     private readonly Action _dataChanged;
     private readonly DispatcherTimer _timer;
     private readonly DispatcherTimer _progressTimer;
+    private readonly StaticDataRefresh _staticData;
 
     [ObservableProperty]
     private string _countdown = "";
@@ -42,6 +45,11 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     {
         _services = services;
         _dataChanged = dataChanged;
+        _staticData = new StaticDataRefresh(
+            services.RecipeUpdater.NewerBuildAsync,
+            services.RecipeUpdater.DownloadAsync,
+            services.DataVersion.Bump,
+            error => ErrorReporting.Log.Write("static data update", error));
         _timer = new DispatcherTimer(CountdownInterval, DispatcherPriority.Background, (_, _) => UpdateCountdown());
         _timer.Start();
         _progressTimer = new DispatcherTimer(ProgressInterval, DispatcherPriority.Background, (_, _) => UpdateProgress());
@@ -66,6 +74,8 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
 
         try
         {
+            await _staticData.RunAsync(new Progress<int>(percent => Message = UiText.StaticDataUpdating(percent)), CancellationToken.None);
+            Message = UiText.SyncRunning;
             var runId = await _services.Sync.RunAsync(CancellationToken.None);
             Message = DescribeRun(_services.SyncRuns.Steps(runId));
         }

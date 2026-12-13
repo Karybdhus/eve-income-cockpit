@@ -13,7 +13,7 @@
           <!-- The capitals sit above the middle of the line box; the top margin puts them level with the logo. -->
           <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,6,18">
             <Image Width="26" Height="26" Source="/Resources/app.png" />
-            <TextBlock Text="Income Cockpit" FontWeight="Bold" VerticalAlignment="Center" Margin="0,3,0,0"
+            <SelectableTextBlock Text="Income Cockpit" FontWeight="Bold" VerticalAlignment="Center" Margin="0,3,0,0"
                        IsVisible="{Binding !CompactSidebar}" Foreground="{DynamicResource Brush.Strong}" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Navigation}">
@@ -45,14 +45,13 @@
           <Button DockPanel.Dock="Right" Margin="0,0,8,0" Content="{x:Static app:UiText.SyncDetails}"
                   Command="{Binding OpenSyncCommand}" />
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0" Spacing="2">
-            <TextBlock Classes="muted" Text="{Binding SyncBar.Countdown}" HorizontalAlignment="Right" />
+            <SelectableTextBlock Classes="muted" Text="{Binding SyncBar.Countdown}" HorizontalAlignment="Right" />
             <ProgressBar Classes="sync" Width="260" HorizontalAlignment="Right" IsVisible="{Binding SyncBar.IsSyncing}"
                          Maximum="{Binding SyncBar.ProgressTotal}" Value="{Binding SyncBar.ProgressDone}" />
-            <TextBlock Classes="muted" Text="{Binding SyncBar.Message}" TextWrapping="Wrap" HorizontalAlignment="Right" />
+            <SelectableTextBlock Classes="muted" Text="{Binding SyncBar.Message}" TextWrapping="Wrap" HorizontalAlignment="Right" />
           </StackPanel>
         </DockPanel>
         <views:UpdateNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding UpdateNotice}" />
-        <views:RecipeUpdateNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding RecipeNotice}" />
         <views:ErrorNoticeView DockPanel.Dock="Top" Margin="28,16,28,0" DataContext="{Binding ErrorNotice}" />
         <Panel>
           <ScrollViewer x:Name="PageScroller">

@@ -25,10 +25,6 @@ public sealed partial class ShellViewModel : ViewModelBase
     [ObservableProperty]
     private UpdateNoticeViewModel _updateNotice = new(() => { });
 
-    /// <summary>Shown above every page when CCP published newer static data (recipes, item names, systems, schematics).</summary>
-    [ObservableProperty]
-    private RecipeUpdateNoticeViewModel _recipeNotice = new((_, _) => Task.FromResult(0L));
-
     /// <summary>Shown above every page after an unexpected error, with the way to the error log.</summary>
     [ObservableProperty]
     private ErrorNoticeViewModel _errorNotice = new(() => { });

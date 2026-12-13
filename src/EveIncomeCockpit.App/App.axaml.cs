@@ -27,7 +27,6 @@ public sealed partial class App : Application, IDisposable
     private AppUpdater _updater = new(includeBetas: false);
     private UpdateResult _update = UpdateResult.NotInstalled;
     private UpdateNoticeViewModel? _startupNotice;
-    private RecipeUpdateNoticeViewModel? _recipeNotice;
     private string? _installedVersion;
     private ThemeFollower? _themes;
 
@@ -52,7 +51,6 @@ public sealed partial class App : Application, IDisposable
             if (_singleInstance is not null)
             {
                 _ = CheckForUpdatesAsync();
-                _ = CheckForRecipesAsync();
             }
 
             _ = SyncOnStartAsync();
@@ -107,7 +105,6 @@ public sealed partial class App : Application, IDisposable
         // Nothing can still be running after a restart; those steps continue with the next manual sync.
         _services.SyncRuns.InterruptRunningSteps();
 
-        _recipeNotice = new RecipeUpdateNoticeViewModel(DownloadStaticDataAsync);
         _preferences = new UserPreferences(_services.Settings);
         _installedVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
         UseLanguage(_preferences.Language);
@@ -148,7 +145,6 @@ public sealed partial class App : Application, IDisposable
         var shell = new ShellViewModel(_services!, _preferences!, callbacks)
         {
             UpdateNotice = new UpdateNoticeViewModel(RestartIntoUpdate),
-            RecipeNotice = _recipeNotice!,
             ErrorNotice = ErrorReporting.Notice ??= new ErrorNoticeViewModel(ErrorReporting.OpenLogFolder),
         };
         ShowUpdate(shell.UpdateNotice);
@@ -182,29 +178,6 @@ public sealed partial class App : Application, IDisposable
         }
 
         _startupNotice?.ShowResult(_update, reportEveryOutcome: true);
-    }
-
-    // New static data files change what the cached books compute, without a commit to the database.
-    private async Task<long> DownloadStaticDataAsync(IProgress<int> progress, CancellationToken cancellationToken)
-    {
-        var build = await _services!.RecipeUpdater.DownloadAsync(progress, cancellationToken);
-        _services.DataVersion.Bump();
-
-        return build;
-    }
-
-    // Only a check at startup; the download waits for the user's consent in the notice.
-    private async Task CheckForRecipesAsync()
-    {
-        if (_services is null || _recipeNotice is null)
-        {
-            return;
-        }
-
-        if (await _services.RecipeUpdater.NewerBuildAsync(CancellationToken.None) is { } build)
-        {
-            _recipeNotice.Offer(build);
-        }
     }
 
     // Only when the user switched it on; otherwise a sync starts from the button alone.
