@@ -10,7 +10,7 @@
              x:DataType="vm:MiningPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="RowTemplate" x:DataType="ratting:HighlightRowViewModel">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="*,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
         <SelectableTextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
         <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding At}" HorizontalAlignment="Right" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" />
@@ -51,17 +51,25 @@
 
     <Grid ColumnDefinitions="2*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
       <Border Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="12">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <views:HintedHeading Text="{x:Static app:UiText.MiningCourse}" Hint="{x:Static app:UiText.MiningCourseLegend}" />
           <charts:ColumnsChart Grid.Row="1" MinHeight="220" Columns="{Binding Columns}" ValueBrush="{DynamicResource Brush.Accent}"
-                                    LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" />
+                                    LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" GridBrush="{DynamicResource Brush.Line}" />
+          <WrapPanel Grid.Row="2">
+            <charts:LegendItem Text="{x:Static app:UiText.LegendMinedValue}" Brush="{DynamicResource Brush.Accent}" />
+          </WrapPanel>
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedByType}" />
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnOre}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMinedUnits}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnValue}" />
+          </views:ListHeader>
           <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Types}" ItemTemplate="{StaticResource RowTemplate}">
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Types}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -72,9 +80,14 @@
 
     <Grid ColumnDefinitions="*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
       <Border Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedByCharacter}" />
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource RowTemplate}">
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnCharacter}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMinedUnits}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnValue}" />
+          </views:ListHeader>
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Characters}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -82,9 +95,14 @@
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.MinedBySystem}" />
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Systems}" ItemTemplate="{StaticResource RowTemplate}">
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnSystem}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMinedUnits}" />
+            <SelectableTextBlock />
+          </views:ListHeader>
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Systems}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>

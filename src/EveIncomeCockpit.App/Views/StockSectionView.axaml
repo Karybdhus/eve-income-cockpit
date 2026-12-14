@@ -3,6 +3,7 @@
              xmlns:app="using:EveIncomeCockpit.App"
              xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Provenance"
+             xmlns:charts="using:EveIncomeCockpit.App.Charts"
              x:Class="EveIncomeCockpit.App.Views.StockSectionView"
              x:DataType="vm:StockSectionViewModel">
   <Border Classes="panel">
@@ -14,6 +15,14 @@
         </StackPanel>
         <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.StockByOrigin}" VerticalAlignment="Center" />
       </DockPanel>
+      <!-- Explains the origin bars of the table; the colours match LotTableView. -->
+      <WrapPanel>
+        <charts:LegendItem Text="{x:Static app:UiText.LegendOpeningStock}" Brush="{DynamicResource Brush.Muted}" />
+        <charts:LegendItem Text="{x:Static app:UiText.LegendBought}" Brush="{DynamicResource Brush.Accent}" />
+        <charts:LegendItem Text="{x:Static app:UiText.LegendDropped}" Brush="{DynamicResource Brush.Positive}" />
+        <charts:LegendItem Text="{x:Static app:UiText.LegendProduced}" Brush="{x:Static charts:SeriesPalette.Violet}" />
+        <charts:LegendItem Text="{x:Static app:UiText.LegendUnexplained}" Brush="{DynamicResource Brush.Warning}" Mark="DashedBox" />
+      </WrapPanel>
       <views:LotTableView DataContext="{Binding Table}" />
     </StackPanel>
   </Border>

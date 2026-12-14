@@ -20,11 +20,11 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="0.9*" MinWidth="80" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2*" MinWidth="120" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnOrigin}" Binding="{Binding Kind}" Width="0.8*" MinWidth="80" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnQuantity}" Binding="{Binding Quantity}" SortMemberPath="QuantitySort" Width="0.7*" MinWidth="60" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceSort" Width="1.1*" MinWidth="90" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnFees}" CellStyleClasses="signed" Binding="{Binding Fees}" SortMemberPath="FeesSort" Width="1*" MinWidth="90" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" CellStyleClasses="signed" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnQuantity}" CellStyleClasses="number" Binding="{Binding Quantity}" SortMemberPath="QuantitySort" Width="0.7*" MinWidth="60" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnitPrice}" CellStyleClasses="number" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceSort" Width="1.1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" CellStyleClasses="number" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnFees}" CellStyleClasses="signed number" Binding="{Binding Fees}" SortMemberPath="FeesSort" Width="1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" CellStyleClasses="signed number" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1.2*" MinWidth="100" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

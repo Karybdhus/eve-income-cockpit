@@ -9,7 +9,7 @@
              x:DataType="vm:RattingPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="HighlightTemplate" x:DataType="vm:HighlightRowViewModel">
-      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="Auto,*,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
         <SelectableTextBlock Classes="muted" Text="{Binding At}" />
         <SelectableTextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" />
@@ -44,16 +44,27 @@
       <Border Classes="panel">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <SelectableTextBlock Classes="h2" Text="{Binding CourseTitle}" />
-          <charts:RattingCourseChart Grid.Row="1" MinHeight="220" Slots="{Binding Slots}" Size="{Binding SlotSize}" MutedBrush="{DynamicResource Brush.Muted}" />
-          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.RattingCourseLegend}" />
+          <charts:RattingCourseChart Grid.Row="1" MinHeight="220" Slots="{Binding Slots}" Size="{Binding SlotSize}" MutedBrush="{DynamicResource Brush.Muted}"
+                                     GridBrush="{DynamicResource Brush.Line}" />
+          <WrapPanel Grid.Row="2">
+            <charts:LegendItem Text="{x:Static app:UiText.LegendNetBounties}" Brush="{x:Static charts:RattingColors.Bounties}" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendEss}" Brush="{x:Static charts:RattingColors.Ess}" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendLootSales}" Brush="{x:Static charts:RattingColors.Loot}" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendEscalationSales}" Brush="{x:Static charts:RattingColors.Escalations}" />
+          </WrapPanel>
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.SpecialDrops}" />
-          <SelectableTextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoSpecialDrops}" IsVisible="{Binding HasNoDrops}" TextWrapping="Wrap" />
+          <views:ListHeader Grid.Row="1" Layout="Auto,*,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnDate}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnValue}" />
+          </views:ListHeader>
+          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.NoSpecialDrops}" IsVisible="{Binding HasNoDrops}" TextWrapping="Wrap" />
           <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Drops}" ItemTemplate="{StaticResource HighlightTemplate}">
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Drops}" ItemTemplate="{StaticResource HighlightTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -61,10 +72,15 @@
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.SpecialKills}" />
-          <SelectableTextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoSpecialKills}" IsVisible="{Binding HasNoKills}" TextWrapping="Wrap" />
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Kills}" ItemTemplate="{StaticResource HighlightTemplate}">
+          <views:ListHeader Grid.Row="1" Layout="Auto,*,Auto">
+            <SelectableTextBlock />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnType}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnKills}" />
+          </views:ListHeader>
+          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.NoSpecialKills}" IsVisible="{Binding HasNoKills}" TextWrapping="Wrap" />
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Kills}" ItemTemplate="{StaticResource HighlightTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>

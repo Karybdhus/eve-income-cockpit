@@ -4,7 +4,7 @@ namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
 /// The time axis of a course chart: one slot per hour, day or week from the first to the last column with data,
-/// and the labels of both ends. Columns without data stay empty slots, so gaps show as gaps.
+/// the label of every slot and the axis title. Columns without data stay empty slots, so gaps show as gaps.
 /// </summary>
 internal sealed class TimeAxis(DateTime first, DateTime last, BucketSize size)
 {
@@ -15,21 +15,30 @@ internal sealed class TimeAxis(DateTime first, DateTime last, BucketSize size)
         return TimeBuckets.Distance(first, start, size);
     }
 
-    public string FirstLabel => Label(first);
+    /// <summary>What one slot stands for, written under the labels.</summary>
+    public string Title => UiText.ChartTimeTitle(size, first.Date != last.Date);
 
-    public string LastLabel => Label(last);
-
-    // Hours of one day need no date; hours over two days do.
-    private string Label(DateTime start)
+    // Hours of one day need no date; hours over two days do. The title says that a week label is its first day.
+    public string Label(int index)
     {
+        var start = StartOf(index);
         var day = UiText.Day(DateOnly.FromDateTime(start));
 
         return size switch
         {
             BucketSize.Hour when first.Date == last.Date => UiText.Hour(start),
             BucketSize.Hour => $"{day} {UiText.Hour(start)}",
-            BucketSize.Week => UiText.WeekOf(day),
             _ => day,
+        };
+    }
+
+    private DateTime StartOf(int index)
+    {
+        return size switch
+        {
+            BucketSize.Hour => first.AddHours(index),
+            BucketSize.Week => first.AddDays(7 * index),
+            _ => first.AddDays(index),
         };
     }
 }

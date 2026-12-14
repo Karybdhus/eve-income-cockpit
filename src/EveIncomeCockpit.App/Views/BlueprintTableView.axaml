@@ -19,10 +19,10 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnBlueprint}" Binding="{Binding Name}" Width="2*" MinWidth="140" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="80" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnBlueprintKind}" Binding="{Binding Kind}" Width="0.5*" MinWidth="50" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnMe}" Binding="{Binding MaterialEfficiency}" SortMemberPath="MaterialEfficiencySort" Width="0.5*" MinWidth="50" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnTe}" Binding="{Binding TimeEfficiency}" SortMemberPath="TimeEfficiencySort" Width="0.5*" MinWidth="50" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRuns}" Binding="{Binding Runs}" SortMemberPath="RunsSort" Width="0.7*" MinWidth="70" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnNpcValue}" Binding="{Binding NpcValue}" SortMemberPath="NpcValueSort" Width="1*" MinWidth="90" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnMe}" CellStyleClasses="number" Binding="{Binding MaterialEfficiency}" SortMemberPath="MaterialEfficiencySort" Width="0.5*" MinWidth="50" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnTe}" CellStyleClasses="number" Binding="{Binding TimeEfficiency}" SortMemberPath="TimeEfficiencySort" Width="0.5*" MinWidth="50" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRuns}" CellStyleClasses="number" Binding="{Binding Runs}" SortMemberPath="RunsSort" Width="0.7*" MinWidth="70" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnNpcValue}" CellStyleClasses="number" Binding="{Binding NpcValue}" SortMemberPath="NpcValueSort" Width="1*" MinWidth="90" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

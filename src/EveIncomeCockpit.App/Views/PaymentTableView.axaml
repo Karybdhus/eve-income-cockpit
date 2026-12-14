@@ -33,7 +33,7 @@
         </DataGridTemplateColumn.CellTemplate>
       </DataGridTemplateColumn>
       <DataGridTextColumn Header="{x:Static app:UiText.ColumnSource}" Binding="{Binding Source}" Width="1.3*" MinWidth="80" />
-      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAmount}" Width="1.2*" MinWidth="110" SortMemberPath="AmountValue">
+      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAmount}" CellStyleClasses="number" Width="1.2*" MinWidth="110" SortMemberPath="AmountValue">
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
             <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"

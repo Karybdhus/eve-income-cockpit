@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,7 +10,7 @@ namespace EveIncomeCockpit.App.Charts;
 /// <summary>
 /// Ratting by hour, day or week: one column per slot, stacked from the bottom as bounties after tax, ESS, loot and
 /// escalation sales. A slot whose bounty tax outweighs its income reaches below the zero line. Slots without income
-/// stay empty; the top value and both ends are labelled. Scales with its card.
+/// stay empty. Scales with its card inside the shared axes (<see cref="ChartAxes"/>).
 /// </summary>
 public sealed class RattingCourseChart : Control
 {
@@ -25,12 +23,12 @@ public sealed class RattingCourseChart : Control
     public static readonly StyledProperty<IBrush?> MutedBrushProperty =
         AvaloniaProperty.Register<RattingCourseChart, IBrush?>(nameof(MutedBrush));
 
-    private const double LabelSpace = 22;
-    private const double FontSize = 12;
+    public static readonly StyledProperty<IBrush?> GridBrushProperty =
+        AvaloniaProperty.Register<RattingCourseChart, IBrush?>(nameof(GridBrush));
 
     static RattingCourseChart()
     {
-        AffectsRender<RattingCourseChart>(SlotsProperty, SizeProperty, MutedBrushProperty);
+        AffectsRender<RattingCourseChart>(SlotsProperty, SizeProperty, MutedBrushProperty, GridBrushProperty);
     }
 
     public IReadOnlyList<RattingSlot>? Slots
@@ -51,31 +49,36 @@ public sealed class RattingCourseChart : Control
         set => SetValue(MutedBrushProperty, value);
     }
 
+    public IBrush? GridBrush
+    {
+        get => GetValue(GridBrushProperty);
+        set => SetValue(GridBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var slots = Slots ?? [];
 
-        if (slots.Count == 0 || Bounds.Width <= 0 || Bounds.Height <= LabelSpace * 2)
+        if (slots.Count == 0 || !ChartAxes.Fits(Bounds))
         {
             return;
         }
 
-        var axis = new TimeAxis(slots[0].Start, slots[^1].Start, Size);
-        var top = Math.Max(1m, slots.Max(slot => Math.Max(slot.Bounties, 0m) + slot.Ess + slot.Loot + slot.Escalations));
-        var bottom = Math.Min(0m, slots.Min(slot => slot.Bounties));
-        var area = new Rect(0, LabelSpace, Bounds.Width, Bounds.Height - LabelSpace * 2);
-        double Y(decimal value) => area.Bottom - area.Height * (double)((value - bottom) / (top - bottom));
-        var width = area.Width / axis.Count;
+        var time = new TimeAxis(slots[0].Start, slots[^1].Start, Size);
+        var top = slots.Max(slot => Math.Max(slot.Bounties, 0m) + slot.Ess + slot.Loot + slot.Escalations);
+        var axes = new ChartAxes(Bounds.Size, ValueScale.Around(slots.Min(slot => slot.Bounties), top), MutedBrush, GridBrush);
+        axes.DrawGrid(context);
 
         foreach (var slot in slots)
         {
-            DrawSlot(context, slot, area.Left + width * axis.IndexOf(slot.Start) + width * 0.15, width * 0.7, Y);
+            var (left, width) = axes.Slot(time, slot.Start);
+            DrawSlot(context, slot, left + width * 0.15, width * 0.7, axes.Y);
         }
 
-        context.DrawLine(new Pen(MutedBrush, 1), new Point(area.Left, Y(0m)), new Point(area.Right, Y(0m)));
-        ChartShapes.DrawAxisLabels(context, Bounds, LabelSpace, Text(UiText.ShortIsk(top)), Text(axis.FirstLabel), Text(axis.LastLabel));
+        axes.DrawValueAxis(context, UiText.ChartValueTitle(Size));
+        axes.DrawTimeAxis(context, axes.SlotLabels(time), time.Title);
     }
 
     // Bounties sit on the zero line (or hang below it), ESS, loot and escalations stack on top of the positive part.
@@ -89,10 +92,5 @@ public sealed class RattingCourseChart : Control
         context.FillRectangle(RattingColors.Ess, ChartShapes.Column(left, width, y(stackBase), y(lootBase)));
         context.FillRectangle(RattingColors.Loot, ChartShapes.Column(left, width, y(lootBase), y(escalationBase)));
         context.FillRectangle(RattingColors.Escalations, ChartShapes.Column(left, width, y(escalationBase), y(escalationBase + slot.Escalations)));
-    }
-
-    private FormattedText Text(string text)
-    {
-        return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, FontSize, MutedBrush);
     }
 }

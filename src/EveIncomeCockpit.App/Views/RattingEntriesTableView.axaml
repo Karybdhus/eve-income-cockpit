@@ -19,7 +19,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnDate}" Binding="{Binding At}" SortMemberPath="AtSort" Width="1.1*" MinWidth="100" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="80" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnType}" Binding="{Binding Kind}" Width="0.9*" MinWidth="80" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnAmount}" CellStyleClasses="signed" Binding="{Binding Amount}" SortMemberPath="AmountSort" Width="1*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnAmount}" CellStyleClasses="signed number" Binding="{Binding Amount}" SortMemberPath="AmountSort" Width="1*" MinWidth="100" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>

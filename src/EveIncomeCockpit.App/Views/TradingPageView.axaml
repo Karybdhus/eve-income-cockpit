@@ -9,7 +9,7 @@
              x:DataType="vm:TradingPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="RankedItemTemplate" x:DataType="vm:RankedItemViewModel">
-      <Grid ColumnDefinitions="*,Auto,Auto,56" ColumnSpacing="12" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="*,Auto,Auto,56" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
         <SelectableTextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
         <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" />
@@ -48,15 +48,27 @@
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <SelectableTextBlock Classes="h2" Text="{Binding CourseTitle}" />
           <charts:TradingCourseChart Grid.Row="1" MinHeight="220" Slots="{Binding Slots}" Size="{Binding SlotSize}" MarginBrush="{DynamicResource Brush.Positive}"
-                                     CostBrush="{DynamicResource Brush.Negative}" NetBrush="{DynamicResource Brush.Strong}" MutedBrush="{DynamicResource Brush.Muted}" />
-          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.DailyCourseLegend}" />
+                                     CostBrush="{DynamicResource Brush.Negative}" NetBrush="{DynamicResource Brush.Strong}" MutedBrush="{DynamicResource Brush.Muted}"
+                                     GridBrush="{DynamicResource Brush.Line}" />
+          <WrapPanel Grid.Row="2">
+            <charts:LegendItem Text="{x:Static app:UiText.LegendMargin}" Brush="{DynamicResource Brush.Positive}" Mark="LightFill" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendSalesTax}" Brush="{DynamicResource Brush.Negative}" Mark="Fill" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendBrokerFees}" Brush="{DynamicResource Brush.Negative}" Mark="LightFill" />
+            <charts:LegendItem Text="{x:Static app:UiText.LegendTradingProfit}" Brush="{DynamicResource Brush.Strong}" Mark="Bar" />
+          </WrapPanel>
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.TopItems}" />
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,56">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
+          </views:ListHeader>
           <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -64,10 +76,16 @@
         </Grid>
       </Border>
       <Border Grid.Column="2" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.FlopItems}" />
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,56">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
+          </views:ListHeader>
           <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding FlopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding FlopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>

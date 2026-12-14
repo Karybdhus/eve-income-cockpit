@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -34,12 +32,12 @@ public sealed class TradingCourseChart : Control
     public static readonly StyledProperty<IBrush?> MutedBrushProperty =
         AvaloniaProperty.Register<TradingCourseChart, IBrush?>(nameof(MutedBrush));
 
-    private const double LabelSpace = 22;
-    private const double FontSize = 12;
+    public static readonly StyledProperty<IBrush?> GridBrushProperty =
+        AvaloniaProperty.Register<TradingCourseChart, IBrush?>(nameof(GridBrush));
 
     static TradingCourseChart()
     {
-        AffectsRender<TradingCourseChart>(SlotsProperty, SizeProperty, MarginBrushProperty, CostBrushProperty, NetBrushProperty, MutedBrushProperty);
+        AffectsRender<TradingCourseChart>(SlotsProperty, SizeProperty, MarginBrushProperty, CostBrushProperty, NetBrushProperty, MutedBrushProperty, GridBrushProperty);
     }
 
     public IReadOnlyList<TradeSlot>? Slots
@@ -79,31 +77,37 @@ public sealed class TradingCourseChart : Control
         set => SetValue(MutedBrushProperty, value);
     }
 
+    public IBrush? GridBrush
+    {
+        get => GetValue(GridBrushProperty);
+        set => SetValue(GridBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var slots = Slots ?? [];
 
-        if (slots.Count == 0 || Bounds.Width <= 0 || Bounds.Height <= LabelSpace * 2)
+        if (slots.Count == 0 || !ChartAxes.Fits(Bounds))
         {
             return;
         }
 
-        var axis = new TimeAxis(slots[0].Start, slots[^1].Start, Size);
-        var top = Math.Max(1m, slots.Max(slot => Math.Max(slot.Margin, slot.Net)));
-        var bottom = Math.Min(0m, slots.Min(slot => Math.Min(Math.Min(slot.Margin, 0m) + slot.SalesTax + slot.BrokerFees, slot.Net)));
-        var area = new Rect(0, LabelSpace, Bounds.Width, Bounds.Height - LabelSpace * 2);
-        double Y(decimal value) => area.Bottom - area.Height * (double)((value - bottom) / (top - bottom));
-        var width = area.Width / axis.Count;
+        var time = new TimeAxis(slots[0].Start, slots[^1].Start, Size);
+        var top = slots.Max(slot => Math.Max(slot.Margin, slot.Net));
+        var bottom = slots.Min(slot => Math.Min(Math.Min(slot.Margin, 0m) + slot.SalesTax + slot.BrokerFees, slot.Net));
+        var axes = new ChartAxes(Bounds.Size, ValueScale.Around(bottom, top), MutedBrush, GridBrush);
+        axes.DrawGrid(context);
 
         foreach (var slot in slots)
         {
-            DrawSlot(context, slot, area.Left + width * axis.IndexOf(slot.Start) + width * 0.15, width * 0.7, Y);
+            var (left, width) = axes.Slot(time, slot.Start);
+            DrawSlot(context, slot, left + width * 0.15, width * 0.7, axes.Y);
         }
 
-        context.DrawLine(new Pen(MutedBrush, 1), new Point(area.Left, Y(0m)), new Point(area.Right, Y(0m)));
-        ChartShapes.DrawAxisLabels(context, Bounds, LabelSpace, Text(UiText.ShortIsk(top)), Text(axis.FirstLabel), Text(axis.LastLabel));
+        axes.DrawValueAxis(context, UiText.ChartValueTitle(Size));
+        axes.DrawTimeAxis(context, axes.SlotLabels(time), time.Title);
     }
 
     private void DrawSlot(DrawingContext context, TradeSlot slot, double left, double width, Func<decimal, double> y)
@@ -122,10 +126,5 @@ public sealed class TradingCourseChart : Control
     private static IBrush Lighter(IBrush? brush)
     {
         return brush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.5) : brush!;
-    }
-
-    private FormattedText Text(string text)
-    {
-        return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, FontSize, MutedBrush);
     }
 }

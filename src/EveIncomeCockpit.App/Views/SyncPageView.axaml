@@ -78,12 +78,12 @@
             <Border Classes="panel" Margin="0,0,0,16">
               <StackPanel Spacing="6">
                 <SelectableTextBlock Classes="h2" Text="{Binding Name}" />
-                <Grid ColumnDefinitions="2*,3*,2*,2*" ColumnSpacing="16">
-                  <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.ColumnDataSource}" />
-                  <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{x:Static app:UiText.ColumnStatus}" />
-                  <SelectableTextBlock Grid.Column="2" Classes="muted" Text="{x:Static app:UiText.ColumnLastSuccess}" />
-                  <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{x:Static app:UiText.ColumnLastAttempt}" />
-                </Grid>
+                <views:ListHeader Layout="2*,3*,2*,2*" ColumnSpacing="16">
+                  <SelectableTextBlock Text="{x:Static app:UiText.ColumnDataSource}" />
+                  <SelectableTextBlock Text="{x:Static app:UiText.ColumnStatus}" />
+                  <SelectableTextBlock Text="{x:Static app:UiText.ColumnLastSuccess}" />
+                  <SelectableTextBlock Text="{x:Static app:UiText.ColumnLastAttempt}" />
+                </views:ListHeader>
                 <ItemsControl ItemsSource="{Binding Rows}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:SyncSourceRowViewModel">

@@ -9,7 +9,7 @@
              x:DataType="vm:ColonyPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="RowTemplate" x:DataType="ratting:HighlightRowViewModel">
-      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="*,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
         <SelectableTextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
         <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding At}" HorizontalAlignment="Right" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" />
@@ -98,11 +98,16 @@
         </Grid>
       </Border>
       <Border Grid.Column="1" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <views:HintedHeading Text="{x:Static app:UiText.PiSold}" Hint="{x:Static app:UiText.PiSoldLegend}" />
-          <SelectableTextBlock Grid.Row="1" Classes="muted" Text="{x:Static app:UiText.NoPiSales}" IsVisible="{Binding HasNoSales}" />
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnProduct}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnRevenue}" />
+          </views:ListHeader>
+          <SelectableTextBlock Grid.Row="2" Classes="muted" Text="{x:Static app:UiText.NoPiSales}" IsVisible="{Binding HasNoSales}" />
           <!-- Top-aligned: the colony list beside it can be far taller, and spread rows would drift apart. -->
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Sold}" ItemTemplate="{StaticResource RowTemplate}">
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Sold}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>
@@ -113,7 +118,12 @@
         <Grid RowDefinitions="Auto,*" RowSpacing="8">
           <views:HintedHeading Text="{x:Static app:UiText.PiProduction}" Hint="{x:Static app:UiText.PiProductionLegend}" />
           <!-- Measured first: it is what really came out; the recipe estimate below is the plan. -->
-          <StackPanel Grid.Row="1" Spacing="8">
+          <StackPanel Grid.Row="1" Spacing="8" Grid.IsSharedSizeScope="True">
+            <views:ListHeader>
+              <SelectableTextBlock Text="{x:Static app:UiText.ColumnProduct}" />
+              <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
+              <SelectableTextBlock Text="{x:Static app:UiText.ColumnValue}" />
+            </views:ListHeader>
             <SelectableTextBlock Text="{x:Static app:UiText.PiMeasured}" FontWeight="SemiBold" />
             <ItemsControl ItemsSource="{Binding Measured}" ItemTemplate="{StaticResource RowTemplate}">
               <ItemsControl.ItemsPanel>
@@ -132,9 +142,14 @@
         </Grid>
       </Border>
       <Border Grid.Column="3" Classes="panel">
-        <Grid RowDefinitions="Auto,*" RowSpacing="8">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <views:HintedHeading Text="{x:Static app:UiText.PiStored}" Hint="{x:Static app:UiText.PiStoredLegend}" />
-          <ItemsControl Grid.Row="1" ItemsSource="{Binding Stored}" ItemTemplate="{StaticResource RowTemplate}">
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto">
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnProduct}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnValue}" />
+          </views:ListHeader>
+          <ItemsControl Grid.Row="2" ItemsSource="{Binding Stored}" ItemTemplate="{StaticResource RowTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>

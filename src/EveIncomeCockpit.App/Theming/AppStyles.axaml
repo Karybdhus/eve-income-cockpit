@@ -46,6 +46,30 @@
     <Setter Property="FontSize" Value="13" />
   </Style>
 
+  <!-- Column heads: the compact lists in cards (ListHeader) and the tables share one look. -->
+  <Style Selector=":is(TextBlock).colhead">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <Style Selector="Border.colline">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource Brush.Line}" />
+  </Style>
+
+  <Style Selector="DataGridColumnHeader">
+    <Setter Property="Foreground" Value="{DynamicResource Brush.Muted}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- Figures in tables line up on the right, and so do their heads (PagedGridLayout). -->
+  <Style Selector="DataGridCell.number">
+    <Setter Property="HorizontalContentAlignment" Value="Right" />
+  </Style>
+
   <Style Selector="Border.toolbar">
     <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />

@@ -3,6 +3,8 @@ using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Layout;
+using Avalonia.Media;
 
 using EveIncomeCockpit.App.ViewModels;
 
@@ -11,7 +13,8 @@ namespace EveIncomeCockpit.App.Views;
 /// <summary>
 /// Shared behaviour of the table views: applies the saved column widths as shares of the card, saves them
 /// after the user resized a column, tells the table how many rows fit into the window, keeps a short last page as tall
-/// as a full one, and sorts the whole table instead of only the page on screen when a header is clicked.
+/// as a full one, sorts the whole table instead of only the page on screen when a header is clicked, and puts the heads
+/// of figure columns (cell class "number") on the right, over their figures.
 /// </summary>
 internal sealed class PagedGridLayout
 {
@@ -31,6 +34,7 @@ internal sealed class PagedGridLayout
         _spaceAroundTable = spaceAroundTable;
         grid.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
         grid.Sorting += OnSorting;
+        AlignNumberHeads(grid);
     }
 
     private IPagedTable? Table => _owner.DataContext as IPagedTable;
@@ -139,6 +143,25 @@ internal sealed class PagedGridLayout
         var binding = (column as DataGridBoundColumn)?.Binding;
 
         return binding?.GetType().GetProperty("Path")?.GetValue(binding)?.ToString();
+    }
+
+    // The cell style right-aligns the figures; a text head would stay on the left, away from them. A long head wraps
+    // instead of being cut off in a narrow column.
+    private static void AlignNumberHeads(DataGrid grid)
+    {
+        foreach (var column in grid.Columns.Where(column => column.CellStyleClasses.Contains("number")))
+        {
+            if (column.Header is string text)
+            {
+                column.Header = new TextBlock
+                {
+                    Text = text,
+                    HorizontalAlignment = HorizontalAlignment.Right,
+                    TextAlignment = TextAlignment.Right,
+                    TextWrapping = TextWrapping.Wrap,
+                };
+            }
+        }
     }
 
     // A resize ends with the pointer released on the header; saving then avoids writing on every frame.

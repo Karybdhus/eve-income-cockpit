@@ -32,9 +32,7 @@ public static partial class UiText
         "Stacks without a Jita or CCP price and blueprints. Not estimated; BPOs show their NPC value in the industry library.");
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
-    public static string WealthHistoryHint => T(
-        "Gestrichelt: keine Messung dazwischen. Vermögen ist Bewertung, keine Einnahme.",
-        "Dashed: no measurement in between. Wealth is valuation, not income.");
+    public static string WealthHistoryHint => T("Vermögen ist Bewertung, keine Einnahme.", "Wealth is valuation, not income.");
     public static string NoWealthData => T(
         "Noch keine Vermögensdaten. Unter „Charaktere“ das Modul „Vermögen“ wählen, Freigaben erteilen und synchronisieren.",
         "No wealth data yet. Under \"Characters\", select the \"Assets\" module, grant permissions and sync.");

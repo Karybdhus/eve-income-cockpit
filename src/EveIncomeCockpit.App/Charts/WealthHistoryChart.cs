@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,7 +10,7 @@ namespace EveIncomeCockpit.App.Charts;
 /// The wealth history: secured wealth as a line, pending sell-order value as a band on top of it.
 /// Stretches without measurement, and stretches across unknown points, are drawn dashed instead of as a
 /// trend. The time axis spans the chosen period, so a long period shows where nothing was measured yet.
-/// Scales with its card; the top value and both ends of the time axis are labelled.
+/// Scales with its card inside the shared axes (<see cref="ChartAxes"/>).
 /// </summary>
 public sealed class WealthHistoryChart : Control
 {
@@ -34,12 +32,12 @@ public sealed class WealthHistoryChart : Control
     public static readonly StyledProperty<IBrush?> MutedBrushProperty =
         AvaloniaProperty.Register<WealthHistoryChart, IBrush?>(nameof(MutedBrush));
 
-    private const double LabelSpace = 22;
-    private const double FontSize = 12;
+    public static readonly StyledProperty<IBrush?> GridBrushProperty =
+        AvaloniaProperty.Register<WealthHistoryChart, IBrush?>(nameof(GridBrush));
 
     static WealthHistoryChart()
     {
-        AffectsRender<WealthHistoryChart>(PointsProperty, LineBrushProperty, MutedBrushProperty, RangeStartProperty, RangeEndProperty, ShowTimesProperty);
+        AffectsRender<WealthHistoryChart>(PointsProperty, LineBrushProperty, MutedBrushProperty, GridBrushProperty, RangeStartProperty, RangeEndProperty, ShowTimesProperty);
     }
 
     public IReadOnlyList<WealthPoint>? Points
@@ -79,21 +77,31 @@ public sealed class WealthHistoryChart : Control
         set => SetValue(MutedBrushProperty, value);
     }
 
+    public IBrush? GridBrush
+    {
+        get => GetValue(GridBrushProperty);
+        set => SetValue(GridBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var known = Points?.Where(point => point.Secured is not null).ToList() ?? [];
 
-        if (known.Count == 0 || Bounds.Width <= 0 || Bounds.Height <= LabelSpace * 2)
+        if (known.Count == 0 || !ChartAxes.Fits(Bounds))
         {
             return;
         }
 
-        var frame = new ChartFrame(known, RangeStart, RangeEnd, new Rect(0, LabelSpace, Bounds.Width, Bounds.Height - LabelSpace * 2));
+        var top = known.Max(point => point.Secured!.Value + (point.Pending ?? 0m));
+        var axes = new ChartAxes(Bounds.Size, ValueScale.Around(0m, top), MutedBrush, GridBrush);
+        var frame = new ChartFrame(known, RangeStart, RangeEnd, axes);
+        axes.DrawGrid(context);
         DrawPendingBand(context, frame, known);
         DrawLine(context, frame);
-        DrawLabels(context, frame);
+        axes.DrawValueAxis(context, UiText.ChartIsk);
+        axes.DrawTimeAxis(context, TimeLabels(axes, frame), UiText.ChartMeasuredAt);
     }
 
     private void DrawPendingBand(DrawingContext context, ChartFrame frame, List<WealthPoint> known)
@@ -147,13 +155,33 @@ public sealed class WealthHistoryChart : Control
         }
     }
 
-    private void DrawLabels(DrawingContext context, ChartFrame frame)
+    // Both ends of the axis and evenly spread points between them; date labels sit on whole days, so their steps are even.
+    private List<(double X, string Label)> TimeLabels(ChartAxes axes, ChartFrame frame)
     {
-        DrawText(context, UiText.Isk(frame.Top), new Point(0, 0));
-        DrawText(context, AxisLabel(frame.Start), new Point(0, Bounds.Height - LabelSpace + 4));
+        var count = axes.TimeLabelRoom(AxisLabel(frame.End));
+        var times = ShowTimes ? EvenTimes(frame, count) : WholeDays(frame, count);
 
-        var last = Text(AxisLabel(frame.End));
-        context.DrawText(last, new Point(Bounds.Width - last.Width, Bounds.Height - LabelSpace + 4));
+        return times.Select(time => (frame.At(time, 0m).X, AxisLabel(time))).ToList();
+    }
+
+    private static IEnumerable<DateTimeOffset> EvenTimes(ChartFrame frame, int count)
+    {
+        var span = frame.End - frame.Start;
+
+        return Enumerable.Range(0, count).Select(index => frame.Start + span * index / (count - 1));
+    }
+
+    private static IEnumerable<DateTimeOffset> WholeDays(ChartFrame frame, int count)
+    {
+        var first = new DateTimeOffset(frame.Start.ToLocalTime().Date, frame.Start.ToLocalTime().Offset);
+        var days = Math.Max(1, (int)Math.Ceiling((frame.End - first).TotalDays));
+        var step = Math.Max(1, (int)Math.Ceiling(days / (double)(count - 1)));
+
+        return Enumerable.Range(0, days / step + 1)
+            .Select(index => first.AddDays(index * step))
+            .Where(day => day > frame.Start && day < frame.End)
+            .Prepend(frame.Start)
+            .Append(frame.End);
     }
 
     private string AxisLabel(DateTimeOffset time)
@@ -161,43 +189,29 @@ public sealed class WealthHistoryChart : Control
         return ShowTimes ? UiText.DateTime(time) : UiText.Date(time);
     }
 
-    private void DrawText(DrawingContext context, string text, Point origin)
-    {
-        context.DrawText(Text(text), origin);
-    }
-
-    private FormattedText Text(string text)
-    {
-        return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, FontSize, MutedBrush);
-    }
-
-    /// <summary>Maps time and ISK onto the drawing area; the value axis starts at 0.</summary>
+    /// <summary>Maps time onto the plot of the axes, which map the ISK.</summary>
     private sealed class ChartFrame
     {
-        private readonly Rect _area;
+        private readonly ChartAxes _axes;
         private readonly double _span;
 
-        public ChartFrame(List<WealthPoint> known, DateTimeOffset? rangeStart, DateTimeOffset? rangeEnd, Rect area)
+        public ChartFrame(List<WealthPoint> known, DateTimeOffset? rangeStart, DateTimeOffset? rangeEnd, ChartAxes axes)
         {
-            _area = area;
+            _axes = axes;
             Start = rangeStart is { } from && from < known[0].Time ? from : known[0].Time;
             End = rangeEnd is { } until && until > known[^1].Time ? until : known[^1].Time;
             _span = Math.Max(1, (End - Start).TotalSeconds);
-            Top = Math.Max(1m, known.Max(point => point.Secured!.Value + (point.Pending ?? 0m)));
         }
 
         public DateTimeOffset Start { get; }
 
         public DateTimeOffset End { get; }
 
-        public decimal Top { get; }
-
         public Point At(DateTimeOffset time, decimal value)
         {
-            var x = _area.Left + _area.Width * (time - Start).TotalSeconds / _span;
-            var y = _area.Bottom - _area.Height * (double)(value / Top);
+            var area = _axes.Area;
 
-            return new Point(x, y);
+            return new Point(area.Left + area.Width * (time - Start).TotalSeconds / _span, _axes.Y(value));
         }
     }
 }

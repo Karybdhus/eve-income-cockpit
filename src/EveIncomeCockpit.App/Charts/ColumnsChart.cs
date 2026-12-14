@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -10,7 +8,7 @@ namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
 /// One value per hour, day or week as a column; negative values reach below the zero line. Columns without data stay
-/// empty. Scales with its card; the top value and both ends are labelled.
+/// empty. Scales with its card inside the shared axes (<see cref="ChartAxes"/>).
 /// </summary>
 public sealed class ColumnsChart : Control
 {
@@ -29,12 +27,12 @@ public sealed class ColumnsChart : Control
     public static readonly StyledProperty<IBrush?> MutedBrushProperty =
         AvaloniaProperty.Register<ColumnsChart, IBrush?>(nameof(MutedBrush));
 
-    private const double LabelSpace = 22;
-    private const double FontSize = 12;
+    public static readonly StyledProperty<IBrush?> GridBrushProperty =
+        AvaloniaProperty.Register<ColumnsChart, IBrush?>(nameof(GridBrush));
 
     static ColumnsChart()
     {
-        AffectsRender<ColumnsChart>(ColumnsProperty, SizeProperty, ValueBrushProperty, LossBrushProperty, MutedBrushProperty);
+        AffectsRender<ColumnsChart>(ColumnsProperty, SizeProperty, ValueBrushProperty, LossBrushProperty, MutedBrushProperty, GridBrushProperty);
     }
 
     public IReadOnlyList<ChartColumn>? Columns
@@ -67,37 +65,36 @@ public sealed class ColumnsChart : Control
         set => SetValue(MutedBrushProperty, value);
     }
 
+    public IBrush? GridBrush
+    {
+        get => GetValue(GridBrushProperty);
+        set => SetValue(GridBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var columns = Columns ?? [];
 
-        if (columns.Count == 0 || Bounds.Width <= 0 || Bounds.Height <= LabelSpace * 2)
+        if (columns.Count == 0 || !ChartAxes.Fits(Bounds))
         {
             return;
         }
 
-        var axis = new TimeAxis(columns[0].Start, columns[^1].Start, Size);
-        var top = Math.Max(1m, columns.Max(column => column.Value));
-        var bottom = Math.Min(0m, columns.Min(column => column.Value));
-        var area = new Rect(0, LabelSpace, Bounds.Width, Bounds.Height - LabelSpace * 2);
-        double Y(decimal value) => area.Bottom - area.Height * (double)((value - bottom) / (top - bottom));
-        var slot = area.Width / axis.Count;
+        var time = new TimeAxis(columns[0].Start, columns[^1].Start, Size);
+        var scale = ValueScale.Around(columns.Min(column => column.Value), columns.Max(column => column.Value));
+        var axes = new ChartAxes(Bounds.Size, scale, MutedBrush, GridBrush);
+        axes.DrawGrid(context);
 
         foreach (var column in columns)
         {
-            var left = area.Left + slot * axis.IndexOf(column.Start) + slot * 0.15;
+            var (left, width) = axes.Slot(time, column.Start);
             var brush = (column.Value < 0m ? LossBrush : ValueBrush)!;
-            context.FillRectangle(brush, ChartShapes.Column(left, slot * 0.7, Y(0m), Y(column.Value)));
+            context.FillRectangle(brush, ChartShapes.Column(left + width * 0.15, width * 0.7, axes.Y(0m), axes.Y(column.Value)));
         }
 
-        context.DrawLine(new Pen(MutedBrush, 1), new Point(area.Left, Y(0m)), new Point(area.Right, Y(0m)));
-        ChartShapes.DrawAxisLabels(context, Bounds, LabelSpace, Text(UiText.ShortIsk(top)), Text(axis.FirstLabel), Text(axis.LastLabel));
-    }
-
-    private FormattedText Text(string text)
-    {
-        return new FormattedText(text, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, Typeface.Default, FontSize, MutedBrush);
+        axes.DrawValueAxis(context, UiText.ChartValueTitle(Size));
+        axes.DrawTimeAxis(context, axes.SlotLabels(time), time.Title);
     }
 }

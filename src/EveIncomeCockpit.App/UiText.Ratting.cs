@@ -31,7 +31,6 @@ public static partial class UiText
     public static string EscalationSalesNote => T(
         "Eskalationen, die du an andere Spieler verkauft hast. Sie zählen, sobald du die Zahlung unter „Zu prüfen“ als Eskalation-Verkauf zuweist.",
         "Escalations you sold to other players. They count once you assign the payment as escalation sale under \"To review\".");
-    public static string RattingCourseLegend => T("Blau: Kopfgelder netto · Gelb: ESS · Rosa: Loot · Violett: Eskalationen", "Blue: net bounties · Yellow: ESS · Pink: loot · Violet: escalations");
     public static string SpecialDrops => T("Besondere Drops", "Special drops");
     public static string SpecialKills => T("Besondere Kills", "Special kills");
     public static string NoSpecialDrops => T("Keine besonderen Drops im Zeitraum.", "No special drops in this period.");

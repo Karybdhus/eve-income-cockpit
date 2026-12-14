@@ -95,9 +95,6 @@ public static partial class UiText
             _ => T("Verlauf nach Tagen", "Course by day"),
         };
     }
-    public static string DailyCourseLegend => T(
-        "Grün: Marge über Einkaufspreis · Rot: Verkaufssteuer · Hellrot: Maklergebühren · Strich: Handelsgewinn",
-        "Green: margin over price paid · Red: sales tax · Light red: broker fees · Bar: trading profit");
     public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
     public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
     public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");
@@ -159,10 +156,6 @@ public static partial class UiText
         return start.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    public static string WeekOf(string firstDay)
-    {
-        return T($"Woche ab {firstDay}", $"Week of {firstDay}");
-    }
 
     /// <summary>Compact ISK for lines of several figures: 33,6 Mrd, 450 Mio, 12 Tsd.</summary>
     public static string ShortIsk(decimal amount)

@@ -17,7 +17,7 @@
               HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2*" MinWidth="120" />
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnQuantity}" Width="0.7*" MinWidth="70" SortMemberPath="QuantityValue">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnQuantity}" CellStyleClasses="number" Width="0.7*" MinWidth="70" SortMemberPath="QuantityValue">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:AssetRowViewModel">
               <TextBlock Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
@@ -27,7 +27,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnPlace}" Binding="{Binding Place}" Width="2*" MinWidth="120" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnContainer}" Binding="{Binding Container}" Width="1.4*" MinWidth="90" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="80" />
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnValue}" Width="1.2*" MinWidth="110" SortMemberPath="ValueSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnValue}" CellStyleClasses="number" Width="1.2*" MinWidth="110" SortMemberPath="ValueSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:AssetRowViewModel">
               <TextBlock Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"
