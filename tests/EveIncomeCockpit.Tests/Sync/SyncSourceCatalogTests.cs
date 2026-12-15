@@ -5,6 +5,7 @@ using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -64,6 +65,6 @@ public sealed class SyncSourceCatalogTests : IDisposable
 
         return SyncSourceCatalog.Create(
             stores, new ContractStore(path), new MarketOrderArchive(path), new FeeBasisStore(path, clock), IndustryStores.Open(path, clock),
-            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), BuybackStores.Open(path, clock), clock, StaticUniverse.None);
+            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), BuybackStores.Open(path, clock), new LoyaltyStore(path), clock, StaticUniverse.None);
     }
 }

@@ -30,9 +30,12 @@ public sealed class ColumnsChart : Control
     public static readonly StyledProperty<IBrush?> GridBrushProperty =
         AvaloniaProperty.Register<ColumnsChart, IBrush?>(nameof(GridBrush));
 
+    public static readonly StyledProperty<string?> ValueTitleProperty =
+        AvaloniaProperty.Register<ColumnsChart, string?>(nameof(ValueTitle));
+
     static ColumnsChart()
     {
-        AffectsRender<ColumnsChart>(ColumnsProperty, SizeProperty, ValueBrushProperty, LossBrushProperty, MutedBrushProperty, GridBrushProperty);
+        AffectsRender<ColumnsChart>(ColumnsProperty, SizeProperty, ValueBrushProperty, LossBrushProperty, MutedBrushProperty, GridBrushProperty, ValueTitleProperty);
     }
 
     public IReadOnlyList<ChartColumn>? Columns
@@ -71,6 +74,13 @@ public sealed class ColumnsChart : Control
         set => SetValue(GridBrushProperty, value);
     }
 
+    /// <summary>The unit above the value axis; ISK per hour, day or week when not set.</summary>
+    public string? ValueTitle
+    {
+        get => GetValue(ValueTitleProperty);
+        set => SetValue(ValueTitleProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
@@ -94,7 +104,7 @@ public sealed class ColumnsChart : Control
             context.FillRectangle(brush, ChartShapes.Column(left + width * 0.15, width * 0.7, axes.Y(0m), axes.Y(column.Value)));
         }
 
-        axes.DrawValueAxis(context, UiText.ChartValueTitle(Size));
+        axes.DrawValueAxis(context, ValueTitle ?? UiText.ChartValueTitle(Size));
         axes.DrawTimeAxis(context, axes.SlotLabels(time), time.Title);
     }
 }

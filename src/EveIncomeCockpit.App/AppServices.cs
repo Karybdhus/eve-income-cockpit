@@ -7,6 +7,7 @@ using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Corporation;
 using EveIncomeCockpit.App.Income;
+using EveIncomeCockpit.App.Incursions;
 using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.Overview;
@@ -23,6 +24,7 @@ using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Sessions;
@@ -65,15 +67,7 @@ public sealed class AppServices : IDisposable
         Characters = new CharacterStore(databasePath, timeProvider);
         SignOut = new CharacterSignOut(Characters, tokens);
         Modules = new CharacterModuleStore(databasePath, timeProvider);
-        Login = new CharacterLogin(new CharacterLoginServices(
-            options,
-            new LoopbackCallback(options, () => LoginDonePage.Html(ThemeApplier.Current)),
-            OpenInBrowser,
-            tokens,
-            _signingKeys.GetAsync,
-            validator,
-            Characters,
-            Modules));
+        Login = CreateLogin(options, tokens, validator);
         Esi = CreateEsiClient(databasePath, timeProvider, new AccessTokenProvider(
             tokens, _signingKeys.GetAsync, validator, Characters, timeProvider));
         Wallet = new WalletStore(databasePath, DataVersion);
@@ -88,6 +82,7 @@ public sealed class AppServices : IDisposable
         Traders = new TradingCharacterStore(Settings);
         Industry = IndustryStores.Open(databasePath, timeProvider);
         Mining = new MiningLedgerStore(databasePath);
+        Loyalty = new LoyaltyStore(databasePath);
         var dataFolder = Path.GetDirectoryName(Path.GetFullPath(databasePath))!;
         var schematics = new PlanetSchematicLibrary(dataFolder);
         Colonies = new ColonyStore(databasePath, schematics);
@@ -101,7 +96,7 @@ public sealed class AppServices : IDisposable
         var blueprintPrices = new BlueprintNpcPrices(dataFolder);
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, blueprintPrices, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider), DataVersion);
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, timeProvider, universe);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, Loyalty, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
@@ -122,6 +117,7 @@ public sealed class AppServices : IDisposable
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe, () => SyncHistory.EverSucceeded(MiningLedgerSource.SourceId));
+        IncursionReport = new IncursionReport(Wallet, Characters, Loyalty, timeProvider);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, Characters, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
@@ -188,6 +184,8 @@ public sealed class AppServices : IDisposable
 
     public MiningLedgerStore Mining { get; }
 
+    public LoyaltyStore Loyalty { get; }
+
     public ColonyStore Colonies { get; }
 
     public CorporationStore Corporation { get; }
@@ -221,6 +219,8 @@ public sealed class AppServices : IDisposable
 
     public MiningReport MiningReport { get; }
 
+    public IncursionReport IncursionReport { get; }
+
     public ColonyReport ColonyReport { get; }
 
     public OverviewReport OverviewReport { get; }
@@ -247,6 +247,19 @@ public sealed class AppServices : IDisposable
         _signingKeys.Dispose();
         _httpClient.Dispose();
         _downloadClient.Dispose();
+    }
+
+    private CharacterLogin CreateLogin(SsoOptions options, TokenClient tokens, AccessTokenValidator validator)
+    {
+        return new CharacterLogin(new CharacterLoginServices(
+            options,
+            new LoopbackCallback(options, () => LoginDonePage.Html(ThemeApplier.Current)),
+            OpenInBrowser,
+            tokens,
+            _signingKeys.GetAsync,
+            validator,
+            Characters,
+            Modules));
     }
 
     private static HttpClient CreateHttpClient()

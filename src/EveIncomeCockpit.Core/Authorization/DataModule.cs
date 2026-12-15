@@ -15,4 +15,7 @@ public enum DataModule
     FeeBasis,
     PlanetaryIndustry,
     Corporation,
+
+    /// <summary>Loyalty point balances, for the CONCORD points incursions pay besides ISK.</summary>
+    Incursions,
 }

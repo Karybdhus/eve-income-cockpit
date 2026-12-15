@@ -28,6 +28,9 @@ public static class NavigationIcons
     // Crosshairs.
     public static Geometry Ratting { get; } = Parse("M12,5 A7,7 0 1,1 11.99,5 Z M12,2 V8 M12,16 V22 M2,12 H8 M16,12 H22");
 
+    // A shield with a star: CONCORD's fight against the invasion.
+    public static Geometry Incursions { get; } = Parse("M12,2 L20,5 V11 C20,16 16.5,20 12,22 C7.5,20 4,16 4,11 V5 Z M12,8 L13.2,11 H16 L13.8,12.8 L14.6,16 L12,14.2 L9.4,16 L10.2,12.8 L8,11 H10.8 Z");
+
     // A pickaxe over a rock.
     public static Geometry Mining { get; } = Parse("M4,20 L13,11 M9,6 C12,3 17,3 20,6 C17,5 13,6 11,8 Z M14,21 L17,15 L22,17 L21,21 Z");
 

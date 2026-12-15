@@ -18,6 +18,8 @@ public static class EsiScopes
     // ESI names it "manage", but the app only uses GET endpoints.
     public const string Planets = "esi-planets.manage_planets.v1";
 
+    public const string Loyalty = "esi-characters.read_loyalty.v1";
+
     public const string Structures = "esi-universe.read_structures.v1";
 
     public const string CorporationRoles = "esi-characters.read_corporation_roles.v1";

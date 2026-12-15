@@ -12,7 +12,7 @@ public sealed class UiTextTests : IDisposable
 {
     // Terms that are deliberately the same in both languages.
     private static readonly HashSet<string> SharedTerms =
-        [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.MiningPage), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.CorporationPage), nameof(UiText.SessionsPage), nameof(UiText.SessionName), nameof(UiText.Theme),
+        [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.IncursionsPage), nameof(UiText.MiningPage), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.CorporationPage), nameof(UiText.SessionsPage), nameof(UiText.SessionName), nameof(UiText.Theme),
         nameof(UiText.ColumnRuns), nameof(UiText.ColumnMe), nameof(UiText.ColumnTe), nameof(UiText.BlueprintOriginalShort), nameof(UiText.BlueprintCopyShort),
         nameof(UiText.ColumnBlueprint), nameof(UiText.ProfileName), nameof(UiText.ProfileSystem), nameof(UiText.BuybackPage),
         nameof(UiText.ChartIsk), nameof(UiText.ColumnSystem), nameof(UiText.ColumnDivision), nameof(UiText.ColumnKills), nameof(UiText.LegendDropped)];
@@ -50,7 +50,7 @@ public sealed class UiTextTests : IDisposable
             Assert.False(string.IsNullOrWhiteSpace(german), module.ToString());
             Assert.False(string.IsNullOrWhiteSpace(english), module.ToString());
 
-            if (module is not (DataModule.Income or DataModule.Mining or DataModule.Corporation))
+            if (module is not (DataModule.Income or DataModule.Mining or DataModule.Corporation or DataModule.Incursions))
             {
                 Assert.True(german != english, $"{module} is not translated.");
             }

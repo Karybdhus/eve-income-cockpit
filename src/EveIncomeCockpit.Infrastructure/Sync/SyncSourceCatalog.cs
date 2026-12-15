@@ -6,6 +6,7 @@ using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
@@ -19,8 +20,8 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 public static class SyncSourceCatalog
 {
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, TimeProvider clock,
-        StaticUniverse universe)
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, LoyaltyStore loyalty,
+        TimeProvider clock, StaticUniverse universe)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -47,6 +48,7 @@ public static class SyncSourceCatalog
             new ItemTypeSource(stores.Types, "mining-item-types", DataModule.Mining, mining.TypesOf, universe),
             new MiningSystemNameSource(stores.Locations, mining, universe),
             new JitaPriceSource(stores.Prices, "mining-prices", DataModule.Mining, characterId => WithCompressedForms(mining.TypesOf(characterId), compressed.Value), clock),
+            new LoyaltyPointsSource(loyalty),
             new ColonySource(colonies, clock),
             new ItemTypeSource(stores.Types, "colony-item-types", DataModule.PlanetaryIndustry, colonies.TypesOf, universe),
             new ColonyNameSource(stores.Locations, colonies, universe),

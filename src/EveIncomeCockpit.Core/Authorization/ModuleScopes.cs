@@ -17,6 +17,7 @@ public static class ModuleScopes
         [DataModule.FeeBasis] = [Skills, Standings],
         [DataModule.PlanetaryIndustry] = [Planets],
         [DataModule.Corporation] = [CorporationRoles, CorporationWallets, CorporationDivisions, CorporationContracts],
+        [DataModule.Incursions] = [EsiScopes.Loyalty],
     };
 
     public static IReadOnlyList<string> For(DataModule module)

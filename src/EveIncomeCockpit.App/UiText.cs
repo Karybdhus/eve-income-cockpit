@@ -112,6 +112,7 @@ public static partial class UiText
             DataModule.FeeBasis => T("Skills und Standings", "Skills and standings"),
             DataModule.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
             DataModule.Corporation => "Corporation",
+            DataModule.Incursions => "Incursions",
             _ => module.ToString(),
         };
     }
@@ -124,7 +125,7 @@ public static partial class UiText
     {
         string[] pages = module switch
         {
-            DataModule.Income => [Overview, Income, Trading, Ratting, Industry, SessionsPage],
+            DataModule.Income => [Overview, Income, Trading, Ratting, IncursionsPage, Industry, SessionsPage],
             DataModule.Contracts => [Contracts, Trading, StockPage],
             DataModule.Assets => [Assets, StockPage, Trading, Ratting],
             DataModule.FeeBasis => [Trading],
