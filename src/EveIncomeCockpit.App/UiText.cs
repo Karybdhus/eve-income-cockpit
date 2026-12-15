@@ -112,7 +112,7 @@ public static partial class UiText
             DataModule.FeeBasis => T("Skills und Standings", "Skills and standings"),
             DataModule.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
             DataModule.Corporation => "Corporation",
-            DataModule.Incursions => "Incursions",
+            DataModule.Incursions => T("Loyalitätspunkte", "Loyalty points"),
             _ => module.ToString(),
         };
     }
@@ -130,6 +130,7 @@ public static partial class UiText
             DataModule.Assets => [Assets, StockPage, Trading, Ratting],
             DataModule.FeeBasis => [Trading],
             DataModule.Corporation => [CorporationShort, BuybackPage],
+            DataModule.Incursions => [IncursionsPage],
             _ => [],
         };
 

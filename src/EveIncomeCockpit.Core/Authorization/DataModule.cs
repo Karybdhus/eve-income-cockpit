@@ -16,6 +16,9 @@ public enum DataModule
     PlanetaryIndustry,
     Corporation,
 
-    /// <summary>Loyalty point balances, for the CONCORD points incursions pay besides ISK.</summary>
+    /// <summary>
+    /// Loyalty point balances of every corporation, shown as "Loyalty points"; today they value the CONCORD points
+    /// incursions pay besides ISK. The stored name stays so granted modules keep working.
+    /// </summary>
     Incursions,
 }
