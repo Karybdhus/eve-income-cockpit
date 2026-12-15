@@ -18,6 +18,12 @@ public static partial class UiText
             return (amount / 1_000_000_000m).ToString("N0", Localization.UiLanguages.Culture(Language)) + T(" Mrd", " bn");
         }
 
+        // Ticks such as 1.5 million need their decimal, or two grid lines carry the same label.
+        if (Math.Abs(amount) is >= 1_000_000m and < 1_000_000_000m && amount % 1_000_000m != 0m)
+        {
+            return (amount / 1_000_000m).ToString("0.#", Localization.UiLanguages.Culture(Language)) + T(" Mio", " M");
+        }
+
         return ShortIsk(amount);
     }
 
