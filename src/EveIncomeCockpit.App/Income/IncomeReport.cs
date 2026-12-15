@@ -100,6 +100,7 @@ public sealed class IncomeReport(
         var planetaryBought = tradingLedger.PlanetaryPurchases.Where(purchase => period.Contains(purchase.At)).ToList();
         var planetaryCost = -planetaryBought.Sum(purchase => purchase.Cost ?? 0m);
         var summary = WithConsumedGoods(WithIndustryRunningCosts(WithMarketSales(WalletIncome.Summarize(shares), balance), industryRunning), tradingLedger.ConsumedCostsOf(period));
+        summary = WithCost(summary, IncomeCategory.Loot, tradingLedger.StoreLootOf(period).Sum(loot => loot.Value));
         summary = WithCost(summary, IncomeCategory.PlanetaryIndustry, pocoTaxes + construction + planetaryCost) with
         {
             SharedCosts = balance.CourierRewards,
@@ -173,6 +174,7 @@ public sealed class IncomeReport(
         AddIfAny(balance.ProfitFromOpeningStock, amount => Add(IncomeCategory.OpeningStockSale, amount));
         AddIfAny(balance.DropProfit, amount => Add(IncomeCategory.Loot, amount));
         AddIfAny(balance.IndustryProfit, amount => Add(IncomeCategory.Industry, amount));
+        AddIfAny(balance.StoreProfit, amount => Add(IncomeCategory.LoyaltyStore, amount));
 
         var typeOf = types.All();
 
@@ -197,7 +199,8 @@ public sealed class IncomeReport(
         return WithCost(summary, IncomeCategory.Industry, runningCosts);
     }
 
-    // A running cost of an activity (such as POCO tax for planetary industry) reduces that category on its day, with or without a sale.
+    // A running cost of an activity (such as POCO tax for planetary industry) reduces that category on its day, with or without a sale;
+    // a positive amount (dropped recipe items a store purchase used up) adds to it.
     private static IncomeSummary WithCost(IncomeSummary summary, IncomeCategory category, decimal cost)
     {
         if (cost == 0m)

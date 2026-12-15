@@ -25,4 +25,7 @@ public enum SaleKind
 
     /// <summary>No lot covers the units: they came in later without a receipt (mined, harvested, looted).</summary>
     OwnProduction,
+
+    /// <summary>Every unit was bought in a loyalty point store.</summary>
+    LoyaltyStore,
 }

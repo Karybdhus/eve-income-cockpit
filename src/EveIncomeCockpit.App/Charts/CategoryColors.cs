@@ -21,6 +21,9 @@ public static class CategoryColors
         [IncomeCategory.Industry] = SeriesPalette.Violet,
         [IncomeCategory.Incursions] = SeriesPalette.Red,
 
+        // The LP store turns the points of incursions and missions into ISK, so it shares the incursions' hue.
+        [IncomeCategory.LoyaltyStore] = SeriesPalette.Red,
+
         // Hacking is only ever assigned by hand and shares the hue of salvage, the other exploration income: the palette has eight hues.
         [IncomeCategory.Hacking] = SeriesPalette.Green,
         [IncomeCategory.OpeningStockSale] = SeriesPalette.LightGrey,

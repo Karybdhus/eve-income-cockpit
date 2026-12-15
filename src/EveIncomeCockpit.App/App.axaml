@@ -10,6 +10,7 @@
              xmlns:ratting="using:EveIncomeCockpit.App.ViewModels.Ratting"
              xmlns:mining="using:EveIncomeCockpit.App.ViewModels.Mining"
              xmlns:incursions="using:EveIncomeCockpit.App.ViewModels.Incursions"
+             xmlns:loyalty="using:EveIncomeCockpit.App.ViewModels.Loyalty"
              xmlns:colonies="using:EveIncomeCockpit.App.ViewModels.Colonies"
              xmlns:corporation="using:EveIncomeCockpit.App.ViewModels.Corporation"
              xmlns:buyback="using:EveIncomeCockpit.App.ViewModels.Buyback"
@@ -34,6 +35,7 @@
     <DataTemplate DataType="ratting:RattingPageViewModel"><views:RattingPageView /></DataTemplate>
     <DataTemplate DataType="mining:MiningPageViewModel"><views:MiningPageView /></DataTemplate>
     <DataTemplate DataType="incursions:IncursionPageViewModel"><views:IncursionPageView /></DataTemplate>
+    <DataTemplate DataType="loyalty:LoyaltyStorePageViewModel"><views:LoyaltyStorePageView /></DataTemplate>
     <DataTemplate DataType="colonies:ColonyPageViewModel"><views:ColonyPageView /></DataTemplate>
     <DataTemplate DataType="corporation:CorporationPageViewModel"><views:CorporationPageView /></DataTemplate>
     <DataTemplate DataType="buyback:BuybackPageViewModel"><views:BuybackPageView /></DataTemplate>

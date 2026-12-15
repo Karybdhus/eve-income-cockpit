@@ -9,6 +9,7 @@ using EveIncomeCockpit.App.Corporation;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Incursions;
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.App.Loyalty;
 using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Provenance;
@@ -82,7 +83,7 @@ public sealed class AppServices : IDisposable
         Traders = new TradingCharacterStore(Settings);
         Industry = IndustryStores.Open(databasePath, timeProvider);
         Mining = new MiningLedgerStore(databasePath);
-        Loyalty = new LoyaltyStore(databasePath);
+        Loyalty = LoyaltyStores.Open(databasePath);
         var dataFolder = Path.GetDirectoryName(Path.GetFullPath(databasePath))!;
         var schematics = new PlanetSchematicLibrary(dataFolder);
         Colonies = new ColonyStore(databasePath, schematics);
@@ -107,6 +108,7 @@ public sealed class AppServices : IDisposable
             Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet, Wealth.Locations),
             Mining = Mining,
             Consumed = new ConsumedGoodsStore(databasePath),
+            Loyalty = Loyalty,
         }, DataVersion);
         Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
@@ -117,7 +119,8 @@ public sealed class AppServices : IDisposable
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe, () => SyncHistory.EverSucceeded(MiningLedgerSource.SourceId));
-        IncursionReport = new IncursionReport(Wallet, Characters, Loyalty, timeProvider);
+        IncursionReport = new IncursionReport(Wallet, Characters, Loyalty.Balances, () => StorePurchases(), timeProvider);
+        LoyaltyStoreReport = new LoyaltyStoreReport(Trading, Contracts, Characters, Wallet, Loyalty.Balances, Buyback.Names, Wealth.Types, timeProvider);
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, Characters, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
@@ -184,7 +187,9 @@ public sealed class AppServices : IDisposable
 
     public MiningLedgerStore Mining { get; }
 
-    public LoyaltyStore Loyalty { get; }
+    public LoyaltyStores Loyalty { get; }
+
+    public LoyaltyStoreReport LoyaltyStoreReport { get; }
 
     public ColonyStore Colonies { get; }
 
@@ -247,6 +252,14 @@ public sealed class AppServices : IDisposable
         _signingKeys.Dispose();
         _httpClient.Dispose();
         _downloadClient.Dispose();
+    }
+
+    // Store purchases come from the whole provenance build, which is cached until the database changes.
+    private List<Core.Loyalty.StorePurchase> StorePurchases()
+    {
+        var own = Characters.List().Select(character => long.Parse(character.CharacterId, System.Globalization.CultureInfo.InvariantCulture)).ToHashSet();
+
+        return Provenance.Load(own).Store.Purchases.Select(result => result.Purchase).ToList();
     }
 
     private CharacterLogin CreateLogin(SsoOptions options, TokenClient tokens, AccessTokenValidator validator)

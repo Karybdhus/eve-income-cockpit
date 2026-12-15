@@ -31,6 +31,9 @@ public static class NavigationIcons
     // A shield with a star: CONCORD's fight against the invasion.
     public static Geometry Incursions { get; } = Parse("M12,2 L20,5 V11 C20,16 16.5,20 12,22 C7.5,20 4,16 4,11 V5 Z M12,8 L13.2,11 H16 L13.8,12.8 L14.6,16 L12,14.2 L9.4,16 L10.2,12.8 L8,11 H10.8 Z");
 
+    // A shopping bag with an LP star.
+    public static Geometry LoyaltyStore { get; } = Parse("M5,8 H19 L18,21 H6 Z M9,8 V6 C9,3 15,3 15,6 V8 M12,11 L12.9,13.4 H15.4 L13.4,14.9 L14.1,17.4 L12,15.9 L9.9,17.4 L10.6,14.9 L8.6,13.4 H11.1 Z");
+
     // A pickaxe over a rock.
     public static Geometry Mining { get; } = Parse("M4,20 L13,11 M9,6 C12,3 17,3 20,6 C17,5 13,6 11,8 Z M14,21 L17,15 L22,17 L21,21 Z");
 

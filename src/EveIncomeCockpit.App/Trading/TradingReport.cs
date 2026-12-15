@@ -117,7 +117,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         return revenue > 0m ? traded.Sum(result => result.TradeProfit!.Value) / revenue * 100m : null;
     }
 
-    private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry];
+    private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry, LotOrigin.LoyaltyStore];
 
     // Opening stock, drops and own production were never paid for. A sale whose origin is unknown may have been bought.
     private static bool NeverPaidFor(IReadOnlyList<TradeResult> sales)

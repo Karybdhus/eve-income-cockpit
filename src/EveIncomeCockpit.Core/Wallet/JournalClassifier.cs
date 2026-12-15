@@ -43,6 +43,7 @@ public static class JournalClassifier
         (entry, own) => Transfer(entry, own),
         (entry, _) => ContractEscrow(entry),
         (entry, _) => MarketEscrow(entry),
+        (entry, _) => entry.RefType == "lp_store" ? JournalClassification.Measured(JournalCategory.LoyaltyStorePayment) : null,
         (entry, own) => Freelance(entry, own),
         (entry, _) => IncursionRewards.Classify(entry),
         (entry, _) => NpcRewards.Classify(entry),

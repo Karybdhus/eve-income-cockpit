@@ -31,11 +31,14 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
     /// <summary>Industry units' share of the revenue after tax and fees, minus their production cost: industry profit.</summary>
     public decimal? IndustryProfit => NetPart(Cover?.QuantityFrom(LotOrigin.Industry)) - Cover?.CostFrom(LotOrigin.Industry);
 
+    /// <summary>Store units' share of the revenue after tax and fees, minus their store ISK and recipe cost: LP store profit.</summary>
+    public decimal? StoreProfit => NetPart(Cover?.QuantityFrom(LotOrigin.LoyaltyStore)) - Cover?.CostFrom(LotOrigin.LoyaltyStore);
+
     /// <summary>Own production (uncovered units and mined ore) share of the revenue after tax and fees: income by item type.</summary>
     public decimal? ProductionProceeds => NetPart(Cover?.Uncovered + Cover?.QuantityFrom(LotOrigin.Mining));
 
     /// <summary>What trading itself earned: the profit of the purchased units; null while the profit is unknown.</summary>
-    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit;
+    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit - StoreProfit;
 
     /// <summary>The revenue of the purchased units.</summary>
     public decimal TradeRevenue => TradePart(Revenue);
@@ -58,6 +61,7 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
             ([LotOrigin.OpeningStock], false) => SaleKind.OpeningStock,
             ([LotOrigin.Drop], false) => SaleKind.Drop,
             ([LotOrigin.Industry], false) => SaleKind.Industry,
+            ([LotOrigin.LoyaltyStore], false) => SaleKind.LoyaltyStore,
             ([LotOrigin.MarketPurchase], false) => SaleKind.Trade,
             _ => SaleKind.Mixed,
         };

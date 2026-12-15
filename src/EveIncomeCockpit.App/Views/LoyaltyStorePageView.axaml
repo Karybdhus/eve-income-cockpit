@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Loyalty"
+             xmlns:income="using:EveIncomeCockpit.App.ViewModels.Income"
+             xmlns:charts="using:EveIncomeCockpit.App.Charts"
+             x:Class="EveIncomeCockpit.App.Views.LoyaltyStorePageView"
+             x:DataType="vm:LoyaltyStorePageViewModel">
+  <StackPanel Spacing="16">
+    <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.LoyaltyStorePage}" />
+    <views:PeriodSelectorView DataContext="{Binding Period}" />
+
+    <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
+    <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
+      <ItemsControl.ItemsPanel>
+        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+      </ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="income:KpiTileViewModel">
+          <Border Classes="panel" Margin="0,0,16,0">
+            <StackPanel Spacing="4">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+                <TextBlock Classes="hint" Text="ⓘ" VerticalAlignment="Center" IsVisible="{Binding HasHint}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowDelay="100" />
+              </StackPanel>
+              <SelectableTextBlock Classes="kpi" Text="{Binding Value}" />
+              <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
+              <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
+              <SelectableTextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
+            </StackPanel>
+          </Border>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+
+    <Border Classes="panel" MinHeight="300">
+      <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+        <views:HintedHeading Text="{x:Static app:UiText.StoreProfitCourse}" Hint="{x:Static app:UiText.StoreProfitHint}" />
+        <SelectableTextBlock Grid.Row="1" MinHeight="220" Classes="muted" Text="{x:Static app:UiText.NoStoreSales}" IsVisible="{Binding !HasSales}" TextWrapping="Wrap" />
+        <charts:ColumnsChart Grid.Row="1" MinHeight="220" Columns="{Binding ProfitColumns}" Size="{Binding SlotSize}" IsVisible="{Binding HasSales}"
+                             ValueBrush="{DynamicResource Brush.Accent}"
+                             LossBrush="{DynamicResource Brush.Negative}" MutedBrush="{DynamicResource Brush.Muted}" GridBrush="{DynamicResource Brush.Line}" />
+        <WrapPanel Grid.Row="2">
+          <charts:LegendItem Text="{x:Static app:UiText.LegendStoreProfit}" Brush="{DynamicResource Brush.Accent}" />
+        </WrapPanel>
+      </Grid>
+    </Border>
+
+    <Border Classes="panel">
+      <StackPanel Spacing="12">
+        <views:HintedHeading Text="{x:Static app:UiText.StoreCorporations}" Hint="{x:Static app:UiText.StoreLoyaltyHint}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoLoyaltyBalances}" IsVisible="{Binding !HasLoyalty}" TextWrapping="Wrap" />
+        <Panel IsVisible="{Binding HasLoyalty}">
+          <views:LoyaltyCorporationsTableView DataContext="{Binding Corporations}" />
+        </Panel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="panel">
+      <StackPanel Spacing="12">
+        <views:HintedHeading Text="{x:Static app:UiText.StorePurchases}" Hint="{x:Static app:UiText.StorePurchasesHint}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoStorePurchases}" IsVisible="{Binding !HasPurchases}" />
+        <Panel IsVisible="{Binding HasPurchases}">
+          <views:StorePurchasesTableView DataContext="{Binding Purchases}" />
+        </Panel>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="panel">
+      <StackPanel Spacing="12">
+        <views:HintedHeading Text="{x:Static app:UiText.StoreSales}" Hint="{x:Static app:UiText.StoreProfitHint}" />
+        <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoStoreSales}" IsVisible="{Binding !HasSales}" />
+        <Panel IsVisible="{Binding HasSales}">
+          <views:StoreSalesTableView DataContext="{Binding Sales}" />
+        </Panel>
+      </StackPanel>
+    </Border>
+  </StackPanel>
+</UserControl>

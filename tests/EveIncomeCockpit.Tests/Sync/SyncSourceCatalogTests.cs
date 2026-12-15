@@ -65,6 +65,6 @@ public sealed class SyncSourceCatalogTests : IDisposable
 
         return SyncSourceCatalog.Create(
             stores, new ContractStore(path), new MarketOrderArchive(path), new FeeBasisStore(path, clock), IndustryStores.Open(path, clock),
-            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), BuybackStores.Open(path, clock), new LoyaltyStore(path), clock, StaticUniverse.None);
+            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), BuybackStores.Open(path, clock), LoyaltyStores.Open(path), clock, StaticUniverse.None);
     }
 }

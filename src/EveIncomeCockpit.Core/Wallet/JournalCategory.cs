@@ -45,5 +45,8 @@ public enum JournalCategory
 
     /// <summary>A GM transfer that paid back an earlier broker fee: a cost correction, never income.</summary>
     FeeRefund,
+
+    /// <summary>The ISK part of a loyalty point store purchase: a cost of the store item, never a cost of the period.</summary>
+    LoyaltyStorePayment,
     Unclassified,
 }

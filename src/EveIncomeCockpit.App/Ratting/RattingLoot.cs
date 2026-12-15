@@ -28,7 +28,9 @@ internal static class RattingLoot
             .Where(view => contracts.IncomeByContract.ContainsKey(view.Contract.ContractId))
             .Select(view => new RattingIncome(view.Payment!.Entry!.Date, RattingIncomeKind.Loot, ContractLoot(contracts.IncomeByContract[view.Contract.ContractId])));
 
-        return market.Concat(byContract).Where(income => income.Amount != 0m);
+        var usedInStore = trading.StoreLootOf(period).Select(loot => new RattingIncome(loot.At, RattingIncomeKind.Loot, loot.Value));
+
+        return market.Concat(byContract).Concat(usedInStore).Where(income => income.Amount != 0m);
     }
 
     private static decimal MarketLoot(TradeResult sale, IReadOnlyDictionary<int, ItemType> types)

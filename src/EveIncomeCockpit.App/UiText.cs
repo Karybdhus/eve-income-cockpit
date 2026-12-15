@@ -125,12 +125,12 @@ public static partial class UiText
     {
         string[] pages = module switch
         {
-            DataModule.Income => [Overview, Income, Trading, Ratting, IncursionsPage, Industry, SessionsPage],
+            DataModule.Income => [Overview, Income, Trading, Ratting, IncursionsPage, LoyaltyStorePage, Industry, SessionsPage],
             DataModule.Contracts => [Contracts, Trading, StockPage],
             DataModule.Assets => [Assets, StockPage, Trading, Ratting],
             DataModule.FeeBasis => [Trading],
             DataModule.Corporation => [CorporationShort, BuybackPage],
-            DataModule.Incursions => [IncursionsPage],
+            DataModule.Incursions => [IncursionsPage, LoyaltyStorePage],
             _ => [],
         };
 

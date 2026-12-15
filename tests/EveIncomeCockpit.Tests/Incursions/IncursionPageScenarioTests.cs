@@ -56,8 +56,8 @@ public sealed class IncursionPageScenarioTests : IDisposable
 
         var characters = new CharacterStore(_database.FilePath, clock);
         var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
-        _page = new IncursionPageViewModel(new IncursionReport(stores.Wallet, characters, loyalty, clock), layout);
-        _pageWithoutLoyalty = () => new IncursionPageViewModel(new IncursionReport(stores.Wallet, characters, loyalty, clock), layout);
+        _page = new IncursionPageViewModel(new IncursionReport(stores.Wallet, characters, loyalty, () => [], clock), layout);
+        _pageWithoutLoyalty = () => new IncursionPageViewModel(new IncursionReport(stores.Wallet, characters, loyalty, () => [], clock), layout);
 
         var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);

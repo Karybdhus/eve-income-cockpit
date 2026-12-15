@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Industry;
+using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
@@ -26,6 +27,9 @@ public sealed record TradingLedger(
     /// <summary>Bought planetary goods, a cost of planetary industry instead of trade stock.</summary>
     public IReadOnlyList<PlanetaryPurchase> PlanetaryPurchases { get; init; } = [];
 
+    /// <summary>The detected loyalty point store purchases with their costs.</summary>
+    public StoreResults Store { get; init; } = StoreResults.None;
+
     /// <summary>The account levels of planetary goods, for the output measured in the assets.</summary>
     public IReadOnlyList<AccountLevel> PlanetaryLevels { get; init; } = [];
 
@@ -50,6 +54,17 @@ public sealed record TradingLedger(
             .Where(cover => ConsumedGoodsStore.IsConsumption(cover.Disposal.SaleId) && period.Contains(cover.Disposal.At))
             .Select(cover => (cover.Disposal.TypeId, Cost: (cover.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (cover.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
             .Where(item => item.Cost != 0m)
+            .ToList();
+    }
+
+    /// <summary>Dropped recipe items used up by store purchases in the period, at their value: loot on the purchase day.</summary>
+    public IReadOnlyList<(DateTimeOffset At, decimal Value)> StoreLootOf(ReportingPeriod period)
+    {
+        ArgumentNullException.ThrowIfNull(period);
+
+        return Store.Purchases
+            .Where(result => period.Contains(result.Purchase.At) && result.DroppedValue is > 0m)
+            .Select(result => (result.Purchase.At, result.DroppedValue!.Value))
             .ToList();
     }
 

@@ -151,6 +151,8 @@ public static partial class UiText
             "mining-item-types" => T("Itemnamen des Minings", "Item names of mining"),
             "mining-system-names" => T("Systemnamen des Minings", "System names of mining"),
             "loyalty-points" => T("LP-Stände", "Loyalty point balances"),
+            "loyalty-offers" => T("LP-Store-Angebote", "LP store offers"),
+            "loyalty-item-types" => T("Itemnamen der LP-Stores", "Item names of LP stores"),
             "colonies" => T("PI-Kolonien", "PI colonies"),
             "colony-item-types" => T("Itemnamen der PI", "Item names of PI"),
             "colony-names" => T("Planetennamen der PI", "Planet names of PI"),

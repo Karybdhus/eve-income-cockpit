@@ -52,22 +52,24 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
         var openingScans = sources.Scans.OpeningScans();
         var mined = sources.Mining?.All() ?? [];
         var industry = planetaryLots.ForJobs(sources.Industry?.Build(pools, purchases) ?? IndustrySteps.None);
+        var store = Store(ownCharacterIds, pools);
         var evidence = new OpeningEvidence(transactions, placed, firstPlaced, ContractGoods.Flows(contractViews))
         {
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
-            ProducedFlows = ProducedFlows(industry),
+            ProducedFlows = [.. ProducedFlows(industry), .. StoreFlows(store)],
         };
-        var watched = typeOf.Values.Where(DropTracking.IsTracked).Select(type => type.TypeId).ToHashSet();
+        // Recipe items of store purchases (insignias, tags) are watched too, so a dropped one becomes a drop lot.
+        var watched = typeOf.Values.Where(DropTracking.IsTracked).Select(type => type.TypeId).Union(store.Consumption.Select(input => input.TypeId)).ToHashSet();
         var planetaryTypes = typeOf.Values.Where(PlanetaryGoods.Is).Select(type => type.TypeId).ToHashSet();
         var levels = new AccountLevels(sources).Levels(
-            watched.Union(planetaryTypes).ToList(), openingScans, [.. purchases, .. industry.Outputs], [.. sales, .. industry.Consumption], evidence);
+            watched.Union(planetaryTypes).ToList(), openingScans, [.. purchases, .. industry.Outputs, .. store.Lots], [.. sales, .. industry.Consumption, .. store.Consumption], evidence);
         var detected = AccountLevels.Find(levels.Where(level => watched.Contains(level.TypeId)));
         var drops = AutoDrops.Of(detected, decisions).Select(DropLot);
         var opening = new OpeningLots(sources);
         // Bought planetary goods only feed jobs; their sold units count as own production.
         var lots = purchases.Except(planetary).Concat(planetary.Select(PlanetaryLots.Reserve)).Concat(opening.Build(openingScans, evidence)).Concat(drops).Concat(industry.Outputs)
-            .Concat(MiningLots.Of(mined, pools)).ToList();
-        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption], [.. planetaryLots.ForTransfers(Transfers(contractViews, pools))], openingScans, opening.OwnedAtOpening(openingScans, evidence));
+            .Concat(MiningLots.Of(mined, pools)).Concat(store.Lots).ToList();
+        var fifo = new ConsumptionTracker(sources).Allocate(lots, [.. sales, .. industry.Consumption, .. store.Consumption], [.. planetaryLots.ForTransfers(Transfers(contractViews, pools))], openingScans, opening.OwnedAtOpening(openingScans, evidence));
         var coverBySale = fifo.Covers.ToDictionary(cover => cover.Disposal.SaleId, StringComparer.Ordinal);
 
         // What is left of bought planetary goods is already a planetary cost, so it is no stock of the other areas.
@@ -81,9 +83,35 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
             AutoDrops.Rejected(detected, decisions))
         {
             Industry = industry,
+            Store = StoreResults.Of(store, coverBySale),
             PlanetaryLevels = levels.Where(level => planetaryTypes.Contains(level.TypeId)).ToList(),
             PlanetaryPurchases = PlanetaryPurchases.Of(planetary, PlanetaryLots.UsedByJobs(coverBySale, industry), contractViews, sources.Assets.Prices.Book()),
         };
+    }
+
+    // Store purchases cost their dropped recipe items at today's valuation price, as loot income on the purchase day.
+    private StoreSteps Store(IReadOnlySet<long> ownCharacterIds, LotPools pools)
+    {
+        if (sources.Loyalty is not { } loyalty)
+        {
+            return StoreSteps.None;
+        }
+
+        var detection = new StoreDetector(sources, loyalty).Detect(ownCharacterIds);
+        var prices = sources.Assets.Prices.Book();
+        var values = detection.Purchases
+            .SelectMany(purchase => purchase.RequiredItems.Select(item => item.TypeId))
+            .Distinct()
+            .Select(typeId => (TypeId: typeId, Price: prices.Find(typeId)?.Price))
+            .Where(entry => entry.Price is not null)
+            .ToDictionary(entry => entry.TypeId, entry => entry.Price!.Value);
+
+        return StoreSteps.Of(detection, pools, values);
+    }
+
+    private static IEnumerable<CharacterItemFlow> StoreFlows(StoreSteps store)
+    {
+        return store.Detection.Purchases.Select(purchase => new CharacterItemFlow(purchase.CharacterId, purchase.Offer.TypeId, purchase.Units, purchase.At));
     }
 
     // Known only at NPC stations whose owner was read, for characters with a fee basis.

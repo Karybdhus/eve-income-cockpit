@@ -23,7 +23,7 @@ public sealed record StockSplit(long Opening, long Bought, long Dropped, long Pr
 
         return new StockSplit(
             Of(origin => origin == LotOrigin.OpeningStock),
-            Of(origin => origin is LotOrigin.MarketPurchase or LotOrigin.ContractPurchase),
+            Of(origin => origin is LotOrigin.MarketPurchase or LotOrigin.ContractPurchase or LotOrigin.LoyaltyStore),
             Of(origin => origin == LotOrigin.Drop),
             Of(origin => origin is LotOrigin.Industry or LotOrigin.Mining) + planetary,
             beyondLots - planetary);

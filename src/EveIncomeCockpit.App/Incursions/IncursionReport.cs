@@ -10,9 +10,9 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.Incursions;
 
 /// <summary>
-/// Loads the incursion page of a period: CONCORD's ISK payouts with their tax as the journal proves them and the CONCORD loyalty points received according to the balance snapshots. Points are no income.
+/// Loads the incursion page of a period: CONCORD's ISK payouts with their tax as the journal proves them and the CONCORD loyalty points received according to the balance snapshots and the detected store purchases. Points are no income.
 /// </summary>
-public sealed class IncursionReport(WalletStore wallet, CharacterStore characters, LoyaltyStore loyalty, TimeProvider clock)
+public sealed class IncursionReport(WalletStore wallet, CharacterStore characters, LoyaltyStore loyalty, Func<IReadOnlyList<StorePurchase>> storePurchases, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -28,7 +28,7 @@ public sealed class IncursionReport(WalletStore wallet, CharacterStore character
         var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
         var payouts = IncursionPayouts.Of(wallet.Journal(period.From, period.To));
         var snapshots = loyalty.All();
-        var receipts = LoyaltyInflow.Of(snapshots, LoyaltyInflow.Concord).Where(receipt => period.Contains(receipt.At)).ToList();
+        var receipts = LoyaltyInflow.Of(snapshots, LoyaltyInflow.Concord, storePurchases()).Where(receipt => period.Contains(receipt.At)).ToList();
 
         return new IncursionReportResult(
             payouts.Select(payout => new IncursionPayoutRow(payout, names.GetValueOrDefault(payout.CharacterId, ""))).ToList(),

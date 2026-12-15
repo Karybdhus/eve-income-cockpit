@@ -1,6 +1,7 @@
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Trading;
@@ -29,6 +30,9 @@ public sealed record ProvenanceSources(
 
     /// <summary>The mining ledger; without it mined ore stays uncovered and counts by its item type.</summary>
     public MiningLedgerStore? Mining { get; init; }
+
+    /// <summary>Loyalty point balances and store offers; without them no store purchase is detected.</summary>
+    public LoyaltyStores? Loyalty { get; init; }
 
     /// <summary>Recorded used-up units of watched types; without it nothing is ever counted as used up.</summary>
     public ConsumedGoodsStore? Consumed { get; init; }

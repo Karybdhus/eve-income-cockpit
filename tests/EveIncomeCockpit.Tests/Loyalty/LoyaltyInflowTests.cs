@@ -40,6 +40,22 @@ public sealed class LoyaltyInflowTests
         Assert.Empty(LoyaltyInflow.Of(snapshots, Other));
     }
 
+    // 10,000 -> 6,000 with a 20,000 LP purchase in between: 16,000 received. 6,000 -> 5,000 without one: 1,000 unassigned.
+    [Fact]
+    public void Points_spent_in_the_store_count_as_received_and_an_unexplained_drop_stays_unassigned()
+    {
+        var snapshots = new[] { Read(1, 0, 10_000), Read(1, 2, 6_000), Read(1, 4, 5_000) };
+        var offer = new LoyaltyOffer(LoyaltyInflow.Concord, 1, 501, 1, 20_000, 0m, []);
+        var purchases = new[] { new StorePurchase(1, Start.AddHours(1), offer, 1, null) };
+
+        var movements = LoyaltyInflow.Movements(snapshots, purchases);
+
+        Assert.Equal(
+            [new LoyaltyMovement(1, LoyaltyInflow.Concord, Start.AddHours(2), 16_000, 20_000, 0), new LoyaltyMovement(1, LoyaltyInflow.Concord, Start.AddHours(4), 0, 0, 1_000)],
+            movements);
+        Assert.Equal([16_000L], LoyaltyInflow.Of(snapshots, LoyaltyInflow.Concord, purchases).Select(receipt => receipt.Points));
+    }
+
     private static LoyaltySnapshot Read(long character, int hours, long concord)
     {
         return new LoyaltySnapshot(character, Start.AddHours(hours), new Dictionary<long, long> { [LoyaltyInflow.Concord] = concord });

@@ -3,6 +3,7 @@ using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Provenance;
 using EveIncomeCockpit.Infrastructure.Settings;
@@ -25,6 +26,7 @@ internal static class ProvenanceFixture
             Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet, stores.Locations),
             Mining = new MiningLedgerStore(databasePath),
             Consumed = new ConsumedGoodsStore(databasePath),
+            Loyalty = LoyaltyStores.Open(databasePath),
         });
     }
 }

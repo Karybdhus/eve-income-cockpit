@@ -52,6 +52,7 @@ public static class ContractIncomeSplit
                 (IncomeCategory.OpeningStockSale, cover.QuantityFrom(LotOrigin.OpeningStock), 0m),
                 (IncomeCategory.Loot, cover.QuantityFrom(LotOrigin.Drop), 0m),
                 (IncomeCategory.Industry, cover.QuantityFrom(LotOrigin.Industry), cover.CostFrom(LotOrigin.Industry)),
+                (IncomeCategory.LoyaltyStore, cover.QuantityFrom(LotOrigin.LoyaltyStore), cover.CostFrom(LotOrigin.LoyaltyStore)),
                 (byType, cover.Uncovered + cover.QuantityFrom(LotOrigin.Mining), 0m),
                 (IncomeCategory.TradeProfit, cover.PurchasedQuantity, PurchaseCost(cover)),
             }

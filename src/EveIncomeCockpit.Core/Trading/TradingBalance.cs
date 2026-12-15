@@ -37,6 +37,9 @@ public sealed record TradingBalance(
     /// <summary>Industry output sold after tax, fees and its production cost.</summary>
     public decimal IndustryProfit { get; init; }
 
+    /// <summary>Loyalty store items sold after tax, fees, store ISK and recipe cost.</summary>
+    public decimal StoreProfit { get; init; }
+
     /// <summary>Own production sold after tax and fees, by item type, so it can be counted by what it is.</summary>
     public IReadOnlyDictionary<int, decimal> ProductionByType { get; init; } = new Dictionary<int, decimal>();
 
@@ -72,6 +75,7 @@ public sealed record TradingBalance(
             TradeSalesProfit = withProfit.Sum(sale => sale.TradeProfit!.Value),
             DropProfit = withProfit.Sum(sale => sale.DropProceeds!.Value),
             IndustryProfit = withProfit.Sum(sale => sale.IndustryProfit!.Value),
+            StoreProfit = withProfit.Sum(sale => sale.StoreProfit!.Value),
             ProductionByType = withProfit
                 .Where(sale => sale.ProductionProceeds is not 0m)
                 .GroupBy(sale => sale.Sale.TypeId)

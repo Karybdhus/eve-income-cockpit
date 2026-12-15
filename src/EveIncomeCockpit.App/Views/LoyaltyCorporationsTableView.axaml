@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Loyalty"
+             x:Class="EveIncomeCockpit.App.Views.LoyaltyCorporationsTableView"
+             x:DataType="vm:LoyaltyCorporationsTableViewModel">
+  <!-- Columns share the card width (no sideways scrolling); dragging a header edge changes the shares. -->
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Margin="0,8,0,0">
+      <Button Content="{x:Static app:UiText.PreviousPage}" Command="{Binding PreviousPageCommand}" />
+      <SelectableTextBlock Classes="muted" Text="{Binding PageText}" VerticalAlignment="Center" />
+      <Button Content="{x:Static app:UiText.NextPage}" Command="{Binding NextPageCommand}" />
+    </StackPanel>
+    <DataGrid x:Name="Grid" ItemsSource="{Binding Rows}" IsReadOnly="True" CanUserResizeColumns="True"
+              CanUserReorderColumns="False" CanUserSortColumns="True" GridLinesVisibility="None"
+              HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
+              HorizontalScrollBarVisibility="Disabled">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnCorporation}" Binding="{Binding Corporation}" Width="1.8*" MinWidth="120" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnReceived}" CellStyleClasses="number" Binding="{Binding Received}" SortMemberPath="ReceivedSort" Width="1*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnSpent}" CellStyleClasses="number" Binding="{Binding Spent}" SortMemberPath="SpentSort" Width="1*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnUnassigned}" CellStyleClasses="number" Binding="{Binding Unassigned}" SortMemberPath="UnassignedSort" Width="1*" MinWidth="80" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnBalanceNow}" CellStyleClasses="number" Binding="{Binding Balance}" SortMemberPath="BalanceSort" Width="1*" MinWidth="80" />
+      </DataGrid.Columns>
+    </DataGrid>
+  </DockPanel>
+</UserControl>

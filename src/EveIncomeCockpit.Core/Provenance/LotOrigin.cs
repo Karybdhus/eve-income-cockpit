@@ -22,4 +22,7 @@ public enum LotOrigin
 
     /// <summary>Mined by an own character according to CCP's mining ledger; it cost nothing.</summary>
     Mining,
+
+    /// <summary>Bought in a loyalty point store: costs the store's ISK and the required items, the points cost nothing.</summary>
+    LoyaltyStore,
 }

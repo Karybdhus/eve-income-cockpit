@@ -21,8 +21,8 @@ public static partial class UiText
         "Anstieg des CONCORD-LP-Stands zwischen zwei Syncs. Ausgegebene LP zählen nicht; LP, die zwischen zwei Syncs verdient und ausgegeben wurden, fehlen. LP sind kein Einkommen: ISK werden sie erst beim Verkauf.",
         "Rise of the CONCORD LP balance between two syncs. Spent LP do not count; LP earned and spent between two syncs are missing. LP are no income: they turn into ISK only on sale.");
     public static string IncursionLoyaltyHint => T(
-        "CCP stellt für Apps nur den aktuellen LP-Stand je Corp bereit, keinen Verlauf. Gezählt wird der Anstieg zwischen zwei Syncs ab dem ersten Sync: LP, die zwischen zwei Syncs verdient und wieder ausgegeben wurden, fehlen. Der Wert ist daher eine Untergrenze.",
-        "CCP gives apps only the current LP balance per corporation, no history. Counted is the rise between two syncs from the first sync on: LP earned and spent again between two syncs are missing. The value is therefore a lower bound.");
+        "CCP stellt für Apps nur den aktuellen LP-Stand je Corp bereit, keinen Verlauf. Erhalten ist ab dem ersten Sync der Anstieg zwischen zwei Syncs plus die LP der dazwischen erkannten LP-Store-Käufe. LP-Tausch und LP-Übertragungen liefert ESI nicht; ein Rückgang ohne erkannten Kauf zählt als nicht zugeordnet, nie als erhalten.",
+        "CCP gives apps only the current LP balance per corporation, no history. Received is, from the first sync on, the rise between two syncs plus the LP of the LP store purchases detected in between. ESI does not report LP exchanges or LP transfers; a drop without a detected purchase counts as unassigned, never as received.");
     public static string IncursionCourse => T("Auszahlungen nach Tagen", "Payouts by day");
     public static string LegendIncursionNet => T("Auszahlungen netto", "Payouts net");
     public static string IncursionLoyaltyCourse => T("CONCORD-LP nach Tagen", "CONCORD LP by day");

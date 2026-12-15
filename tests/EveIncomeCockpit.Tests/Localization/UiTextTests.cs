@@ -15,7 +15,8 @@ public sealed class UiTextTests : IDisposable
         [nameof(UiText.AppTitle), nameof(UiText.Ratting), nameof(UiText.IncursionsPage), nameof(UiText.MiningPage), nameof(UiText.PlanetaryIndustryShort), nameof(UiText.CorporationShort), nameof(UiText.CorporationPage), nameof(UiText.SessionsPage), nameof(UiText.SessionName), nameof(UiText.Theme),
         nameof(UiText.ColumnRuns), nameof(UiText.ColumnMe), nameof(UiText.ColumnTe), nameof(UiText.BlueprintOriginalShort), nameof(UiText.BlueprintCopyShort),
         nameof(UiText.ColumnBlueprint), nameof(UiText.ProfileName), nameof(UiText.ProfileSystem), nameof(UiText.BuybackPage),
-        nameof(UiText.ChartIsk), nameof(UiText.ColumnSystem), nameof(UiText.ColumnDivision), nameof(UiText.ColumnKills), nameof(UiText.LegendDropped)];
+        nameof(UiText.ChartIsk), nameof(UiText.ColumnSystem), nameof(UiText.ColumnDivision), nameof(UiText.ColumnKills), nameof(UiText.LegendDropped),
+        nameof(UiText.ColumnLp), nameof(UiText.ColumnIskPerLp), nameof(UiText.ColumnCorporation)];
 
     private readonly UiLanguage _before = UiText.Language;
 

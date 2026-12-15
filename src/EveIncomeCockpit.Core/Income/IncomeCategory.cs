@@ -21,6 +21,12 @@ public enum IncomeCategory
     Service,
     Misc,
 
+    /// <summary>
+    /// Sold loyalty point store items: receipt minus fees minus the store's ISK and the recipe items. Loyalty points
+    /// themselves are no income.
+    /// </summary>
+    LoyaltyStore,
+
     /// <summary>Sales of opening stock without a known purchase price: wealth turned into ISK, not trading.</summary>
     OpeningStockSale,
 }
