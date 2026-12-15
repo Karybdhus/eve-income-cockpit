@@ -44,4 +44,47 @@ public static class OpeningStock
 
         return netBoughtBeforeScan.ToDictionary(pair => pair.Key, pair => pair.Value < 0 && isEarned(pair.Key) ? 0 : pair.Value);
     }
+
+    /// <summary>
+    /// Splits the account's opening lots among the characters that held the units at their first scans, so FIFO
+    /// knows who holds them. A character's share is what it held (listed units included) less what it bought before
+    /// its scan, plus what it sold before it. The shares are filled in character order up to the account's quantity;
+    /// they always reach it, any rest stays without a holder.
+    /// </summary>
+    /// <param name="accountLots">The opening lots of the whole account.</param>
+    /// <param name="shares">Per character id: its share per item type.</param>
+    public static IReadOnlyList<Acquisition> ByHolder(IReadOnlyList<Acquisition> accountLots, IReadOnlyDictionary<long, IReadOnlyDictionary<int, long>> shares)
+    {
+        ArgumentNullException.ThrowIfNull(accountLots);
+        ArgumentNullException.ThrowIfNull(shares);
+
+        return accountLots.SelectMany(lot => Split(lot, shares)).ToList();
+    }
+
+    private static IEnumerable<Acquisition> Split(Acquisition lot, IReadOnlyDictionary<long, IReadOnlyDictionary<int, long>> shares)
+    {
+        var left = lot.Quantity;
+
+        foreach (var (characterId, byType) in shares.OrderBy(pair => pair.Key))
+        {
+            var taken = Math.Min(left, Math.Max(0, byType.GetValueOrDefault(lot.TypeId)));
+
+            if (taken > 0)
+            {
+                left -= taken;
+
+                yield return lot with { SourceId = SourceIdOf(characterId, lot.TypeId), Quantity = taken, Holder = characterId };
+            }
+        }
+
+        if (left > 0)
+        {
+            yield return lot with { Quantity = left };
+        }
+    }
+
+    private static string SourceIdOf(long characterId, int typeId)
+    {
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture, $"opening:{characterId}:{typeId}");
+    }
 }

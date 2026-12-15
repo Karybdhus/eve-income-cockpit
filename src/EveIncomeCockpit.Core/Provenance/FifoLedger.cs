@@ -3,6 +3,8 @@ namespace EveIncomeCockpit.Core.Provenance;
 /// <summary>
 /// First in, first out: each sale uses the oldest lots of its item type that came in before it and that its pool
 /// may use (shared lots, or purchases of the seller's pool). A later purchase never finances an earlier sale.
+/// Lots known to be held by another character come last: goods mostly leave through whoever holds them, so a trader's
+/// sale does not use up the modules fitted to an alt's ship while the trader's own purchases are still there.
 /// What no lot covers stays uncovered: goods that came in after the history started without any receipt.
 /// Transfers between own characters move purchased lots into the receiver's pool at the moment of the transfer.
 /// </summary>
@@ -66,9 +68,13 @@ public static class FifoLedger
 
     private static DisposalCover Cover(Disposal sale, List<OpenLot> lots, Dictionary<string, DisposalCover> coverById)
     {
-        var uses = Take(lots, sale.Quantity, sale.At, lot => lot.Pool == LotPools.Shared || lot.Pool == sale.Pool, coverById, out var needed);
+        bool Usable(Acquisition lot) => lot.Pool == LotPools.Shared || lot.Pool == sale.Pool;
+        bool HeldElsewhere(Acquisition lot) => sale.Seller is { } seller && lot.Holder is { } holder && holder != seller;
 
-        return new DisposalCover(sale, uses.Select(use => use.Use).ToList(), needed);
+        var own = Take(lots, sale.Quantity, sale.At, lot => Usable(lot) && !HeldElsewhere(lot), coverById, out var rest);
+        var others = Take(lots, rest, sale.At, Usable, coverById, out var needed);
+
+        return new DisposalCover(sale, own.Concat(others).Select(use => use.Use).ToList(), needed);
     }
 
     // Only purchased lots of the giver move; shared lots are usable by the receiver anyway.
@@ -78,7 +84,7 @@ public static class FifoLedger
 
         foreach (var (lot, use) in uses)
         {
-            var moved = lot with { SourceId = lot.SourceId + ">" + transfer.TransferId, Quantity = use.Quantity, At = transfer.At, Pool = transfer.ToPool };
+            var moved = lot with { SourceId = lot.SourceId + ">" + transfer.TransferId, Quantity = use.Quantity, At = transfer.At, Pool = transfer.ToPool, Holder = null };
             var position = lots.FindLastIndex(open => open.Lot.At <= transfer.At) + 1;
             lots.Insert(position, new OpenLot(moved));
         }

@@ -32,7 +32,23 @@ public sealed class OpeningLots(ProvenanceSources sources)
         var raw = OpeningStock.Lots(Account, historyStart, owned, netBought, new Dictionary<int, decimal>());
         var values = FrozenValues(raw.Select(lot => lot.TypeId).ToHashSet());
 
-        return OpeningStock.Lots(Account, historyStart, owned, netBought, values);
+        return OpeningStock.ByHolder(OpeningStock.Lots(Account, historyStart, owned, netBought, values), Shares(openingScans, evidence));
+    }
+
+    // Who held the opening units: held at the scan less bought before it plus sold before it, per character.
+    private Dictionary<long, IReadOnlyDictionary<int, long>> Shares(IReadOnlyList<CharacterQuantities> openingScans, OpeningEvidence evidence)
+    {
+        return openingScans.ToDictionary(
+            OwnerOf,
+            scan =>
+            {
+                var owner = OwnerOf(scan);
+                var held = WithListedUnits(scan, owner, evidence);
+                var bought = NetBoughtBeforeScan(scan, owner, evidence);
+
+                return (IReadOnlyDictionary<int, long>)held.Keys.Union(bought.Keys)
+                    .ToDictionary(typeId => typeId, typeId => held.GetValueOrDefault(typeId) - bought.GetValueOrDefault(typeId));
+            });
     }
 
     /// <summary>What all characters held at their first scans, units listed in sell orders included.</summary>

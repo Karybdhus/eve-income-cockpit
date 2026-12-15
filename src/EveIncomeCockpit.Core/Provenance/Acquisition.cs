@@ -10,6 +10,9 @@ public sealed record Acquisition(string SourceId, int TypeId, long Quantity, dec
 {
     public string Pool { get; init; } = LotPools.Shared;
 
+    /// <summary>The character known to hold the lot, or null when that is not known (purchases say it by their pool).</summary>
+    public long? Holder { get; init; }
+
     /// <summary>For an industry lot: its cost is only known once FIFO has priced the materials its job consumed.</summary>
     public ProductionCost? Production { get; init; }
 }

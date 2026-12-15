@@ -132,7 +132,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
 
     private static Disposal MarketDisposal(WalletTransaction sale, LotPools pools)
     {
-        return new Disposal(ProvenanceLedger.MarketSaleId(sale), sale.TypeId, sale.Quantity, sale.Date) { Pool = pools.Of(sale.OwnerCharacterId) };
+        return new Disposal(ProvenanceLedger.MarketSaleId(sale), sale.TypeId, sale.Quantity, sale.Date) { Pool = pools.Of(sale.OwnerCharacterId), Seller = sale.OwnerCharacterId };
     }
 
     // A single-type purchase has a known unit cost; for mixed contracts the single prices are unknown.
@@ -162,6 +162,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
                 .Select(item => new Disposal(ContractGoods.SaleId(view.Contract.ContractId, item), item.TypeId, item.Quantity, ContractGoods.SoldAt(view))
                 {
                     Pool = pools.Of(view.Contract.IssuerId),
+                    Seller = view.Contract.IssuerId,
                 }));
     }
 

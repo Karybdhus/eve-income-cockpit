@@ -6,4 +6,7 @@ namespace EveIncomeCockpit.Core.Provenance;
 public sealed record Disposal(string SaleId, int TypeId, long Quantity, DateTimeOffset At)
 {
     public string Pool { get; init; } = LotPools.Shared;
+
+    /// <summary>The selling character; null when no character sells (recorded consumption).</summary>
+    public long? Seller { get; init; }
 }

@@ -37,6 +37,7 @@ public static class IndustryJobLots
             .Select(material => new Disposal(InputId(job, material.TypeId), material.TypeId, MaterialNeed.Of(material.Quantity, job.Runs, me, factor), job.Schedule.Start)
             {
                 Pool = facts.Pool,
+                Seller = job.InstallerId,
             })
             .ToList();
     }
