@@ -86,6 +86,8 @@ public sealed class EsiClient
         return message;
     }
 
+    private static readonly TimeSpan TransientRetryDelay = TimeSpan.FromMinutes(1);
+
     private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage message, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -97,12 +99,18 @@ public sealed class EsiClient
         }
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
-            throw new EsiException(EsiErrorKind.Timeout, "ESI did not answer in time.");
+            throw new EsiException(EsiErrorKind.Timeout, "ESI did not answer in time.", TransientRetryAt());
         }
         catch (HttpRequestException)
         {
-            throw new EsiException(EsiErrorKind.NetworkError, "ESI could not be reached.");
+            throw new EsiException(EsiErrorKind.NetworkError, "ESI could not be reached.", TransientRetryAt());
         }
+    }
+
+    // A timeout or a dropped connection is usually gone a minute later, so the step waits and the next run resumes it.
+    private DateTimeOffset TransientRetryAt()
+    {
+        return _services.Clock.GetUtcNow() + TransientRetryDelay;
     }
 
     private async Task<EsiResponse> HandleResponseAsync(

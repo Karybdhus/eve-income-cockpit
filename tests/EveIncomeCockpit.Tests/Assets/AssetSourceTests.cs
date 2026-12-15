@@ -4,6 +4,7 @@ using System.Net.Http.Headers;
 
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
+using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Tests.Esi;
 
@@ -153,6 +154,37 @@ public sealed class AssetSourceTests : IDisposable
         Assert.Contains("type_id=81975", _esi.Server.Requests[0].RequestUri!.Query, StringComparison.Ordinal);
         Assert.Equal(301m, _stores.Prices.Book().Find(81975)!.Price);
         Assert.Equal(2, _esi.Server.Requests.Count);
+    }
+
+    [Fact]
+    public async Task A_timed_out_order_book_keeps_its_last_price_while_the_other_types_are_read()
+    {
+        _esi.Server.Reply(() => throw new TaskCanceledException());
+        Reply(pages: 1, """[{"order_id":2,"type_id":35,"location_id":60003760,"is_buy_order":false,"price":8.00}]""");
+        Reply(pages: 1, """[{"type_id":35,"average_price":7.9,"adjusted_price":3.0}]""");
+        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [34, 35], _esi.Clock);
+
+        var result = await source.RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsComplete);
+        Assert.Null(_stores.Prices.Book().Find(34));
+        Assert.Equal(8m, _stores.Prices.Book().Find(35)!.Price);
+    }
+
+    [Fact]
+    public async Task Repeated_timeouts_fail_the_step_with_a_retry_time()
+    {
+        for (var attempt = 0; attempt <= JitaPriceSource.MaxTimeouts; attempt++)
+        {
+            _esi.Server.Reply(() => throw new TaskCanceledException());
+        }
+
+        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [34, 35, 36, 37, 38], _esi.Clock);
+
+        var error = await Assert.ThrowsAsync<EsiException>(() => source.RunAsync(_context, TestContext.Current.CancellationToken));
+
+        Assert.Equal(EsiErrorKind.Timeout, error.Kind);
+        Assert.Equal(_esi.Clock.GetUtcNow().AddMinutes(1), error.RetryAt);
     }
 
     public void Dispose()

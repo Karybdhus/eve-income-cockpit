@@ -21,6 +21,9 @@ public sealed class JitaPriceSource(PriceStore prices, string id, DataModule own
     {
     }
 
+    /// <summary>Single slow order books tolerated per run before the step fails and waits for a retry.</summary>
+    public const int MaxTimeouts = 3;
+
     public string Id => id;
 
     public DataModule OwningModule => owningModule;
@@ -34,6 +37,7 @@ public sealed class JitaPriceSource(PriceStore prices, string id, DataModule own
         var typeIds = neededTypes(context.CharacterId).Distinct().Order().ToList();
 
         var skipped = 0;
+        var timeouts = 0;
 
         foreach (var typeId in typeIds)
         {
@@ -44,6 +48,12 @@ public sealed class JitaPriceSource(PriceStore prices, string id, DataModule own
             catch (EsiException error) when (error.Kind == EsiErrorKind.InconsistentPages)
             {
                 // The order book changed between pages; the last good quote stays until the next sync.
+                skipped++;
+            }
+            catch (EsiException error) when (error.Kind == EsiErrorKind.Timeout && timeouts < MaxTimeouts)
+            {
+                // One slow order book must not drop every other price; repeated timeouts mean ESI itself struggles.
+                timeouts++;
                 skipped++;
             }
         }
