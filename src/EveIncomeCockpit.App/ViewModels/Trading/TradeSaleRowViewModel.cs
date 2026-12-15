@@ -21,9 +21,9 @@ public sealed class TradeSaleRowViewModel(TradeSaleRow row)
 
     public long QuantitySort { get; } = row.Quantity;
 
-    public string UnitPrice { get; } = UiText.Isk(row.UnitPrice);
+    public string Cost { get; } = UiText.PurchaseCost(row.Cost, row.NothingAcquired);
 
-    public decimal UnitPriceSort { get; } = row.UnitPrice;
+    public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
     public string Revenue { get; } = UiText.Isk(row.Revenue);
 

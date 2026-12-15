@@ -19,9 +19,8 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnItem}" Binding="{Binding Item}" Width="2.2*" MinWidth="120" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnOrigin}" Binding="{Binding Kind}" Width="0.9*" MinWidth="80" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnQuantity}" CellStyleClasses="number" Binding="{Binding Quantity}" SortMemberPath="QuantitySort" Width="0.7*" MinWidth="60" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnAveragePrice}" CellStyleClasses="number" Binding="{Binding AveragePrice}" SortMemberPath="AveragePriceSort" Width="1.1*" MinWidth="90" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnAverageCost}" CellStyleClasses="number" Binding="{Binding AverageCost}" SortMemberPath="AverageCostSort" Width="1.1*" MinWidth="90" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnRevenue}" CellStyleClasses="number" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnPurchasePrice}" CellStyleClasses="number" Binding="{Binding Cost}" SortMemberPath="CostSort" Width="1.2*" MinWidth="100" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnSalePrice}" CellStyleClasses="number" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnFees}" CellStyleClasses="signed number" Binding="{Binding Fees}" SortMemberPath="FeesSort" Width="1*" MinWidth="90" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" CellStyleClasses="signed number" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1.2*" MinWidth="100" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnMarginPercent}" CellStyleClasses="signed number" Binding="{Binding MarginPercent}" SortMemberPath="MarginPercentSort" Width="0.7*" MinWidth="60" />

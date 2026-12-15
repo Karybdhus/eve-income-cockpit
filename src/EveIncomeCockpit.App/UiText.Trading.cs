@@ -102,7 +102,6 @@ public static partial class UiText
     public static string SalesByTime => T("Nach Zeit", "By time");
     public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
     public static string UnitsMark => T(" Stk.", " units");
-    public static string ColumnUnitPrice => T("Stückpreis", "Unit price");
 
     public static string SalesWithoutTax(int count)
     {
@@ -113,9 +112,21 @@ public static partial class UiText
 
     public static string NoSales => T("Keine Marktverkäufe im Zeitraum.", "No market sales in this period.");
     public static string ColumnRevenue => T("Umsatz", "Revenue");
-    public static string ColumnAveragePrice => T("Ø Preis", "Avg. price");
-    public static string ColumnAverageCost => T("Ø Einstand", "Avg. cost");
-    public static string ColumnFees => T("Steuer und Erstgebühr", "Tax and listing fee");
+    // Sale price minus purchase price plus fees is the profit, so a row can be read without working out the gap.
+    public static string ColumnPurchasePrice => T("Einkaufspreis", "Purchase price");
+    public static string ColumnSalePrice => T("Verkaufspreis", "Sale price");
+    public static string ColumnFees => T("Gebühren", "Fees");
+
+    /// <summary>What sold units cost; units nobody paid for say so instead of 0, an unknown basis stays "not fetched".</summary>
+    public static string PurchaseCost(decimal? cost, bool nothingAcquired, bool partial = false)
+    {
+        if (nothingAcquired)
+        {
+            return NotBought;
+        }
+
+        return cost is { } value ? Isk(value) + (partial ? PartialMark : "") : NotFetched;
+    }
     public static string NotBought => T("kein Kauf", "not bought");
     public static string ColumnProfit => T("Gewinn", "Profit");
     public static string ColumnMarginPercent => T("Marge", "Margin");

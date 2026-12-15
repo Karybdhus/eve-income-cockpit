@@ -15,14 +15,9 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
 
     public long QuantitySort { get; } = row.Quantity;
 
-    public string AveragePrice { get; } = UiText.Isk(row.AveragePrice);
+    public string Cost { get; } = UiText.PurchaseCost(row.Cost, row.NothingAcquired, row.ProfitIsPartial);
 
-    public decimal AveragePriceSort { get; } = row.AveragePrice;
-
-    public string AverageCost { get; } = row.AverageCost is { } cost ? UiText.Isk(cost)
-        : row.NothingAcquired ? UiText.NotBought : UiText.NotFetched;
-
-    public decimal AverageCostSort { get; } = row.AverageCost ?? decimal.MinValue;
+    public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
     public string Revenue { get; } = UiText.Isk(row.Revenue);
 

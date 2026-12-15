@@ -115,13 +115,14 @@ public sealed class TradingScenarioTests : IDisposable
     }
 
     [Fact]
-    public void The_item_row_carries_average_prices_sales_tax_and_margin()
+    public void The_item_row_carries_purchase_and_sale_price_sales_tax_and_margin()
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
         var row = _trading.Table.Rows.Single();
         Assert.Equal(UiText.SaleKindName(SaleKind.Mixed), row.Kind);
-        Assert.Equal(UiText.Isk(1340m / 170m), row.AveragePrice);
+        Assert.Equal(UiText.Isk(260m), row.Cost);
+        Assert.Equal(UiText.Isk(1340m), row.Revenue);
         Assert.Equal(UiText.Isk(-77m), row.Fees);
         Assert.Equal(UiText.Isk(1003m), row.Profit);
         Assert.Equal(UiText.Percent(1003m / 1340m), row.MarginPercent);
@@ -161,6 +162,18 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal([30L, 120L, 20L], _trading.SalesTable.Rows.Select(row => row.QuantitySort));
         Assert.Equal([UiText.Isk(66.8m), UiText.Isk(797.2m), UiText.Isk(139m)], _trading.SalesTable.Rows.Select(row => row.Profit));
         Assert.Equal(UiText.Quantity(170) + UiText.UnitsMark, _trading.TopItems.Single().Quantity);
+    }
+
+    [Fact]
+    public void Each_sale_shows_what_it_cost_so_sale_price_minus_purchase_price_plus_fees_is_its_profit()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+        _trading.ShowByTimeCommand.Execute(null);
+
+        var rows = _trading.SalesTable.Rows;
+        Assert.All(rows, row => Assert.Equal(row.ProfitSort, row.RevenueSort + row.FeesSort - row.CostSort));
+        Assert.Equal(UiText.NotBought, rows[^1].Cost);
+        Assert.Equal(UiText.Isk(rows[0].CostSort), rows[0].Cost);
     }
 
     [Fact]

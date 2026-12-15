@@ -2,14 +2,21 @@ using EveIncomeCockpit.Core.Trading;
 
 namespace EveIncomeCockpit.App.Trading;
 
-/// <summary>One market sale of the period, for the list by time. Profit is null while its basis or tax is unknown.</summary>
+/// <summary>
+/// One market sale of the period, for the list by time. Revenue plus fees minus cost is the profit; cost and profit are
+/// null while the sale's basis or tax is unknown.
+/// </summary>
 public sealed record TradeSaleRow(
     DateTimeOffset At,
     string CharacterName,
     string ItemName,
     SaleKind Kind,
     long Quantity,
-    decimal UnitPrice,
+    decimal? Cost,
     decimal Revenue,
     decimal Fees,
-    decimal? Profit);
+    decimal? Profit)
+{
+    /// <summary>Every unit sold came from opening stock, drops or own production: there is no price paid to show.</summary>
+    public bool NothingAcquired { get; init; }
+}

@@ -3,22 +3,20 @@ using EveIncomeCockpit.Core.Trading;
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
-/// The sales of one item type in a period. Profit sums only sales with a known basis and linked tax;
-/// <see cref="ProfitIsPartial"/> says some sales of the item had none. The average cost is per bought or built unit,
-/// null when nothing sold was bought or built (<see cref="NothingAcquired"/>) or when a price paid is unknown.
+/// The sales of one item type in a period. Cost and profit sum only sales with a known basis and linked tax;
+/// <see cref="ProfitIsPartial"/> says some sales of the item had none. The cost is what the sold units cost, null when
+/// no sale has a known basis; it is 0 for units nobody paid for (<see cref="NothingAcquired"/>).
 /// </summary>
 public sealed record TradeItemRow(
     string ItemName,
     SaleKind Kind,
     long Quantity,
     decimal Revenue,
-    decimal? AverageCost,
+    decimal? Cost,
     decimal Fees,
     decimal? Profit,
     bool ProfitIsPartial)
 {
-    public decimal AveragePrice => Quantity > 0 ? Revenue / Quantity : 0m;
-
     /// <summary>The profit without opening stock units, for the ranking; null if nothing traded had a known profit.</summary>
     public decimal? TradeProfit { get; init; }
 
