@@ -128,6 +128,7 @@ public static partial class UiText
             "wallet-transactions" => T("Markttransaktionen", "Market transactions"),
             "transaction-item-types" => T("Itemnamen der Transaktionen", "Item names of transactions"),
             "bounty-npc-types" => T("NPC-Namen der Kopfgelder", "NPC names of bounties"),
+            "skill-types" => T("Namen gekaufter Skills", "Names of bought skills"),
             "contracts" => T("Verträge", "Contracts"),
             "contract-item-types" => T("Itemnamen der Verträge", "Item names of contracts"),
             "industry-jobs" => T("Industriejobs", "Industry jobs"),

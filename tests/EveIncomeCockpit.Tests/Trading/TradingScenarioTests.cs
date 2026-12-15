@@ -168,8 +168,8 @@ public sealed class TradingScenarioTests : IDisposable
     {
         var entries = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Entries;
 
-        Assert.Contains(entries, entry => entry.TradedItem is { } traded && traded.EndsWith("× " + UiText.Quantity(30), StringComparison.Ordinal));
-        Assert.DoesNotContain(entries, entry => entry.Entry.RefType == "transaction_tax" && entry.TradedItem is not null);
+        Assert.Contains(entries, entry => entry.Detail is { } traded && traded.EndsWith("× " + UiText.Quantity(30), StringComparison.Ordinal));
+        Assert.DoesNotContain(entries, entry => entry.Entry.RefType == "transaction_tax" && entry.Detail is not null);
     }
 
     [Fact]
@@ -293,14 +293,15 @@ public sealed class TradingScenarioTests : IDisposable
         assets.SaveScan("1", Day.AddDays(3), [AssetSamples.InStation(1, Tritanium, 10), AssetSamples.InStation(2, FactionModule, 1), AssetSamples.InStation(3, FactionModule, 1)]);
     }
 
+    // As at CCP, a transaction's own journal reference points past its sale entry; only the context id links them.
     private static List<WalletTransaction> Transactions()
     {
         return
         [
-            new WalletTransaction(10, 1, Day.AddHours(-25), Tritanium, 20, 7m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 50),
-            new WalletTransaction(1, 1, Day.AddHours(23), Tritanium, 60, 5m, 900, EveIds.StationJita44, IsBuy: true, IsPersonal: true, 60),
-            new WalletTransaction(2, 1, Day.AddHours(47), Tritanium, 120, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 100),
-            new WalletTransaction(3, 1, Day.AddHours(71), Tritanium, 30, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 200),
+            new WalletTransaction(10, 1, Day.AddHours(-25), Tritanium, 20, 7m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 52),
+            new WalletTransaction(1, 1, Day.AddHours(23), Tritanium, 60, 5m, 900, EveIds.StationJita44, IsBuy: true, IsPersonal: true, 62),
+            new WalletTransaction(2, 1, Day.AddHours(47), Tritanium, 120, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 102),
+            new WalletTransaction(3, 1, Day.AddHours(71), Tritanium, 30, 8m, 900, EveIds.StationJita44, IsBuy: false, IsPersonal: true, 202),
         ];
     }
 

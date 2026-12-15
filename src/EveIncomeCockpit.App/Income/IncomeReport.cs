@@ -77,14 +77,14 @@ public sealed class IncomeReport(
         var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
         ManualAssignment? AssignmentOf(JournalEntry entry) => decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id));
 
-        var tradedItem = TradedItemNames(period);
+        var details = new EntryDetails(types.All(), wallet.TradedItems(period.From, period.To), ledger);
         var journal = wallet.Journal(period.From, period.To);
         var incursionTaxes = IncursionTaxes.Paired(journal);
         var entries = journal
             .Select(entry => new ClassifiedEntry(
                 entry, Classify(entry, ownIds, refunds, incursionTaxes), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
             {
-                TradedItem = tradedItem.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)),
+                Detail = details.Of(entry),
             })
             .ToList();
         var shares = entries.Select(item => (item.Entry, item.Shares)).ToList();
@@ -239,17 +239,6 @@ public sealed class IncomeReport(
         {
             add(amount);
         }
-    }
-
-    private Dictionary<(long OwnerCharacterId, long JournalRefId), string> TradedItemNames(ReportingPeriod period)
-    {
-        var known = types.All();
-
-        return wallet.TradedItems(period.From, period.To).ToDictionary(
-            pair => pair.Key,
-            pair => UiText.TradedItem(
-                known.TryGetValue(pair.Value.TypeId, out var type) ? type.Name(UiText.IsGerman) : pair.Value.TypeId.ToString(CultureInfo.InvariantCulture),
-                pair.Value.Quantity));
     }
 
     // Unknown when no character has a stored balance yet; a missing balance is never counted as 0.

@@ -96,13 +96,17 @@ public sealed class WalletStore(string databasePath, DataVersion? version = null
         return typeIds;
     }
 
-    /// <summary>Item type and units of each market transaction in the range, keyed by its journal entry.</summary>
-    public IReadOnlyDictionary<(long OwnerCharacterId, long JournalRefId), (int TypeId, long Quantity)> TradedItems(DateTimeOffset from, DateTimeOffset to)
+    /// <summary>
+    /// Item type and units of each market transaction in the range, keyed by its owner and transaction id. The journal
+    /// names that id as context of the sale or of the buy order's escrow; the transaction's own journal reference points
+    /// at a different entry and cannot link them.
+    /// </summary>
+    public IReadOnlyDictionary<(long OwnerCharacterId, long TransactionId), (int TypeId, long Quantity)> TradedItems(DateTimeOffset from, DateTimeOffset to)
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();
         command.CommandText = """
-            SELECT character_id, journal_ref_id, type_id, quantity FROM wallet_transactions
+            SELECT character_id, transaction_id, type_id, quantity FROM wallet_transactions
             WHERE date >= $from AND date < $to;
             """;
         command.Parameters.AddWithValue("$from", StoredValues.Format(from));
@@ -134,6 +138,27 @@ public sealed class WalletStore(string databasePath, DataVersion? version = null
         }
 
         return typeIds.ToList();
+    }
+
+    /// <summary>The skills the character bought, so the income page can name them.</summary>
+    public IReadOnlyList<int> SkillTypesOf(string characterId)
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT DISTINCT context_id FROM wallet_journal
+            WHERE character_id = $character AND ref_type = 'skill_purchase' AND context_id_type = 'type_id' AND context_id IS NOT NULL;
+            """;
+        command.Parameters.AddWithValue("$character", characterId);
+        using var reader = command.ExecuteReader();
+        var typeIds = new List<int>();
+
+        while (reader.Read())
+        {
+            typeIds.Add(checked((int)reader.GetInt64(0)));
+        }
+
+        return typeIds;
     }
 
     /// <summary>Oldest and newest stored journal date, or null without any entry.</summary>

@@ -38,6 +38,7 @@ public static class SyncSourceCatalog
             new WalletTransactionSource(stores.Wallet),
             new ItemTypeSource(stores.Types, "transaction-item-types", DataModule.Income, stores.Wallet.TransactionTypesOf, universe),
             new ItemTypeSource(stores.Types, "bounty-npc-types", DataModule.Income, stores.Wallet.BountyNpcTypesOf, universe),
+            new ItemTypeSource(stores.Types, "skill-types", DataModule.Income, stores.Wallet.SkillTypesOf, universe),
             new ContractSource(contracts, clock),
             new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf, universe),
             new JitaPriceSource(stores.Prices, "buyback-prices", DataModule.Contracts, contracts.OpenBuybackTypesOf, clock),

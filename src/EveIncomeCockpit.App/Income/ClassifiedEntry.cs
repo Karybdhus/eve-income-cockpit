@@ -15,8 +15,11 @@ public sealed record ClassifiedEntry(
     ManualAssignment? Assignment = null,
     ContractIncome? Contract = null)
 {
-    /// <summary>The item a market buy or sale moved, such as "Tritanium × 1.000", or null for other entries.</summary>
-    public string? TradedItem { get; init; }
+    /// <summary>
+    /// What stands behind the entry, such as "Tritanium × 1.000" for a market sale, the skill of a skill purchase or
+    /// the items of a contract; null when the entry names nothing or it is not stored.
+    /// </summary>
+    public string? Detail { get; init; }
 
     public IReadOnlyList<IncomeShare> Shares { get; } = WalletIncome.SharesOf(Entry, Classification, Assignment, Contract);
 

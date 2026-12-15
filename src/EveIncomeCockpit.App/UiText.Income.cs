@@ -79,6 +79,12 @@ public static partial class UiText
         return $"{itemName} × {Quantity(quantity)}";
     }
 
+    /// <summary>The first of several contract lines, standing for all of them.</summary>
+    public static string FirstOfSeveral(string first, int more)
+    {
+        return more <= 0 ? first : T($"{first} und {more} weitere", $"{first} and {more} more");
+    }
+
     public static string PageOf(int page, int pages)
     {
         return T($"Seite {page} von {pages}", $"Page {page} of {pages}");
