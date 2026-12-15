@@ -25,21 +25,21 @@
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractAmount}" CellStyleClasses="number" Width="1.1*" MinWidth="90" SortMemberPath="AmountSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
-              <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCollateral}" CellStyleClasses="number" Width="1*" MinWidth="80" SortMemberPath="CollateralSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
-              <TextBlock Text="{Binding Collateral}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Collateral}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCosts}" CellStyleClasses="signed number" Width="0.8*" MinWidth="70" SortMemberPath="CostsSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
-              <TextBlock Text="{Binding Costs}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Costs}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>

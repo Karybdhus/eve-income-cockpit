@@ -35,21 +35,21 @@
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnQuantity}" CellStyleClasses="number" Width="0.8*" MinWidth="70" SortMemberPath="QuantitySort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StockRowViewModel">
-              <TextBlock Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCost}" CellStyleClasses="number" Width="1.2*" MinWidth="110" SortMemberPath="CostSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StockRowViewModel">
-              <TextBlock Text="{Binding Cost}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Cost}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnValue}" CellStyleClasses="number" Width="1.2*" MinWidth="110" SortMemberPath="ValueSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StockRowViewModel">
-              <TextBlock Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0" />
+              <TextBlock Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>

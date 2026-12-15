@@ -65,9 +65,11 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
 
-  <!-- Figures in tables line up on the right, and so do their heads (PagedGridLayout). -->
+  <!-- Figures in tables line up on the right, and so do their heads (PagedGridLayout). The head keeps room for the
+       sort arrow on its right; the figures leave the same room, so both end on one line. -->
   <Style Selector="DataGridCell.number">
     <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="Padding" Value="0,0,20,0" />
   </Style>
 
   <Style Selector="Border.toolbar">

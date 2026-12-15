@@ -145,21 +145,23 @@ internal sealed class PagedGridLayout
         return binding?.GetType().GetProperty("Path")?.GetValue(binding)?.ToString();
     }
 
-    // The cell style right-aligns the figures; a text head would stay on the left, away from them. A long head wraps
-    // instead of being cut off in a narrow column.
+    // The cell style right-aligns the figures; a text head would stay on the left, away from them. Heads stay on one
+    // line: a narrow column cuts its head off and shows it whole on hover.
     private static void AlignNumberHeads(DataGrid grid)
     {
         foreach (var column in grid.Columns.Where(column => column.CellStyleClasses.Contains("number")))
         {
             if (column.Header is string text)
             {
-                column.Header = new TextBlock
+                var head = new TextBlock
                 {
                     Text = text,
                     HorizontalAlignment = HorizontalAlignment.Right,
                     TextAlignment = TextAlignment.Right,
-                    TextWrapping = TextWrapping.Wrap,
+                    TextTrimming = TextTrimming.CharacterEllipsis,
                 };
+                ToolTip.SetTip(head, text);
+                column.Header = head;
             }
         }
     }

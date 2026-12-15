@@ -44,7 +44,7 @@
       <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnAmount}" CellStyleClasses="number" Width="1.2*" MinWidth="110" SortMemberPath="AmountValue">
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
-            <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0"
+            <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0"
                        Classes.positive="{Binding IsIncoming}" Classes.negative="{Binding IsOutgoing}" />
           </DataTemplate>
         </DataGridTemplateColumn.CellTemplate>
