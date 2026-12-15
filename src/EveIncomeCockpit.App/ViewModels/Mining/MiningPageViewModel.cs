@@ -4,6 +4,7 @@ using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Ratting;
+using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App.ViewModels.Mining;
 
@@ -70,7 +71,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     {
         HasLedger = result.HasLedger;
         HasData = result.Summary.Days.Count > 0;
-        Tiles = TilesOf(result);
+        Tiles = TilesOf(result).Select(tile => tile.ExplainedBy(UiText.NotFetchedReason(DataModule.Mining))).ToList();
         Columns = result.Summary.Days.Select(day => new ChartColumn(day.Date.ToDateTime(TimeOnly.MinValue), day.EstimatedValue)).ToList();
         Types = Rows(result.ByType, withValue: true);
         Characters = Rows(result.ByCharacter, withValue: true);
@@ -82,7 +83,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     {
         return rows.Take(ListCount)
             .Select(row => new HighlightRowViewModel(
-                UiText.Quantity(row.Units), row.Name, withValue ? (row.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown) : ""))
+                UiText.Quantity(row.Units), row.Name, withValue ? (row.Value is { } value ? UiText.ShortIsk(value) : UiText.NotFetched) : ""))
             .ToList();
     }
 
@@ -90,7 +91,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     private List<KpiTileViewModel> TilesOf(MiningReportResult result)
     {
         var summary = result.Summary;
-        string Known(string value) => HasLedger ? value : UiText.Unknown;
+        string Known(string value) => HasLedger ? value : UiText.NotFetched;
 
         return
         [

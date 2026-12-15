@@ -27,7 +27,7 @@ public sealed class StockRowViewModel(StockRow row)
 
     public string Split { get; } = UiText.OriginSplit(row);
 
-    public string Cost { get; } = row.Cost is { } cost ? UiText.Isk(cost) : UiText.Unknown;
+    public string Cost { get; } = row.Cost is { } cost ? UiText.Isk(cost) : UiText.NotFetched;
 
     public decimal CostSort { get; } = row.Cost ?? -1m;
 

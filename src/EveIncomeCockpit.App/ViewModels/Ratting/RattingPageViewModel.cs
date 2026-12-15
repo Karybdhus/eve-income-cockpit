@@ -79,7 +79,7 @@ public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, 
         Slots = result.Balance.Slots;
         SlotSize = result.Balance.SlotSize;
         Drops = result.Drops.Take(HighlightCount)
-            .Select(drop => new HighlightRowViewModel(UiText.Date(drop.FirstSeen), UiText.TradedItem(drop.Item, drop.Quantity), drop.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown))
+            .Select(drop => new HighlightRowViewModel(UiText.Date(drop.FirstSeen), UiText.TradedItem(drop.Item, drop.Quantity), drop.Value is { } value ? UiText.ShortIsk(value) : UiText.NotFetched))
             .ToList();
         Kills = Enum.GetValues<NpcRank>()
             .Where(rank => result.KillsByRank.GetValueOrDefault(rank) > 0)

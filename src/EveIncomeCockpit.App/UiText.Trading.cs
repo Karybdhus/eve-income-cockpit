@@ -80,8 +80,8 @@ public static partial class UiText
 
     public static string CapitalDetail(decimal? roi, decimal? turnover)
     {
-        var roiText = roi is { } value ? Percent(value) : Unknown;
-        var turnoverText = turnover is { } times ? times.ToString("N1", Localization.UiLanguages.Culture(Language)) + "×" : Unknown;
+        var roiText = roi is { } value ? Percent(value) : NotFetched;
+        var turnoverText = turnover is { } times ? times.ToString("N1", Localization.UiLanguages.Culture(Language)) + "×" : NotFetched;
 
         return T($"Rendite {roiText} · Umschlag {turnoverText} im Zeitraum", $"Return {roiText} · turnover {turnoverText} in the period");
     }

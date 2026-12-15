@@ -33,7 +33,7 @@ public static class IncomeBreakdown
                 CategoryColors.For(pair.Key),
                 IsUnknown: false));
         var unknown = summary.Unknown.Where(IncomeSummary.IsEarned).Select(category => new LegendRowViewModel(
-            UiText.CategoryName(category), UiText.Unknown, "", CategoryColors.For(category), IsUnknown: true));
+            UiText.CategoryName(category), UiText.NotFetched, "", CategoryColors.For(category), IsUnknown: true));
 
         LegendRowViewModel[] shared = summary.SharedCosts != 0m
             ? [new LegendRowViewModel(UiText.CourierCosts, UiText.Isk(summary.SharedCosts), "", CategoryColors.SharedCosts, IsUnknown: false)]
@@ -54,7 +54,7 @@ public static class IncomeBreakdown
         var all = new CategoryTileViewModel(null, UiText.AllPayments, UiText.Isk(summary.KnownTotal), allMarker, isUnknown: false);
         var categories = Enum.GetValues<IncomeCategory>().Select(category => summary.Known.TryGetValue(category, out var value)
             ? new CategoryTileViewModel(category, TileName(category), UiText.Isk(value), CategoryColors.For(category), isUnknown: false)
-            : new CategoryTileViewModel(category, TileName(category), UiText.Unknown, CategoryColors.For(category), isUnknown: true));
+            : new CategoryTileViewModel(category, TileName(category), UiText.NotFetched, CategoryColors.For(category), isUnknown: true));
 
         return [all, .. categories];
     }

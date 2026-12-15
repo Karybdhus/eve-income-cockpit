@@ -19,7 +19,7 @@ public sealed class TradeItemRowViewModelTests
     [Fact]
     public void An_unknown_price_paid_stays_unknown_and_a_known_one_is_shown()
     {
-        Assert.Equal(UiText.Unknown, new TradeItemRowViewModel(Row(SaleKind.Trade, averageCost: null)).AverageCost);
+        Assert.Equal(UiText.NotFetched, new TradeItemRowViewModel(Row(SaleKind.Trade, averageCost: null)).AverageCost);
         Assert.Equal(UiText.Isk(250m), new TradeItemRowViewModel(Row(SaleKind.Industry, averageCost: 250m)).AverageCost);
     }
 

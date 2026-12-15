@@ -20,14 +20,14 @@ public static partial class UiText
 
         return cause switch
         {
-            WealthGapCause.ModuleOff => T($"Vermögen von {character} unbekannt: das Modul Vermögen ist aus.",
-                $"Wealth of {character} unknown: the assets module is off."),
-            WealthGapCause.LoggedOut => T($"Vermögen von {character} unbekannt: der Charakter ist abgemeldet.",
-                $"Wealth of {character} unknown: the character is logged out."),
-            WealthGapCause.MissingPermission => T($"Vermögen von {character} unbekannt: Berechtigung fehlt für {missing}.",
-                $"Wealth of {character} unknown: permission missing for {missing}."),
-            _ => T($"Vermögen von {character} unbekannt: {missing} beim letzten Sync nicht frisch gelesen. Ein neuer Sync behebt das.",
-                $"Wealth of {character} unknown: {missing} not freshly read at the last sync. A new sync fixes it."),
+            WealthGapCause.ModuleOff => T($"Vermögen von {character} nicht abgerufen: das Modul Vermögen ist aus.",
+                $"Wealth of {character} not fetched: the assets module is off."),
+            WealthGapCause.LoggedOut => T($"Vermögen von {character} nicht abgerufen: der Charakter ist abgemeldet.",
+                $"Wealth of {character} not fetched: the character is logged out."),
+            WealthGapCause.MissingPermission => T($"Vermögen von {character} nicht abgerufen: Berechtigung fehlt für {missing}.",
+                $"Wealth of {character} not fetched: permission missing for {missing}."),
+            _ => T($"Vermögen von {character} nicht abgerufen: {missing} beim letzten Sync nicht frisch gelesen. Ein neuer Sync behebt das.",
+                $"Wealth of {character} not fetched: {missing} not freshly read at the last sync. A new sync fixes it."),
         };
     }
 

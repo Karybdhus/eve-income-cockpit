@@ -18,7 +18,7 @@ public sealed class ReviewItemViewModel(ClassifiedEntry item)
 
     public string Type { get; } = UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount);
 
-    public string Amount { get; } = item.Entry.Amount is { } amount ? UiText.Isk(amount) : UiText.Unknown;
+    public string Amount { get; } = item.Entry.Amount is { } amount ? UiText.Isk(amount) : UiText.NotFetched;
 
     public string Decision { get; } = item.Assignment is { } assignment
         ? assignment.Kind == AssignmentKind.Income && assignment.Category is { } category ? UiText.CategoryName(category) : UiText.AssignmentName(assignment.Kind)

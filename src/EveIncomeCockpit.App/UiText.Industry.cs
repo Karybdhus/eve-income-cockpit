@@ -29,8 +29,8 @@ public static partial class UiText
     public static string UnsoldOutputNote => T("Jita-Wert der Produkte, die du noch besitzt: Vermögen, kein Gewinn.", "Jita value of output you still own: wealth, not profit.");
     public static string IndustryProducts => T("Verkäufe pro Produkt", "Sales per product");
     public static string UnknownProductCost => T(
-        "Bei „unbekannt“ fehlt für mindestens einen verkauften Auftrag ein Teil der Kosten. Im Reiter Aufträge steht, was fehlt.",
-        "Where it says \"unknown\", part of the cost of at least one sold job is missing. The jobs tab shows what is missing.");
+        "Bei „nicht abgerufen“ fehlt für mindestens einen verkauften Auftrag ein Teil der Kosten. Im Reiter Aufträge steht, was fehlt.",
+        "Where it says \"not fetched\", part of the cost of at least one sold job is missing. The jobs tab shows what is missing.");
     public static string NoIndustryProducts => T("Keine verkaufte Produktion im Zeitraum.", "No output sold in this period.");
     public static string NoIndustryJobs => T(
         "Noch keine Jobs. Schalte Industrie auf der Charakterseite ein, dann werden die Jobs beim nächsten Abruf gespeichert.",
@@ -158,17 +158,17 @@ public static partial class UiText
     {
         var list = string.Join(", ", names);
 
-        return T($"Unbekannte Produkte: {list}", $"Unknown products: {list}");
+        return T($"Produkte nicht gefunden: {list}", $"Products not found: {list}");
     }
 
     public static string SalesWithUnknownCost(int count)
     {
-        return count == 0 ? "" : T($"{count} Verkäufe mit unbekannten Kosten nicht enthalten", $"{count} sales with unknown cost not included");
+        return count == 0 ? "" : T($"{count} Verkäufe ohne vollständig abgerufene Kosten nicht enthalten", $"{count} sales without fully fetched cost not included");
     }
 
     public static string CancelledWithUnknownCost(int count)
     {
-        return count == 0 ? "" : T($"{count} abgebrochene Jobs mit unbekanntem Materialverlust nicht enthalten", $"{count} cancelled jobs with unknown material loss not included");
+        return count == 0 ? "" : T($"{count} abgebrochene Jobs ohne abgerufenen Materialverlust nicht enthalten", $"{count} cancelled jobs without fetched material loss not included");
     }
 
     public static string UnsoldOutputCost(decimal? cost)
@@ -218,11 +218,11 @@ public static partial class UiText
         return state switch
         {
             JobCostState.NotProduction => "",
-            JobCostState.NoRecipe => T("Rezept unbekannt", "recipe unknown"),
-            JobCostState.UnknownEfficiency => T("ME unbekannt", "ME unknown"),
+            JobCostState.NoRecipe => T("Rezept nicht abgerufen", "recipe not fetched"),
+            JobCostState.UnknownEfficiency => T("ME nicht abgerufen", "ME not fetched"),
             JobCostState.ConflictingStructureProfiles => T("Strukturprofile widersprechen sich", "structure profiles conflict"),
             JobCostState.BlueprintPriceOpen => T("Preis der gekauften BPC offen", "price of bought BPC open"),
-            JobCostState.UnknownFees => T("Gebühr unbekannt", "fee unknown"),
+            JobCostState.UnknownFees => T("Gebühr nicht abgerufen", "fee not fetched"),
             _ => "",
         };
     }

@@ -125,7 +125,7 @@ public sealed partial class WealthPageViewModel : ViewModelBase, ILoadingPage, I
         var current = result.Current;
 
         HasData = current.KnownSecured != 0m || result.Assets.Count > 0;
-        Total = current.Secured is { } secured ? UiText.Isk(secured) : UiText.Unknown;
+        Total = current.Secured is { } secured ? UiText.Isk(secured) : UiText.NotFetched;
         Tiles = WealthBreakdown.Tiles(current, result.ContractPending);
         Slices = WealthBreakdown.Slices(current);
         Legend = WealthBreakdown.Legend(current);

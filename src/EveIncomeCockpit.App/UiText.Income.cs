@@ -1,4 +1,5 @@
 using EveIncomeCockpit.App.Localization;
+using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
 
@@ -17,7 +18,26 @@ public static partial class UiText
     public static string From => T("Von", "From");
     public static string To => T("Bis", "To");
     public static string IncomeTotal => T("Einnahmen gesamt", "Total income");
-    public static string Unknown => T("unbekannt", "unknown");
+    /// <summary>A figure whose data was not read (yet) or cannot be read; never shown as 0.</summary>
+    public static string NotFetched => T("nicht abgerufen", "not fetched");
+
+    /// <summary>Why a figure says "not fetched": the module that reads it is off or has not synced yet.</summary>
+    public static string NotFetchedReason(DataModule module)
+    {
+        var name = ModuleName(module);
+
+        return T(
+            $"Die Daten dafür wurden noch nicht abgerufen. Unter „Charaktere“ das Modul „{name}“ freigeben und synchronisieren.",
+            $"The data for this has not been fetched yet. Under \"Characters\", grant the \"{name}\" module and sync.");
+    }
+
+    public static string NotFetchedPriceReason => T(
+        "Für mindestens einen Posten liegt noch kein Jita-Preis vor. Der nächste Sync holt ihn.",
+        "At least one item has no Jita price yet. The next sync fetches it.");
+
+    public static string NotFetchedOrdersReason => T(
+        $"Die Kauforders wurden noch nicht abgerufen. Ein Sync mit dem Modul „{ModuleName(DataModule.Assets)}“ holt sie.",
+        $"The buy orders have not been fetched yet. A sync with the \"{ModuleName(DataModule.Assets)}\" module fetches them.");
     public static string Unassigned => T("Nicht zugeordnet", "Unassigned");
     public static string NoWalletData => T(
         "Noch keine Wallet-Daten. Unter „Charaktere“ das Modul „Wallet“ wählen, Freigaben erteilen und synchronisieren.",

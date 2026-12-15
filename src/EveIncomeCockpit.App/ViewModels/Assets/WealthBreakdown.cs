@@ -2,6 +2,7 @@ using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.Core.Assets;
+using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App.ViewModels.Assets;
 
@@ -17,14 +18,14 @@ public static class WealthBreakdown
 
         var secured = total.Secured is { } value
             ? new KpiTileViewModel(UiText.SecuredWealth, UiText.Isk(value), UiText.SecuredWealthNote)
-            : new KpiTileViewModel(UiText.SecuredWealth, UiText.Unknown, Incomplete(total));
-        var wallet = total.Slices.TryGetValue(WealthCategory.Wallet, out var balance) ? UiText.Isk(balance) : UiText.Unknown;
+            : new KpiTileViewModel(UiText.SecuredWealth, UiText.NotFetched, Incomplete(total)) { Hint = Incomplete(total) };
+        var wallet = total.Slices.TryGetValue(WealthCategory.Wallet, out var balance) ? UiText.Isk(balance) : UiText.NotFetched;
 
         return
         [
             secured,
             Pending(total.Pending, contractPending),
-            new(UiText.WalletBalance, wallet, UiText.WalletBalanceNote),
+            new KpiTileViewModel(UiText.WalletBalance, wallet, UiText.WalletBalanceNote).ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
             new(UiText.UnpricedItems, UiText.Quantity(total.UnpricedStacks), UiText.UnpricedItemsNote),
         ];
     }
@@ -32,10 +33,10 @@ public static class WealthBreakdown
     // Open contracts add to the sell orders once read; before that the tile says it lacks them instead of guessing.
     private static KpiTileViewModel Pending(decimal? sellOrders, decimal? contracts)
     {
-        var value = sellOrders is { } orders ? UiText.Isk(orders + (contracts ?? 0m)) : UiText.Unknown;
+        var value = sellOrders is { } orders ? UiText.Isk(orders + (contracts ?? 0m)) : UiText.NotFetched;
         var note = contracts is { } open ? UiText.PendingWealthWithContracts(open) : UiText.PendingWealthNote;
 
-        return new KpiTileViewModel(UiText.PendingWealth, value, note);
+        return new KpiTileViewModel(UiText.PendingWealth, value, note).ExplainedBy(UiText.NotFetchedReason(DataModule.Assets));
     }
 
     public static IReadOnlyList<PieSlice> Slices(WealthTotal total)
@@ -61,7 +62,7 @@ public static class WealthBreakdown
         var unknown = Enum.GetValues<WealthCategory>()
             .Where(category => !total.Slices.ContainsKey(category) && IsMeasuredPart(category))
             .Select(category => new LegendRowViewModel(
-                UiText.WealthCategoryName(category), UiText.Unknown, "", WealthColors.For(category), IsUnknown: true));
+                UiText.WealthCategoryName(category), UiText.NotFetched, "", WealthColors.For(category), IsUnknown: true));
 
         return [.. known, .. unknown];
     }

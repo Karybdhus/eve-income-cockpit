@@ -26,7 +26,7 @@ public static partial class UiText
     public static string ColumnContractAmount => T("Preis / Belohnung (ISK)", "Price / reward (ISK)");
     public static string PaymentConflict => T("Zahlung unklar", "payment unclear");
     public static string AssumedMark => T(" (Annahme)", " (assumed)");
-    public static string ItemsUnknown => T("Inhalt unbekannt", "Items unknown");
+    public static string ItemsUnknown => T("Inhalt nicht abgerufen", "Items not fetched");
 
     public static string ColumnPartner => T("Gegenseite", "Counterparty");
     public static string OwnCorporation => T("eigene Corp", "own corp");
@@ -82,8 +82,8 @@ public static partial class UiText
     public static string ContractIssues(int conflicts, int unknownItems)
     {
         return T(
-            $"{conflicts} Verträge mit mehrdeutiger Zahlung, {unknownItems} mit unbekanntem Inhalt (noch nicht gelesen oder bei CCP nicht mehr verfügbar).",
-            $"{conflicts} contracts with ambiguous payment, {unknownItems} with unknown items (not read yet or no longer available at CCP).");
+            $"{conflicts} Verträge mit mehrdeutiger Zahlung, {unknownItems} mit nicht abgerufenem Inhalt (noch nicht gelesen oder bei CCP nicht mehr verfügbar).",
+            $"{conflicts} contracts with ambiguous payment, {unknownItems} with items not fetched (not read yet or no longer available at CCP).");
     }
 
     public static string PurposeName(ContractPurpose purpose)
@@ -137,7 +137,7 @@ public static partial class UiText
             ContractStatus.Failed => T("Gescheitert", "Failed"),
             ContractStatus.Deleted => T("Gelöscht", "Deleted"),
             ContractStatus.Reversed => T("Rückgängig", "Reversed"),
-            _ => T("Unbekannt", "Unknown"),
+            _ => T("Sonstiger Status", "Other status"),
         };
     }
 }

@@ -23,7 +23,6 @@ public static partial class UiText
     public static string IncursionLoyaltyHint => T(
         "CCP stellt für Apps nur den aktuellen LP-Stand je Corp bereit, keinen Verlauf. Gezählt wird der Anstieg zwischen zwei Syncs ab dem ersten Sync: LP, die zwischen zwei Syncs verdient und wieder ausgegeben wurden, fehlen. Der Wert ist daher eine Untergrenze.",
         "CCP gives apps only the current LP balance per corporation, no history. Counted is the rise between two syncs from the first sync on: LP earned and spent again between two syncs are missing. The value is therefore a lower bound.");
-    public static string NotFetched => T("nicht abgerufen", "not fetched");
     public static string IncursionCourse => T("Auszahlungen nach Tagen", "Payouts by day");
     public static string LegendIncursionNet => T("Auszahlungen netto", "Payouts net");
     public static string IncursionLoyaltyCourse => T("CONCORD-LP nach Tagen", "CONCORD LP by day");

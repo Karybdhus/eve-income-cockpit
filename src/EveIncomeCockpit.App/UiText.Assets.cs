@@ -40,7 +40,7 @@ public static partial class UiText
     public static string ShowAllItems => T("Alle Items anzeigen", "Show all items");
     public static string IncludedCharacters => T("Charaktere:", "Characters:");
     public static string AllPlaces => T("Alle Orte", "All places");
-    public static string UnknownPlace => T("Ort unbekannt", "Unknown place");
+    public static string UnknownPlace => T("Ort nicht abgerufen", "Place not fetched");
     public static string ColumnItem => T("Gegenstand", "Item");
     public static string ColumnQuantity => T("Menge", "Quantity");
     public static string ColumnPlace => T("Ort", "Place");

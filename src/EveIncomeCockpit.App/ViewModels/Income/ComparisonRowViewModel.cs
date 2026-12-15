@@ -15,8 +15,8 @@ public sealed record ComparisonRowViewModel(string Name, IBrush Marker, string C
         return new ComparisonRowViewModel(
             UiText.CategoryName(row.Category),
             CategoryColors.For(row.Category),
-            row.Current is { } current ? UiText.ShortIsk(current) : UiText.Unknown,
-            hasPrevious ? (row.Previous is { } previous ? UiText.ShortIsk(previous) : UiText.Unknown) : "",
+            row.Current is { } current ? UiText.ShortIsk(current) : UiText.NotFetched,
+            hasPrevious ? (row.Previous is { } previous ? UiText.ShortIsk(previous) : UiText.NotFetched) : "",
             hasPrevious ? UiText.SignedShortIsk(row.Change) : "",
             row.Change < 0m);
     }

@@ -56,7 +56,7 @@ public static partial class UiText
     public static string LegendSecuredWealth => T("Gesichertes Vermögen", "Secured wealth");
     public static string LegendPendingOrders => T("Dazu ausstehende Verkaufsaufträge", "Plus pending sell orders");
     public static string LegendNoMeasurement => T("Keine Messung dazwischen", "No measurement in between");
-    public static string LegendNoData => T("Noch keine Daten (nicht 0)", "No data yet (not 0)");
+    public static string LegendNoData => T("Nicht abgerufen (nicht 0)", "Not fetched (not 0)");
     public static string LegendOpeningStock => T("Startbestand", "Opening stock");
     public static string LegendBought => T("Gekauft", "Bought");
     public static string LegendDropped => T("Drop", "Drop");

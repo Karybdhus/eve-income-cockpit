@@ -81,7 +81,7 @@ public sealed class OverviewScenarioTests : IDisposable
 
         Assert.False(_page.HasPrevious);
         Assert.All(_page.Areas, area => Assert.Equal("", area.Change));
-        Assert.Equal(UiText.Unknown, _page.Tiles[1].Value);
+        Assert.Equal(UiText.NotFetched, _page.Tiles[1].Value);
     }
 
     [Fact]

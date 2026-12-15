@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Ratting;
+using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App.ViewModels.Colonies;
 
@@ -76,7 +77,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, I
         var now = _report.Clock.GetUtcNow();
 
         HasColonies = result.HasColonies;
-        Tiles = TilesOf(result, now);
+        Tiles = TilesOf(result, now).Select(tile => tile.ExplainedBy(UiText.NotFetchedReason(DataModule.PlanetaryIndustry))).ToList();
         // Opened sections stay open when the page loads again.
         var expanded = Characters.Where(section => section.IsExpanded).Select(section => section.Name).ToHashSet();
         Characters = ColonyCharacterViewModel.Of(result.Colonies, now, expanded);
@@ -93,7 +94,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, I
     {
         return rows.Take(ListCount)
             .Select(row => new HighlightRowViewModel(
-                row.Units is { } units ? UiText.Quantity(units) : "", row.Name, row.Value is { } value ? UiText.ShortIsk(value) : UiText.Unknown))
+                row.Units is { } units ? UiText.Quantity(units) : "", row.Name, row.Value is { } value ? UiText.ShortIsk(value) : UiText.NotFetched))
             .ToList();
     }
 
@@ -113,7 +114,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, I
     private List<KpiTileViewModel> TilesOf(ColonyReportResult result, DateTimeOffset now)
     {
         var overview = result.Overview;
-        string Known(string value) => HasColonies ? value : UiText.Unknown;
+        string Known(string value) => HasColonies ? value : UiText.NotFetched;
         var next = overview.NextExpiry is { } expiry ? UiText.DateTime(expiry) : UiText.NoExtractorRunning;
 
         return
@@ -123,7 +124,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, I
                 UiText.PiCostsDetail(result.PocoTaxes, result.Construction, result.Purchases, result.UnpricedPurchases)),
             new(UiText.ColonyCount, Known(UiText.Quantity(overview.Colonies.Count)), UiText.ColonyCountNote,
                 HasColonies ? CountsOf(result) : ""),
-            new(UiText.NextExpiry, HasColonies ? next : UiText.Unknown, UiText.NextExpiryNote,
+            new(UiText.NextExpiry, HasColonies ? next : UiText.NotFetched, UiText.NextExpiryNote,
                 overview.NextExpiry is { } end ? UiText.Duration(end - now) : ""),
         ];
     }

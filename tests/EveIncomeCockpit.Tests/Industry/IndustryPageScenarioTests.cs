@@ -88,7 +88,7 @@ public sealed class IndustryPageScenarioTests : IDisposable
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
 
         var product = _page.Products.Rows.Single();
-        Assert.Equal((UiText.Isk(4_000m), UiText.Unknown, UiText.Unknown), (product.Revenue, product.Cost, product.Profit));
+        Assert.Equal((UiText.Isk(4_000m), UiText.NotFetched, UiText.NotFetched), (product.Revenue, product.Cost, product.Profit));
         Assert.True(_page.HasUnknownProductCost);
     }
 

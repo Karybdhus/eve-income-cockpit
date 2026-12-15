@@ -9,4 +9,10 @@ public sealed record KpiTileViewModel(string Label, string Value, string Note, s
     public string Hint { get; init; } = "";
 
     public bool HasHint => Hint.Length > 0;
+
+    /// <summary>Gives a tile whose figure was not fetched the reason on hover; other tiles stay as they are.</summary>
+    public KpiTileViewModel ExplainedBy(string reason)
+    {
+        return Value == UiText.NotFetched ? this with { Hint = reason } : this;
+    }
 }

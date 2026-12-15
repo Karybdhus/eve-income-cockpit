@@ -20,7 +20,7 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
     public decimal AveragePriceSort { get; } = row.AveragePrice;
 
     public string AverageCost { get; } = row.AverageCost is { } cost ? UiText.Isk(cost)
-        : row.NothingAcquired ? UiText.NotBought : UiText.Unknown;
+        : row.NothingAcquired ? UiText.NotBought : UiText.NotFetched;
 
     public decimal AverageCostSort { get; } = row.AverageCost ?? decimal.MinValue;
 
@@ -32,11 +32,11 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
 
     public decimal FeesSort { get; } = row.Fees;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.Isk(profit) + (row.ProfitIsPartial ? UiText.PartialMark : "") : UiText.Unknown;
+    public string Profit { get; } = row.Profit is { } profit ? UiText.Isk(profit) + (row.ProfitIsPartial ? UiText.PartialMark : "") : UiText.NotFetched;
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 
-    public string MarginPercent { get; } = row.MarginPercent is { } percent ? UiText.Percent(percent / 100m) : UiText.Unknown;
+    public string MarginPercent { get; } = row.MarginPercent is { } percent ? UiText.Percent(percent / 100m) : UiText.NotFetched;
 
     public decimal MarginPercentSort { get; } = row.MarginPercent ?? decimal.MinValue;
 }

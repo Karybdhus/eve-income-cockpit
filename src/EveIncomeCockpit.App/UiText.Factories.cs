@@ -23,7 +23,7 @@ public static partial class UiText
             return T("Zu wenig Messungen im Zeitraum (mindestens ein Tag mit Syncs).", "Too few measurements in the period (at least one day of syncs).");
         }
 
-        static string Value(decimal? value) => value is { } known ? ShortIsk(known) : Unknown;
+        static string Value(decimal? value) => value is { } known ? ShortIsk(known) : NotFetched;
         var days = Quantity((long)Math.Round(observed.TotalDays));
 
         return T($"Eingesetzt {Value(-measured.InputValue)} · netto {Value(measured.NetValue)} pro Tag · gemessen über {days} Tage",

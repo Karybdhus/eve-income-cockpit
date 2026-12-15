@@ -36,7 +36,10 @@
           <DataTemplate x:DataType="income:KpiTileViewModel">
             <Border Classes="panel" Margin="0,0,16,0">
               <StackPanel Spacing="4">
-                <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+                  <TextBlock Classes="hint" Text="ⓘ" VerticalAlignment="Center" IsVisible="{Binding HasHint}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowDelay="100" />
+                </StackPanel>
                 <SelectableTextBlock Classes="kpi" Text="{Binding Value}" />
                 <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
                 <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />

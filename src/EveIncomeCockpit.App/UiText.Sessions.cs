@@ -48,7 +48,7 @@ public static partial class UiText
     {
         return perHour is { } hour
             ? T($"{ShortIsk(hour)}/h · {ShortIsk(perCharacterHour ?? 0m)} je Charakterstunde", $"{ShortIsk(hour)}/h · {ShortIsk(perCharacterHour ?? 0m)} per character hour")
-            : Unknown;
+            : NotFetched;
     }
 
     public static string EssInWindow(decimal ess)

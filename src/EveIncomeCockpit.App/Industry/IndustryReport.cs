@@ -86,7 +86,7 @@ public sealed class IndustryReport(
     {
         if (typeId is not { } id)
         {
-            return UiText.Unknown;
+            return UiText.NotFetched;
         }
 
         return StructureBonus.TypeName(id)

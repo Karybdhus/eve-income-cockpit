@@ -108,7 +108,7 @@ public sealed class MiningPageScenarioTests : IDisposable
         var neverRead = _pageWithReadMarker(() => false);
 
         Assert.False(neverRead.HasLedger);
-        Assert.Equal(UiText.Unknown, neverRead.Tiles[0].Value);
+        Assert.Equal(UiText.NotFetched, neverRead.Tiles[0].Value);
     }
 
     public void Dispose()

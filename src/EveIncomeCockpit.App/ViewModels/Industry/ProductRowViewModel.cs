@@ -15,12 +15,12 @@ public sealed class ProductRowViewModel(ProductRow row)
 
     public decimal RevenueSort { get; } = row.Result.Revenue;
 
-    public string Cost { get; } = row.Result.Cost is { } cost ? UiText.Isk(cost) : UiText.Unknown;
+    public string Cost { get; } = row.Result.Cost is { } cost ? UiText.Isk(cost) : UiText.NotFetched;
 
     // Unknown amounts sort below every known one.
     public decimal CostSort { get; } = row.Result.Cost ?? decimal.MinValue;
 
-    public string Profit { get; } = row.Result.Profit is { } profit ? UiText.Isk(profit) : UiText.Unknown;
+    public string Profit { get; } = row.Result.Profit is { } profit ? UiText.Isk(profit) : UiText.NotFetched;
 
     public decimal ProfitSort { get; } = row.Result.Profit ?? decimal.MinValue;
 }

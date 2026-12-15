@@ -168,7 +168,7 @@ public sealed class BuybackReport(
         {
             if (locationId is not { } id)
             {
-                return UiText.Unknown;
+                return UiText.NotFetched;
             }
 
             return Places.TryGetValue(id, out var name) ? name : id.ToString(CultureInfo.InvariantCulture);

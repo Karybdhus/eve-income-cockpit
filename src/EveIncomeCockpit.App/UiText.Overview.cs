@@ -38,7 +38,7 @@ public static partial class UiText
     {
         return amount switch
         {
-            null => Unknown,
+            null => NotFetched,
             > 0m => "+" + ShortIsk(amount.Value),
             _ => ShortIsk(amount.Value),
         };

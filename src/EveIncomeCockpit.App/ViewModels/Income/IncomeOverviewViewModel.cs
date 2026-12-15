@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App.ViewModels.Income;
 
@@ -96,7 +97,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
 
         HasData = result.HasIncome;
         HasPrevious = result.HasPrevious;
-        Total = IsSynced(result) ? UiText.Isk(income.Summary.KnownTotal) : UiText.Unknown;
+        Total = IsSynced(result) ? UiText.Isk(income.Summary.KnownTotal) : UiText.NotFetched;
         Status = UiText.DataStatus(income.CharacterCount, income.LastCompleteSync);
         Tiles = SummaryTiles(result);
         Slices = IncomeBreakdown.Slices(income.Summary);
@@ -124,15 +125,17 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     {
         var income = result.Income;
         var known = IsSynced(result);
-        var wealth = result.Wealth.Secured is { } secured ? UiText.Isk(secured) : UiText.Unknown;
+        var wealth = result.Wealth.Secured is { } secured ? UiText.Isk(secured) : UiText.NotFetched;
 
         return
         [
-            new(UiText.IncomeTotal, known ? UiText.Isk(income.Summary.KnownTotal) : UiText.Unknown, UiText.IncomeTotalNote,
-                result.HasPrevious ? UiText.PreviousPeriod(result.Previous!.Summary.KnownTotal) : ""),
-            new(UiText.SecuredWealth, wealth, UiText.SecuredWealthNote, WealthDetail(result)),
-            new(UiText.WalletBalance, income.WalletBalance is { } balance ? UiText.Isk(balance) : UiText.Unknown, UiText.WalletBalanceNote),
-            new(UiText.Unassigned, known ? UiText.Isk(income.Summary.Unassigned) : UiText.Unknown, UiText.UnassignedNote),
+            new KpiTileViewModel(UiText.IncomeTotal, known ? UiText.Isk(income.Summary.KnownTotal) : UiText.NotFetched, UiText.IncomeTotalNote,
+                result.HasPrevious ? UiText.PreviousPeriod(result.Previous!.Summary.KnownTotal) : "").ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
+            new KpiTileViewModel(UiText.SecuredWealth, wealth, UiText.SecuredWealthNote, WealthDetail(result)).ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
+            new KpiTileViewModel(UiText.WalletBalance, income.WalletBalance is { } balance ? UiText.Isk(balance) : UiText.NotFetched, UiText.WalletBalanceNote)
+                .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
+            new KpiTileViewModel(UiText.Unassigned, known ? UiText.Isk(income.Summary.Unassigned) : UiText.NotFetched, UiText.UnassignedNote)
+                .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
         ];
     }
 

@@ -11,7 +11,7 @@ public sealed class StructureProfileRowViewModel(StructureProfile profile, strin
 
     public string Facility { get; } = facility;
 
-    public string Factor { get; } = profile.MaterialFactor is { } factor ? UiText.Factor(factor) : UiText.Unknown;
+    public string Factor { get; } = profile.MaterialFactor is { } factor ? UiText.Factor(factor) : UiText.NotFetched;
 
     public string Products { get; } = products;
 
