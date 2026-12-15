@@ -8,20 +8,19 @@ namespace EveIncomeCockpit.App.Incursions;
 /// </summary>
 public sealed record IncursionReportResult(
     IReadOnlyList<IncursionPayoutRow> Payouts,
-    IReadOnlyList<IncursionSession> Sessions,
     IReadOnlyList<(DateOnly Day, decimal Net)> PayoutsByDay,
     IReadOnlyList<(DateOnly Day, decimal Points)> LoyaltyByDay,
     long? LoyaltyReceived,
     long? LoyaltyBalance)
 {
-    public decimal Gross => Payouts.Sum(row => row.Payout.Gross ?? 0m);
+    public decimal Gross => Payouts.Sum(row => row.Payout.Gross);
 
     public decimal Tax => Payouts.Sum(row => row.Payout.Tax);
 
     public decimal Net => Payouts.Sum(row => row.Payout.Net);
 
-    /// <summary>Paid sites: every payout of every character, a tax without its payout is none.</summary>
-    public int Sites => Payouts.Count(row => row.Payout.Gross is not null);
+    /// <summary>Paid sites: every payout of every character.</summary>
+    public int Sites => Payouts.Count;
 }
 
 /// <summary>One payout of the table with the name of the character paid.</summary>

@@ -20,10 +20,10 @@ public static partial class UiText
     public static string IncursionLoyaltyNote => T(
         "Anstieg des CONCORD-LP-Stands zwischen zwei Syncs. Ausgegebene LP zählen nicht; LP, die zwischen zwei Syncs verdient und ausgegeben wurden, fehlen. LP sind kein Einkommen: ISK werden sie erst beim Verkauf.",
         "Rise of the CONCORD LP balance between two syncs. Spent LP do not count; LP earned and spent between two syncs are missing. LP are no income: they turn into ISK only on sale.");
-    public static string IncursionPerHour => T("ISK pro Stunde", "ISK per hour");
-    public static string IncursionPerHourNote => T(
-        "Aus Sessions: Auszahlungen weniger als 30 Minuten auseinander gehören zu einer Session. Durchschnittliche Auszahlung je Site geteilt durch die durchschnittliche Zeit zwischen zwei Sites; Sessions mit nur einer Site haben keinen Wert.",
-        "From sessions: payouts less than 30 minutes apart belong to one session. Average payout per site over the average time between two sites; sessions with one site only have no value.");
+    public static string IncursionLoyaltyHint => T(
+        "CCP stellt für Apps nur den aktuellen LP-Stand je Corp bereit, keinen Verlauf. Gezählt wird der Anstieg zwischen zwei Syncs ab dem ersten Sync: LP, die zwischen zwei Syncs verdient und wieder ausgegeben wurden, fehlen. Der Wert ist daher eine Untergrenze.",
+        "CCP gives apps only the current LP balance per corporation, no history. Counted is the rise between two syncs from the first sync on: LP earned and spent again between two syncs are missing. The value is therefore a lower bound.");
+    public static string NotFetched => T("nicht abgerufen", "not fetched");
     public static string IncursionCourse => T("Auszahlungen nach Tagen", "Payouts by day");
     public static string LegendIncursionNet => T("Auszahlungen netto", "Payouts net");
     public static string IncursionLoyaltyCourse => T("CONCORD-LP nach Tagen", "CONCORD LP by day");
@@ -43,16 +43,6 @@ public static partial class UiText
     public static string IncursionNetDetail(decimal gross, decimal tax)
     {
         return T($"brutto {ShortIsk(gross)} · Steuer {ShortIsk(tax)}", $"gross {ShortIsk(gross)} · tax {ShortIsk(tax)}");
-    }
-
-    public static string IncursionSessionsDetail(int sessions)
-    {
-        return T($"in {sessions} Sessions", $"in {sessions} sessions");
-    }
-
-    public static string IncursionRatedDetail(int rated, int sessions)
-    {
-        return T($"aus {rated} von {sessions} Sessions", $"from {rated} of {sessions} sessions");
     }
 
     public static string LoyaltyBalanceDetail(long balance)

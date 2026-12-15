@@ -4,12 +4,11 @@ using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Incursions;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.ViewModels.Income;
-using EveIncomeCockpit.Core.Incursions;
 
 namespace EveIncomeCockpit.App.ViewModels.Incursions;
 
 /// <summary>
-/// The incursion page: net payouts, sites paid, CONCORD LP received and ISK per hour; payouts and LP by day; every
+/// The incursion page: net payouts, sites paid and CONCORD LP received; payouts and LP by day; every
 /// payout of the period.
 /// </summary>
 public sealed partial class IncursionPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
@@ -81,31 +80,18 @@ public sealed partial class IncursionPageViewModel : ViewModelBase, ILoadingPage
         return days.Select(day => new ChartColumn(day.Day.ToDateTime(TimeOnly.MinValue), day.Value)).ToList();
     }
 
-    // Without any payout nothing was earned (0); payouts without a session of two sites or more leave the rate unknown.
-    private static string PerHourText(IncursionReportResult result, decimal? perHour)
-    {
-        if (perHour is { } rate)
-        {
-            return UiText.Isk(rate);
-        }
-
-        return result.Payouts.Count == 0 ? UiText.Isk(0m) : UiText.Unknown;
-    }
-
-    // Payouts come from the synced wallet: a period without them earned 0. LP stay unknown until a balance was read.
+    // Payouts come from the synced wallet: a period without them earned 0. LP are "not fetched" until a balance was read.
     private static List<KpiTileViewModel> TilesOf(IncursionReportResult result)
     {
-        var rated = result.Sessions.Count(session => session.HasRate);
-        var perHour = IncursionSession.PerHourOf(result.Sessions);
-
         return
         [
             new(UiText.IncursionNet, UiText.Isk(result.Net), UiText.IncursionNetNote, UiText.IncursionNetDetail(result.Gross, result.Tax)),
-            new(UiText.IncursionSites, UiText.Quantity(result.Sites), UiText.IncursionSitesNote, UiText.IncursionSessionsDetail(result.Sessions.Count)),
-            new(UiText.IncursionLoyalty, result.LoyaltyReceived is { } points ? UiText.Quantity(points) + " LP" : UiText.Unknown, UiText.IncursionLoyaltyNote,
-                result.LoyaltyBalance is { } balance ? UiText.LoyaltyBalanceDetail(balance) : ""),
-            new(UiText.IncursionPerHour, PerHourText(result, perHour), UiText.IncursionPerHourNote,
-                result.Sessions.Count > 0 ? UiText.IncursionRatedDetail(rated, result.Sessions.Count) : ""),
+            new(UiText.IncursionSites, UiText.Quantity(result.Sites), UiText.IncursionSitesNote),
+            new(UiText.IncursionLoyalty, result.LoyaltyReceived is { } points ? UiText.Quantity(points) + " LP" : UiText.NotFetched, UiText.IncursionLoyaltyNote,
+                result.LoyaltyBalance is { } balance ? UiText.LoyaltyBalanceDetail(balance) : "")
+            {
+                Hint = UiText.IncursionLoyaltyHint,
+            },
         ];
     }
 }

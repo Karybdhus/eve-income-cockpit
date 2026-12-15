@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
+using EveIncomeCockpit.Core.Incursions;
 using EveIncomeCockpit.Core.Industry;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
@@ -77,9 +78,11 @@ public sealed class IncomeReport(
         ManualAssignment? AssignmentOf(JournalEntry entry) => decided.GetValueOrDefault((entry.OwnerCharacterId, entry.Id));
 
         var tradedItem = TradedItemNames(period);
-        var entries = wallet.Journal(period.From, period.To)
+        var journal = wallet.Journal(period.From, period.To);
+        var incursionTaxes = IncursionTaxes.Paired(journal);
+        var entries = journal
             .Select(entry => new ClassifiedEntry(
-                entry, Classify(entry, ownIds, refunds), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
+                entry, Classify(entry, ownIds, refunds, incursionTaxes), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
             {
                 TradedItem = tradedItem.GetValueOrDefault((entry.OwnerCharacterId, entry.Id)),
             })
@@ -131,10 +134,19 @@ public sealed class IncomeReport(
     }
 
     // A GM refund of a broker fee corrects that fee; without the pairing it would wait for review as unexplained money.
-    private static JournalClassification Classify(JournalEntry entry, IReadOnlySet<long> ownIds, HashSet<(long, long)> refunds)
+    // A corporate reward tax names no payout: only its pairing with an incursion payout makes it incursion tax.
+    private static JournalClassification Classify(
+        JournalEntry entry, IReadOnlySet<long> ownIds, HashSet<(long, long)> refunds, IReadOnlySet<(long, long)> incursionTaxes)
     {
-        return refunds.Contains((entry.OwnerCharacterId, entry.Id))
-            ? JournalClassification.Measured(JournalCategory.FeeRefund)
+        var key = (entry.OwnerCharacterId, entry.Id);
+
+        if (refunds.Contains(key))
+        {
+            return JournalClassification.Measured(JournalCategory.FeeRefund);
+        }
+
+        return incursionTaxes.Contains(key)
+            ? JournalClassification.Measured(JournalCategory.IncursionTax)
             : JournalClassifier.Classify(entry, ownIds);
     }
 

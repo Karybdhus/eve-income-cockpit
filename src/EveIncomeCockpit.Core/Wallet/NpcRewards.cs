@@ -10,7 +10,7 @@ public static class NpcRewards
     private static readonly HashSet<string> Rewards =
     [
         "daily_goal_payouts", "daily_challenge_reward", "agent_mission_reward", "agent_mission_time_bonus_reward", "air_career_program_reward",
-        "achievement_category_milestone_reward", "achievement_milestone_reward", "campaign_objective_isk_reward",
+        "achievement_category_milestone_reward", "achievement_milestone_reward", "campaign_objective_isk_reward", "corporate_reward_payout",
         "insurgency_corruption_contribution_reward", "insurgency_suppression_contribution_reward", "milestone_reward_payment",
         "opportunity_reward", "project_discovery_reward", "resource_wars_reward", "season_challenge_reward",
     ];
@@ -18,7 +18,7 @@ public static class NpcRewards
     private static readonly HashSet<string> Taxes =
     [
         "project_discovery_tax", "agent_mission_security_tax", "daily_goal_payouts_tax", "agent_mission_reward_corporation_tax",
-        "agent_mission_time_bonus_reward_corporation_tax",
+        "agent_mission_time_bonus_reward_corporation_tax", "corporate_reward_tax",
     ];
 
     public static JournalClassification? Classify(JournalEntry entry)

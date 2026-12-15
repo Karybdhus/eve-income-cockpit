@@ -8,43 +8,42 @@ namespace EveIncomeCockpit.Tests.Incursions;
 
 public sealed class IncursionPayoutsTests
 {
+    private const long PlayerCorporation = 98000001;
     private static readonly DateTimeOffset At = new(2026, 12, 1, 20, 0, 0, TimeSpan.Zero);
 
     [Fact]
-    public void Payout_and_tax_count_as_incursion_income_net_of_tax_not_as_miscellaneous()
+    public void Only_a_corporate_reward_from_concord_is_an_incursion_payout()
     {
-        var payout = Entry(IncursionRewards.PayoutRefType, 10_395_000m);
-        var tax = Entry(IncursionRewards.TaxRefType, -1_039_500m, id: 2);
+        var concord = Booked(1, 1, At, IncursionRewards.PayoutRefType, 10_395_000m, IncursionRewards.Concord);
+        var project = Booked(2, 1, At, IncursionRewards.PayoutRefType, 10_395_000m, PlayerCorporation);
 
-        var shares = new[] { payout, tax }.SelectMany(entry => WalletIncome.SharesOf(entry, JournalClassifier.Classify(entry, Own))).ToList();
-
-        Assert.All(shares, share => Assert.Equal(IncomeCategory.Incursions, share.Category));
-        Assert.Equal(9_355_500m, shares.Sum(share => share.Amount));
+        Assert.Equal(JournalCategory.IncursionPayout, JournalClassifier.Classify(concord, Own).Category);
+        Assert.Equal(IncomeCategory.Incursions, Shares(concord, JournalClassifier.Classify(concord, Own)).Single().Category);
+        Assert.Equal(JournalCategory.NpcReward, JournalClassifier.Classify(project, Own).Category);
+        Assert.Equal(IncomeCategory.Misc, Shares(project, JournalClassifier.Classify(project, Own)).Single().Category);
     }
 
+    // SRP or a corporation project pays the same reference type: its tax is no incursion tax and its payout no incursion.
     [Fact]
-    public void A_tax_belongs_to_the_closest_payout_of_the_same_character_within_a_minute()
+    public void A_tax_belongs_to_the_closest_concord_payout_of_the_same_character_within_a_minute()
     {
-        var payouts = IncursionPayouts.Of(Classified(
-            Booked(1, 1, At, IncursionRewards.PayoutRefType, 18_200_000m),
+        var journal = new[]
+        {
+            Booked(1, 1, At, IncursionRewards.PayoutRefType, 18_200_000m, IncursionRewards.Concord),
             Booked(2, 1, At, IncursionRewards.TaxRefType, -1_820_000m),
-            Booked(3, 2, At, IncursionRewards.PayoutRefType, 18_200_000m),
-            Booked(4, 1, At.AddMinutes(20), IncursionRewards.PayoutRefType, 31_500_000m)));
+            Booked(3, 2, At, IncursionRewards.PayoutRefType, 18_200_000m, IncursionRewards.Concord),
+            Booked(4, 1, At.AddMinutes(20), IncursionRewards.PayoutRefType, 31_500_000m, IncursionRewards.Concord),
+            Booked(5, 2, At.AddHours(2), IncursionRewards.PayoutRefType, 50_000_000m, PlayerCorporation),
+            Booked(6, 2, At.AddHours(2), IncursionRewards.TaxRefType, -5_000_000m),
+        };
+
+        var payouts = IncursionPayouts.Of(journal);
 
         Assert.Equal(3, payouts.Count);
         Assert.Equal(16_380_000m, payouts.Single(payout => payout.CharacterId == 1 && payout.At == At).Net);
         Assert.Equal(18_200_000m, payouts.Single(payout => payout.CharacterId == 2).Net);
         Assert.Equal(0m, payouts.Single(payout => payout.At == At.AddMinutes(20)).Tax);
-    }
-
-    [Fact]
-    public void A_tax_without_its_payout_still_counts_but_names_no_gross_and_no_site()
-    {
-        var lonely = IncursionPayouts.Of(Classified(Booked(1, 1, At, IncursionRewards.TaxRefType, -350_000m))).Single();
-
-        Assert.Null(lonely.Gross);
-        Assert.Null(lonely.Site);
-        Assert.Equal(-350_000m, lonely.Net);
+        Assert.Equal([(1L, 2L)], IncursionTaxes.Paired(journal));
     }
 
     [Theory]
@@ -70,13 +69,13 @@ public sealed class IncursionPayoutsTests
         Assert.Null(IncursionSites.Match(gross));
     }
 
-    private static IEnumerable<(JournalEntry, JournalClassification)> Classified(params JournalEntry[] entries)
+    private static IReadOnlyList<Core.Contracts.IncomeShare> Shares(JournalEntry entry, JournalClassification classification)
     {
-        return entries.Select(entry => (entry, JournalClassifier.Classify(entry, Own)));
+        return WalletIncome.SharesOf(entry, classification);
     }
 
-    private static JournalEntry Booked(long id, long owner, DateTimeOffset at, string refType, decimal amount)
+    private static JournalEntry Booked(long id, long owner, DateTimeOffset at, string refType, decimal amount, long? firstParty = null)
     {
-        return Entry(refType, amount, id, owner) with { Date = at };
+        return Entry(refType, amount, id, owner, firstParty) with { Date = at };
     }
 }

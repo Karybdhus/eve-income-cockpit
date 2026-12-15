@@ -2,7 +2,7 @@ using EveIncomeCockpit.App.Incursions;
 
 namespace EveIncomeCockpit.App.ViewModels.Incursions;
 
-/// <summary>One incursion payout in the table. A tax without its payout has no gross amount and no site type.</summary>
+/// <summary>One incursion payout in the table.</summary>
 public sealed class IncursionPayoutRowViewModel(IncursionPayoutRow row)
 {
     public string At { get; } = UiText.DateTime(row.Payout.At);
@@ -11,9 +11,9 @@ public sealed class IncursionPayoutRowViewModel(IncursionPayoutRow row)
 
     public string Character { get; } = row.Character;
 
-    public string Gross { get; } = row.Payout.Gross is { } gross ? UiText.Isk(gross) : UiText.Unknown;
+    public string Gross { get; } = UiText.Isk(row.Payout.Gross);
 
-    public decimal? GrossSort { get; } = row.Payout.Gross;
+    public decimal GrossSort { get; } = row.Payout.Gross;
 
     public string Tax { get; } = UiText.Isk(row.Payout.Tax);
 

@@ -26,9 +26,9 @@ namespace EveIncomeCockpit.Tests.Incursions;
 
 /// <summary>
 /// "Now" is 15 Dec 12:00 UTC. Alpha (taxed 10 %) and Beta (no tax) fly one fleet on 14 Dec: Vanguards at 20:00 and
-/// 20:12 for both, a Headquarters for Alpha at 20:25, net 67,851,000, three finished sites in 25 minutes. On 10 Dec
+/// 20:12 for both, a Headquarters for Alpha at 20:25, net 67,851,000. On 10 Dec
 /// Alpha gets 10,000,000 (no known site) with 1,000,000 tax; on 1 Dec Beta a Mothership 63,000,000 with 6,300,000 tax.
-/// A bounty and a daily goal on 14 Dec are no incursion. CONCORD LP: Alpha 5,000 on 12 Dec, 9,500 on 14 Dec 22:00
+/// A bounty, a daily goal and an SRP payout of 20,000,000 by a player corporation with 2,000,000 tax on 14 Dec are no incursion. CONCORD LP: Alpha 5,000 on 12 Dec, 9,500 on 14 Dec 22:00
 /// (+4,500), 2,000 on 15 Dec (spent, counts nothing); Beta read once, 1,000.
 /// </summary>
 public sealed class IncursionPageScenarioTests : IDisposable
@@ -66,20 +66,16 @@ public sealed class IncursionPageScenarioTests : IDisposable
     }
 
     [Fact]
-    public void Seven_days_show_the_fleet_and_the_unknown_amount_with_their_taxes_sessions_and_lp()
+    public void Seven_days_show_the_fleet_and_the_unknown_amount_with_their_taxes_and_lp_but_not_the_srp_payout()
     {
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[1]);
 
         Assert.Equal(UiText.Isk(76_851_000m), _page.Tiles[0].Value);
         Assert.Equal(UiText.IncursionNetDetail(83_080_000m, -6_229_000m), _page.Tiles[0].Detail);
         Assert.Equal(UiText.Quantity(6), _page.Tiles[1].Value);
-        Assert.Equal(UiText.IncursionSessionsDetail(2), _page.Tiles[1].Detail);
         Assert.Equal(UiText.Quantity(4_500) + " LP", _page.Tiles[2].Value);
         Assert.Equal(UiText.LoyaltyBalanceDetail(3_000), _page.Tiles[2].Detail);
-
-        // Two of three sites (45,234,000) in 25 minutes; the single payout of 10 Dec has no rate.
-        Assert.Equal(UiText.Isk(108_561_600m), _page.Tiles[3].Value);
-        Assert.Equal(UiText.IncursionRatedDetail(1, 2), _page.Tiles[3].Detail);
+        Assert.Equal(3, _page.Tiles.Count);
 
         Assert.Equal([9_000_000m, 67_851_000m], _page.PayoutColumns.Select(column => column.Value));
         Assert.Equal([4_500m], _page.LoyaltyColumns.Select(column => column.Value));
@@ -119,7 +115,6 @@ public sealed class IncursionPageScenarioTests : IDisposable
         Assert.Equal(UiText.Quantity(0), _page.Tiles[1].Value);
         Assert.Equal(UiText.Quantity(0) + " LP", _page.Tiles[2].Value);
         Assert.True(_page.ShowNoLoyaltyInPeriod);
-        Assert.Equal(UiText.Isk(0m), _page.Tiles[3].Value);
 
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
         Assert.Equal(UiText.Isk(133_551_000m), _page.Tiles[0].Value);
@@ -127,32 +122,26 @@ public sealed class IncursionPageScenarioTests : IDisposable
 
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[4]);
         Assert.Equal(UiText.Isk(133_551_000m), _page.Tiles[0].Value);
-        Assert.Equal(UiText.IncursionSessionsDetail(3), _page.Tiles[1].Detail);
-    }
 
-    // The single payout of 10 Dec alone: earned, but no session of two sites gives a rate.
-    [Fact]
-    public void Payouts_without_a_session_of_two_sites_leave_the_rate_unknown()
-    {
         _page.Period.CustomFrom = new DateTime(2026, 12, 10);
         _page.Period.CustomTo = new DateTime(2026, 12, 10);
-
         Assert.Equal(UiText.Isk(9_000_000m), _page.Tiles[0].Value);
-        Assert.Equal(UiText.Unknown, _page.Tiles[3].Value);
+        Assert.Equal(UiText.Quantity(1), _page.Tiles[1].Value);
     }
 
     [Fact]
-    public void Without_any_lp_read_the_lp_are_unknown_not_zero()
+    public void Without_any_lp_read_the_lp_are_not_fetched_not_zero()
     {
         _database.Execute("DELETE FROM loyalty_points; DELETE FROM loyalty_snapshots;");
         var page = _pageWithoutLoyalty();
 
         Assert.False(page.HasLoyalty);
-        Assert.Equal(UiText.Unknown, page.Tiles[2].Value);
+        Assert.Equal(UiText.NotFetched, page.Tiles[2].Value);
+        Assert.Equal(UiText.IncursionLoyaltyHint, page.Tiles[2].Hint);
         Assert.False(page.ShowNoLoyaltyInPeriod);
     }
 
-    // The income page and the overview count the payouts net of tax as incursions, nothing as miscellaneous.
+    // The income page and the overview count CONCORD's payouts net of tax as incursions; the SRP payout and its tax stay miscellaneous.
     [Fact]
     public void The_income_summary_counts_incursions_net_of_tax_beside_the_other_categories()
     {
@@ -160,7 +149,7 @@ public sealed class IncursionPageScenarioTests : IDisposable
 
         Assert.Equal(76_851_000m, summary.Known[IncomeCategory.Incursions]);
         Assert.Equal(1_000_000m, summary.Known[IncomeCategory.Ratting]);
-        Assert.Equal(150_000m, summary.Known[IncomeCategory.Misc]);
+        Assert.Equal(150_000m + 18_000_000m, summary.Known[IncomeCategory.Misc]);
     }
 
     public void Dispose()
@@ -186,6 +175,8 @@ public sealed class IncursionPageScenarioTests : IDisposable
             Booked(12, 2, new DateTimeOffset(2026, 12, 1, 19, 0, 0, TimeSpan.Zero), IncursionRewards.TaxRefType, -6_300_000m),
             Booked(13, 1, Fleet.AddHours(-2), "bounty_prizes", 1_000_000m),
             Booked(14, 2, Fleet.AddHours(-2), "daily_goal_payouts", 150_000m),
+            Booked(15, 1, Fleet.AddHours(-1), IncursionRewards.PayoutRefType, 20_000_000m, firstParty: 98000001),
+            Booked(16, 1, Fleet.AddHours(-1), IncursionRewards.TaxRefType, -2_000_000m),
         ];
     }
 
@@ -197,9 +188,11 @@ public sealed class IncursionPageScenarioTests : IDisposable
         loyalty.Save("2", Fleet.AddHours(2), new Dictionary<long, long> { [Concord] = 1_000 });
     }
 
-    private static JournalEntry Booked(long id, long owner, DateTimeOffset at, string refType, decimal amount)
+    private static JournalEntry Booked(long id, long owner, DateTimeOffset at, string refType, decimal amount, long? firstParty = null)
     {
-        return new JournalEntry(id, owner, at, refType, amount, null, null, null, null, null, "synthetic", null, null, null);
+        var sender = firstParty ?? (refType == IncursionRewards.PayoutRefType ? IncursionRewards.Concord : null);
+
+        return new JournalEntry(id, owner, at, refType, amount, null, sender, null, null, null, "synthetic", null, null, null);
     }
 
     private sealed class FixedClock(DateTimeOffset now) : TimeProvider

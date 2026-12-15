@@ -29,7 +29,7 @@ public enum JournalCategory
     /// <summary>CONCORD's ISK reward for a completed incursion site, before the corporation tax.</summary>
     IncursionPayout,
 
-    /// <summary>The corporation tax booked against an incursion payout.</summary>
+    /// <summary>The corporation tax booked against an incursion payout; only set where the tax is paired with its payout.</summary>
     IncursionTax,
     FreelanceUnvalidated,
     MarketTransaction,
