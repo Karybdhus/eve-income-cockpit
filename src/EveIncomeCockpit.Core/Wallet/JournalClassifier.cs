@@ -1,3 +1,5 @@
+using EveIncomeCockpit.Core.Incursions;
+
 namespace EveIncomeCockpit.Core.Wallet;
 
 /// <summary>
@@ -42,6 +44,7 @@ public static class JournalClassifier
         (entry, _) => ContractEscrow(entry),
         (entry, _) => MarketEscrow(entry),
         (entry, own) => Freelance(entry, own),
+        (entry, _) => IncursionRewards.Classify(entry),
         (entry, _) => NpcRewards.Classify(entry),
         (entry, own) => Market(entry, own),
         (entry, _) => ProductionFee(entry),
@@ -190,10 +193,7 @@ public static class JournalClassifier
 
     private static JournalClassification? CorporationTax(JournalEntry entry)
     {
-        var isCorporationTax = entry.RefType.EndsWith("_corporation_tax", StringComparison.Ordinal)
-            || entry.RefType == "corporate_reward_tax";
-
-        return isCorporationTax ? JournalClassification.Partial(JournalCategory.CorporationTax) : null;
+        return entry.RefType.EndsWith("_corporation_tax", StringComparison.Ordinal) ? JournalClassification.Partial(JournalCategory.CorporationTax) : null;
     }
 
     private static bool IsReceipt(JournalEntry entry)

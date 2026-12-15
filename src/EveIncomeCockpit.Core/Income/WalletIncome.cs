@@ -5,7 +5,7 @@ namespace EveIncomeCockpit.Core.Income;
 
 /// <summary>
 /// The income the wallet journal can prove: ratting (paid bounties and realised ESS, minus the bounty taxes
-/// booked as their own entries), miscellaneous rewards (freelance jobs, NPC rewards and insurance with their taxes), paid contracts by their
+/// booked as their own entries), incursion payouts net of their tax, miscellaneous rewards (freelance jobs, NPC rewards and insurance with their taxes), paid contracts by their
 /// contents, and payments the user assigned as income. Market sales are not income here: only the margin counts,
 /// which needs the trading module. A user's assignment always wins over every automatic rule.
 /// </summary>
@@ -16,6 +16,8 @@ public static class WalletIncome
         [JournalCategory.RattingBounty] = IncomeCategory.Ratting,
         [JournalCategory.EssRealized] = IncomeCategory.Ratting,
         [JournalCategory.RattingTax] = IncomeCategory.Ratting,
+        [JournalCategory.IncursionPayout] = IncomeCategory.Incursions,
+        [JournalCategory.IncursionTax] = IncomeCategory.Incursions,
         [JournalCategory.FreelanceReward] = IncomeCategory.Misc,
         [JournalCategory.FreelanceTax] = IncomeCategory.Misc,
         [JournalCategory.NpcReward] = IncomeCategory.Misc,

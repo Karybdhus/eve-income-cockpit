@@ -25,6 +25,12 @@ public enum JournalCategory
     /// <summary>Tax booked against an NPC reward, or an insurance premium.</summary>
     NpcRewardTax,
     RewardUnvalidated,
+
+    /// <summary>CONCORD's ISK reward for a completed incursion site, before the corporation tax.</summary>
+    IncursionPayout,
+
+    /// <summary>The corporation tax booked against an incursion payout.</summary>
+    IncursionTax,
     FreelanceUnvalidated,
     MarketTransaction,
     BrokerFee,

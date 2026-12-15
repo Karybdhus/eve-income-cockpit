@@ -6,7 +6,7 @@ namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
 /// One fixed colour per income category, so a category keeps its colour whatever else is shown. Every activity has
-/// its own hue; categories that are no activity of their own (opening stock, miscellaneous, services) are grey.
+/// its own hue but hacking; categories that are no activity of their own (opening stock, miscellaneous, services) are grey.
 /// </summary>
 public static class CategoryColors
 {
@@ -19,7 +19,10 @@ public static class CategoryColors
         [IncomeCategory.Loot] = SeriesPalette.Magenta,
         [IncomeCategory.Salvage] = SeriesPalette.Green,
         [IncomeCategory.Industry] = SeriesPalette.Violet,
-        [IncomeCategory.Hacking] = SeriesPalette.Red,
+        [IncomeCategory.Incursions] = SeriesPalette.Red,
+
+        // Hacking is only ever assigned by hand and shares the hue of salvage, the other exploration income: the palette has eight hues.
+        [IncomeCategory.Hacking] = SeriesPalette.Green,
         [IncomeCategory.OpeningStockSale] = SeriesPalette.LightGrey,
         [IncomeCategory.Misc] = SeriesPalette.Grey,
         [IncomeCategory.Service] = SeriesPalette.DarkGrey,

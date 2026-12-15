@@ -126,6 +126,7 @@ public static partial class UiText
         {
             IncomeCategory.PlanetaryIndustry => T("Planetare Industrie", "Planetary industry"),
             IncomeCategory.Ratting => "Ratting",
+            IncomeCategory.Incursions => "Incursions",
             IncomeCategory.Loot => "Loot",
             IncomeCategory.Mining => "Mining",
             IncomeCategory.Salvage => "Salvage",
@@ -154,6 +155,8 @@ public static partial class UiText
             JournalCategory.FreelanceTax => T("Freelance-Steuer", "Freelance tax"),
             JournalCategory.NpcReward => T("NPC-Belohnung", "NPC reward"),
             JournalCategory.NpcRewardTax => T("Steuer auf NPC-Belohnung", "NPC reward tax"),
+            JournalCategory.IncursionPayout => T("Incursion-Auszahlung", "Incursion payout"),
+            JournalCategory.IncursionTax => T("Steuer auf Incursion-Auszahlung", "Incursion payout tax"),
             JournalCategory.MarketTransaction => T("Marktbuchung", "Market transaction"),
             JournalCategory.BrokerFee => T("Maklergebühr", "Broker fee"),
             JournalCategory.SalesTax => T("Verkaufssteuer", "Sales tax"),

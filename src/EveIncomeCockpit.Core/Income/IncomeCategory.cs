@@ -7,6 +7,9 @@ public enum IncomeCategory
 {
     PlanetaryIndustry,
     Ratting,
+
+    /// <summary>CONCORD's ISK payouts for incursion sites after the corporation tax. Loyalty points are no income.</summary>
+    Incursions,
     Loot,
     Mining,
     Salvage,
