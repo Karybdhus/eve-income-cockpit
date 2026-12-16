@@ -9,9 +9,9 @@ public sealed class RankedItemViewModel(TradeItemRow row)
 {
     public string Item { get; } = row.ItemName;
 
-    public string Quantity { get; } = UiText.Quantity(row.Quantity) + UiText.UnitsMark;
+    public string Quantity { get; } = UiText.Quantity(row.Quantity);
 
     public string Profit { get; } = UiText.ShortIsk(row.TradeProfit ?? 0m);
 
-    public string Margin { get; } = row.TradeMarginPercent is { } percent ? UiText.CappedPercent(percent / 100m) : "";
+    public string Margin { get; } = row.TradeMarginPercent is { } percent ? UiText.CappedTablePercent(percent / 100m) : "";
 }

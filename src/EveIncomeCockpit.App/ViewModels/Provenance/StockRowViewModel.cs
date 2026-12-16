@@ -27,11 +27,11 @@ public sealed class StockRowViewModel(StockRow row)
 
     public string Split { get; } = UiText.OriginSplit(row);
 
-    public string Cost { get; } = row.Cost is { } cost ? UiText.Isk(cost) : UiText.NotFetched;
+    public string Cost { get; } = row.Cost is { } cost ? UiText.TableIsk(cost) : UiText.NotFetched;
 
     public decimal CostSort { get; } = row.Cost ?? -1m;
 
-    public string Value { get; } = row.Value is { } value ? UiText.Isk(value) : UiText.NoPrice;
+    public string Value { get; } = row.Value is { } value ? UiText.TableIsk(value) : UiText.NoPrice;
 
     public decimal ValueSort { get; } = row.Value ?? -1m;
 }

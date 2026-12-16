@@ -23,7 +23,7 @@ public sealed class BlueprintRowViewModel(BlueprintRow row)
 
     public int RunsSort { get; } = row.Blueprint.RemainingRuns ?? int.MaxValue;
 
-    public string NpcValue { get; } = row.NpcValue is { } value ? UiText.Isk(value) : "";
+    public string NpcValue { get; } = row.NpcValue is { } value ? UiText.TableIsk(value) : "";
 
     public decimal NpcValueSort { get; } = row.NpcValue ?? -1m;
 }

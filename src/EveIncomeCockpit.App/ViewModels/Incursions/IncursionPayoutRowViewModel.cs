@@ -11,15 +11,15 @@ public sealed class IncursionPayoutRowViewModel(IncursionPayoutRow row)
 
     public string Character { get; } = row.Character;
 
-    public string Gross { get; } = UiText.Isk(row.Payout.Gross);
+    public string Gross { get; } = UiText.TableIsk(row.Payout.Gross);
 
     public decimal GrossSort { get; } = row.Payout.Gross;
 
-    public string Tax { get; } = UiText.Isk(row.Payout.Tax);
+    public string Tax { get; } = UiText.TableIsk(row.Payout.Tax);
 
     public decimal TaxSort { get; } = row.Payout.Tax;
 
-    public string Net { get; } = UiText.Isk(row.Payout.Net);
+    public string Net { get; } = UiText.TableIsk(row.Payout.Net);
 
     public decimal NetSort { get; } = row.Payout.Net;
 

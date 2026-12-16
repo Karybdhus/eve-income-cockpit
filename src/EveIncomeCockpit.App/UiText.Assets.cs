@@ -45,7 +45,7 @@ public static partial class UiText
     public static string ColumnQuantity => T("Menge", "Quantity");
     public static string ColumnPlace => T("Ort", "Place");
     public static string ColumnContainer => T("Steckt in", "Inside");
-    public static string ColumnValue => T("Wert", "Value");
+    public static string ColumnValue => T("Wert (ISK)", "Value (ISK)");
     public static string NoPrice => T("kein Preis", "no price");
     public static string BlueprintCopy => T("Kopie, kein Preis", "copy, no price");
     public static string BlueprintOriginalInLibrary => T("Original, Wert in der Bibliothek", "original, value in the library");

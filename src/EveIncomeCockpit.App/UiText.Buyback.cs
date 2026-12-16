@@ -51,7 +51,7 @@ public static partial class UiText
     public static string ColumnIssuer => T("Absender", "Issuer");
     public static string ColumnLocation => T("Ort", "Location");
     public static string ColumnExpires => T("Läuft ab", "Expires");
-    public static string ColumnContractPrice => T("Vertragspreis", "Contract price");
+    public static string ColumnContractPrice => T("Vertragspreis (ISK)", "Contract price (ISK)");
     public static string ColumnResult => T("Ergebnis", "Result");
     public static string ColumnIssues => T("Hinweise", "Notes");
     public static string OpenAppraisal => T("Öffnen", "Open");

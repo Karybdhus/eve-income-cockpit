@@ -34,9 +34,9 @@ public static partial class UiText
     public static string NoLoyaltyRead => T(
         "Noch kein LP-Stand gelesen. Aktiviere das Modul \"Incursions\" auf der Charakterseite und gib die Berechtigung frei; gezählt wird ab dem ersten Sync.",
         "No LP balance read yet. Enable the \"Incursions\" module on the characters page and grant the permission; counting starts with the first sync.");
-    public static string ColumnGross => T("Brutto", "Gross");
-    public static string ColumnTax => T("Steuer", "Tax");
-    public static string ColumnNet => T("Netto", "Net");
+    public static string ColumnGross => T("Brutto (ISK)", "Gross (ISK)");
+    public static string ColumnTax => T("Steuer (ISK)", "Tax (ISK)");
+    public static string ColumnNet => T("Netto (ISK)", "Net (ISK)");
     public static string ColumnSiteType => T("Site-Typ (abgeleitet)", "Site type (derived)");
 
     public static string IncursionNetDetail(decimal gross, decimal tax)

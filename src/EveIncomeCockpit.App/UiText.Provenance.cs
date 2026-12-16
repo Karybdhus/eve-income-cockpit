@@ -49,7 +49,7 @@ public static partial class UiText
     public static string AllOrigins => T("Alle Herkünfte", "All origins");
     public static string SearchItem => T("Gegenstand suchen", "Search item");
     public static string ColumnOrigin => T("Herkunft", "Origin");
-    public static string ColumnCost => T("Einstand", "Cost");
+    public static string ColumnCost => T("Einstand (ISK)", "Cost (ISK)");
     public static string ColumnFirstSeen => T("Zuerst gesehen", "First seen");
 
     public static string OriginSplit(StockRow row)

@@ -13,8 +13,8 @@ namespace EveIncomeCockpit.App.Views;
 /// <summary>
 /// Shared behaviour of the table views: applies the saved column widths as shares of the card, saves them
 /// after the user resized a column, tells the table how many rows fit into the window, keeps a short last page as tall
-/// as a full one, sorts the whole table instead of only the page on screen when a header is clicked, and puts the heads
-/// of figure columns (cell class "number") on the right, over their figures.
+/// as a full one, sorts the whole table instead of only the page on screen when a header is clicked, keeps every head on one
+/// line and puts the heads of figure columns (cell class "number") on the right, over their figures.
 /// </summary>
 internal sealed class PagedGridLayout
 {
@@ -34,7 +34,7 @@ internal sealed class PagedGridLayout
         _spaceAroundTable = spaceAroundTable;
         grid.AddHandler(InputElement.PointerReleasedEvent, OnPointerReleased, RoutingStrategies.Bubble, handledEventsToo: true);
         grid.Sorting += OnSorting;
-        AlignNumberHeads(grid);
+        FormatHeads(grid);
     }
 
     private IPagedTable? Table => _owner.DataContext as IPagedTable;
@@ -145,19 +145,20 @@ internal sealed class PagedGridLayout
         return binding?.GetType().GetProperty("Path")?.GetValue(binding)?.ToString();
     }
 
-    // The cell style right-aligns the figures; a text head would stay on the left, away from them. Heads stay on one
-    // line: a narrow column cuts its head off and shows it whole on hover.
-    private static void AlignNumberHeads(DataGrid grid)
+    // Heads stay on one line: a narrow column cuts its head off with an ellipsis and shows it whole on hover. The cell
+    // style right-aligns the figures; their heads go right too, a text head would stay on the left, away from them.
+    private static void FormatHeads(DataGrid grid)
     {
-        foreach (var column in grid.Columns.Where(column => column.CellStyleClasses.Contains("number")))
+        foreach (var column in grid.Columns)
         {
             if (column.Header is string text)
             {
+                var isNumber = column.CellStyleClasses.Contains("number");
                 var head = new TextBlock
                 {
                     Text = text,
-                    HorizontalAlignment = HorizontalAlignment.Right,
-                    TextAlignment = TextAlignment.Right,
+                    HorizontalAlignment = isNumber ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+                    TextAlignment = isNumber ? TextAlignment.Right : TextAlignment.Left,
                     TextTrimming = TextTrimming.CharacterEllipsis,
                 };
                 ToolTip.SetTip(head, text);

@@ -25,13 +25,13 @@ public sealed class StorePurchaseRowViewModel(StorePurchaseRow row)
     public long LpSort { get; } = row.Lp ?? 0;
 
     // Paid ISK is money going out, so it shows as negative like every other cost.
-    public string Isk { get; } = UiText.Isk(-row.Isk);
+    public string Isk { get; } = UiText.TableIsk(-row.Isk);
 
     public decimal IskSort { get; } = -row.Isk;
 
     public string Recipe { get; } = row.Recipe;
 
-    public string RecipeCost { get; } = !row.Matched || row.Recipe.Length == 0 ? "" : row.RecipeCost is { } cost ? UiText.Isk(-cost) : UiText.NotFetched;
+    public string RecipeCost { get; } = !row.Matched || row.Recipe.Length == 0 ? "" : row.RecipeCost is { } cost ? UiText.TableIsk(-cost) : UiText.NotFetched;
 
     public decimal RecipeCostSort { get; } = -(row.RecipeCost ?? 0m);
 
@@ -53,19 +53,19 @@ public sealed class StoreSaleRowViewModel(StoreSaleRow row)
 
     public long QuantitySort { get; } = row.StoreUnits;
 
-    public string Cost { get; } = row.Cost is { } cost ? UiText.Isk(cost) : UiText.NotFetched;
+    public string Cost { get; } = row.Cost is { } cost ? UiText.TableIsk(cost) : UiText.NotFetched;
 
     public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
-    public string Revenue { get; } = UiText.Isk(row.SalePrice);
+    public string Revenue { get; } = UiText.TableIsk(row.SalePrice);
 
     public decimal RevenueSort { get; } = row.SalePrice;
 
-    public string Fees { get; } = row.Fees is { } fees ? UiText.Isk(fees) : UiText.NotFetched;
+    public string Fees { get; } = row.Fees is { } fees ? UiText.TableIsk(fees) : UiText.NotFetched;
 
     public decimal FeesSort { get; } = row.Fees ?? decimal.MinValue;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.Isk(profit) : UiText.NotFetched;
+    public string Profit { get; } = row.Profit is { } profit ? UiText.TableIsk(profit) : UiText.NotFetched;
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 
@@ -73,7 +73,7 @@ public sealed class StoreSaleRowViewModel(StoreSaleRow row)
 
     public long LpSort { get; } = row.Lp;
 
-    public string IskPerLp { get; } = UiText.IskPerLp(row.IskPerLp);
+    public string IskPerLp { get; } = UiText.TableIskPerLp(row.IskPerLp);
 
     public decimal IskPerLpSort { get; } = row.IskPerLp ?? decimal.MinValue;
 }

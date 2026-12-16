@@ -72,6 +72,12 @@
     <Setter Property="Padding" Value="0,0,20,0" />
   </Style>
 
+  <!-- A value wider than its column ends in an ellipsis: an overflowing text would start at the left edge and lose
+       its right end, so a figure would leave its column line and show its leading digits as if they were the amount. -->
+  <Style Selector="DataGridCell :is(TextBlock)">
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+
   <Style Selector="Border.toolbar">
     <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />

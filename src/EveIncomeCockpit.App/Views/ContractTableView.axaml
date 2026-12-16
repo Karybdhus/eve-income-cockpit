@@ -16,27 +16,27 @@
               HeadersVisibility="Column" Background="Transparent" BorderThickness="0"
               HorizontalScrollBarVisibility="Disabled">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnDate}" Binding="{Binding Date}" SortMemberPath="DateSort" Width="0.8*" MinWidth="70" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnDate}" Binding="{Binding Date}" SortMemberPath="DateSort" Width="0.8*" MinWidth="96" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnPurpose}" Binding="{Binding Purpose}" Width="0.9*" MinWidth="70" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnGoods}" Binding="{Binding Goods}" Width="0.7*" MinWidth="60" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnPartner}" Binding="{Binding Partner}" Width="1*" MinWidth="70" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnStatus}" Binding="{Binding Status}" Width="1*" MinWidth="70" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Characters}" Width="1*" MinWidth="70" />
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractAmount}" CellStyleClasses="number" Width="1.1*" MinWidth="90" SortMemberPath="AmountSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractAmount}" CellStyleClasses="number" Width="1.1*" MinWidth="140" SortMemberPath="AmountSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
               <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCollateral}" CellStyleClasses="number" Width="1*" MinWidth="80" SortMemberPath="CollateralSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCollateral}" CellStyleClasses="number" Width="1*" MinWidth="135" SortMemberPath="CollateralSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
               <TextBlock Text="{Binding Collateral}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCosts}" CellStyleClasses="signed number" Width="0.8*" MinWidth="70" SortMemberPath="CostsSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnCosts}" CellStyleClasses="signed number" Width="0.8*" MinWidth="120" SortMemberPath="CostsSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
               <TextBlock Text="{Binding Costs}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />

@@ -19,19 +19,19 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
 
     public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
-    public string Revenue { get; } = UiText.Isk(row.Revenue);
+    public string Revenue { get; } = UiText.TableIsk(row.Revenue);
 
     public decimal RevenueSort { get; } = row.Revenue;
 
-    public string Fees { get; } = UiText.Isk(row.Fees);
+    public string Fees { get; } = UiText.TableIsk(row.Fees);
 
     public decimal FeesSort { get; } = row.Fees;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.Isk(profit) + (row.ProfitIsPartial ? UiText.PartialMark : "") : UiText.NotFetched;
+    public string Profit { get; } = row.Profit is { } profit ? UiText.TableIsk(profit) + (row.ProfitIsPartial ? UiText.PartialMark : "") : UiText.NotFetched;
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 
-    public string MarginPercent { get; } = row.MarginPercent is { } percent ? UiText.Percent(percent / 100m) : UiText.NotFetched;
+    public string MarginPercent { get; } = row.MarginPercent is { } percent ? UiText.TablePercent(percent / 100m) : UiText.NotFetched;
 
     public decimal MarginPercentSort { get; } = row.MarginPercent ?? decimal.MinValue;
 }

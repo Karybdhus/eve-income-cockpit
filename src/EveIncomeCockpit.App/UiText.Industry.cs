@@ -42,8 +42,8 @@ public static partial class UiText
     public static string ColumnProduct => T("Produkt", "Product");
     public static string ColumnRuns => "Runs";
     public static string ColumnFacility => T("Anlage", "Facility");
-    public static string ColumnJobFee => T("Gebühr", "Fee");
-    public static string ColumnUnitCost => T("Kosten je Stück", "Cost per unit");
+    public static string ColumnJobFee => T("Gebühr (ISK)", "Fee (ISK)");
+    public static string ColumnUnitCost => T("Kosten je Stück (ISK)", "Cost per unit (ISK)");
     public static string ColumnBlueprint => "Blueprint";
     public static string ColumnMe => "ME";
     public static string ColumnTe => "TE";
@@ -53,7 +53,7 @@ public static partial class UiText
     public static string Unlimited => T("unbegrenzt", "unlimited");
     public static string BlueprintOriginalShort => "BPO";
     public static string BlueprintCopyShort => "BPC";
-    public static string ColumnNpcValue => T("NPC-Wert", "NPC value");
+    public static string ColumnNpcValue => T("NPC-Wert (ISK)", "NPC value (ISK)");
 
     // Blueprint originals count only here, at what an NPC seeds them for; they are not part of the wealth.
     public static string LibraryNpcValue(decimal total)

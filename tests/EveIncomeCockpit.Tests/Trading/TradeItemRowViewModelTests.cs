@@ -20,7 +20,7 @@ public sealed class TradeItemRowViewModelTests
     public void An_unknown_price_paid_stays_unknown_and_a_known_one_is_shown()
     {
         Assert.Equal(UiText.NotFetched, new TradeItemRowViewModel(Row(SaleKind.Trade, cost: null)).Cost);
-        Assert.Equal(UiText.Isk(500m), new TradeItemRowViewModel(Row(SaleKind.Industry, cost: 500m)).Cost);
+        Assert.Equal(UiText.TableIsk(500m), new TradeItemRowViewModel(Row(SaleKind.Industry, cost: 500m)).Cost);
     }
 
     // Sale price minus purchase price plus fees must give the profit, so the row reads without guessing (user, 2026-12-15).
@@ -29,7 +29,7 @@ public sealed class TradeItemRowViewModelTests
     {
         var row = new TradeItemRowViewModel(Row(SaleKind.Trade, cost: 500m));
 
-        Assert.Equal((UiText.Isk(500m), UiText.Isk(1_000m), UiText.Isk(-30m), UiText.Isk(470m)), (row.Cost, row.Revenue, row.Fees, row.Profit));
+        Assert.Equal((UiText.TableIsk(500m), UiText.TableIsk(1_000m), UiText.TableIsk(-30m), UiText.TableIsk(470m)), (row.Cost, row.Revenue, row.Fees, row.Profit));
     }
 
     private static TradeItemRow Row(SaleKind kind, decimal? cost)

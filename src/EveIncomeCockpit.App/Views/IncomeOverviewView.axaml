@@ -58,7 +58,7 @@
               </Panel>
             </Viewbox>
             <DockPanel Grid.Column="1" Grid.IsSharedSizeScope="True">
-              <views:ListHeader DockPanel.Dock="Top" Layout="18,*,Auto,56">
+              <views:ListHeader DockPanel.Dock="Top" Layout="18,*,Auto,Auto">
                 <SelectableTextBlock />
                 <SelectableTextBlock Text="{x:Static app:UiText.ColumnCategory}" />
                 <SelectableTextBlock Text="{x:Static app:UiText.ColumnAmount}" />
@@ -70,7 +70,7 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:LegendRowViewModel">
-                    <Grid ColumnDefinitions="18,*,Auto,56" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
+                    <Grid ColumnDefinitions="18,*,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
                       <Border Width="12" Height="12" CornerRadius="3" Background="{Binding Marker}"
                               IsVisible="{Binding !IsUnknown}" VerticalAlignment="Center" />
                       <Border Width="12" Height="12" CornerRadius="3" BorderBrush="{Binding Marker}" BorderThickness="1"

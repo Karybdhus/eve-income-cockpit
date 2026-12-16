@@ -121,11 +121,11 @@ public sealed class TradingScenarioTests : IDisposable
 
         var row = _trading.Table.Rows.Single();
         Assert.Equal(UiText.SaleKindName(SaleKind.Mixed), row.Kind);
-        Assert.Equal(UiText.Isk(260m), row.Cost);
-        Assert.Equal(UiText.Isk(1340m), row.Revenue);
-        Assert.Equal(UiText.Isk(-77m), row.Fees);
-        Assert.Equal(UiText.Isk(1003m), row.Profit);
-        Assert.Equal(UiText.Percent(1003m / 1340m), row.MarginPercent);
+        Assert.Equal(UiText.TableIsk(260m), row.Cost);
+        Assert.Equal(UiText.TableIsk(1340m), row.Revenue);
+        Assert.Equal(UiText.TableIsk(-77m), row.Fees);
+        Assert.Equal(UiText.TableIsk(1003m), row.Profit);
+        Assert.Equal(UiText.TablePercent(1003m / 1340m), row.MarginPercent);
         Assert.Single(_trading.TopItems);
         Assert.Empty(_trading.FlopItems);
     }
@@ -160,8 +160,8 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.True(_trading.IsByTime);
         Assert.False(_trading.IsByItem);
         Assert.Equal([30L, 120L, 20L], _trading.SalesTable.Rows.Select(row => row.QuantitySort));
-        Assert.Equal([UiText.Isk(66.8m), UiText.Isk(797.2m), UiText.Isk(139m)], _trading.SalesTable.Rows.Select(row => row.Profit));
-        Assert.Equal(UiText.Quantity(170) + UiText.UnitsMark, _trading.TopItems.Single().Quantity);
+        Assert.Equal([UiText.TableIsk(66.8m), UiText.TableIsk(797.2m), UiText.TableIsk(139m)], _trading.SalesTable.Rows.Select(row => row.Profit));
+        Assert.Equal(UiText.Quantity(170), _trading.TopItems.Single().Quantity);
     }
 
     [Fact]
@@ -173,7 +173,7 @@ public sealed class TradingScenarioTests : IDisposable
         var rows = _trading.SalesTable.Rows;
         Assert.All(rows, row => Assert.Equal(row.ProfitSort, row.RevenueSort + row.FeesSort - row.CostSort));
         Assert.Equal(UiText.NotBought, rows[^1].Cost);
-        Assert.Equal(UiText.Isk(rows[0].CostSort), rows[0].Cost);
+        Assert.Equal(UiText.TableIsk(rows[0].CostSort), rows[0].Cost);
     }
 
     [Fact]

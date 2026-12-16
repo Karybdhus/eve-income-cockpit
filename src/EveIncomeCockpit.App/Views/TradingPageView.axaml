@@ -9,7 +9,7 @@
              x:DataType="vm:TradingPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="RankedItemTemplate" x:DataType="vm:RankedItemViewModel">
-      <Grid ColumnDefinitions="*,Auto,Auto,56" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
         <SelectableTextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
         <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" />
@@ -64,7 +64,7 @@
       <Border Grid.Column="1" Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.TopItems}" />
-          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,56">
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,Auto">
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
@@ -81,7 +81,7 @@
       <Border Grid.Column="2" Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.FlopItems}" />
-          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,56">
+          <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,Auto">
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />

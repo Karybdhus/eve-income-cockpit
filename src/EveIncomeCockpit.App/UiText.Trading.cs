@@ -101,7 +101,6 @@ public static partial class UiText
     public static string SalesTitle => T("Verkäufe", "Sales");
     public static string SalesByTime => T("Nach Zeit", "By time");
     public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
-    public static string UnitsMark => T(" Stk.", " units");
 
     public static string SalesWithoutTax(int count)
     {
@@ -111,11 +110,11 @@ public static partial class UiText
     }
 
     public static string NoSales => T("Keine Marktverkäufe im Zeitraum.", "No market sales in this period.");
-    public static string ColumnRevenue => T("Umsatz", "Revenue");
+    public static string ColumnRevenue => T("Umsatz (ISK)", "Revenue (ISK)");
     // Sale price minus purchase price plus fees is the profit, so a row can be read without working out the gap.
-    public static string ColumnPurchasePrice => T("Einkaufspreis", "Purchase price");
-    public static string ColumnSalePrice => T("Verkaufspreis", "Sale price");
-    public static string ColumnFees => T("Gebühren", "Fees");
+    public static string ColumnPurchasePrice => T("Einkaufspreis (ISK)", "Purchase price (ISK)");
+    public static string ColumnSalePrice => T("Verkaufspreis (ISK)", "Sale price (ISK)");
+    public static string ColumnFees => T("Gebühren (ISK)", "Fees (ISK)");
 
     /// <summary>What sold units cost; units nobody paid for say so instead of 0, an unknown basis stays "not fetched".</summary>
     public static string PurchaseCost(decimal? cost, bool nothingAcquired, bool partial = false)
@@ -125,20 +124,23 @@ public static partial class UiText
             return NotBought;
         }
 
-        return cost is { } value ? Isk(value) + (partial ? PartialMark : "") : NotFetched;
+        return cost is { } value ? TableIsk(value) + (partial ? PartialMark : "") : NotFetched;
     }
     public static string NotBought => T("kein Kauf", "not bought");
-    public static string ColumnProfit => T("Gewinn", "Profit");
-    public static string ColumnMarginPercent => T("Marge", "Margin");
+    public static string ColumnProfit => T("Gewinn (ISK)", "Profit (ISK)");
+    public static string ColumnMarginPercent => T("Marge (%)", "Margin (%)");
 
-    /// <summary>A margin for the narrow ranking column: beyond ±999 % the exact figure says nothing and would not fit.</summary>
-    public static string CappedPercent(decimal share)
+    /// <summary>
+    /// A margin for the narrow ranking column, whose head names the percent sign: beyond ±999 % the exact figure says
+    /// nothing and would not fit.
+    /// </summary>
+    public static string CappedTablePercent(decimal share)
     {
         return share switch
         {
-            >= 10m => "> 999 %",
-            <= -10m => "< -999 %",
-            _ => Percent(share),
+            >= 10m => "> 999",
+            <= -10m => "< -999",
+            _ => TablePercent(share),
         };
     }
     public static string PartialMark => T(" (teils)", " (partly)");

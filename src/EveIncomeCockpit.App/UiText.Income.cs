@@ -48,7 +48,7 @@ public static partial class UiText
     public static string ColumnDate => T("Datum", "Date");
     public static string ColumnCharacter => T("Charakter", "Character");
     public static string ColumnType => T("Art", "Type");
-    public static string ColumnAmount => T("Betrag", "Amount");
+    public static string ColumnAmount => T("Betrag (ISK)", "Amount (ISK)");
     public static string SyncOnStart => T("Beim Start synchronisieren", "Sync at startup");
     public static string ColumnPaidAt => T("Bezahlt am", "Paid at");
     public static string ColumnKind => T("Einkommensart", "Income type");
@@ -117,23 +117,32 @@ public static partial class UiText
     /// <summary>Cents only where they still matter: from 1,000 ISK on they are noise that makes figures harder to read.</summary>
     public static string Isk(decimal amount)
     {
-        var format = Math.Abs(amount) >= 1_000m ? "N0" : "N2";
-
-        var number = amount.ToString(format, UiLanguages.Culture(Language));
+        var number = TableIsk(amount);
 
         // English puts the currency before the amount, German after it.
         return T(number + " ISK", "ISK " + number);
     }
 
-    /// <summary>Whole ISK without the unit, for table columns whose header names the unit.</summary>
+    /// <summary>
+    /// An amount without its unit, for columns whose head names it ("Profit (ISK)"): the unit in every cell takes
+    /// width the figures need. Cents as in <see cref="Isk"/>.
+    /// </summary>
     public static string TableIsk(decimal amount)
     {
-        return amount.ToString("N0", UiLanguages.Culture(Language));
+        var format = Math.Abs(amount) >= 1_000m ? "N0" : "N2";
+
+        return amount.ToString(format, UiLanguages.Culture(Language));
     }
 
     public static string Percent(decimal share)
     {
         return share.ToString("P1", UiLanguages.Culture(Language));
+    }
+
+    /// <summary>A share without the percent sign, for columns whose head names it ("Share (%)").</summary>
+    public static string TablePercent(decimal share)
+    {
+        return (share * 100m).ToString("N1", UiLanguages.Culture(Language));
     }
 
     public static string DateTime(DateTimeOffset time)

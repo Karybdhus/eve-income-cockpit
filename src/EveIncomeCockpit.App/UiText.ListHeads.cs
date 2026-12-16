@@ -6,7 +6,7 @@ namespace EveIncomeCockpit.App;
 public static partial class UiText
 {
     public static string ColumnCategory => T("Kategorie", "Category");
-    public static string ColumnShare => T("Anteil", "Share");
+    public static string ColumnShare => T("Anteil (%)", "Share (%)");
     public static string ColumnOre => T("Erzsorte", "Ore");
     public static string ColumnSystem => T("System", "System");
     public static string ColumnMinedUnits => T("Einheiten", "Units");

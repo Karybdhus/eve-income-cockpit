@@ -28,7 +28,7 @@ public sealed class IndustryJobRowViewModel(IndustryJobRow row)
 
     public string Facility { get; } = row.DefaultStructure ? UiText.WithDefaultStructure(row.Facility) : row.Facility;
 
-    public string Fee { get; } = row.Fees is { } fees ? UiText.Isk(fees) : UiText.NotFetched;
+    public string Fee { get; } = row.Fees is { } fees ? UiText.TableIsk(fees) : UiText.NotFetched;
 
     public decimal FeeSort { get; } = row.Fees ?? decimal.MinValue;
 
@@ -41,7 +41,7 @@ public sealed class IndustryJobRowViewModel(IndustryJobRow row)
     {
         return (row.UnitCost, row.CostState) switch
         {
-            ({ } cost, _) => UiText.Isk(cost),
+            ({ } cost, _) => UiText.TableIsk(cost),
             (null, JobCostState.Known) => row.Job.Status == IndustryJobStatus.Delivered ? UiText.NotFetched : UiText.NotDeliveredYet,
             _ => UiText.JobCostStateName(row.CostState),
         };

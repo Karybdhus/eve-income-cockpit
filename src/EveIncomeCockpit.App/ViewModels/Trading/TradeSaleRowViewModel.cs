@@ -25,15 +25,15 @@ public sealed class TradeSaleRowViewModel(TradeSaleRow row)
 
     public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
-    public string Revenue { get; } = UiText.Isk(row.Revenue);
+    public string Revenue { get; } = UiText.TableIsk(row.Revenue);
 
     public decimal RevenueSort { get; } = row.Revenue;
 
-    public string Fees { get; } = UiText.Isk(row.Fees);
+    public string Fees { get; } = UiText.TableIsk(row.Fees);
 
     public decimal FeesSort { get; } = row.Fees;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.Isk(profit) : UiText.NotFetched;
+    public string Profit { get; } = row.Profit is { } profit ? UiText.TableIsk(profit) : UiText.NotFetched;
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 }

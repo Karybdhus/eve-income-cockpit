@@ -13,7 +13,7 @@ public sealed class RattingEntryRowViewModel(RattingEntryRow row)
 
     public string Kind { get; } = UiText.RattingKindName(row.Kind);
 
-    public string Amount { get; } = UiText.Isk(row.Amount);
+    public string Amount { get; } = UiText.TableIsk(row.Amount);
 
     public decimal AmountSort { get; } = row.Amount;
 }

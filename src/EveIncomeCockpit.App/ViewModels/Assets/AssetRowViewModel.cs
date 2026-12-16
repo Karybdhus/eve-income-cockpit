@@ -20,7 +20,7 @@ public sealed class AssetRowViewModel(AssetListRow row)
     public string Character { get; } = row.CharacterName;
 
     public string Value { get; } = row.Value is { } value
-        ? UiText.Isk(value) + (row.IsFallbackPrice ? UiText.FallbackPriceMark : "")
+        ? UiText.TableIsk(value) + (row.IsFallbackPrice ? UiText.FallbackPriceMark : "")
         : row.IsBlueprintCopy ? UiText.BlueprintCopy : row.IsBlueprintOriginal ? UiText.BlueprintOriginalInLibrary : UiText.NoPrice;
 
     public decimal ValueSort { get; } = row.Value ?? -1m;

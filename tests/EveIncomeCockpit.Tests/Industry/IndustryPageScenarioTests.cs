@@ -76,7 +76,7 @@ public sealed class IndustryPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(2_320m - 50m), _page.Tiles[0].Value);
         Assert.Equal(UiText.Isk(4_000m), _page.Tiles[1].Value);
         Assert.Equal(UiText.Isk(-130m), _page.Tiles[2].Value);
-        Assert.Equal(UiText.Isk(2_320m), _page.Products.Rows.Single().Profit);
+        Assert.Equal(UiText.TableIsk(2_320m), _page.Products.Rows.Single().Profit);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class IndustryPageScenarioTests : IDisposable
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[2]);
 
         var product = _page.Products.Rows.Single();
-        Assert.Equal((UiText.Isk(4_000m), UiText.NotFetched, UiText.NotFetched), (product.Revenue, product.Cost, product.Profit));
+        Assert.Equal((UiText.TableIsk(4_000m), UiText.NotFetched, UiText.NotFetched), (product.Revenue, product.Cost, product.Profit));
         Assert.True(_page.HasUnknownProductCost);
     }
 
@@ -97,8 +97,8 @@ public sealed class IndustryPageScenarioTests : IDisposable
     {
         var job = _page.Jobs.Rows.Single();
 
-        Assert.Equal(UiText.Isk(400m), job.UnitCost);
-        Assert.Equal(UiText.Isk(130m), job.Fee);
+        Assert.Equal(UiText.TableIsk(400m), job.UnitCost);
+        Assert.Equal(UiText.TableIsk(130m), job.Fee);
         Assert.Equal(UiText.BlueprintOriginalShort, _page.Library.Rows.Single().Kind);
     }
 
@@ -106,7 +106,7 @@ public sealed class IndustryPageScenarioTests : IDisposable
     [Fact]
     public void The_library_shows_each_original_at_its_npc_value_and_the_total()
     {
-        Assert.Equal(UiText.Isk(1_500m), _page.Library.Rows.Single().NpcValue);
+        Assert.Equal(UiText.TableIsk(1_500m), _page.Library.Rows.Single().NpcValue);
         Assert.Equal(UiText.LibraryNpcValue(1_500m), _page.LibraryValue);
     }
 

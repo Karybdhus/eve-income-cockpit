@@ -41,9 +41,9 @@ public static partial class UiText
         "No LP balance read yet. Enable the \"Loyalty points\" module on the characters page; counting starts with the first sync.");
     public static string ColumnStoreCorporation => T("Store-Corp", "Store corporation");
     public static string ColumnLp => "LP";
-    public static string ColumnStoreIsk => T("Store-ISK", "Store ISK");
+    public static string ColumnStoreIsk => T("Store (ISK)", "Store (ISK)");
     public static string ColumnRecipe => T("Rezept", "Recipe");
-    public static string ColumnRecipeCost => T("Rezeptkosten", "Recipe cost");
+    public static string ColumnRecipeCost => T("Rezeptkosten (ISK)", "Recipe cost (ISK)");
     public static string ColumnAssigned => T("Zugeordnet", "Assigned");
     public static string ColumnReceived => T("Erhalten", "Received");
     public static string ColumnSpent => T("Ausgegeben", "Spent");
@@ -69,5 +69,10 @@ public static partial class UiText
     public static string IskPerLp(decimal? value)
     {
         return value is { } known ? Isk(Math.Round(known, 2)) : NotFetched;
+    }
+
+    public static string TableIskPerLp(decimal? value)
+    {
+        return value is { } known ? TableIsk(Math.Round(known, 2)) : NotFetched;
     }
 }
