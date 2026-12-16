@@ -9,11 +9,12 @@
              x:DataType="vm:TradingPageViewModel">
   <UserControl.Resources>
     <DataTemplate x:Key="RankedItemTemplate" x:DataType="vm:RankedItemViewModel">
-      <Grid ColumnDefinitions="*,Auto,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center">
-        <SelectableTextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
-        <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" />
-        <SelectableTextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" />
-        <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{Binding Margin}" HorizontalAlignment="Right" />
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="12" VerticalAlignment="Center" Margin="0,4">
+        <!-- A long name wraps instead of being cut; the figures stay centred on its lines. -->
+        <SelectableTextBlock Text="{Binding Item}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{Binding Margin}" HorizontalAlignment="Right" VerticalAlignment="Center" />
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
@@ -46,8 +47,9 @@
 
     <views:FeeCalculatorView DataContext="{Binding FeeCalculator}" />
 
-    <Grid ColumnDefinitions="2*,*,*" ColumnSpacing="16" MinHeight="300" IsVisible="{Binding HasData}">
-      <Border Classes="panel">
+    <!-- The rankings sit below the chart and share its width: beside it they get too narrow for item names in a window. -->
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16" RowSpacing="16" IsVisible="{Binding HasData}">
+      <Border Grid.ColumnSpan="2" Classes="panel" MinHeight="300">
         <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
           <SelectableTextBlock Classes="h2" Text="{Binding CourseTitle}" />
           <charts:TradingCourseChart Grid.Row="1" MinHeight="220" Slots="{Binding Slots}" Size="{Binding SlotSize}" MarginBrush="{DynamicResource Brush.Positive}"
@@ -61,7 +63,7 @@
           </WrapPanel>
         </Grid>
       </Border>
-      <Border Grid.Column="1" Classes="panel">
+      <Border Grid.Row="1" Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.TopItems}" />
           <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,Auto">
@@ -70,7 +72,7 @@
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
           </views:ListHeader>
-          <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
+          <!-- Ten fixed rows of one height, so both rankings keep one height and line up row by row. -->
           <ItemsControl Grid.Row="2" ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
@@ -78,7 +80,7 @@
           </ItemsControl>
         </Grid>
       </Border>
-      <Border Grid.Column="2" Classes="panel">
+      <Border Grid.Row="1" Grid.Column="1" Classes="panel">
         <Grid RowDefinitions="Auto,Auto,*" RowSpacing="8" Grid.IsSharedSizeScope="True">
           <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.FlopItems}" />
           <views:ListHeader Grid.Row="1" Layout="*,Auto,Auto,Auto">
@@ -87,7 +89,7 @@
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
           </views:ListHeader>
-          <!-- Ten fixed rows spread over the card height, so the list fills the card like the chart beside it. -->
+          <!-- Ten fixed rows of one height, so both rankings keep one height and line up row by row. -->
           <ItemsControl Grid.Row="2" ItemsSource="{Binding FlopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
             <ItemsControl.ItemsPanel>
               <ItemsPanelTemplate><UniformGrid Columns="1" Rows="10" /></ItemsPanelTemplate>
