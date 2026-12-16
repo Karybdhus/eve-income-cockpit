@@ -10,6 +10,7 @@
 //   SHOT_CLOSED=1    show closed buyback contracts and select the first one
 //   SHOT_PICKER=1    open the group picker on the buyback page
 //   SHOT_TILES=1     also print every summary tile of a page to the console
+//   SHOT_SIZE=<w>x<h> window size in device-independent pixels instead of 1920x1080 (e.g. 1280x720 for 150 % scaling)
 
 using System.Globalization;
 
@@ -27,8 +28,8 @@ namespace EveIncomeCockpit.Shots;
 
 internal static class Program
 {
-    private const int WindowWidth = 1920;
-    private const int WindowHeight = 1080;
+    private const int DefaultWidth = 1920;
+    private const int DefaultHeight = 1080;
 
     [STAThread]
     public static int Main(string[] args)
@@ -52,7 +53,8 @@ internal static class Program
         AppBuilder.Configure<App.App>().UsePlatformDetect().WithInterFont().SetupWithoutStarting();
 
         var shell = OpenShell(database, args.Length > 2 && args[2].Length > 0 ? args[2] : null);
-        var window = new MainWindow { DataContext = shell, Width = WindowWidth, Height = WindowHeight, Position = new PixelPoint(-4000, 0) };
+        var (width, height) = WindowSize();
+        var window = new MainWindow { DataContext = shell, Width = width, Height = height, Position = new PixelPoint(-4000, 0) };
         window.Show();
 
         var pages = args.Length > 3 ? args[3].Split(',').Select(page => int.Parse(page, CultureInfo.InvariantCulture)).ToHashSet() : null;
@@ -68,6 +70,18 @@ internal static class Program
         window.Close();
 
         return 0;
+    }
+
+    private static (int Width, int Height) WindowSize()
+    {
+        var parts = Environment.GetEnvironmentVariable("SHOT_SIZE")?.Split('x');
+
+        if (parts is [var width, var height])
+        {
+            return (int.Parse(width, CultureInfo.InvariantCulture), int.Parse(height, CultureInfo.InvariantCulture));
+        }
+
+        return (DefaultWidth, DefaultHeight);
     }
 
     // The live database sits in the app's data folder; everything else is a copy the tool may migrate.
