@@ -4,7 +4,7 @@ using EveIncomeCockpit.Core.Trading;
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
-/// The sales of one item type in a period. Cost and profit sum only sales with a known basis and linked tax;
+/// The units of one item type sold in a period from one origin. Cost and profit sum only sales with a known basis and linked tax;
 /// <see cref="ProfitIsPartial"/> says some sales of the item had none. The cost is what the sold units cost, null when
 /// no sale has a known basis; it is 0 for units nobody paid for (<see cref="NothingAcquired"/>).
 /// </summary>

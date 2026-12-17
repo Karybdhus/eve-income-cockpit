@@ -12,7 +12,7 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.Trading;
 
 /// <summary>
-/// Loads the trading page: the market sales of a period grouped by item with revenue, fees, cost basis and
+/// Loads the trading page: the market sales of a period grouped by item and origin with revenue, fees, cost basis and
 /// profit, the period balance, the capital trading ties up today and the course by day. All characters count
 /// as one whole.
 /// </summary>
@@ -40,8 +40,9 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         IncomeCategory? GoodsOf(int typeId) => ContractIncomeCategories.Of(known.GetValueOrDefault(typeId));
 
         var items = sales
-            .GroupBy(result => result.Sale.TypeId)
-            .Select(group => Row(NameOf(group.Key), group.ToList()) with { GoodsKind = GoodsOf(group.Key) })
+            .SelectMany(result => SaleParts.Of(result).Select(part => (result.Sale.TypeId, Part: part)))
+            .GroupBy(entry => (entry.TypeId, entry.Part.Kind))
+            .Select(group => Row(NameOf(group.Key.TypeId), group.Key.Kind, group.Select(entry => entry.Part).ToList()) with { GoodsKind = GoodsOf(group.Key.TypeId) })
             .OrderByDescending(row => row.Revenue)
             .ToList();
 
@@ -57,27 +58,30 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         };
     }
 
-    private static TradeItemRow Row(string name, List<TradeResult> sales)
+    private static readonly SaleKind[] PaidKinds = [SaleKind.Trade, SaleKind.Industry, SaleKind.LoyaltyStore];
+
+    // One item from one origin: every figure belongs to exactly the units in the row.
+    private static TradeItemRow Row(string name, SaleKind kind, List<SalePart> parts)
     {
-        var withProfit = sales.Where(result => result.Profit is not null).ToList();
-        var profit = withProfit.Count > 0 ? withProfit.Sum(result => result.Profit!.Value) : (decimal?)null;
-        // Sales without a basis only make the profit partial; they do not turn a trade item into a mixed one.
-        var kinds = sales.Select(result => result.Kind).Where(kind => kind != SaleKind.UnknownBasis).Distinct().ToList();
+        var withProfit = parts.Where(part => part.Profit is not null).ToList();
+        var profit = withProfit.Count > 0 ? withProfit.Sum(part => part.Profit!.Value) : (decimal?)null;
+        var cost = withProfit.Count > 0 ? withProfit.Sum(part => part.Cost!.Value) : (decimal?)null;
+        var markup = PaidKinds.Contains(kind) && profit is { } earned && cost is > 0m ? earned / cost.Value * 100m : (decimal?)null;
 
         return new TradeItemRow(
             name,
-            kinds.Count switch { 0 => SaleKind.UnknownBasis, 1 => kinds[0], _ => SaleKind.Mixed },
-            sales.Sum(result => result.Sale.Quantity),
-            sales.Sum(result => result.Revenue),
-            withProfit.Count > 0 ? withProfit.Sum(result => result.Cost!.Value) : null,
-            sales.Sum(result => (result.Tax ?? 0m) + result.ListingFee),
+            kind,
+            parts.Sum(part => part.Quantity),
+            parts.Sum(part => part.Revenue),
+            cost,
+            parts.Sum(part => part.Fees),
             profit,
-            withProfit.Count > 0 && withProfit.Count < sales.Count)
+            withProfit.Count > 0 && withProfit.Count < parts.Count)
         {
-            MarkupPercent = PaidMarkup(withProfit),
-            TradeProfit = TradedProfit(withProfit),
-            TradeMarkupPercent = TradedMarkup(withProfit),
-            NothingAcquired = NeverPaidFor(sales),
+            MarkupPercent = markup,
+            TradeProfit = kind == SaleKind.Trade ? profit : null,
+            TradeMarkupPercent = kind == SaleKind.Trade ? markup : null,
+            NothingAcquired = kind is SaleKind.OpeningStock or SaleKind.Drop or SaleKind.OwnProduction,
         };
     }
 
@@ -101,31 +105,6 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
                 GoodsKind = goodsOf(result.Sale.TypeId),
             })
             .ToList();
-    }
-
-    // Only purchased units are trading; an item sold only from other origins has no trading profit.
-    private static decimal? TradedProfit(List<TradeResult> withProfit)
-    {
-        var traded = withProfit.Where(result => result.Cover is { PurchasedQuantity: > 0 }).ToList();
-
-        return traded.Count > 0 ? traded.Sum(result => result.TradeProfit!.Value) : null;
-    }
-
-    private static decimal? TradedMarkup(List<TradeResult> withProfit)
-    {
-        var traded = withProfit.Where(result => result.Cover is { PurchasedQuantity: > 0 }).ToList();
-        var cost = traded.Sum(result => result.Cover!.CostFrom(LotOrigin.MarketPurchase)!.Value + result.Cover.CostFrom(LotOrigin.ContractPurchase)!.Value);
-
-        return cost > 0m ? traded.Sum(result => result.TradeProfit!.Value) / cost * 100m : null;
-    }
-
-    // Units of other origins earn their whole net price; left in, they would inflate the markup of the paid ones.
-    private static decimal? PaidMarkup(List<TradeResult> withProfit)
-    {
-        var cost = withProfit.Sum(result => result.Cost!.Value);
-        var paidProfit = withProfit.Sum(result => result.Profit!.Value - result.ProfitFromOpeningStock!.Value - result.DropProceeds!.Value - result.ProductionProceeds!.Value);
-
-        return cost > 0m ? paidProfit / cost * 100m : null;
     }
 
     private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry, LotOrigin.LoyaltyStore];

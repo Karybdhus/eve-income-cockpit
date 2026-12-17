@@ -115,19 +115,21 @@ public sealed class TradingScenarioTests : IDisposable
     }
 
     [Fact]
-    // The column shows the markup over what was paid, not the share of the sale price (user, 2026-12-17): the 50 bought
-    // units earned 1003 - 890 = 113 on a cost of 260; the opening stock units have no cost to mark up.
-    public void The_item_row_carries_purchase_and_sale_price_sales_tax_and_markup()
+    // One row per origin, so the bought units keep their own markup next to the free ones (user, 2026-12-17). The
+    // 120 opening units: revenue 140 + 800, fees -1 and -49, profit 890, no price paid. The 50 bought units: revenue
+    // 160 + 240, fees -9.8 and -17.2, cost 260, profit 113, markup 113 / 260.
+    public void Each_origin_of_an_item_gets_its_own_row_with_its_own_prices_fees_and_markup()
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
-        var row = _trading.Table.Rows.Single();
-        Assert.Equal(UiText.SaleKindName(SaleKind.Mixed), row.Kind);
-        Assert.Equal(UiText.TableIsk(260m), row.Cost);
-        Assert.Equal(UiText.TableIsk(1340m), row.Revenue);
-        Assert.Equal(UiText.TableIsk(-77m), row.Fees);
-        Assert.Equal(UiText.TableIsk(1003m), row.Profit);
-        Assert.Equal(UiText.TablePercent(113m / 260m), row.MarkupPercent);
+        var opening = _trading.Table.Rows.Single(row => row.Kind == UiText.SaleKindName(SaleKind.OpeningStock));
+        var traded = _trading.Table.Rows.Single(row => row.Kind == UiText.SaleKindName(SaleKind.Trade));
+
+        Assert.Equal(2, _trading.Table.Rows.Count);
+        Assert.Equal((120L, UiText.NotBought, UiText.TableIsk(940m), UiText.TableIsk(-50m), UiText.TableIsk(890m), UiText.NoMarkup),
+            (opening.QuantitySort, opening.Cost, opening.Revenue, opening.Fees, opening.Profit, opening.MarkupPercent));
+        Assert.Equal((50L, UiText.TableIsk(260m), UiText.TableIsk(400m), UiText.TableIsk(-27m), UiText.TableIsk(113m), UiText.TablePercent(113m / 260m)),
+            (traded.QuantitySort, traded.Cost, traded.Revenue, traded.Fees, traded.Profit, traded.MarkupPercent));
         Assert.Single(_trading.TopItems);
         Assert.Empty(_trading.FlopItems);
     }
@@ -163,7 +165,7 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.False(_trading.IsByItem);
         Assert.Equal([30L, 120L, 20L], _trading.SalesTable.Rows.Select(row => row.QuantitySort));
         Assert.Equal([UiText.TableIsk(66.8m), UiText.TableIsk(797.2m), UiText.TableIsk(139m)], _trading.SalesTable.Rows.Select(row => row.Profit));
-        Assert.Equal(UiText.Quantity(170), _trading.TopItems.Single().Quantity);
+        Assert.Equal(UiText.Quantity(50), _trading.TopItems.Single().Quantity);
     }
 
     [Fact]
