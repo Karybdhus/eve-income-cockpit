@@ -129,7 +129,7 @@ public static partial class UiText
     }
     public static string NotBought => T("kein Kauf", "not bought");
     public static string ColumnProfit => T("Gewinn (ISK)", "Profit (ISK)");
-    public static string ColumnMarkupPercent => T("Aufschlag (%)", "Markup (%)");
+    public static string ColumnMarkupPercent => T("Gewinnmarge (%)", "Profit margin (%)");
 
     /// <summary>Items sold without any price paid (found goods, opening stock) have no markup.</summary>
     public static string NoMarkup => "–";
