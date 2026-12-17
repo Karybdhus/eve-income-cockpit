@@ -15,7 +15,7 @@ public sealed class TradeSaleRowViewModel(TradeSaleRow row)
 
     public string Item { get; } = row.ItemName;
 
-    public string Kind { get; } = UiText.SaleKindName(row.Kind);
+    public string Kind { get; } = UiText.SaleKindName(row.Kind, row.GoodsKind);
 
     public string Quantity { get; } = UiText.Quantity(row.Quantity);
 

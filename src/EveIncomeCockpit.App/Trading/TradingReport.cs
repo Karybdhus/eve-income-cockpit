@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.App.Provenance;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Trading;
@@ -36,10 +37,11 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         var known = stores.Types.All();
 
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
+        IncomeCategory? GoodsOf(int typeId) => ContractIncomeCategories.Of(known.GetValueOrDefault(typeId));
 
         var items = sales
             .GroupBy(result => result.Sale.TypeId)
-            .Select(group => Row(NameOf(group.Key), group.ToList()))
+            .Select(group => Row(NameOf(group.Key), group.ToList()) with { GoodsKind = GoodsOf(group.Key) })
             .OrderByDescending(row => row.Revenue)
             .ToList();
 
@@ -51,7 +53,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
         {
             SlotSize = size,
-            Sales = SalesByTime(sales, NameOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
+            Sales = SalesByTime(sales, NameOf, GoodsOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
         };
     }
 
@@ -80,7 +82,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         };
     }
 
-    private static List<TradeSaleRow> SalesByTime(List<TradeResult> sales, Func<int, string> nameOf, Dictionary<string, string> characterNames)
+    private static List<TradeSaleRow> SalesByTime(List<TradeResult> sales, Func<int, string> nameOf, Func<int, IncomeCategory?> goodsOf, Dictionary<string, string> characterNames)
     {
         return sales
             .OrderByDescending(result => result.Sale.Date)
@@ -97,6 +99,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
                 result.Profit)
             {
                 NothingAcquired = NeverPaidFor([result]),
+                GoodsKind = goodsOf(result.Sale.TypeId),
             })
             .ToList();
     }

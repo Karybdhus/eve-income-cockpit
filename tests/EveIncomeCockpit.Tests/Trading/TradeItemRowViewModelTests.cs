@@ -1,6 +1,7 @@
 using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.App.ViewModels.Trading;
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 
 namespace EveIncomeCockpit.Tests.Trading;
@@ -30,6 +31,28 @@ public sealed class TradeItemRowViewModelTests
         var row = new TradeItemRowViewModel(Row(SaleKind.Trade, cost: 500m));
 
         Assert.Equal((UiText.TableIsk(500m), UiText.TableIsk(1_000m), UiText.TableIsk(-30m), UiText.TableIsk(470m)), (row.Cost, row.Revenue, row.Fees, row.Profit));
+    }
+
+    // Carbon and force cables come from hacking sites; "own production" read as if they were made (user, 2026-12-17).
+    [Fact]
+    public void Units_without_a_receipt_are_named_by_their_goods_kind_when_they_were_found()
+    {
+        static string KindOf(IncomeCategory? goods) => new TradeItemRowViewModel(Row(SaleKind.OwnProduction, cost: 0m) with { GoodsKind = goods }).Kind;
+
+        Assert.Equal(UiText.CategoryName(IncomeCategory.Hacking), KindOf(IncomeCategory.Hacking));
+        Assert.Equal(UiText.CategoryName(IncomeCategory.Salvage), KindOf(IncomeCategory.Salvage));
+        Assert.Equal(UiText.CategoryName(IncomeCategory.Loot), KindOf(IncomeCategory.Loot));
+        Assert.Equal(UiText.SaleKindName(SaleKind.OwnProduction), KindOf(IncomeCategory.Mining));
+        Assert.Equal(UiText.SaleKindName(SaleKind.OwnProduction), KindOf(IncomeCategory.PlanetaryIndustry));
+        Assert.Equal(UiText.SaleKindName(SaleKind.OwnProduction), KindOf(null));
+    }
+
+    [Fact]
+    public void A_bought_item_keeps_its_origin_whatever_its_goods_kind()
+    {
+        var row = Row(SaleKind.Trade, cost: 500m) with { GoodsKind = IncomeCategory.Hacking };
+
+        Assert.Equal(UiText.SaleKindName(SaleKind.Trade), new TradeItemRowViewModel(row).Kind);
     }
 
     private static TradeItemRow Row(SaleKind kind, decimal? cost)

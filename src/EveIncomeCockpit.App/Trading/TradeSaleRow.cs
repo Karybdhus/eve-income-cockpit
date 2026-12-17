@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 
 namespace EveIncomeCockpit.App.Trading;
@@ -19,4 +20,7 @@ public sealed record TradeSaleRow(
 {
     /// <summary>Every unit sold came from opening stock, drops or own production: there is no price paid to show.</summary>
     public bool NothingAcquired { get; init; }
+
+    /// <summary>The goods kind of the item (hacking, salvage, ...), which names where units without a receipt came from.</summary>
+    public IncomeCategory? GoodsKind { get; init; }
 }

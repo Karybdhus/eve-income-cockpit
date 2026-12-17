@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 
 namespace EveIncomeCockpit.App;
@@ -145,8 +146,17 @@ public static partial class UiText
     }
     public static string PartialMark => T(" (teils)", " (partly)");
 
-    public static string SaleKindName(SaleKind kind)
+    /// <summary>
+    /// Units without a receipt are named by their goods kind: hacking finds, salvage and loot were found, not made.
+    /// Mined, harvested and planetary goods and everything else stay own production.
+    /// </summary>
+    public static string SaleKindName(SaleKind kind, IncomeCategory? goodsKind = null)
     {
+        if (kind == SaleKind.OwnProduction && goodsKind is IncomeCategory.Hacking or IncomeCategory.Salvage or IncomeCategory.Loot)
+        {
+            return CategoryName(goodsKind.Value);
+        }
+
         return kind switch
         {
             SaleKind.Trade => T("Handel", "Trade"),
