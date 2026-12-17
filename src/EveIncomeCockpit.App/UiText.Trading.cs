@@ -129,20 +129,18 @@ public static partial class UiText
     }
     public static string NotBought => T("kein Kauf", "not bought");
     public static string ColumnProfit => T("Gewinn (ISK)", "Profit (ISK)");
-    public static string ColumnMarginPercent => T("Marge (%)", "Margin (%)");
+    public static string ColumnMarkupPercent => T("Aufschlag (%)", "Markup (%)");
+
+    /// <summary>Items sold without any price paid (found goods, opening stock) have no markup.</summary>
+    public static string NoMarkup => "–";
 
     /// <summary>
-    /// A margin for the narrow ranking column, whose head names the percent sign: beyond ±999 % the exact figure says
-    /// nothing and would not fit.
+    /// A markup for the narrow ranking column, whose head names the percent sign: beyond 9,999 % the exact figure says
+    /// nothing more and would not fit. A loss cannot go much below -100 %.
     /// </summary>
     public static string CappedTablePercent(decimal share)
     {
-        return share switch
-        {
-            >= 10m => "> 999",
-            <= -10m => "< -999",
-            _ => TablePercent(share),
-        };
+        return share >= 100m ? T("> 9.999", "> 9,999") : TablePercent(share);
     }
     public static string PartialMark => T(" (teils)", " (partly)");
 

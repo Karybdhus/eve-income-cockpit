@@ -61,7 +61,6 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
     {
         var withProfit = sales.Where(result => result.Profit is not null).ToList();
         var profit = withProfit.Count > 0 ? withProfit.Sum(result => result.Profit!.Value) : (decimal?)null;
-        var coveredRevenue = withProfit.Sum(result => result.Revenue);
         // Sales without a basis only make the profit partial; they do not turn a trade item into a mixed one.
         var kinds = sales.Select(result => result.Kind).Where(kind => kind != SaleKind.UnknownBasis).Distinct().ToList();
 
@@ -75,9 +74,9 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             profit,
             withProfit.Count > 0 && withProfit.Count < sales.Count)
         {
-            MarginPercent = profit is { } value && coveredRevenue > 0m ? value / coveredRevenue * 100m : null,
+            MarkupPercent = PaidMarkup(withProfit),
             TradeProfit = TradedProfit(withProfit),
-            TradeMarginPercent = TradedMargin(withProfit),
+            TradeMarkupPercent = TradedMarkup(withProfit),
             NothingAcquired = NeverPaidFor(sales),
         };
     }
@@ -112,12 +111,21 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         return traded.Count > 0 ? traded.Sum(result => result.TradeProfit!.Value) : null;
     }
 
-    private static decimal? TradedMargin(List<TradeResult> withProfit)
+    private static decimal? TradedMarkup(List<TradeResult> withProfit)
     {
         var traded = withProfit.Where(result => result.Cover is { PurchasedQuantity: > 0 }).ToList();
-        var revenue = traded.Sum(result => result.TradeRevenue);
+        var cost = traded.Sum(result => result.Cover!.CostFrom(LotOrigin.MarketPurchase)!.Value + result.Cover.CostFrom(LotOrigin.ContractPurchase)!.Value);
 
-        return revenue > 0m ? traded.Sum(result => result.TradeProfit!.Value) / revenue * 100m : null;
+        return cost > 0m ? traded.Sum(result => result.TradeProfit!.Value) / cost * 100m : null;
+    }
+
+    // Units of other origins earn their whole net price; left in, they would inflate the markup of the paid ones.
+    private static decimal? PaidMarkup(List<TradeResult> withProfit)
+    {
+        var cost = withProfit.Sum(result => result.Cost!.Value);
+        var paidProfit = withProfit.Sum(result => result.Profit!.Value - result.ProfitFromOpeningStock!.Value - result.DropProceeds!.Value - result.ProductionProceeds!.Value);
+
+        return cost > 0m ? paidProfit / cost * 100m : null;
     }
 
     private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry, LotOrigin.LoyaltyStore];

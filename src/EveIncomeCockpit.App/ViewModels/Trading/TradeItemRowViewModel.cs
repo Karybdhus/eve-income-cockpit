@@ -31,7 +31,18 @@ public sealed class TradeItemRowViewModel(TradeItemRow row)
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 
-    public string MarginPercent { get; } = row.MarginPercent is { } percent ? UiText.TablePercent(percent / 100m) : UiText.NotFetched;
+    public string MarkupPercent { get; } = MarkupOf(row);
 
-    public decimal MarginPercentSort { get; } = row.MarginPercent ?? decimal.MinValue;
+    public decimal MarkupPercentSort { get; } = row.MarkupPercent ?? decimal.MinValue;
+
+    // An unknown profit is not fetched; a known one without any price paid has no markup at all.
+    private static string MarkupOf(TradeItemRow row)
+    {
+        if (row.MarkupPercent is { } percent)
+        {
+            return UiText.TablePercent(percent / 100m);
+        }
+
+        return row.Profit is null ? UiText.NotFetched : UiText.NoMarkup;
+    }
 }

@@ -115,7 +115,9 @@ public sealed class TradingScenarioTests : IDisposable
     }
 
     [Fact]
-    public void The_item_row_carries_purchase_and_sale_price_sales_tax_and_margin()
+    // The column shows the markup over what was paid, not the share of the sale price (user, 2026-12-17): the 50 bought
+    // units earned 1003 - 890 = 113 on a cost of 260; the opening stock units have no cost to mark up.
+    public void The_item_row_carries_purchase_and_sale_price_sales_tax_and_markup()
     {
         _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
 
@@ -125,7 +127,7 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(UiText.TableIsk(1340m), row.Revenue);
         Assert.Equal(UiText.TableIsk(-77m), row.Fees);
         Assert.Equal(UiText.TableIsk(1003m), row.Profit);
-        Assert.Equal(UiText.TablePercent(1003m / 1340m), row.MarginPercent);
+        Assert.Equal(UiText.TablePercent(113m / 260m), row.MarkupPercent);
         Assert.Single(_trading.TopItems);
         Assert.Empty(_trading.FlopItems);
     }

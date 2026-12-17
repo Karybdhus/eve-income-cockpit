@@ -21,8 +21,8 @@ public sealed record TradeItemRow(
     /// <summary>The profit without opening stock units, for the ranking; null if nothing traded had a known profit.</summary>
     public decimal? TradeProfit { get; init; }
 
-    /// <summary>Trade profit as a share of the revenue of the traded units it covers.</summary>
-    public decimal? TradeMarginPercent { get; init; }
+    /// <summary>Trade profit as a share of what the traded units cost (markup); null without a price paid.</summary>
+    public decimal? TradeMarkupPercent { get; init; }
 
     /// <summary>Every unit sold came from opening stock, drops or own production: there is no price paid to show.</summary>
     public bool NothingAcquired { get; init; }
@@ -30,6 +30,9 @@ public sealed record TradeItemRow(
     /// <summary>The goods kind of the item (hacking, salvage, ...), which names where units without a receipt came from.</summary>
     public IncomeCategory? GoodsKind { get; init; }
 
-    /// <summary>Profit as a share of the revenue of the sales it covers.</summary>
-    public decimal? MarginPercent { get; init; }
+    /// <summary>
+    /// Profit of the paid units (bought, built, LP store) as a share of what they cost: the markup. Found goods and
+    /// opening stock have no cost to mark up, so an item sold only from them has none.
+    /// </summary>
+    public decimal? MarkupPercent { get; init; }
 }

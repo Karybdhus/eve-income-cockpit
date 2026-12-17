@@ -14,7 +14,7 @@
         <SelectableTextBlock Text="{Binding Item}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <SelectableTextBlock Grid.Column="1" Classes="muted" Text="{Binding Quantity}" HorizontalAlignment="Right" VerticalAlignment="Center" />
         <SelectableTextBlock Grid.Column="2" Text="{Binding Profit}" views:SignedAmount.IsSigned="True" HorizontalAlignment="Right" VerticalAlignment="Center" />
-        <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{Binding Margin}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <SelectableTextBlock Grid.Column="3" Classes="muted" Text="{Binding Markup}" HorizontalAlignment="Right" VerticalAlignment="Center" />
       </Grid>
     </DataTemplate>
   </UserControl.Resources>
@@ -70,7 +70,7 @@
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
-            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarkupPercent}" />
           </views:ListHeader>
           <!-- Ten fixed rows of one height, so both rankings keep one height and line up row by row. -->
           <ItemsControl Grid.Row="2" ItemsSource="{Binding TopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">
@@ -87,7 +87,7 @@
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnItem}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnQuantity}" />
             <SelectableTextBlock Text="{x:Static app:UiText.ColumnProfit}" />
-            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarginPercent}" />
+            <SelectableTextBlock Text="{x:Static app:UiText.ColumnMarkupPercent}" />
           </views:ListHeader>
           <!-- Ten fixed rows of one height, so both rankings keep one height and line up row by row. -->
           <ItemsControl Grid.Row="2" ItemsSource="{Binding FlopItems}" ItemTemplate="{StaticResource RankedItemTemplate}">

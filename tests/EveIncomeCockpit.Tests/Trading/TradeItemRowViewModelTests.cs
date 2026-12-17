@@ -55,6 +55,15 @@ public sealed class TradeItemRowViewModelTests
         Assert.Equal(UiText.SaleKindName(SaleKind.Trade), new TradeItemRowViewModel(row).Kind);
     }
 
+    // Loot and other found goods earn their whole price after fees; they have no markup (user, 2026-12-17).
+    [Fact]
+    public void Items_without_a_price_paid_have_no_markup_and_an_unknown_profit_is_not_fetched()
+    {
+        Assert.Equal(UiText.NoMarkup, new TradeItemRowViewModel(Row(SaleKind.Drop, cost: 0m)).MarkupPercent);
+        Assert.Equal(UiText.NotFetched, new TradeItemRowViewModel(Row(SaleKind.UnknownBasis, cost: null) with { Profit = null }).MarkupPercent);
+        Assert.Equal(UiText.TablePercent(9m), new TradeItemRowViewModel(Row(SaleKind.Trade, cost: 100m) with { MarkupPercent = 900m }).MarkupPercent);
+    }
+
     private static TradeItemRow Row(SaleKind kind, decimal? cost)
     {
         return new TradeItemRow("Item", kind, 2, 1_000m, cost, -30m, 470m, ProfitIsPartial: false);

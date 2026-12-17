@@ -23,7 +23,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnSalePrice}" CellStyleClasses="number" Binding="{Binding Revenue}" SortMemberPath="RevenueSort" Width="1.2*" MinWidth="100" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnFees}" CellStyleClasses="signed number" Binding="{Binding Fees}" SortMemberPath="FeesSort" Width="1*" MinWidth="90" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnProfit}" CellStyleClasses="signed number" Binding="{Binding Profit}" SortMemberPath="ProfitSort" Width="1.2*" MinWidth="100" />
-        <DataGridTextColumn Header="{x:Static app:UiText.ColumnMarginPercent}" CellStyleClasses="signed number" Binding="{Binding MarginPercent}" SortMemberPath="MarginPercentSort" Width="0.7*" MinWidth="60" />
+        <DataGridTextColumn Header="{x:Static app:UiText.ColumnMarkupPercent}" CellStyleClasses="signed number" Binding="{Binding MarkupPercent}" SortMemberPath="MarkupPercentSort" Width="0.7*" MinWidth="60" />
       </DataGrid.Columns>
     </DataGrid>
   </DockPanel>
