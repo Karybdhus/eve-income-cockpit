@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.ViewModels.Buyback;
 using EveIncomeCockpit.App.ViewModels.Colonies;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Industry;
+using EveIncomeCockpit.App.ViewModels.Trading;
 
 namespace EveIncomeCockpit.Shots;
 
@@ -30,6 +31,18 @@ internal static class PageSetup
         {
             colonies.Characters[0].IsExpanded = true;
             pump(1500);
+        }
+
+        if (Environment.GetEnvironmentVariable("SHOT_BYTIME") == "1" && page is TradingPageViewModel trading)
+        {
+            trading.ShowByTimeCommand.Execute(null);
+            pump(1500);
+
+            for (var turn = 0; turn < int.Parse(Environment.GetEnvironmentVariable("SHOT_PAGES") ?? "0", CultureInfo.InvariantCulture); turn++)
+            {
+                trading.SalesTable.NextPageCommand.Execute(null);
+                pump(800);
+            }
         }
 
         if (page is BuybackPageViewModel buyback)

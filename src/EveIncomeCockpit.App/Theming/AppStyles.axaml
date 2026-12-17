@@ -66,10 +66,16 @@
   </Style>
 
   <!-- Figures in tables line up on the right, and so do their heads (PagedGridLayout). The head keeps room for the
-       sort arrow on its right; the figures leave the same room, so both end on one line. -->
+       sort arrow on its right; the figures leave the same room, so both end on one line. The text fills its cell and
+       aligns itself: a right-aligned cell would size its text to the value it showed first, and the grid reuses cells
+       on the next page, so a longer value there was cut short or vanished. -->
   <Style Selector="DataGridCell.number">
-    <Setter Property="HorizontalContentAlignment" Value="Right" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="Padding" Value="0,0,20,0" />
+  </Style>
+
+  <Style Selector="DataGridCell.number :is(TextBlock)">
+    <Setter Property="TextAlignment" Value="Right" />
   </Style>
 
   <!-- A value wider than its column ends in an ellipsis: an overflowing text would start at the left edge and lose

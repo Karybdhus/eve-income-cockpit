@@ -6,6 +6,9 @@
 // Optional environment variables:
 //   SHOT_PERIOD=<n>  select the n-th fixed period button (0 = today) on pages with a period bar
 //   SHOT_TAB=<n>     open the n-th tab of the industry page
+//   SHOT_BYTIME=1    show the trading sales by time instead of by item
+//   SHOT_PAGES=<n>   then turn that table n pages on, to catch cells the grid reuses
+//   SHOT_BOTTOM=1    scroll the page to its end before rendering
 //   SHOT_EXPAND=1    expand the first character section on the PI page
 //   SHOT_CLOSED=1    show closed buyback contracts and select the first one
 //   SHOT_PICKER=1    open the group picker on the buyback page
@@ -15,8 +18,10 @@
 using System.Globalization;
 
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 
 using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Preferences;
@@ -114,6 +119,7 @@ internal static class Program
         shell.NavigateCommand.Execute(entry);
         Pump(1500);
         PageSetup.Apply(shell.CurrentPage, Pump);
+        ScrollToBottom(window);
 
         using var bitmap = new RenderTargetBitmap(new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height));
         bitmap.Render(window);
@@ -124,6 +130,21 @@ internal static class Program
         {
             PageSetup.PrintTiles(shell.CurrentPage);
         }
+    }
+
+    private static void ScrollToBottom(MainWindow window)
+    {
+        if (Environment.GetEnvironmentVariable("SHOT_BOTTOM") != "1")
+        {
+            return;
+        }
+
+        foreach (var viewer in window.GetVisualDescendants().OfType<ScrollViewer>())
+        {
+            viewer.ScrollToEnd();
+        }
+
+        Pump(1500);
     }
 
     private static string FileName(string label)
