@@ -7,9 +7,14 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// <summary>
 /// All assets of a character, including fitted modules, cargo and container contents. All pages must
 /// belong to one ESI snapshot. The first scan becomes the opening stock; later scans store their changes.
+/// A scan is dated when ESI built its cache, not when it was read: a unit sold within that hour still shows up and
+/// would otherwise look like a new drop once the sale is counted against it (seen 2026-12-10).
 /// </summary>
 public sealed class AssetSource(AssetStore store, TimeProvider clock) : ISyncSource
 {
+    /// <summary>How long ESI caches the asset list of a character.</summary>
+    public static readonly TimeSpan CacheLifetime = TimeSpan.FromHours(1);
+
     public string Id => "assets";
 
     public DataModule OwningModule => DataModule.Assets;
@@ -29,8 +34,16 @@ public sealed class AssetSource(AssetStore store, TimeProvider clock) : ISyncSou
             throw new SyncImportException("The same asset appears twice in one scan; retry after the cache expires.");
         }
 
-        store.SaveScan(context.CharacterId, clock.GetUtcNow(), items);
+        store.SaveScan(context.CharacterId, DataTime(pages, clock.GetUtcNow()), items);
 
         return SyncSourceResult.Complete;
+    }
+
+    // The oldest page decides: its cache was built one lifetime before it expires.
+    private static DateTimeOffset DataTime(IReadOnlyList<EsiResponse> pages, DateTimeOffset now)
+    {
+        var built = pages.Min(page => page.ExpiresAt) - CacheLifetime;
+
+        return built < now ? built : now;
     }
 }

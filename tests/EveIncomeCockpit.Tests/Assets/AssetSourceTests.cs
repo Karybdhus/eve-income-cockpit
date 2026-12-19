@@ -36,6 +36,17 @@ public sealed class AssetSourceTests : IDisposable
         Assert.True(_stores.Assets.LatestScan(Character)!.IsOpening);
     }
 
+    // ESI built this list 40 minutes ago (20 minutes of its hour are left); a sale since then is not in it yet.
+    [Fact]
+    public async Task A_scan_is_dated_when_esi_built_its_cache_not_when_it_was_read()
+    {
+        Reply(pages: 1, """[{"item_id":1,"type_id":587,"location_id":60003760,"location_type":"station","location_flag":"Hangar","quantity":1,"is_singleton":true}]""", TimeSpan.FromMinutes(20));
+
+        await new AssetSource(_stores.Assets, _esi.Clock).RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.Equal(_esi.Clock.GetUtcNow().AddMinutes(-40), _stores.Assets.LatestScan(Character)!.ObservedAt);
+    }
+
     [Fact]
     public async Task A_duplicate_item_across_pages_rejects_the_scan()
     {
@@ -192,13 +203,13 @@ public sealed class AssetSourceTests : IDisposable
         _esi.Dispose();
     }
 
-    private void Reply(int pages, string body)
+    private void Reply(int pages, string body, TimeSpan? cacheLeft = null)
     {
         _esi.Server.Reply(() =>
         {
             var response = EsiFixture.Json(body);
             response.Headers.Add("X-Pages", pages.ToString(CultureInfo.InvariantCulture));
-            response.Headers.CacheControl = new CacheControlHeaderValue { MaxAge = TimeSpan.FromMinutes(5) };
+            response.Headers.CacheControl = new CacheControlHeaderValue { MaxAge = cacheLeft ?? TimeSpan.FromMinutes(5) };
 
             return response;
         });
