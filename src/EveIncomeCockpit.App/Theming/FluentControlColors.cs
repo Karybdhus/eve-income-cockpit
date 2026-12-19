@@ -6,7 +6,8 @@ namespace EveIncomeCockpit.App.Theming;
 /// <summary>
 /// Gives the built-in Fluent controls (drop-downs, date pickers, popups, text boxes, tables, expanders)
 /// the colours of the active theme, so no plain black or white popup breaks the look.
-/// Keys the Fluent theme does not know are simply ignored.
+/// Keys the Fluent theme does not know are simply ignored. The system accent colours are replaced as well,
+/// because checkboxes, list and table selections take them straight from the operating system.
 /// </summary>
 public static class FluentControlColors
 {
@@ -38,8 +39,24 @@ public static class FluentControlColors
         Set(resources, accent, "ComboBoxItemBackgroundSelected", "ComboBoxItemBackgroundSelectedPointerOver",
             "CalendarViewSelectedBorderBrush", "CalendarViewTodayBackground", "TextControlBorderBrushFocused",
             "ComboBoxBorderBrushFocused");
-        Set(resources, new SolidColorBrush(theme.OnAccent), "ComboBoxItemForegroundSelected", "CalendarViewTodayForeground");
+        Set(resources, new SolidColorBrush(theme.OnAccent), "ComboBoxItemForegroundSelected", "CalendarViewTodayForeground",
+            "CheckBoxCheckGlyphForegroundChecked", "CheckBoxCheckGlyphForegroundCheckedPointerOver", "CheckBoxCheckGlyphForegroundCheckedPressed");
+        SetAccentColors(resources, theme.Accent);
     }
+
+    private static void SetAccentColors(IResourceDictionary resources, Color accent)
+    {
+        foreach (var key in AccentColorKeys)
+        {
+            resources[key] = accent;
+        }
+    }
+
+    private static readonly string[] AccentColorKeys =
+    [
+        "SystemAccentColor", "SystemAccentColorDark1", "SystemAccentColorDark2", "SystemAccentColorDark3",
+        "SystemAccentColorLight1", "SystemAccentColorLight2", "SystemAccentColorLight3",
+    ];
 
     private static void Set(IResourceDictionary resources, IBrush brush, params string[] keys)
     {
