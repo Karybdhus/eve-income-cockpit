@@ -1,5 +1,6 @@
 using Avalonia.Threading;
 
+using EveIncomeCockpit.App.Platform;
 using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.Infrastructure.Diagnostics;
 using EveIncomeCockpit.Infrastructure.Storage;
@@ -50,6 +51,6 @@ internal static class ErrorReporting
     public static void OpenLogFolder()
     {
         Directory.CreateDirectory(Log.Folder);
-        AppServices.OpenInBrowser(new Uri(Log.Folder));
+        LinkOpener.OpenFolder(Log.Folder);
     }
 }

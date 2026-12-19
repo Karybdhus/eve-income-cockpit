@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Reflection;
 
 using EveIncomeCockpit.App.Assets;
@@ -12,6 +11,7 @@ using EveIncomeCockpit.App.Industry;
 using EveIncomeCockpit.App.Loyalty;
 using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.Overview;
+using EveIncomeCockpit.App.Platform;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Ratting;
 using EveIncomeCockpit.App.Sessions;
@@ -267,7 +267,7 @@ public sealed class AppServices : IDisposable
         return new CharacterLogin(new CharacterLoginServices(
             options,
             new LoopbackCallback(options, () => LoginDonePage.Html(ThemeApplier.Current)),
-            OpenInBrowser,
+            LinkOpener.OpenPage,
             tokens,
             _signingKeys.GetAsync,
             validator,
@@ -328,10 +328,5 @@ public sealed class AppServices : IDisposable
             .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
 
         return version.Split('+')[0];
-    }
-
-    internal static void OpenInBrowser(Uri url)
-    {
-        using var process = Process.Start(new ProcessStartInfo(url.ToString()) { UseShellExecute = true });
     }
 }

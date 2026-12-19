@@ -7,6 +7,7 @@ using Avalonia.Threading;
 
 using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Localization;
+using EveIncomeCockpit.App.Platform;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.Updates;
@@ -46,6 +47,7 @@ public sealed partial class App : Application, IDisposable
             _window.Restore(_preferences?.WindowPlacement);
             _window.Closing += (_, _) => SaveWindowPlacement();
             desktop.MainWindow = _window;
+            LinkOpener.Use(_window.Launcher);
             desktop.Exit += (_, _) => OnExit();
 
             if (_singleInstance is not null)

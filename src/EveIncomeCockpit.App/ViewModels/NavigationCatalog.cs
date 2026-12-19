@@ -1,3 +1,4 @@
+using EveIncomeCockpit.App.Platform;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels.Assets;
@@ -42,7 +43,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)),
             new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)),
             new NavigationItem(UiText.CorporationShort, NavigationIcons.Corporation, () => new CorporationPageViewModel(services.CorporationReport)),
-            new NavigationItem(UiText.BuybackPage, NavigationIcons.Buyback, () => new BuybackPageViewModel(services.BuybackReport, new ColumnLayoutStore(services.Settings), AppServices.OpenInBrowser)),
+            new NavigationItem(UiText.BuybackPage, NavigationIcons.Buyback, () => new BuybackPageViewModel(services.BuybackReport, new ColumnLayoutStore(services.Settings), LinkOpener.OpenPage)),
             new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters), new JaniceKeySettingsViewModel(services.JaniceKeys), BackupsOf(services))
