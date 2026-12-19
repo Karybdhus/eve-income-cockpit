@@ -26,7 +26,7 @@ Requirement: .NET SDK 10.
 ```powershell
 dotnet build EveIncomeCockpit.slnx
 dotnet test --solution EveIncomeCockpit.slnx
-dotnet run --project src/EveIncomeCockpit.App
+dotnet run --project src/EveIncomeCockpit.Desktop
 ```
 
 ## Releasing

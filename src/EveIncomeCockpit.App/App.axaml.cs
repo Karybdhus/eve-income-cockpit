@@ -25,7 +25,8 @@ public sealed partial class App : Application, IDisposable
     private AppServices? _services;
     private UserPreferences? _preferences;
     private MainWindow? _window;
-    private AppUpdater _updater = new(includeBetas: false);
+    private readonly Func<bool, IAppUpdater> _createUpdater;
+    private IAppUpdater _updater;
     private UpdateResult _update = UpdateResult.NotInstalled;
     private UpdateNoticeViewModel? _startupNotice;
     private string? _installedVersion;
@@ -33,6 +34,19 @@ public sealed partial class App : Application, IDisposable
 
     private ThemeFollower Themes => _themes ??= new ThemeFollower(this);
     private Mutex? _singleInstance;
+
+    /// <summary>Without self-update, as the designer and the screenshot tool start it.</summary>
+    public App()
+        : this(_ => new NoAppUpdates())
+    {
+    }
+
+    /// <param name="createUpdater">Gets whether beta versions are wanted.</param>
+    public App(Func<bool, IAppUpdater> createUpdater)
+    {
+        _createUpdater = createUpdater;
+        _updater = createUpdater(false);
+    }
 
     public override void Initialize()
     {
@@ -171,7 +185,7 @@ public sealed partial class App : Application, IDisposable
 
     private async Task CheckForUpdatesAsync()
     {
-        _updater = new AppUpdater(UpdateChannel.WantsBetas(_preferences?.BetaUpdates, AppServices.Version));
+        _updater = _createUpdater(UpdateChannel.WantsBetas(_preferences?.BetaUpdates, AppServices.Version));
         _update = await _updater.PrepareUpdateAsync(CancellationToken.None);
 
         if (_window?.DataContext is ShellViewModel shell)

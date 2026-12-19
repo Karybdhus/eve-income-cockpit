@@ -77,7 +77,7 @@ public sealed partial class UpdateNoticeViewModel(Action restartIntoUpdate) : Vi
     private void Show(string message, string? version, bool canRestart, bool canDismiss)
     {
         Message = message;
-        ReleaseNotesUrl = version is null ? null : new Uri(AppUpdater.ReleaseNotesUrl(version));
+        ReleaseNotesUrl = version is null ? null : ReleasePages.Notes(version);
         CanRestart = canRestart;
         CanDismiss = canDismiss;
     }

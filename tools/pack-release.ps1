@@ -27,7 +27,7 @@ try {
 
     if (Test-Path $publishDir) { Remove-Item -Recurse -Force $publishDir }
 
-    dotnet publish src/EveIncomeCockpit.App/EveIncomeCockpit.App.csproj `
+    dotnet publish src/EveIncomeCockpit.Desktop/EveIncomeCockpit.Desktop.csproj `
         --configuration Release `
         --runtime $Runtime `
         --self-contained true `

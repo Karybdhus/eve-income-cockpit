@@ -54,7 +54,6 @@ internal static class Program
         }
 
         Directory.CreateDirectory(args[1]);
-        Velopack.VelopackApp.Build().Run();
         AppBuilder.Configure<App.App>().UsePlatformDetect().WithInterFont().SetupWithoutStarting();
 
         var shell = OpenShell(database, args.Length > 2 && args[2].Length > 0 ? args[2] : null);

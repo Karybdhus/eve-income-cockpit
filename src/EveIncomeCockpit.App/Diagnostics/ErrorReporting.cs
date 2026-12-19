@@ -11,7 +11,7 @@ namespace EveIncomeCockpit.App.Diagnostics;
 /// Catches every error nothing else handled: it goes to the error log, and errors on the UI thread or in a page
 /// load show a notice instead of closing the app. A crash outside the UI thread is still logged before the process ends.
 /// </summary>
-internal static class ErrorReporting
+public static class ErrorReporting
 {
     public static ErrorLog Log { get; } = new(Path.Combine(Path.GetDirectoryName(DatabasePath.Default())!, "logs"), TimeProvider.System);
 

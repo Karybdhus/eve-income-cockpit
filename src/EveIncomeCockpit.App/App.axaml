@@ -48,6 +48,6 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
-    <StyleInclude Source="avares://EveIncomeCockpit/Theming/AppStyles.axaml" />
+    <StyleInclude Source="avares://EveIncomeCockpit.App/Theming/AppStyles.axaml" />
   </Application.Styles>
 </Application>

@@ -1,12 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <!-- Pages, view models and app start shared by every platform; each platform has its own start project. -->
   <PropertyGroup>
-    <OutputType>WinExe</OutputType>
-    <AssemblyName>EveIncomeCockpit</AssemblyName>
     <Product>Eve Income Cockpit</Product>
-    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
-    <ApplicationIcon>Resources/app.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
@@ -22,12 +18,10 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
     <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Controls.DataGrid" />
     <PackageReference Include="CommunityToolkit.Mvvm" />
-    <PackageReference Include="Velopack" />
   </ItemGroup>
 
 </Project>

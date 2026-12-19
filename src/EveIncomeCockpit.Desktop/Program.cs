@@ -1,10 +1,11 @@
 using Avalonia;
 
 using EveIncomeCockpit.App.Diagnostics;
+using EveIncomeCockpit.Desktop.Updates;
 
 using Velopack;
 
-namespace EveIncomeCockpit.App;
+namespace EveIncomeCockpit.Desktop;
 
 internal static class Program
 {
@@ -21,7 +22,7 @@ internal static class Program
     // Also used by the Avalonia designer.
     public static AppBuilder BuildAvaloniaApp()
     {
-        return AppBuilder.Configure<App>()
+        return AppBuilder.Configure(() => new App.App(includeBetas => new VelopackUpdater(includeBetas)))
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();

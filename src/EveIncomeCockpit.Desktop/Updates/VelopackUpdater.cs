@@ -1,26 +1,21 @@
+using EveIncomeCockpit.App.Updates;
+
 using Velopack;
 using Velopack.Sources;
 
-namespace EveIncomeCockpit.App.Updates;
+namespace EveIncomeCockpit.Desktop.Updates;
 
 /// <summary>
 /// Checks GitHub Releases at startup and downloads a newer version in the background. The user can restart
 /// into it at once; otherwise Velopack replaces the installation when the app exits. User data lives outside
 /// the installation folder. A development build (not installed through Setup.exe) never updates itself.
 /// </summary>
-public sealed class AppUpdater(bool includeBetas)
+public sealed class VelopackUpdater(bool includeBetas) : IAppUpdater
 {
-    public const string RepositoryUrl = "https://github.com/Karybdhus/eve-income-cockpit";
-
     // Betas are published as GitHub pre-releases; without the user's wish only stable releases are offered.
-    private readonly UpdateManager _manager = new(new GithubSource(RepositoryUrl, accessToken: null, prerelease: includeBetas));
+    private readonly UpdateManager _manager = new(new GithubSource(ReleasePages.RepositoryUrl, accessToken: null, prerelease: includeBetas));
 
     private VelopackAsset? _downloaded;
-
-    public static string ReleaseNotesUrl(string version)
-    {
-        return $"{RepositoryUrl}/releases/tag/v{version}";
-    }
 
     public async Task<UpdateResult> PrepareUpdateAsync(CancellationToken cancellationToken)
     {
@@ -41,7 +36,6 @@ public sealed class AppUpdater(bool includeBetas)
         }
     }
 
-    /// <summary>Starts the downloaded version now; the current process ends.</summary>
     public void RestartIntoUpdate()
     {
         if (_downloaded is not null)
@@ -50,7 +44,6 @@ public sealed class AppUpdater(bool includeBetas)
         }
     }
 
-    /// <summary>Called on exit: the downloaded version replaces the installation without restarting it.</summary>
     public void ApplyOnExit()
     {
         if (_downloaded is not null)
