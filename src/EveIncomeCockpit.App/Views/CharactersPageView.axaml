@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels"
              x:Class="EveIncomeCockpit.App.Views.CharactersPageView"
              x:DataType="vm:CharactersPageViewModel"
@@ -21,11 +22,11 @@
 
     <ItemsControl ItemsSource="{Binding Characters}">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><views:CardWrapPanel /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:CharacterRowViewModel">
-          <Border Classes="panel" Width="400" Margin="0,0,16,16">
+          <Border Classes="panel">
             <StackPanel Spacing="10">
               <DockPanel>
                 <Button DockPanel.Dock="Right" VerticalAlignment="Top"

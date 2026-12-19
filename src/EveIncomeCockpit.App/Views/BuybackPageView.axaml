@@ -89,10 +89,13 @@
             </Grid>
             <SelectableTextBlock Classes="warning" Text="{x:Static app:UiText.BuybackRulesUnsaved}" IsVisible="{Binding RulesChanged}" TextWrapping="Wrap" />
             <SelectableTextBlock Text="{Binding RuleStatus}" TextWrapping="Wrap" IsVisible="{Binding RuleStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <DockPanel>
-              <Button DockPanel.Dock="Right" Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}" />
-              <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}" />
-            </DockPanel>
+            <!-- One button per line: the narrow rule card would cut two buttons side by side. -->
+            <StackPanel Spacing="8">
+              <Button Content="{x:Static app:UiText.PickGroups}" Command="{Binding PickGroupsCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+              <Button Content="{x:Static app:UiText.SaveProfile}" Command="{Binding SaveRulesCommand}"
+                      HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+            </StackPanel>
           </StackPanel>
         </Border>
 

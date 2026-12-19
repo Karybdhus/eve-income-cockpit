@@ -11,8 +11,8 @@ namespace EveIncomeCockpit.App;
 public static partial class UiText
 {
     public static string Period => T("Zeitraum", "Period");
-    public static string Today => T("Heute (ab 0 Uhr)", "Today (since midnight)");
-    public static string AllTime => T("Gesamter Zeitraum", "All time");
+    public static string Today => T("Heute", "Today");
+    public static string AllTime => T("Gesamt", "All time");
     public static string CustomPeriod => T("Eigener Zeitraum …", "Custom range …");
     public static string Month => T("Monat", "Month");
     public static string From => T("Von", "From");
@@ -49,6 +49,8 @@ public static partial class UiText
     public static string ColumnCharacter => T("Charakter", "Character");
     public static string ColumnType => T("Art", "Type");
     public static string ColumnAmount => T("Betrag (ISK)", "Amount (ISK)");
+
+    public static string ColumnLegendAmount => T("Betrag", "Amount");
     public static string SyncOnStart => T("Beim Start synchronisieren", "Sync at startup");
     public static string ColumnPaidAt => T("Bezahlt am", "Paid at");
     public static string ColumnKind => T("Einkommensart", "Income type");

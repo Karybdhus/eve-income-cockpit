@@ -28,19 +28,20 @@ public static class IncomeBreakdown
             .OrderByDescending(pair => pair.Value)
             .Select(pair => new LegendRowViewModel(
                 UiText.CategoryName(pair.Key),
-                UiText.TableIsk(pair.Value),
+                UiText.ShortIsk(pair.Value),
                 positiveTotal > 0m && pair.Value > 0m ? UiText.TablePercent(pair.Value / positiveTotal) : "",
                 CategoryColors.For(pair.Key),
-                IsUnknown: false));
+                IsUnknown: false,
+                UiText.TableIsk(pair.Value)));
         var unknown = summary.Unknown.Where(IncomeSummary.IsEarned).Select(category => new LegendRowViewModel(
             UiText.CategoryName(category), UiText.NotFetched, "", CategoryColors.For(category), IsUnknown: true));
 
         LegendRowViewModel[] shared = summary.SharedCosts != 0m
-            ? [new LegendRowViewModel(UiText.CourierCosts, UiText.TableIsk(summary.SharedCosts), "", CategoryColors.SharedCosts, IsUnknown: false)]
+            ? [new LegendRowViewModel(UiText.CourierCosts, UiText.ShortIsk(summary.SharedCosts), "", CategoryColors.SharedCosts, IsUnknown: false, UiText.TableIsk(summary.SharedCosts))]
             : [];
 
         LegendRowViewModel[] liquidation = summary.Liquidation is { } sold && sold != 0m
-            ? [new LegendRowViewModel(UiText.LiquidationOutsideTotal, UiText.TableIsk(sold), "", CategoryColors.For(IncomeCategory.OpeningStockSale), IsUnknown: false)]
+            ? [new LegendRowViewModel(UiText.LiquidationOutsideTotal, UiText.ShortIsk(sold), "", CategoryColors.For(IncomeCategory.OpeningStockSale), IsUnknown: false, UiText.TableIsk(sold))]
             : [];
 
         return [.. known, .. shared, .. unknown, .. liquidation];

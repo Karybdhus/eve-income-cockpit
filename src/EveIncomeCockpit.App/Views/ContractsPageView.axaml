@@ -33,7 +33,7 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <Grid ColumnDefinitions="5*,2*" ColumnSpacing="16">
+    <views:DetailSplitPanel>
       <Border Classes="panel" VerticalAlignment="Top">
         <StackPanel Spacing="12">
           <DockPanel>
@@ -54,7 +54,7 @@
 
       <!-- The detail card is as tall as its contract, never as tall as the list beside it, and the list keeps its
            height when a long contract opens (user, 2026-12-13). -->
-      <Border Grid.Column="1" Classes="panel" VerticalAlignment="Top">
+      <Border Classes="panel" VerticalAlignment="Top">
         <DockPanel>
           <SelectableTextBlock DockPanel.Dock="Top" Classes="h2" Text="{x:Static app:UiText.ContractDetailTitle}" Margin="0,0,0,12" />
           <StackPanel Spacing="12">
@@ -84,6 +84,6 @@
           </StackPanel>
         </DockPanel>
       </Border>
-    </Grid>
+    </views:DetailSplitPanel>
   </StackPanel>
 </UserControl>

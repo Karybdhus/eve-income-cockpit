@@ -55,10 +55,11 @@ public static class WealthBreakdown
             .OrderByDescending(pair => pair.Value)
             .Select(pair => new LegendRowViewModel(
                 UiText.WealthCategoryName(pair.Key),
-                UiText.TableIsk(pair.Value),
+                UiText.ShortIsk(pair.Value),
                 positive > 0m && pair.Value > 0m ? UiText.TablePercent(pair.Value / positive) : "",
                 WealthColors.For(pair.Key),
-                IsUnknown: false));
+                IsUnknown: false,
+                UiText.TableIsk(pair.Value)));
         var unknown = Enum.GetValues<WealthCategory>()
             .Where(category => !total.Slices.ContainsKey(category) && IsMeasuredPart(category))
             .Select(category => new LegendRowViewModel(
