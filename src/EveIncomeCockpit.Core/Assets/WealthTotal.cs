@@ -3,6 +3,7 @@ namespace EveIncomeCockpit.Core.Assets;
 /// <summary>
 /// Wealth over several characters, each with its latest snapshot. The secured total is unknown if any
 /// character's is; <see cref="KnownSecured"/> then shows the measured part, labelled as partial.
+/// Unpriced stacks and blueprints are counted apart: blueprints never have a market price.
 /// </summary>
 public sealed record WealthTotal(
     decimal? Secured,
@@ -10,7 +11,8 @@ public sealed record WealthTotal(
     decimal? Pending,
     IReadOnlyDictionary<WealthCategory, decimal> Slices,
     IReadOnlyDictionary<string, IReadOnlyList<WealthPart>> MissingParts,
-    int UnpricedStacks)
+    int UnpricedStacks,
+    int Blueprints)
 {
     /// <summary>The characters with at least one unmeasured part, in snapshot order.</summary>
     public IReadOnlyList<string> IncompleteCharacters => MissingParts.Keys.ToList();
@@ -37,6 +39,7 @@ public sealed record WealthTotal(
             allPending ? snapshots.Sum(snapshot => snapshot.SellPending!.Value) : null,
             slices,
             incomplete,
-            snapshots.Sum(snapshot => (snapshot.Assets?.UnpricedStacks ?? 0) + (snapshot.Assets?.Blueprints ?? 0)));
+            snapshots.Sum(snapshot => snapshot.Assets?.UnpricedStacks ?? 0),
+            snapshots.Sum(snapshot => snapshot.Assets?.Blueprints ?? 0));
     }
 }

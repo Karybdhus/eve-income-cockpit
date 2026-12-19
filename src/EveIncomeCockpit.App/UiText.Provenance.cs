@@ -88,4 +88,7 @@ public static partial class UiText
             _ => T("Vertragskauf", "Contract purchase"),
         };
     }
+
+    /// <summary>Stock without a full purchase basis (own production, drops, opening stock) has no cost to show.</summary>
+    public static string NoCostBasis => "–";
 }

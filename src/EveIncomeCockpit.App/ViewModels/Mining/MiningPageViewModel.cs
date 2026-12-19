@@ -91,7 +91,7 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     {
         return rows.Take(ListCount)
             .Select(row => new HighlightRowViewModel(
-                UiText.Quantity(row.Units), row.Name, withValue ? (row.Value is { } value ? UiText.ShortIsk(value) : UiText.NotFetched) : ""))
+                UiText.Quantity(row.Units), row.Name, withValue ? (row.Value is { } value ? UiText.ShortIsk(value) : UiText.NoPrice) : ""))
             .ToList();
     }
 

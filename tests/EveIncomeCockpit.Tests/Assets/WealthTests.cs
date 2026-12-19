@@ -72,6 +72,21 @@ public sealed class WealthTests
         Assert.Equal(["2"], total.IncompleteCharacters);
     }
 
+    // Blueprints never have a market price; counting them as unpriced stacks hid the few items that really lack one.
+    [Fact]
+    public void Unpriced_stacks_and_blueprints_are_counted_apart()
+    {
+        WealthSnapshot[] snapshots =
+        [
+            new("1", AssetSamples.At, 0m, Assets with { UnpricedStacks = 2, Blueprints = 30 }, 0m, 0m),
+            new("2", AssetSamples.At, 0m, Assets with { UnpricedStacks = 1, Blueprints = 5 }, 0m, 0m),
+        ];
+
+        var total = WealthTotal.Combine(snapshots);
+
+        Assert.Equal((3, 35), (total.UnpricedStacks, total.Blueprints));
+    }
+
     [Fact]
     public void No_snapshot_means_unknown_not_zero()
     {

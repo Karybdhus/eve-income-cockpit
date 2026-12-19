@@ -26,7 +26,7 @@ public static class WealthBreakdown
             secured,
             Pending(total.Pending, contractPending),
             new KpiTileViewModel(UiText.WalletBalance, wallet, UiText.WalletBalanceNote).ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
-            new(UiText.UnpricedItems, UiText.Quantity(total.UnpricedStacks), UiText.UnpricedItemsNote),
+            new(UiText.UnpricedItems, UiText.Quantity(total.UnpricedStacks), UiText.UnpricedItemsNote, UiText.UnpricedBlueprints(total.Blueprints)),
         ];
     }
 

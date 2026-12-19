@@ -28,8 +28,13 @@ public static partial class UiText
 
     public static string UnpricedItems => T("Ohne Preis", "Without price");
     public static string UnpricedItemsNote => T(
-        "Stapel ohne Jita- oder CCP-Preis und Blueprints. Nicht geschätzt; BPOs stehen mit NPC-Wert in der Industry-Bibliothek.",
-        "Stacks without a Jita or CCP price and blueprints. Not estimated; BPOs show their NPC value in the industry library.");
+        "Stapel ohne Jita- oder CCP-Preis. Nicht geschätzt; BPOs stehen mit NPC-Wert in der Industry-Bibliothek.",
+        "Stacks without a Jita or CCP price. Not estimated; BPOs show their NPC value in the industry library.");
+
+    public static string UnpricedBlueprints(int blueprints)
+    {
+        return blueprints > 0 ? T($"dazu {Quantity(blueprints)} Blueprints ohne Marktpreis", $"plus {Quantity(blueprints)} blueprints without a market price") : "";
+    }
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
     public static string WealthHistoryHint => T("Vermögen ist Bewertung, keine Einnahme.", "Wealth is valuation, not income.");
