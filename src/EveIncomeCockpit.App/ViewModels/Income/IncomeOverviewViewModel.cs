@@ -12,13 +12,10 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// The overview: summary tiles, one pie for the whole period with its legend, every area beside the previous period,
 /// what needs attention and the latest income entries.
 /// </summary>
-public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<OverviewResult>
 {
-    public PageLoader Loader { get; } = new();
-
     private const int RecentCount = 10;
 
-    private readonly OverviewReport _report;
     private readonly Action<HintTarget> _openPage;
 
     [ObservableProperty]
@@ -55,16 +52,12 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     private bool _hasLiquidation;
 
     public IncomeOverviewViewModel(OverviewReport report, ColumnLayoutStore layout, Action<HintTarget>? openPage = null)
+        : base(report)
     {
-        _report = report;
         _openPage = openPage ?? (_ => { });
         Recent = new PaymentTableViewModel("overview.recent", showSource: false, paged: false, layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Refresh();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public PaymentTableViewModel Recent { get; }
 
@@ -78,20 +71,7 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
         _openPage(hint.Target);
     }
 
-    /// <summary>Called when the page is shown, e.g. after a sync: new months may have appeared.</summary>
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(OverviewResult result)
+    protected override void Apply(OverviewResult result)
     {
         var income = result.Income;
 

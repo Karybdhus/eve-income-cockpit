@@ -22,7 +22,7 @@ public sealed class ColonyReport(
     AssetModuleStores stores,
     PlanetSchematicLibrary schematics,
     IncomeReport income,
-    TimeProvider clock)
+    TimeProvider clock) : IPeriodReport<ColonyReportResult>
 {
     public TimeProvider Clock => clock;
 

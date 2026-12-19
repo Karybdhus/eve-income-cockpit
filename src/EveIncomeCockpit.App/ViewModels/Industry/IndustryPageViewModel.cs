@@ -11,12 +11,8 @@ namespace EveIncomeCockpit.App.ViewModels.Industry;
 /// The industry page with four tabs: the result of sold output, the job list, the blueprint library and the
 /// structure profiles.
 /// </summary>
-public sealed partial class IndustryPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class IndustryPageViewModel : PeriodReportPageViewModel<IndustryReportResult>
 {
-    public PageLoader Loader { get; } = new();
-
-    private readonly IndustryReport _report;
-
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsResultTab), nameof(IsJobsTab), nameof(IsLibraryTab), nameof(IsStructuresTab))]
     private IndustryTab _tab = IndustryTab.Result;
@@ -40,20 +36,16 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, ILoadingPage,
     private string _libraryValue = "";
 
     public IndustryPageViewModel(IndustryReport report, ColumnLayoutStore layout)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
         Products = new ProductTableViewModel(layout);
         Jobs = new IndustryJobsTableViewModel(layout);
         Library = new BlueprintTableViewModel(layout);
         Structures = new StructureEditorViewModel(report, Load);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public ProductTableViewModel Products { get; }
 
@@ -71,25 +63,13 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, ILoadingPage,
 
     public bool IsStructuresTab => Tab == IndustryTab.Structures;
 
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
     [RelayCommand]
     private void ShowTab(IndustryTab tab)
     {
         Tab = tab;
     }
 
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(IndustryReportResult result)
+    protected override void Apply(IndustryReportResult result)
     {
         Tiles = TilesOf(result);
         Products.SetRows(result.Products.Select(product => new ProductRowViewModel(product)).ToList());

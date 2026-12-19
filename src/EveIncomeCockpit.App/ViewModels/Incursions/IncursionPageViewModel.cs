@@ -11,12 +11,8 @@ namespace EveIncomeCockpit.App.ViewModels.Incursions;
 /// The incursion page: net payouts, sites paid and CONCORD LP received; payouts and LP by day; every
 /// payout of the period.
 /// </summary>
-public sealed partial class IncursionPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class IncursionPageViewModel : PeriodReportPageViewModel<IncursionReportResult>
 {
-    public PageLoader Loader { get; } = new();
-
-    private readonly IncursionReport _report;
-
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
@@ -33,17 +29,13 @@ public sealed partial class IncursionPageViewModel : ViewModelBase, ILoadingPage
     private bool _hasLoyalty;
 
     public IncursionPageViewModel(IncursionReport report, ColumnLayoutStore layout)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
         Payouts = new IncursionPayoutsTableViewModel(layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public IncursionPayoutsTableViewModel Payouts { get; }
 
@@ -51,19 +43,7 @@ public sealed partial class IncursionPageViewModel : ViewModelBase, ILoadingPage
 
     public bool ShowNoLoyaltyInPeriod => HasLoyalty && !HasLoyaltyInPeriod;
 
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(IncursionReportResult result)
+    protected override void Apply(IncursionReportResult result)
     {
         HasData = result.Payouts.Count > 0;
         HasLoyalty = result.LoyaltyReceived is not null;

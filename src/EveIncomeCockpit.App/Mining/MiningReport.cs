@@ -15,7 +15,7 @@ namespace EveIncomeCockpit.App.Mining;
 /// missing), with the raw value beside it, and the mining income the sales of the period proved. <c>ledgerRead</c> tells
 /// whether a ledger was ever read, also an empty one; without it only stored entries tell.
 /// </summary>
-public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock, StaticUniverse? universe = null, Func<bool>? ledgerRead = null)
+public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore characters, AssetModuleStores stores, IncomeReport income, TimeProvider clock, StaticUniverse? universe = null, Func<bool>? ledgerRead = null) : IPeriodReport<MiningReportResult>
 {
     public TimeProvider Clock => clock;
 

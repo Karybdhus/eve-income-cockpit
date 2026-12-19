@@ -18,7 +18,7 @@ namespace EveIncomeCockpit.App.Trading;
 /// as one whole. The trading profit is the one the income overview shows: beside the market it holds contract sales
 /// of bought goods and payments the user assigned to trading.
 /// </summary>
-public sealed class TradingReport(TradingBook book, CharacterStore characters, AssetModuleStores stores, WalletStore wallet, IncomeReport income, TimeProvider clock)
+public sealed class TradingReport(TradingBook book, CharacterStore characters, AssetModuleStores stores, WalletStore wallet, IncomeReport income, TimeProvider clock) : IPeriodReport<TradingReportResult>
 {
     public TimeProvider Clock => clock;
 

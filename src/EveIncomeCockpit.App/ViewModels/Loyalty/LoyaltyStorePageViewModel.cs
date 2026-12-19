@@ -12,12 +12,8 @@ namespace EveIncomeCockpit.App.ViewModels.Loyalty;
 /// The LP store page: store profit, LP spent and received, ISK per LP; profit by day; points per corporation; every
 /// detected purchase and every sale of store items of the period.
 /// </summary>
-public sealed partial class LoyaltyStorePageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class LoyaltyStorePageViewModel : PeriodReportPageViewModel<LoyaltyStoreReportResult>
 {
-    public PageLoader Loader { get; } = new();
-
-    private readonly LoyaltyStoreReport _report;
-
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
 
@@ -37,19 +33,15 @@ public sealed partial class LoyaltyStorePageViewModel : ViewModelBase, ILoadingP
     private bool _hasLoyalty;
 
     public LoyaltyStorePageViewModel(LoyaltyStoreReport report, ColumnLayoutStore layout)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
         Purchases = new StorePurchasesTableViewModel(layout);
         Sales = new StoreSalesTableViewModel(layout);
         Corporations = new LoyaltyCorporationsTableViewModel(layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public StorePurchasesTableViewModel Purchases { get; }
 
@@ -57,19 +49,7 @@ public sealed partial class LoyaltyStorePageViewModel : ViewModelBase, ILoadingP
 
     public LoyaltyCorporationsTableViewModel Corporations { get; }
 
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(LoyaltyStoreReportResult result)
+    protected override void Apply(LoyaltyStoreReportResult result)
     {
         HasSales = result.Sales.Count > 0;
         HasPurchases = result.Purchases.Count > 0;

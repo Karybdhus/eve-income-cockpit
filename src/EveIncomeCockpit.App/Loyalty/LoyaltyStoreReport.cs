@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Assets;
@@ -21,7 +22,7 @@ namespace EveIncomeCockpit.App.Loyalty;
 /// unassigned per store corporation. Points are no income; ISK per LP is a measure, never income.
 /// </summary>
 public sealed class LoyaltyStoreReport(
-    TradingBook trading, ContractBook contracts, CharacterStore characters, WalletStore wallet, LoyaltyStore balances, PublicNameStore names, ItemTypeStore types, TimeProvider clock)
+    TradingBook trading, ContractBook contracts, CharacterStore characters, WalletStore wallet, LoyaltyStore balances, PublicNameStore names, ItemTypeStore types, TimeProvider clock) : IPeriodReport<LoyaltyStoreReportResult>
 {
     public TimeProvider Clock => clock;
 

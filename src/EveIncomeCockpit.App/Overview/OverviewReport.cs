@@ -11,7 +11,7 @@ namespace EveIncomeCockpit.App.Overview;
 /// Loads the overview: income of the period and of the period before it on one load of the books, today's wealth,
 /// the colonies and the hints built from them.
 /// </summary>
-public sealed class OverviewReport(IncomeReport income, WealthReport wealth, ColonyStore colonies, CharacterStore characters, TimeProvider clock)
+public sealed class OverviewReport(IncomeReport income, WealthReport wealth, ColonyStore colonies, CharacterStore characters, TimeProvider clock) : IPeriodReport<OverviewResult>
 {
     public TimeProvider Clock => clock;
 

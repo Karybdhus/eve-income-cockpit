@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Income;
@@ -20,7 +21,7 @@ namespace EveIncomeCockpit.App.Industry;
 /// </summary>
 public sealed class IndustryReport(
     WalletStore wallet, CharacterStore characters, ContractBook contracts, TradingBook trading, IndustryStores industry, AssetModuleStores stores, TimeProvider clock,
-    BlueprintNpcPrices npcPrices)
+    BlueprintNpcPrices npcPrices) : IPeriodReport<IndustryReportResult>
 {
     public TimeProvider Clock => clock;
 

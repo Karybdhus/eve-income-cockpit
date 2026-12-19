@@ -1,6 +1,7 @@
 using System.Globalization;
 
 using EveIncomeCockpit.App.Contracts;
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
 using EveIncomeCockpit.Core.Assets;
@@ -27,7 +28,7 @@ public sealed class RattingReport(
     ProvenanceBook provenance,
     AssetModuleStores stores,
     AssignmentStore assignments,
-    TimeProvider clock)
+    TimeProvider clock) : IPeriodReport<RattingReportResult>
 {
     private static readonly Dictionary<JournalCategory, RattingIncomeKind> Kinds = new()
     {

@@ -29,7 +29,7 @@ public sealed class IncomeReport(
     ContractBook contracts,
     TradingBook trading,
     ItemTypeStore types,
-    TimeProvider clock)
+    TimeProvider clock) : IPeriodReport<IncomeReportResult>
 {
     public TimeProvider Clock => clock;
 

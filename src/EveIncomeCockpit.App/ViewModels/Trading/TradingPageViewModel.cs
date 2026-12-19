@@ -12,15 +12,11 @@ namespace EveIncomeCockpit.App.ViewModels.Trading;
 /// The trading page: trading profit, revenue by origin, fees and tied capital; the course by day, the best
 /// and worst items and the sales grouped by item or listed by time. Today's stock has a page of its own.
 /// </summary>
-public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<TradingReportResult>
 {
 
     public string CourseTitle => UiText.CourseBy(SlotSize);
-    public PageLoader Loader { get; } = new();
-
     private const int RankedCount = 10;
-
-    private readonly TradingReport _report;
 
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
@@ -52,19 +48,15 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
     private bool _isByTime;
 
     public TradingPageViewModel(TradingReport report, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
         FeeCalculator = feeCalculator;
         Table = new TradeTableViewModel(layout);
         SalesTable = new TradeSalesTableViewModel(layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public FeeCalculatorViewModel FeeCalculator { get; }
 
@@ -86,20 +78,13 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
         IsByTime = true;
     }
 
-    public void Refresh()
+    public override void Refresh()
     {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
+        base.Refresh();
         FeeCalculator.Reload();
     }
 
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(TradingReportResult result)
+    protected override void Apply(TradingReportResult result)
     {
         var balance = result.Balance;
         var capital = result.Capital.Total;

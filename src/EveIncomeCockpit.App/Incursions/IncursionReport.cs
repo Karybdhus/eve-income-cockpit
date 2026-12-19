@@ -1,3 +1,4 @@
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Incursions;
 using EveIncomeCockpit.Core.Loyalty;
@@ -10,7 +11,7 @@ namespace EveIncomeCockpit.App.Incursions;
 /// <summary>
 /// Loads the incursion page of a period: CONCORD's ISK payouts with their tax as the journal proves them and the CONCORD loyalty points received according to the balance snapshots and the detected store purchases. Points are no income.
 /// </summary>
-public sealed class IncursionReport(WalletStore wallet, CharacterStore characters, LoyaltyStore loyalty, Func<IReadOnlyList<StorePurchase>> storePurchases, TimeProvider clock)
+public sealed class IncursionReport(WalletStore wallet, CharacterStore characters, LoyaltyStore loyalty, Func<IReadOnlyList<StorePurchase>> storePurchases, TimeProvider clock) : IPeriodReport<IncursionReportResult>
 {
     public TimeProvider Clock => clock;
 

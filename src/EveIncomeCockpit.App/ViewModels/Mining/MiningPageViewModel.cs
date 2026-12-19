@@ -13,13 +13,9 @@ namespace EveIncomeCockpit.App.ViewModels.Mining;
 /// The mining page: estimated value of what was mined, proven mining income, units and days; the mined value by day;
 /// the largest ore types, characters and systems.
 /// </summary>
-public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class MiningPageViewModel : PeriodReportPageViewModel<MiningReportResult>
 {
-    public PageLoader Loader { get; } = new();
-
     private const int ListCount = 10;
-
-    private readonly MiningReport _report;
 
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
@@ -47,34 +43,18 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
     private bool _hasData;
 
     public MiningPageViewModel(MiningReport report)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public string CourseTitle => UiText.MiningCourse(SlotSize);
 
     public bool ShowNothingMined => HasLedger && !HasData;
 
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(MiningReportResult result)
+    protected override void Apply(MiningReportResult result)
     {
         HasLedger = result.HasLedger;
         HasData = result.Summary.Days.Count > 0;

@@ -12,15 +12,11 @@ namespace EveIncomeCockpit.App.ViewModels.Ratting;
 /// The ratting page: total, net bounties, ESS payouts and loot sales; the course by day; special drops and special kills counted by rank;
 /// every ratting entry of the period.
 /// </summary>
-public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class RattingPageViewModel : PeriodReportPageViewModel<RattingReportResult>
 {
 
     public string CourseTitle => UiText.CourseBy(SlotSize);
-    public PageLoader Loader { get; } = new();
-
     private const int HighlightCount = 10;
-
-    private readonly RattingReport _report;
 
     [ObservableProperty]
     private IReadOnlyList<KpiTileViewModel> _tiles = [];
@@ -42,17 +38,13 @@ public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, 
     private bool _hasData;
 
     public RattingPageViewModel(RattingReport report, ColumnLayoutStore layout)
+        : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
-        _report = report;
         Entries = new RattingEntriesTableViewModel(layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Load();
     }
-
-    public PeriodSelectorViewModel Period { get; }
 
     public RattingEntriesTableViewModel Entries { get; }
 
@@ -60,19 +52,7 @@ public sealed partial class RattingPageViewModel : ViewModelBase, ILoadingPage, 
 
     public bool HasNoKills => Kills.Count == 0;
 
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
-
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(RattingReportResult result)
+    protected override void Apply(RattingReportResult result)
     {
         HasData = result.Balance.Slots.Count > 0;
         Tiles = TilesOf(result);

@@ -13,13 +13,10 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// The income page: category tiles that filter the table, every payment of the period with its type and
 /// evidence, and the "to review" list of unassigned money by journal type.
 /// </summary>
-public sealed partial class IncomePaymentsViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
+public sealed partial class IncomePaymentsViewModel : PeriodReportPageViewModel<IncomeReportResult>
 {
-    public PageLoader Loader { get; } = new();
-
     private static readonly IBrush AllMarker = SeriesPalette.Grey;
 
-    private readonly IncomeReport _report;
     private List<PaymentRowViewModel> _allRows = [];
     private CategoryTileViewModel? _filter;
 
@@ -33,24 +30,13 @@ public sealed partial class IncomePaymentsViewModel : ViewModelBase, ILoadingPag
     private bool _hasData;
 
     public IncomePaymentsViewModel(IncomeReport report, ColumnLayoutStore layout)
+        : base(report)
     {
-        _report = report;
         Table = new PaymentTableViewModel("income.payments", showSource: true, paged: true, layout);
-        Period = new PeriodSelectorViewModel(report.Clock, report.StoredRange());
-        Period.Changed += (_, _) => Load();
         Refresh();
     }
 
-    public PeriodSelectorViewModel Period { get; }
-
     public PaymentTableViewModel Table { get; }
-
-    /// <summary>Called when the page is shown, e.g. after a sync: new months may have appeared.</summary>
-    public void Refresh()
-    {
-        Period.UpdateStoredRange(_report.StoredRange());
-        Load();
-    }
 
     [RelayCommand]
     private void Filter(CategoryTileViewModel tile)
@@ -59,13 +45,7 @@ public sealed partial class IncomePaymentsViewModel : ViewModelBase, ILoadingPag
         ApplyFilter();
     }
 
-    private void Load()
-    {
-        var period = Period.Current();
-        Loader.Run(() => _report.Load(period), Apply);
-    }
-
-    private void Apply(IncomeReportResult result)
+    protected override void Apply(IncomeReportResult result)
     {
         _allRows = result.Entries.Select(entry => new PaymentRowViewModel(entry)).ToList();
         HasData = _allRows.Count > 0;
