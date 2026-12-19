@@ -1,8 +1,11 @@
+using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Loyalty;
+using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.App.ViewModels.Loyalty;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Loyalty;
@@ -12,6 +15,7 @@ using EveIncomeCockpit.Infrastructure.Buyback;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Loyalty;
+using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Infrastructure.Sync;
@@ -117,6 +121,21 @@ public sealed class LoyaltyStoreScenarioTests : IDisposable
         var sale = Assert.Single(page.Sales);
         Assert.Equal((1L, 20_000L), (sale.StoreUnits, sale.Lp));
         Assert.Equal((7_000_000m, -70_000m, 5_100_000m), (sale.SalePrice, sale.Fees!.Value, sale.Cost!.Value));
+    }
+
+    // The page shows the report figures as tiles and fills both tables.
+    [Fact]
+    public void The_page_tiles_show_profit_points_and_isk_per_point_for_the_chosen_period()
+    {
+        var page = new LoyaltyStorePageViewModel(_report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, TimeProvider.System)));
+        page.Period.SelectCommand.Execute(page.Period.Fixed[2]);
+
+        Assert.Equal(
+            [UiText.Isk(1_830_000m), UiText.Quantity(40_000) + " LP", UiText.Quantity(2_000) + " LP", UiText.IskPerLp(91.5m)],
+            page.Tiles.Select(tile => tile.Value));
+        Assert.Equal(UiText.StoreLpReceivedDetail(1_000), page.Tiles[2].Detail);
+        Assert.Equal((2, 1), (page.Purchases.Rows.Count, page.Sales.Rows.Count));
+        Assert.True(page.HasSales && page.HasPurchases && page.HasLoyalty);
     }
 
     public void Dispose()

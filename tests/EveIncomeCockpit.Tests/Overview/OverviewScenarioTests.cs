@@ -34,6 +34,7 @@ public sealed class OverviewScenarioTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly IncomeOverviewViewModel _page;
+    private readonly IncomePaymentsViewModel _payments;
 
     public OverviewScenarioTests()
     {
@@ -57,6 +58,30 @@ public sealed class OverviewScenarioTests : IDisposable
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
         var report = new OverviewReport(income, new WealthReport(stores, characters, contracts, clock), colonies, characters, clock);
         _page = new IncomeOverviewViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
+        _payments = new IncomePaymentsViewModel(income, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
+    }
+
+    // The income page lists every payment of the period, the one to review included; a tile filters the list.
+    [Fact]
+    public void The_income_page_lists_the_payments_and_a_category_tile_filters_them()
+    {
+        _payments.Period.SelectCommand.Execute(_payments.Period.Fixed[2]);
+
+        Assert.Equal(UiText.Isk(2_500m), _payments.Tiles[0].Value);
+        Assert.Equal(UiText.PaymentCount(3), _payments.CountText);
+        var ratting = _payments.Tiles.Single(tile => tile.Category == IncomeCategory.Ratting);
+        Assert.Equal(UiText.Isk(2_500m), ratting.Value);
+
+        _payments.FilterCommand.Execute(ratting);
+
+        Assert.Equal(UiText.PaymentCount(2), _payments.CountText);
+        Assert.True(ratting.IsSelected);
+        Assert.False(_payments.Tiles[0].IsSelected);
+
+        _payments.Period.SelectCommand.Execute(_payments.Period.Fixed[1]);
+
+        Assert.True(_payments.Tiles.Single(tile => tile.Category == IncomeCategory.Ratting).IsSelected);
+        Assert.Equal(UiText.PaymentCount(1), _payments.CountText);
     }
 
     [Fact]
