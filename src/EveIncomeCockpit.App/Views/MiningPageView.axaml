@@ -30,25 +30,6 @@
       <ItemsControl.ItemsPanel>
         <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
-      <ItemsControl.ItemTemplate>
-        <DataTemplate x:DataType="income:KpiTileViewModel">
-          <Border Classes="panel" Margin="0,0,16,0">
-            <StackPanel Spacing="4">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
-                <TextBlock Classes="hint" Text="ⓘ" VerticalAlignment="Center" IsVisible="{Binding HasHint}" ToolTip.Tip="{Binding Hint}" ToolTip.ShowDelay="100" />
-              </StackPanel>
-              <!-- A long value shrinks to the tile width instead of being cut. -->
-              <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left">
-                <SelectableTextBlock Classes="kpi" Text="{Binding Value}" />
-              </Viewbox>
-              <!-- Always laid out, also when empty, so a tile keeps its height when the detail comes or goes. -->
-              <SelectableTextBlock Text="{Binding Detail}" TextWrapping="Wrap" />
-              <SelectableTextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{x:Static app:UiText.ShowDevelopmentNotes}" />
-            </StackPanel>
-          </Border>
-        </DataTemplate>
-      </ItemsControl.ItemTemplate>
     </ItemsControl>
 
     <Border Classes="panel" IsVisible="{Binding ShowNothingMined}">

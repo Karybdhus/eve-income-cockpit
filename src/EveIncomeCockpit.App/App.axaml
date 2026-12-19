@@ -42,6 +42,7 @@
     <DataTemplate DataType="sessions:SessionsPageViewModel"><views:SessionsPageView /></DataTemplate>
     <DataTemplate DataType="industry:IndustryPageViewModel"><views:IndustryPageView /></DataTemplate>
     <DataTemplate DataType="sync:SyncPageViewModel"><views:SyncPageView /></DataTemplate>
+    <DataTemplate DataType="income:KpiTileViewModel"><views:KpiTileView /></DataTemplate>
   </Application.DataTemplates>
 
   <Application.Styles>

@@ -22,7 +22,7 @@
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnPartner}" Binding="{Binding Partner}" Width="1*" MinWidth="70" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnStatus}" Binding="{Binding Status}" Width="1*" MinWidth="70" />
         <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Characters}" Width="1*" MinWidth="70" />
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractAmount}" CellStyleClasses="number" Width="1.3*" MinWidth="170" SortMemberPath="AmountSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractAmount}" CellStyleClasses="number" Width="1.3*" MinWidth="190" SortMemberPath="AmountSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:ContractRowViewModel">
               <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
