@@ -25,7 +25,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractPrice}" CellStyleClasses="number" Width="1*" MinWidth="100" SortMemberPath="PriceSort">
+        <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnContractPrice}" CellStyleClasses="number" Width="1.2*" MinWidth="150" SortMemberPath="PriceSort">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BuybackRowViewModel">
               <TextBlock Text="{Binding Price}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0" />
