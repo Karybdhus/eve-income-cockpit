@@ -136,6 +136,13 @@ public static partial class UiText
         return amount.ToString(format, UiLanguages.Culture(Language));
     }
 
+    // An amount that was never read says so instead of 0 (domain rule "not fetched").
+    public static string IskOrNotFetched(decimal? amount) => amount is { } known ? Isk(known) : NotFetched;
+
+    public static string TableIskOrNotFetched(decimal? amount) => amount is { } known ? TableIsk(known) : NotFetched;
+
+    public static string ShortIskOrNotFetched(decimal? amount) => amount is { } known ? ShortIsk(known) : NotFetched;
+
     public static string Percent(decimal share)
     {
         return share.ToString("P1", UiLanguages.Culture(Language));

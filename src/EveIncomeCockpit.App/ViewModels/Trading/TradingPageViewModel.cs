@@ -111,7 +111,7 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
             new(UiText.TradeProfit, UiText.Isk(result.TradeProfit), UiText.TradeProfitNote, UiText.TradeProfitDetail(balance, result.OtherTradeProfit)),
             new(UiText.MarketRevenue, UiText.Isk(balance.Revenue), UiText.MarketRevenueNote, UiText.RevenueDetail(balance)),
             new(UiText.TradingFees, UiText.Isk(fees), UiText.TradingFeesNote, UiText.TradingFeesDetail(balance)),
-            new(UiText.TiedCapital, capital is { } total ? UiText.Isk(total) : UiText.NotFetched, UiText.TiedCapitalNote,
+            new(UiText.TiedCapital, UiText.IskOrNotFetched(capital), UiText.TiedCapitalNote,
                 capital == 0m ? "" : UiText.CapitalDetail(Ratio(result.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))) { Hint = capital is null ? UiText.NotFetchedOrdersReason : "" },
         ];
         Slots = result.Slots;

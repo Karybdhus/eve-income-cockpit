@@ -106,13 +106,13 @@ public sealed partial class CorporationPageViewModel : ViewModelBase, ILoadingPa
         Columns = result.Summary.Slots.Select(slot => new ChartColumn(slot.Start, slot.Net)).ToList();
         SlotSize = result.Summary.SlotSize;
         Divisions = result.Divisions
-            .Select(division => new HighlightRowViewModel("", UiText.DivisionName(division.Division, division.Name), division.Balance is { } balance ? UiText.ShortIsk(balance) : UiText.NotFetched))
+            .Select(division => new HighlightRowViewModel("", UiText.DivisionName(division.Division, division.Name), UiText.ShortIskOrNotFetched(division.Balance)))
             .ToList();
         ByType = result.Summary.ByRefType.Take(ListCount)
             .Select(row => new HighlightRowViewModel(UiText.Quantity(row.Count), UiText.RefTypeName(row.RefType, row.Amount), UiText.ShortIsk(row.Amount)))
             .ToList();
         Latest = result.Latest
-            .Select(entry => new HighlightRowViewModel(UiText.Date(entry.Date), UiText.RefTypeName(entry.RefType, entry.Amount), entry.Amount is { } amount ? UiText.ShortIsk(amount) : UiText.NotFetched))
+            .Select(entry => new HighlightRowViewModel(UiText.Date(entry.Date), UiText.RefTypeName(entry.RefType, entry.Amount), UiText.ShortIskOrNotFetched(entry.Amount)))
             .ToList();
         OnPropertyChanged(nameof(HasChoice));
     }

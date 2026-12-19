@@ -117,7 +117,7 @@ public sealed partial class IndustryPageViewModel : ViewModelBase, ILoadingPage,
             new(UiText.IndustryProfit, Amount(balance.Profit), UiText.IndustryProfitNote, string.Join(Environment.NewLine, new[] { profitDetail, unknownSales, unknownLosses }.Where(line => line.Length > 0))),
             new(UiText.IndustryRevenue, Amount(balance.Revenue), UiText.IndustryRevenueNote),
             new(UiText.IndustryJobFees, Amount(balance.ProductionFees), UiText.IndustryJobFeesNote),
-            new(UiText.UnsoldOutput, result.UnsoldValue is { } value ? UiText.Isk(value) : UiText.NotFetched, UiText.UnsoldOutputNote,
+            new(UiText.UnsoldOutput, UiText.IskOrNotFetched(result.UnsoldValue), UiText.UnsoldOutputNote,
                 result.UnsoldValue == 0m ? "" : UiText.UnsoldOutputCost(result.UnsoldCost)) { Hint = result.UnsoldValue is null ? UiText.NotFetchedPriceReason : "" },
         ];
     }

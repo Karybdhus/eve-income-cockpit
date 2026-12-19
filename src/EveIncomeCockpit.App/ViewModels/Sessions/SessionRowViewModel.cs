@@ -15,7 +15,7 @@ public sealed partial class SessionRowViewModel(SessionResult result, IReadOnlyD
 
     public string Summary { get; } = UiText.SessionSummary(result.Duration, result.Session.Members.Count, result.BountyPayments);
 
-    public string Earned { get; } = result.NetBounties is { } net ? UiText.Isk(net) : UiText.NotFetched;
+    public string Earned { get; } = UiText.IskOrNotFetched(result.NetBounties);
 
     public string PerHour { get; } = UiText.SessionPerHour(result.PerHour, result.PerCharacterHour);
 

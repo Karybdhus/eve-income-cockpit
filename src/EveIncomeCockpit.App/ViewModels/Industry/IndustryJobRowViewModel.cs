@@ -28,7 +28,7 @@ public sealed class IndustryJobRowViewModel(IndustryJobRow row)
 
     public string Facility { get; } = row.DefaultStructure ? UiText.WithDefaultStructure(row.Facility) : row.Facility;
 
-    public string Fee { get; } = row.Fees is { } fees ? UiText.TableIsk(fees) : UiText.NotFetched;
+    public string Fee { get; } = UiText.TableIskOrNotFetched(row.Fees);
 
     public decimal FeeSort { get; } = row.Fees ?? decimal.MinValue;
 

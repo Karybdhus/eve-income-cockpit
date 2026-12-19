@@ -27,7 +27,7 @@ public sealed class ContractRowViewModel(ContractListRow row)
 
     public string Characters { get; } = row.Characters;
 
-    public string Amount { get; } = row.Amount is { } amount ? UiText.TableIsk(amount) : UiText.NotFetched;
+    public string Amount { get; } = UiText.TableIskOrNotFetched(row.Amount);
 
     public decimal AmountSort { get; } = row.Amount ?? -1m;
 

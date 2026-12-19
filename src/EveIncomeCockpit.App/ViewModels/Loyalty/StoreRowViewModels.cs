@@ -53,7 +53,7 @@ public sealed class StoreSaleRowViewModel(StoreSaleRow row)
 
     public long QuantitySort { get; } = row.StoreUnits;
 
-    public string Cost { get; } = row.Cost is { } cost ? UiText.TableIsk(cost) : UiText.NotFetched;
+    public string Cost { get; } = UiText.TableIskOrNotFetched(row.Cost);
 
     public decimal CostSort { get; } = row.Cost ?? decimal.MinValue;
 
@@ -61,11 +61,11 @@ public sealed class StoreSaleRowViewModel(StoreSaleRow row)
 
     public decimal RevenueSort { get; } = row.SalePrice;
 
-    public string Fees { get; } = row.Fees is { } fees ? UiText.TableIsk(fees) : UiText.NotFetched;
+    public string Fees { get; } = UiText.TableIskOrNotFetched(row.Fees);
 
     public decimal FeesSort { get; } = row.Fees ?? decimal.MinValue;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.TableIsk(profit) : UiText.NotFetched;
+    public string Profit { get; } = UiText.TableIskOrNotFetched(row.Profit);
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 

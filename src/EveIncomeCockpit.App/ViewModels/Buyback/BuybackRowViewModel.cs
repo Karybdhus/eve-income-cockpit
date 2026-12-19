@@ -23,7 +23,7 @@ public sealed class BuybackRowViewModel(BuybackRow row, Action<Uri> openInBrowse
 
     public bool IsUrgent { get; } = row.Urgent;
 
-    public string Price { get; } = row.Price is { } price ? UiText.TableIsk(price) : UiText.NotFetched;
+    public string Price { get; } = UiText.TableIskOrNotFetched(row.Price);
 
     // Unknown amounts sort below every known one.
     public decimal PriceSort { get; } = row.Price ?? decimal.MinValue;

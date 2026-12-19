@@ -33,7 +33,7 @@ public sealed class TradeSaleRowViewModel(TradeSaleRow row)
 
     public decimal FeesSort { get; } = row.Fees;
 
-    public string Profit { get; } = row.Profit is { } profit ? UiText.TableIsk(profit) : UiText.NotFetched;
+    public string Profit { get; } = UiText.TableIskOrNotFetched(row.Profit);
 
     public decimal ProfitSort { get; } = row.Profit ?? decimal.MinValue;
 }

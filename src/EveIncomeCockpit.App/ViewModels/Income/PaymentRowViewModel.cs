@@ -33,7 +33,7 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
         ? UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount) + " · " + detail
         : UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount);
 
-    public string Amount { get; } = item.Entry.Amount is { } amount ? UiText.TableIsk(amount) : UiText.NotFetched;
+    public string Amount { get; } = UiText.TableIskOrNotFetched(item.Entry.Amount);
 
     public decimal AmountValue { get; } = item.Entry.Amount ?? 0m;
 

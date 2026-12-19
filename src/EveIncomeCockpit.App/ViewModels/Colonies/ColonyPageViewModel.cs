@@ -94,7 +94,7 @@ public sealed partial class ColonyPageViewModel : ViewModelBase, ILoadingPage, I
     {
         return rows.Take(ListCount)
             .Select(row => new HighlightRowViewModel(
-                row.Units is { } units ? UiText.Quantity(units) : "", row.Name, row.Value is { } value ? UiText.ShortIsk(value) : UiText.NotFetched))
+                row.Units is { } units ? UiText.Quantity(units) : "", row.Name, UiText.ShortIskOrNotFetched(row.Value)))
             .ToList();
     }
 

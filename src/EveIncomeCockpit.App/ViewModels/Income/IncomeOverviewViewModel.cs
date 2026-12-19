@@ -125,14 +125,14 @@ public sealed partial class IncomeOverviewViewModel : ViewModelBase, ILoadingPag
     {
         var income = result.Income;
         var known = IsSynced(result);
-        var wealth = result.Wealth.Secured is { } secured ? UiText.Isk(secured) : UiText.NotFetched;
+        var wealth = UiText.IskOrNotFetched(result.Wealth.Secured);
 
         return
         [
             new KpiTileViewModel(UiText.IncomeTotal, known ? UiText.Isk(income.Summary.KnownTotal) : UiText.NotFetched, UiText.IncomeTotalNote,
                 result.HasPrevious ? UiText.PreviousPeriod(result.Previous!.Summary.KnownTotal) : "").ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
             new KpiTileViewModel(UiText.SecuredWealth, wealth, UiText.SecuredWealthNote, WealthDetail(result)).ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
-            new KpiTileViewModel(UiText.WalletBalance, income.WalletBalance is { } balance ? UiText.Isk(balance) : UiText.NotFetched, UiText.WalletBalanceNote)
+            new KpiTileViewModel(UiText.WalletBalance, UiText.IskOrNotFetched(income.WalletBalance), UiText.WalletBalanceNote)
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
             new KpiTileViewModel(UiText.Unassigned, known ? UiText.Isk(income.Summary.Unassigned) : UiText.NotFetched, UiText.UnassignedNote)
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
