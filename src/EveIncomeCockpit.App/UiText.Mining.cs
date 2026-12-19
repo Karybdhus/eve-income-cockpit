@@ -18,7 +18,12 @@ public static partial class UiText
     public static string MinedUnitsNote => T("Laut Mining-Ledger von CCP, alle Charaktere zusammen.", "According to CCP's mining ledger, all characters together.");
     public static string MiningDays => T("Mining-Tage", "Mining days");
     public static string MiningDaysNote => T("Tage mit mindestens einem Eintrag im Mining-Ledger.", "Days with at least one mining ledger entry.");
-    public static string MiningCourse => T("Abgebauter Wert nach Tagen", "Mined value by day");
+    public static string MiningCourse(Core.Income.BucketSize size)
+    {
+        return size == Core.Income.BucketSize.Week
+            ? T("Abgebauter Wert nach Wochen", "Mined value by week")
+            : T("Abgebauter Wert nach Tagen", "Mined value by day");
+    }
     public static string MiningCourseLegend => T("Schätzwert zum heutigen Preis, kein Einkommen", "Estimate at today's price, not income");
     public static string MinedByType => T("Nach Erzsorte", "By ore type");
     public static string MinedByCharacter => T("Nach Charakter", "By character");

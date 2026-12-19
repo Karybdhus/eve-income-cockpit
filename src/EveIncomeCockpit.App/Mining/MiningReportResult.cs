@@ -18,6 +18,9 @@ public sealed record MiningReportResult(
 
     /// <summary>The same ore valued at its raw price, shown beside the compressed estimate.</summary>
     public decimal RawEstimatedValue { get; init; }
+
+    /// <summary>The mined value per day or week over the whole period; null before any ledger entry.</summary>
+    public MiningCourseResult? Course { get; init; }
 }
 
 /// <summary>One line of a mining list: an ore type, character or system with its units and estimated value.</summary>

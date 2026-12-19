@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Mining;
 using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.App.ViewModels.Ratting;
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.ViewModels.Mining;
 
@@ -25,6 +26,10 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
 
     [ObservableProperty]
     private IReadOnlyList<ChartColumn> _columns = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CourseTitle))]
+    private BucketSize _slotSize;
 
     [ObservableProperty]
     private IReadOnlyList<HighlightRowViewModel> _types = [];
@@ -53,6 +58,8 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
 
     public PeriodSelectorViewModel Period { get; }
 
+    public string CourseTitle => UiText.MiningCourse(SlotSize);
+
     public bool ShowNothingMined => HasLedger && !HasData;
 
     public void Refresh()
@@ -72,7 +79,8 @@ public sealed partial class MiningPageViewModel : ViewModelBase, ILoadingPage, I
         HasLedger = result.HasLedger;
         HasData = result.Summary.Days.Count > 0;
         Tiles = TilesOf(result).Select(tile => tile.ExplainedBy(UiText.NotFetchedReason(DataModule.Mining))).ToList();
-        Columns = result.Summary.Days.Select(day => new ChartColumn(day.Date.ToDateTime(TimeOnly.MinValue), day.EstimatedValue)).ToList();
+        SlotSize = result.Course?.Size ?? BucketSize.Day;
+        Columns = (result.Course?.Columns ?? []).Select(column => new ChartColumn(column.Start.ToDateTime(TimeOnly.MinValue), column.Value)).ToList();
         Types = Rows(result.ByType, withValue: true);
         Characters = Rows(result.ByCharacter, withValue: true);
         Systems = Rows(result.BySystem, withValue: false);

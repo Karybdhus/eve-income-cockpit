@@ -70,7 +70,8 @@ public sealed class MiningPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(11_880m), _page.Tiles[1].Value);
         Assert.Equal(UiText.Quantity(1_500), _page.Tiles[2].Value);
         Assert.Equal(UiText.Quantity(2), _page.Tiles[3].Value);
-        Assert.Equal([10_000m, 5_000m], _page.Columns.Select(column => column.Value));
+        Assert.Equal([10_000m, 0m, 0m, 0m, 0m, 0m, 0m, 0m, 5_000m, 0m], _page.Columns.Select(column => column.Value));
+        Assert.Equal(new DateTime(2026, 12, 10), _page.Columns[^1].Start);
         Assert.EndsWith("1230", _page.Types.Single().Text, StringComparison.Ordinal);
         Assert.Equal("Alpha", _page.Characters.Single().Text);
         Assert.Equal("Jita", _page.Systems.Single().Text);
@@ -89,6 +90,17 @@ public sealed class MiningPageScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(0m), _page.Tiles[0].Value);
         Assert.True(_page.ShowNothingMined);
         Assert.True(_page.HasLedger);
+    }
+
+    // The ledger reaches back to 1 Dec, the journal only to 2 Dec: the whole time starts with the ledger.
+    [Fact]
+    public void The_whole_time_starts_at_the_first_mining_day_and_runs_to_today()
+    {
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[4]);
+
+        Assert.Equal(new DateTime(2026, 12, 1), _page.Period.CustomFrom);
+        Assert.Equal(10, _page.Columns.Count);
+        Assert.Equal(UiText.MiningCourse(Core.Income.BucketSize.Day), _page.CourseTitle);
     }
 
     // A ledger CCP returned empty was read: the figures are 0 and the page says it is empty (user, 2026-12-13).

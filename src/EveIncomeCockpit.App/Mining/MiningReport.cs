@@ -19,9 +19,23 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
 {
     public TimeProvider Clock => clock;
 
+    /// <summary>The journal's range, widened by the mining ledger, which often reaches further back.</summary>
     public (DateTimeOffset Oldest, DateTimeOffset Newest)? StoredRange()
     {
-        return income.StoredRange();
+        var journal = income.StoredRange();
+        var entries = ledger.All();
+
+        if (entries.Count == 0)
+        {
+            return journal;
+        }
+
+        var oldest = entries.Min(entry => entry.DayStart);
+        var newest = entries.Max(entry => entry.DayStart);
+
+        return journal is { } range
+            ? (range.Oldest < oldest ? range.Oldest : oldest, range.Newest > newest ? range.Newest : newest)
+            : (oldest, newest);
     }
 
     public MiningReportResult Load(ReportingPeriod period)
@@ -49,6 +63,7 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
             // An empty ledger is a read ledger: nothing mined is 0, not unknown (user, 2026-12-13).
             HasLedger = entries.Count > 0 || ledgerRead?.Invoke() == true,
             RawEstimatedValue = MiningSummary.Of(entries, period, RawPrice).EstimatedValue,
+            Course = entries.Count > 0 ? MiningCourse.Of(summary.Days, entries.Min(entry => entry.Date), period, clock.GetUtcNow()) : null,
         };
     }
 
