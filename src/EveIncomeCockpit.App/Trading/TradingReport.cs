@@ -1,5 +1,6 @@
 using System.Globalization;
 
+using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
@@ -14,9 +15,10 @@ namespace EveIncomeCockpit.App.Trading;
 /// <summary>
 /// Loads the trading page: the market sales of a period grouped by item and origin with revenue, fees, cost basis and
 /// profit, the period balance, the capital trading ties up today and the course by day. All characters count
-/// as one whole.
+/// as one whole. The trading profit is the one the income overview shows: beside the market it holds contract sales
+/// of bought goods and payments the user assigned to trading.
 /// </summary>
-public sealed class TradingReport(TradingBook book, CharacterStore characters, AssetModuleStores stores, WalletStore wallet, TimeProvider clock)
+public sealed class TradingReport(TradingBook book, CharacterStore characters, AssetModuleStores stores, WalletStore wallet, IncomeReport income, TimeProvider clock)
 {
     public TimeProvider Clock => clock;
 
@@ -46,14 +48,18 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
             .OrderByDescending(row => row.Revenue)
             .ToList();
 
+        var balance = ledger.BalanceOf(period);
+        var overall = income.Load(period).Summary.Known.GetValueOrDefault(IncomeCategory.TradeProfit, balance.TradeProfit);
+
         return new TradingReportResult(
             items,
-            ledger.BalanceOf(period),
+            balance,
             Capital(ledger, chosen.Select(character => character.CharacterId).ToList()),
             Slots(sales, RunningFeesOf(ledger, period), size),
             sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
         {
             SlotSize = size,
+            OtherTradeProfit = overall - balance.TradeProfit,
             Sales = SalesByTime(sales, NameOf, GoodsOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
         };
     }

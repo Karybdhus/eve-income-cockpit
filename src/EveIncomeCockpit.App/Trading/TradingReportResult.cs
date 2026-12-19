@@ -16,6 +16,12 @@ public sealed record TradingReportResult(
 {
     public BucketSize SlotSize { get; init; } = BucketSize.Day;
 
+    /// <summary>Trading profit outside market sales: contract sales of bought goods and payments assigned to trading.</summary>
+    public decimal OtherTradeProfit { get; init; }
+
+    /// <summary>The whole trading profit of the period, the same as on the income overview.</summary>
+    public decimal TradeProfit => Balance.TradeProfit + OtherTradeProfit;
+
     /// <summary>Every sale of the period, newest first.</summary>
     public IReadOnlyList<TradeSaleRow> Sales { get; init; } = [];
 }

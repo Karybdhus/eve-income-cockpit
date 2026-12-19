@@ -108,11 +108,11 @@ public sealed partial class TradingPageViewModel : ViewModelBase, ILoadingPage, 
         HasData = result.Items.Count > 0;
         Tiles =
         [
-            new(UiText.TradeProfit, UiText.Isk(balance.TradeProfit), UiText.TradeProfitNote, UiText.TradeProfitDetail(balance)),
+            new(UiText.TradeProfit, UiText.Isk(result.TradeProfit), UiText.TradeProfitNote, UiText.TradeProfitDetail(balance, result.OtherTradeProfit)),
             new(UiText.MarketRevenue, UiText.Isk(balance.Revenue), UiText.MarketRevenueNote, UiText.RevenueDetail(balance)),
             new(UiText.TradingFees, UiText.Isk(fees), UiText.TradingFeesNote, UiText.TradingFeesDetail(balance)),
             new(UiText.TiedCapital, capital is { } total ? UiText.Isk(total) : UiText.NotFetched, UiText.TiedCapitalNote,
-                capital == 0m ? "" : UiText.CapitalDetail(Ratio(balance.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))) { Hint = capital is null ? UiText.NotFetchedOrdersReason : "" },
+                capital == 0m ? "" : UiText.CapitalDetail(Ratio(result.TradeProfit, capital), Ratio(result.CostOfGoodsSold, capital))) { Hint = capital is null ? UiText.NotFetchedOrdersReason : "" },
         ];
         Slots = result.Slots;
         SlotSize = result.SlotSize;

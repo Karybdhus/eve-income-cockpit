@@ -13,15 +13,16 @@ public static partial class UiText
         "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Maklergebühren (abzüglich GM-Erstattungen). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
         "Profit of the sales after sales tax and cost basis, minus running broker fees (less GM refunds). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
 
-    public static string TradeProfitDetail(TradingBalance balance)
+    public static string TradeProfitDetail(TradingBalance balance, decimal other)
     {
         ArgumentNullException.ThrowIfNull(balance);
 
         var opening = balance.ProfitFromOpeningStock != 0m ? OpeningStockApart(balance.ProfitFromOpeningStock) + Environment.NewLine : "";
+        var contracts = other != 0m ? T($" · Verträge und Zuordnungen {ShortIsk(other)}", $" · contracts and assignments {ShortIsk(other)}") : "";
 
         return opening + T(
-            $"Verkäufe {ShortIsk(balance.TradeSalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}",
-            $"Sales {ShortIsk(balance.TradeSalesProfit)} · running fees {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}");
+            $"Verkäufe {ShortIsk(balance.TradeSalesProfit)} · laufende Gebühren {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}{contracts}",
+            $"Sales {ShortIsk(balance.TradeSalesProfit)} · running fees {ShortIsk(balance.BrokerFees)}{RefundNote(balance)}{contracts}");
     }
 
     // Names a GM refund inside the running fees, so a fee that seems to vanish is explained.

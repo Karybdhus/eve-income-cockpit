@@ -82,12 +82,12 @@ public sealed class TradingScenarioTests : IDisposable
         var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
 
         var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock));
-        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, clock), layout,
+        _income = new IncomeReport(stores.Wallet, characters, _assignments,
+            new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
+        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, _income, clock), layout,
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
         _wallet = stores.Wallet;
-        _income = new IncomeReport(stores.Wallet, characters, _assignments,
-            new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
     }
 
     [Fact]
@@ -229,8 +229,11 @@ public sealed class TradingScenarioTests : IDisposable
         _assignments.Assign(1, 400, ManualAssignment.AsIncome(IncomeCategory.TradeProfit));
 
         var summary = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Summary;
+        _trading.Refresh();
 
         Assert.Equal(101m, summary.Known[IncomeCategory.TradeProfit]);
+        Assert.Equal(UiText.Isk(101m), _trading.Tiles[0].Value);
+        Assert.EndsWith(UiText.ShortIsk(5m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
     }
 
     // A GM transfer paying back exactly the broker fee of 5 Dec offsets it; any other GM payment waits for review.
