@@ -14,6 +14,9 @@ public enum JournalCategory
     BountyTaxUnvalidated,
     InternalTransfer,
     TransferUnresolved,
+
+    /// <summary>ISK given directly to a player who is not an own character, such as a tip: a donation, never a cost.</summary>
+    DonationGiven,
     ContractEscrow,
     MarketEscrow,
     FreelanceReward,

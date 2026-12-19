@@ -60,6 +60,16 @@ public sealed class JournalClassifierTests
     }
 
     [Fact]
+    public void Isk_given_to_a_stranger_is_a_donation_but_money_from_one_stays_unresolved()
+    {
+        var tip = Entry("player_donation", -20_000_000, firstParty: 1, secondParty: 99);
+        var corpPayment = Entry("corporation_account_withdrawal", -1_000_000, firstParty: 1, secondParty: 99);
+
+        Assert.Equal((JournalCategory.DonationGiven, EvidenceQuality.Measured), (JournalClassifier.Classify(tip, Own).Category, JournalClassifier.Classify(tip, Own).Quality));
+        Assert.Equal(JournalCategory.TransferUnresolved, JournalClassifier.Classify(corpPayment, Own).Category);
+    }
+
+    [Fact]
     public void A_missing_amount_never_counts_as_a_receipt()
     {
         var result = JournalClassifier.Classify(Entry("bounty_prizes", null), Own);

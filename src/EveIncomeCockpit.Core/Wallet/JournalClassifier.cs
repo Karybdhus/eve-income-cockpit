@@ -116,8 +116,14 @@ public static class JournalClassifier
         var bothOwn = entry.FirstPartyId is { } first && own.Contains(first)
             && entry.SecondPartyId is { } second && own.Contains(second);
 
-        return bothOwn
-            ? JournalClassification.Measured(JournalCategory.InternalTransfer)
+        if (bothOwn)
+        {
+            return JournalClassification.Measured(JournalCategory.InternalTransfer);
+        }
+
+        // Money the user gives a stranger directly is a donation, e.g. a tip for a courier (user, 2026-12-19).
+        return entry.RefType == "player_donation" && entry.Amount < 0m
+            ? JournalClassification.Measured(JournalCategory.DonationGiven)
             : JournalClassification.Unknown(JournalCategory.TransferUnresolved);
     }
 

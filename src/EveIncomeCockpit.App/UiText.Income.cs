@@ -194,6 +194,7 @@ public static partial class UiText
             JournalCategory.RattingTax => T("Kopfgeld-Steuer", "Bounty tax"),
             JournalCategory.InternalTransfer => T("Interner Transfer", "Internal transfer"),
             JournalCategory.TransferUnresolved => T("Transfer (ungeklärt)", "Transfer (unresolved)"),
+            JournalCategory.DonationGiven => T("Spende", "Donation"),
             JournalCategory.ContractEscrow => T("Vertragssicherheit", "Contract collateral"),
             JournalCategory.MarketEscrow => T("Kauforder-Escrow", "Buy-order escrow"),
             JournalCategory.LoyaltyStorePayment => T("LP-Store-Kauf", "LP store purchase"),
