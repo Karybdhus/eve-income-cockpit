@@ -67,7 +67,7 @@ public static class SyncSourceCatalog
             new StationOwnerSource(feeBasis, orderArchive),
             new ItemTypeSource(stores.Types, stores.Assets, stores.Orders, universe),
             new LocationNameSource(stores.Locations, stores.Assets, universe),
-            new StructureNameSource(stores.Locations, stores.Assets, stores.Orders, industry.Jobs, clock, universe),
+            new StructureNameSource(stores.Locations, stores.Assets, stores.Orders, industry.Jobs, clock, universe, buyback.Contracts.StartsIssuedBy),
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
             new WealthSnapshotSource(stores, clock),
         ];

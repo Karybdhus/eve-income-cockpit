@@ -121,6 +121,14 @@ public sealed class CorporationContractStore(string databasePath)
         return types;
     }
 
+    /// <summary>Where the character's own corporation contracts start; only the issuer is sure to have docking access.</summary>
+    public IEnumerable<long> StartsIssuedBy(string characterId)
+    {
+        var issuer = long.Parse(characterId, System.Globalization.CultureInfo.InvariantCulture);
+
+        return All().Where(entry => entry.Contract.IssuerId == issuer).Select(entry => entry.Contract.StartLocationId).OfType<long>().Distinct();
+    }
+
     public IReadOnlyList<CorporationContract> All()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);

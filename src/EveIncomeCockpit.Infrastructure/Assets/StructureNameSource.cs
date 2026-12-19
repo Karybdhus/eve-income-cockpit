@@ -9,13 +9,14 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.Infrastructure.Assets;
 
 /// <summary>
-/// Names the player structures the character has assets, industry jobs or market orders in, with their type and
-/// system, and reads the security of those systems from the public route. Only characters with docking access may
+/// Names the player structures the character has assets, industry jobs or market orders in, or sent a contract from
+/// (<paramref name="contractStarts"/>, such as corporation buyback contracts), with their type and system, and reads the security of those systems from the public route. Only characters with docking access may
 /// read a structure, so a refused or unknown structure is noted for this character and asked again a week later at
 /// the earliest; a few lookups per run keep the requests spread out.
 /// </summary>
 public sealed class StructureNameSource(
-    LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock, StaticUniverse? universe = null) : ISyncSource
+    LocationNameStore names, AssetStore assets, MarketOrderStore orders, IndustryJobStore jobs, TimeProvider clock, StaticUniverse? universe = null,
+    Func<string, IEnumerable<long>>? contractStarts = null) : ISyncSource
 {
     private readonly StaticUniverse _universe = universe ?? StaticUniverse.None;
 
@@ -87,6 +88,8 @@ public sealed class StructureNameSource(
         var inJobs = jobs.All().Where(stored => stored.CharacterId == characterId).Select(stored => stored.Job.Place.StationId);
         var inOrders = orders.Current(characterId)?.Orders.Select(order => order.LocationId) ?? [];
 
-        return inAssets.Concat(inJobs).Concat(inOrders).Where(AssetLocations.IsStructure).Distinct();
+        var inContracts = contractStarts?.Invoke(characterId) ?? [];
+
+        return inAssets.Concat(inJobs).Concat(inOrders).Concat(inContracts).Where(AssetLocations.IsStructure).Distinct();
     }
 }

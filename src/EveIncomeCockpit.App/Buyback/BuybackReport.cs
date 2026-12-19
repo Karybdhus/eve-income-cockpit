@@ -108,7 +108,7 @@ public sealed class BuybackReport(
         var names = corporation.Accesses().GroupBy(access => access.CorporationId).ToDictionary(group => group.Key, group => group.First().CorporationName);
 
         return candidates.Select(candidate => candidate.CorporationId).Concat(seesAll.Keys).Distinct()
-            .Select(id => new BuybackCorporation(id, names.GetValueOrDefault(id, id.ToString(CultureInfo.InvariantCulture)), seesAll.ContainsKey(id)))
+            .Select(id => new BuybackCorporation(id, names.GetValueOrDefault(id, UiText.UnknownCorporation), seesAll.ContainsKey(id)))
             .OrderBy(choice => choice.Name, StringComparer.CurrentCulture)
             .ToList();
     }
@@ -161,7 +161,7 @@ public sealed class BuybackReport(
 
         public string IssuerName(long issuerId)
         {
-            return Own.TryGetValue(issuerId, out var name) || Names.TryGetValue(issuerId, out name) ? name : issuerId.ToString(CultureInfo.InvariantCulture);
+            return Own.TryGetValue(issuerId, out var name) || Names.TryGetValue(issuerId, out name) ? name : UiText.UnknownCharacter;
         }
 
         public string LocationName(long? locationId)
@@ -171,7 +171,7 @@ public sealed class BuybackReport(
                 return UiText.NotFetched;
             }
 
-            return Places.TryGetValue(id, out var name) ? name : id.ToString(CultureInfo.InvariantCulture);
+            return Places.TryGetValue(id, out var name) ? name : UiText.UnnamedPlace(id);
         }
     }
 }

@@ -9,6 +9,16 @@ namespace EveIncomeCockpit.App;
 public static partial class UiText
 {
     public static string BuybackPage => "Buyback";
+    public static string UnknownCharacter => T("Charakter unbekannt", "Unknown character");
+    public static string UnknownCorporation => T("Corporation unbekannt", "Unknown corporation");
+
+    /// <summary>A place without a name: a structure the user cannot dock at, or a station not looked up yet.</summary>
+    public static string UnnamedPlace(long locationId)
+    {
+        return Core.Assets.AssetLocations.IsStructure(locationId)
+            ? T("Struktur unbekannt", "Unknown structure")
+            : T("Station unbekannt", "Unknown station");
+    }
     public static string BuybackNote => T(
         "Geprüft werden alle Item-Tausch-Verträge an die Corp. Ist das Janice-Appraisal aus dem Link gelesen, gilt dessen Jita-Buy-Wert. Grün heißt nur: Preis und Gruppen passen. Inhalt und Ort prüft das Spiel beim Annehmen.",
         "All item exchanges to the corp are checked. Once the Janice appraisal from the link is read, its Jita buy value counts. Green only means price and groups fit. The game checks content and location on accepting.");

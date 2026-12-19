@@ -63,6 +63,20 @@ public sealed class StructureNameSourceTests : IDisposable
         Assert.Equal(35827, _stores.Locations.StructureFacts()[Sotiyo].TypeId);
     }
 
+    // A buyback contract the character sent from a structure names that structure too.
+    [Fact]
+    public async Task Structures_the_character_sent_contracts_from_are_named()
+    {
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Home - Athanor","owner_id":1,"solar_system_id":30000142,"type_id":35835}"""));
+        _esi.Server.Reply(() => EsiFixture.Json("""{"name":"Jita","security_status":0.9,"system_id":30000142}"""));
+
+        await new StructureNameSource(_stores.Locations, _stores.Assets, _stores.Orders, _jobs, _esi.Clock, contractStarts: _ => [Athanor, 60003760])
+            .RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Home - Athanor", _stores.Locations.All()[Athanor]);
+        Assert.Equal(2, _esi.Server.Requests.Count);
+    }
+
     [Fact]
     public async Task A_refused_structure_is_asked_again_only_after_a_week()
     {

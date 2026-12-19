@@ -87,6 +87,19 @@ public sealed class BuybackReportTests : IDisposable
         Assert.Equal([BuybackIssue.NotReadYet], row.Verdict.Notes);
     }
 
+    // Names instead of ids: a member and a structure nobody could look up yet say so in words.
+    [Fact]
+    public void An_unknown_member_and_structure_are_named_in_words_not_by_id()
+    {
+        Grant(["Accountant"]);
+        _buyback.Contracts.Save(Corp, [ItemExchange(id: 12, issuer: Member, price: 900_001m) with { Title = Title, StartLocationId = 1_035_000_000_001 }], Issued);
+
+        var row = _report.Load(Corp, openOnly: true).Rows.Single(row => row.ContractId == 12);
+
+        Assert.Equal((UiText.UnknownCharacter, UiText.UnnamedPlace(1_035_000_000_001)), (row.Issuer, row.Location));
+        Assert.NotEqual(UiText.UnnamedPlace(60003760), row.Location);
+    }
+
     [Fact]
     public async Task A_finished_contract_is_read_from_janice_once_finished_contracts_are_shown()
     {
