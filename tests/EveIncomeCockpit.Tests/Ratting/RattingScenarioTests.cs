@@ -137,14 +137,4 @@ public sealed class RattingScenarioTests : IDisposable
     {
         return new JournalEntry(id, Alpha, at, refType, amount, null, null, Alpha, contextId, contextType, "synthetic", reason, null, null);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

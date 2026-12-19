@@ -157,14 +157,4 @@ public sealed class OpeningStockScenarioTests : IDisposable
     {
         return new JournalEntry(contractId * 10, Alpha, at, refType, amount, null, null, Alpha, contractId, "contract_id", "synthetic", null, null, null);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

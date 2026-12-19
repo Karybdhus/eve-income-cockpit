@@ -73,14 +73,4 @@ public sealed class LotPoolScenarioTests : IDisposable
     {
         return new WalletTransaction(id, owner, at, Tritanium, quantity, isBuy ? 5m : 7m, Stranger, 60003760, isBuy, IsPersonal: true, id * 10);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

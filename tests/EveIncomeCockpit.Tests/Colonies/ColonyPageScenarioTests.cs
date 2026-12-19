@@ -146,14 +146,4 @@ public sealed class ColonyPageScenarioTests : IDisposable
         return new JournalEntry(id, 1, at, refType, amount, null, null, null, contextId, contextId is null ? null : "market_transaction_id",
             "synthetic", null, null, null);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

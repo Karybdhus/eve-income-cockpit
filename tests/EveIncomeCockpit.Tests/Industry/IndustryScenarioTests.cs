@@ -152,14 +152,4 @@ public sealed class IndustryScenarioTests : IDisposable
     {
         return new JournalEntry(id, Alpha, Day.AddDays(1), refType, amount, null, Alpha, null, 7, "industry_job_id", "fee", null, null, null);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

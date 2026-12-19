@@ -48,14 +48,4 @@ public sealed class ListedOpeningStockDropTests : IDisposable
     {
         _database.Dispose();
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

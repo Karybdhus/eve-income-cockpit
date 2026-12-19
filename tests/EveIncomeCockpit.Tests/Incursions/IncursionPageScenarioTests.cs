@@ -194,14 +194,4 @@ public sealed class IncursionPageScenarioTests : IDisposable
 
         return new JournalEntry(id, owner, at, refType, amount, null, sender, null, null, null, "synthetic", null, null, null);
     }
-
-    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone => TimeZoneInfo.Utc;
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
-    }
 }

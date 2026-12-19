@@ -29,7 +29,7 @@ public sealed class WealthPageScenarioTests : IDisposable
 
     public WealthPageScenarioTests()
     {
-        var clock = new BerlinClock(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+        var clock = new FixedClock(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero), TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin"));
         new DatabaseMigrator(MigrationCatalog.All, new DatabaseBackup(clock)).Migrate(_database.FilePath);
         AddCharacter("1", "Alpha");
         AddCharacter("2", "Beta");
@@ -132,15 +132,5 @@ public sealed class WealthPageScenarioTests : IDisposable
         _database.Execute(
             "INSERT INTO characters (character_id, name, owner_hash, granted_scopes, is_connected, connected_at) "
             + $"VALUES ('{characterId}', '{name}', 'owner', '[]', 1, '2026-11-20T00:00:00Z');");
-    }
-
-    private sealed class BerlinClock(DateTimeOffset now) : TimeProvider
-    {
-        public override TimeZoneInfo LocalTimeZone { get; } = TimeZoneInfo.FindSystemTimeZoneById("Europe/Berlin");
-
-        public override DateTimeOffset GetUtcNow()
-        {
-            return now;
-        }
     }
 }
