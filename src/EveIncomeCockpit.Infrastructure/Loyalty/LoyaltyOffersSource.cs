@@ -36,7 +36,7 @@ public sealed class LoyaltyOffersSource(LoyaltyStore balances, LoyaltyOfferStore
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
         var corporations = balances.All()
             .Where(snapshot => snapshot.CharacterId == characterId)
             .SelectMany(snapshot => snapshot.PointsByCorporation.Keys)

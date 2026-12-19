@@ -23,7 +23,7 @@ public sealed class ColonySource(ColonyStore store, TimeProvider clock) : ISyncS
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
         var path = $"/characters/{context.CharacterId}/planets";
         var list = await context.Esi.GetAsync(new EsiRequest(path, ColonyRoutes.CharacterPlanets, context.CharacterId), cancellationToken).ConfigureAwait(false);
         var colonies = new List<Colony>();

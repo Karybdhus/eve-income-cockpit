@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.Infrastructure.Characters;
@@ -12,4 +14,8 @@ public sealed record CharacterRecord(
     IReadOnlyList<string> GrantedScopes,
     bool IsConnected,
     DateTimeOffset ConnectedAt,
-    IReadOnlyList<DataModule> EnabledModules);
+    IReadOnlyList<DataModule> EnabledModules)
+{
+    /// <summary>The character id as EVE numbers it; stored as text.</summary>
+    public long EveId => long.Parse(CharacterId, CultureInfo.InvariantCulture);
+}

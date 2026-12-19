@@ -35,8 +35,8 @@ public sealed class LoyaltyStoreReport(
         ArgumentNullException.ThrowIfNull(period);
 
         var known = characters.List();
-        var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
-        var characterNames = known.ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var own = known.Select(character => character.EveId).ToHashSet();
+        var characterNames = known.ToDictionary(character => character.EveId, character => character.Name);
         var ledger = trading.Load(own);
         var naming = new Naming(characterNames, names.All(), types.All());
         var allPurchases = ledger.Store.Purchases;

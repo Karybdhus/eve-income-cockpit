@@ -65,7 +65,7 @@ public sealed class ColonyReport(
         IReadOnlyDictionary<long, string> locations,
         IReadOnlyDictionary<int, ItemType> types)
     {
-        var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var names = characters.List().ToDictionary(character => character.EveId, character => character.Name);
 
         return overview.Colonies
             .Select(status => new ColonyRow(

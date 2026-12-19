@@ -20,7 +20,7 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
     public ProvenanceReportResult Load()
     {
         var chosen = characters.List();
-        var own = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var own = chosen.Select(character => character.EveId).ToHashSet();
         var ledger = book.Load(own);
         var known = stores.Types.All();
         var prices = stores.Prices.Book();

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Incursions;
 using EveIncomeCockpit.Core.Loyalty;
@@ -25,7 +23,7 @@ public sealed class IncursionReport(WalletStore wallet, CharacterStore character
     {
         ArgumentNullException.ThrowIfNull(period);
 
-        var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var names = characters.List().ToDictionary(character => character.EveId, character => character.Name);
         var payouts = IncursionPayouts.Of(wallet.Journal(period.From, period.To));
         var snapshots = loyalty.All();
         var receipts = LoyaltyInflow.Of(snapshots, LoyaltyInflow.Concord, storePurchases()).Where(receipt => period.Contains(receipt.At)).ToList();

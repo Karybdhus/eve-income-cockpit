@@ -33,7 +33,7 @@ public sealed class CorporationContractSource(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
         var access = corporation.Accesses()
             .FirstOrDefault(access => access.CharacterId == characterId && access.OpensFinances && access.CheckedAt >= clock.GetUtcNow() - RoleCheckAge);
 

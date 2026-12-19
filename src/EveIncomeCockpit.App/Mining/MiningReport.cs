@@ -49,7 +49,7 @@ public sealed class MiningReport(MiningLedgerStore ledger, CharacterStore charac
         decimal? CompressedPrice(int typeId) => (compressed.TryGetValue(typeId, out var form) ? RawPrice(form) : null) ?? RawPrice(typeId);
         var summary = MiningSummary.Of(entries, period, CompressedPrice);
         var types = stores.Types.All();
-        var names = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var names = characters.List().ToDictionary(character => character.EveId, character => character.Name);
         var systems = stores.Locations.All();
         var proven = income.Load(period).Summary;
 

@@ -146,7 +146,7 @@ public sealed partial class CharactersPageViewModel : ViewModelBase, IRefreshOnS
         foreach (var record in _services.Characters.List())
         {
             var lastSync = _services.SyncRuns.LastCompleteSync(record.CharacterId);
-            Characters.Add(new CharacterRowViewModel(record, lastSync, traders.Contains(long.Parse(record.CharacterId, CultureInfo.InvariantCulture))));
+            Characters.Add(new CharacterRowViewModel(record, lastSync, traders.Contains(record.EveId)));
         }
 
         OnPropertyChanged(nameof(HasNoCharacters));

@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Infrastructure.Assets;
@@ -27,7 +25,7 @@ public sealed class MiningLedgerSource(MiningLedgerStore store, TimeProvider clo
 
         var request = new EsiRequest($"/characters/{context.CharacterId}/mining", MiningRoutes.CharacterMining, context.CharacterId);
         var pages = await context.Pages.ReadAllAsync(request, cancellationToken).ConfigureAwait(false);
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
         var entries = pages.SelectMany(page => Parse(page.Body, characterId)).ToList();
 
         store.SaveObserved(context.CharacterId, clock.GetUtcNow(), entries);

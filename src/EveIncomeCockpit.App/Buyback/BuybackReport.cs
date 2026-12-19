@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Buyback;
@@ -29,7 +27,7 @@ public sealed class BuybackReport(
 
     public BuybackReportResult Load(long? corporationId, bool openOnly)
     {
-        var own = characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var own = characters.List().ToDictionary(character => character.EveId, character => character.Name);
         var candidates = Candidates(own.Keys.ToHashSet(), SeesAll(own));
         var corporations = Corporations(candidates, SeesAll(own));
         var selected = corporations.FirstOrDefault(choice => choice.CorporationId == corporationId) ?? corporations.FirstOrDefault();
@@ -77,7 +75,7 @@ public sealed class BuybackReport(
     private Dictionary<long, string> SeesAll(Dictionary<long, string> own)
     {
         var connected = characters.List().Where(character => character.IsConnected)
-            .Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+            .Select(character => character.EveId).ToHashSet();
 
         return corporation.Accesses()
             .Where(access => access.OpensFinances && connected.Contains(access.CharacterId) && own.ContainsKey(access.CharacterId))

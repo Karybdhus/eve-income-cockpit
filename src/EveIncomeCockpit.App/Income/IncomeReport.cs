@@ -59,7 +59,7 @@ public sealed class IncomeReport(
     private IncomeInputs Prepare()
     {
         var known = characters.List();
-        var ownIds = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var ownIds = known.Select(character => character.EveId).ToHashSet();
         var tradingLedger = trading.Load(ownIds);
 
         return new IncomeInputs(

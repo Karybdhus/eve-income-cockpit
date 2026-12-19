@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Esi;
@@ -31,7 +29,7 @@ public sealed class WalletJournalSource(WalletStore store) : ISyncSource
             return SyncSourceResult.Complete;
         }
 
-        var owner = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var owner = context.EveId;
         store.SaveJournal(MergeById(pages.SelectMany(page => EsiWalletJson.ParseJournal(page.Body, owner))));
 
         return SyncSourceResult.Complete;

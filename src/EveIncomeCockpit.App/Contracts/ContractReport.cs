@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
@@ -34,7 +32,7 @@ public sealed class ContractReport(ContractBook book, ProvenanceBook provenance,
         ArgumentNullException.ThrowIfNull(period);
 
         var known = characters.List();
-        var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var own = known.Select(character => character.EveId).ToHashSet();
         var names = known.ToDictionary(character => character.CharacterId, character => character.Name);
         var ledger = book.Load(own, provenance.Load(own).CoverBySale);
         var now = clock.GetUtcNow();

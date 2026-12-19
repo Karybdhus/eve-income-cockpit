@@ -52,7 +52,7 @@ public sealed class CorporationSource(CorporationStore store, TimeProvider clock
         var corporationId = EsiCorporationJson.ParseCorporationId(character.Body);
         var corporation = await context.Esi.GetAsync(new EsiRequest($"/corporations/{Text(corporationId)}", CorporationRoutes.Corporation), cancellationToken).ConfigureAwait(false);
         var name = EsiCorporationJson.ParseName(corporation.Body);
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
 
         if (!CorporationRoles.IsPlayerCorporation(corporationId))
         {

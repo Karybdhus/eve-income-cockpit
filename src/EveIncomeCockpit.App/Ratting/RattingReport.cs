@@ -49,8 +49,8 @@ public sealed class RattingReport(
         ArgumentNullException.ThrowIfNull(period);
 
         var known = characters.List();
-        var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
-        var names = known.ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        var own = known.Select(character => character.EveId).ToHashSet();
+        var names = known.ToDictionary(character => character.EveId, character => character.Name);
         var types = stores.Types.All();
 
         var decided = assignments.All();

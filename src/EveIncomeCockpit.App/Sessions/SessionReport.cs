@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.Core.Sessions;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -17,7 +15,7 @@ public sealed class SessionReport(SessionStore sessions, WalletStore wallet, Cha
 
     public IReadOnlyDictionary<long, string> CharacterNames()
     {
-        return characters.List().ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+        return characters.List().ToDictionary(character => character.EveId, character => character.Name);
     }
 
     public IReadOnlyList<SessionResult> Load()

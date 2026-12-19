@@ -37,7 +37,7 @@ public sealed class IndustryReport(
         ArgumentNullException.ThrowIfNull(period);
 
         var known = characters.List();
-        var own = known.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var own = known.Select(character => character.EveId).ToHashSet();
         var names = known.ToDictionary(character => character.CharacterId, character => character.Name, StringComparer.Ordinal);
         var types = stores.Types.All();
         string TypeName(int typeId) => types.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);

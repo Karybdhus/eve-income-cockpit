@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Contracts;
@@ -75,8 +73,8 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
             return null;
         }
 
-        var own = characters.List().Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
-        var issuers = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var own = characters.List().Select(character => character.EveId).ToHashSet();
+        var issuers = chosen.Select(character => character.EveId).ToHashSet();
         var open = contracts.Load(own).Views.Where(view => issuers.Contains(view.Contract.IssuerId));
 
         return ContractPending.Total(open, own, clock.GetUtcNow());

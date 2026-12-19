@@ -28,7 +28,7 @@ public sealed class StationOwnerSource(FeeBasisStore store, MarketOrderArchive o
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var characterId = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var characterId = context.EveId;
         var known = store.StationOwners();
         var missing = orders.All()
             .Where(order => order.CharacterId == characterId)

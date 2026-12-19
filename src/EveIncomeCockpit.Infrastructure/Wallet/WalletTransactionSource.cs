@@ -27,7 +27,7 @@ public sealed class WalletTransactionSource(WalletStore store) : ISyncSource
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var owner = long.Parse(context.CharacterId, CultureInfo.InvariantCulture);
+        var owner = context.EveId;
         var knownNewest = store.NewestTransactionId(context.CharacterId);
         long? cursor = null;
 

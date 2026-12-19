@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using EveIncomeCockpit.Core.Corporation;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -50,7 +48,7 @@ public sealed class CorporationReport(CorporationStore store, CharacterStore cha
     private List<CorporationChoice> Corporations()
     {
         var connected = characters.List().Where(character => character.IsConnected)
-            .ToDictionary(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture), character => character.Name);
+            .ToDictionary(character => character.EveId, character => character.Name);
 
         return store.Accesses()
             .Where(access => access.OpensFinances && connected.ContainsKey(access.CharacterId))

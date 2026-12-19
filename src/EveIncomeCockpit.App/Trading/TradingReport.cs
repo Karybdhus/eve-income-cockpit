@@ -32,7 +32,7 @@ public sealed class TradingReport(TradingBook book, CharacterStore characters, A
         ArgumentNullException.ThrowIfNull(period);
 
         var chosen = characters.List();
-        var own = chosen.Select(character => long.Parse(character.CharacterId, CultureInfo.InvariantCulture)).ToHashSet();
+        var own = chosen.Select(character => character.EveId).ToHashSet();
         var ledger = book.Load(own);
         var sales = ledger.Sales.Where(result => period.Contains(result.Sale.Date)).ToList();
         var size = TimeBuckets.SizeFor(period, sales.Select(result => result.Sale.Date), clock.GetUtcNow());
