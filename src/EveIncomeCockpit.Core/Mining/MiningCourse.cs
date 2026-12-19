@@ -21,7 +21,7 @@ public static class MiningCourse
             return new MiningCourseResult(BucketSize.Day, []);
         }
 
-        var periodStart = DateOnly.FromDateTime(period.From.UtcDateTime);
+        var periodStart = FirstDayIn(period);
         var first = periodStart > firstLedgerDay ? periodStart : firstLedgerDay;
         var last = DateOnly.FromDateTime((period.To < now ? period.To.AddTicks(-1) : now).UtcDateTime);
         var size = last.DayNumber - first.DayNumber > DailyUpToDays ? BucketSize.Week : BucketSize.Day;
@@ -37,6 +37,16 @@ public static class MiningCourse
         }
 
         return new MiningCourseResult(size, columns);
+    }
+
+    // Ledger days are EVE (UTC) days and count for the period when their start lies in it, like the totals do.
+    // A local midnight east of UTC falls on the evening before, so that day is not part of the period.
+    private static DateOnly FirstDayIn(ReportingPeriod period)
+    {
+        var from = period.From.UtcDateTime;
+        var day = DateOnly.FromDateTime(from);
+
+        return from.TimeOfDay > TimeSpan.Zero ? day.AddDays(1) : day;
     }
 
     private static DateOnly StartOf(DateOnly day, BucketSize size)

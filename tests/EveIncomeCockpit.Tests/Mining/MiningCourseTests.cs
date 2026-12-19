@@ -20,6 +20,19 @@ public sealed class MiningCourseTests
         Assert.Equal(50m, course.Columns.Sum(column => column.Value));
     }
 
+    // Local midnight in UTC+1 is 23:00 UTC the day before; that UTC day is outside the period totals and the chart.
+    [Fact]
+    public void The_course_starts_on_the_first_eve_day_inside_the_local_period()
+    {
+        var zone = TimeZoneInfo.CreateCustomTimeZone("UTC+1", TimeSpan.FromHours(1), "UTC+1", "UTC+1");
+        var period = ReportingPeriod.LastDays(30, Now, zone);
+
+        var course = MiningCourse.Of([new MiningDay(new DateOnly(2026, 11, 28), 50m, 5)], new DateOnly(2026, 9, 1), period, Now);
+
+        Assert.Equal(new DateOnly(2026, 11, 20), course.Columns[0].Start);
+        Assert.True(period.Contains(new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero)));
+    }
+
     [Fact]
     public void A_course_before_the_first_ledger_day_starts_there()
     {
