@@ -77,24 +77,57 @@ internal sealed class EsiFixture : IDisposable
 }
 
 /// <summary>
-/// Answers requests with prepared responses in order and remembers what was sent.
+/// Answers requests with prepared responses and remembers what was sent. A response tied to a part of the
+/// request URI answers that request whatever order parallel requests arrive in; the rest answer in order.
 /// </summary>
 internal sealed class ScriptedServer : HttpMessageHandler
 {
+    private readonly Lock _gate = new();
     private readonly Queue<Func<HttpResponseMessage>> _responses = new();
+    private readonly List<(string UriPart, Func<HttpResponseMessage> Response)> _tied = [];
 
     public List<HttpRequestMessage> Requests { get; } = [];
 
     public void Reply(Func<HttpResponseMessage> response)
     {
-        _responses.Enqueue(response);
+        lock (_gate)
+        {
+            _responses.Enqueue(response);
+        }
+    }
+
+    public void ReplyTo(string uriPart, Func<HttpResponseMessage> response)
+    {
+        lock (_gate)
+        {
+            _tied.Add((uriPart, response));
+        }
     }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        Requests.Add(request);
+        return Task.FromResult(Answer(request)());
+    }
 
-        return Task.FromResult(_responses.Dequeue()());
+    private Func<HttpResponseMessage> Answer(HttpRequestMessage request)
+    {
+        lock (_gate)
+        {
+            Requests.Add(request);
+
+            var uri = request.RequestUri!.ToString();
+            var index = _tied.FindIndex(tied => uri.Contains(tied.UriPart, StringComparison.Ordinal));
+
+            if (index < 0)
+            {
+                return _responses.Dequeue();
+            }
+
+            var response = _tied[index].Response;
+            _tied.RemoveAt(index);
+
+            return response;
+        }
     }
 }
 

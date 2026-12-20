@@ -13,14 +13,31 @@ public sealed class PriceStore(string databasePath)
     {
         ArgumentNullException.ThrowIfNull(quote);
 
+        SaveQuotes([quote]);
+    }
+
+    /// <summary>Stores a batch of quotes in one transaction; each replaces the earlier quote of its type.</summary>
+    public void SaveQuotes(IEnumerable<JitaQuote> quotes)
+    {
+        ArgumentNullException.ThrowIfNull(quotes);
+
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
+        command.Transaction = transaction;
         command.CommandText = "INSERT OR REPLACE INTO jita_quotes VALUES ($type, $bid, $ask, $observed);";
-        command.Parameters.AddWithValue("$type", quote.TypeId);
-        command.Parameters.AddWithValue("$bid", quote.BestBid is { } bid ? StoredValues.Format(bid) : DBNull.Value);
-        command.Parameters.AddWithValue("$ask", quote.BestAsk is { } ask ? StoredValues.Format(ask) : DBNull.Value);
-        command.Parameters.AddWithValue("$observed", StoredValues.Format(quote.ObservedAt));
-        command.ExecuteNonQuery();
+
+        foreach (var quote in quotes)
+        {
+            command.Parameters.Clear();
+            command.Parameters.AddWithValue("$type", quote.TypeId);
+            command.Parameters.AddWithValue("$bid", quote.BestBid is { } bid ? StoredValues.Format(bid) : DBNull.Value);
+            command.Parameters.AddWithValue("$ask", quote.BestAsk is { } ask ? StoredValues.Format(ask) : DBNull.Value);
+            command.Parameters.AddWithValue("$observed", StoredValues.Format(quote.ObservedAt));
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
     }
 
     public IReadOnlyList<JitaQuote> Quotes()
@@ -84,8 +101,11 @@ public sealed class PriceStore(string databasePath)
         return new PriceBook(Quotes(), Averages(), NoJitaPriceTypeIds());
     }
 
-    // From the stored types: a type the app has not named yet keeps its Jita price until it is stored.
-    private HashSet<int> NoJitaPriceTypeIds()
+    /// <summary>
+    /// Stored types the CCP average prices instead of Jita. A type the app has not named yet keeps its Jita price
+    /// until it is stored.
+    /// </summary>
+    public HashSet<int> NoJitaPriceTypeIds()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
         using var command = connection.CreateCommand();

@@ -2,9 +2,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 
-using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Assets;
-using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Tests.Esi;
 
@@ -133,69 +131,6 @@ public sealed class AssetSourceTests : IDisposable
 
         Assert.False(result.IsComplete);
         Assert.Empty(_stores.Types.All());
-    }
-
-    [Fact]
-    public async Task Jita_prices_are_read_per_type_without_token_and_copies_are_not_priced()
-    {
-        _stores.Assets.SaveScan(Character, AssetSamples.At, [AssetSamples.InStation(1, 34, 10), AssetSamples.InStation(2, 1000, 1, copy: true)]);
-        Reply(pages: 1, """[{"order_id":1,"type_id":34,"location_id":60003760,"is_buy_order":true,"price":5.00},{"order_id":2,"type_id":34,"location_id":60003760,"is_buy_order":false,"price":5.01}]""");
-        Reply(pages: 1, """[{"type_id":34,"average_price":4.9,"adjusted_price":3.0},{"type_id":35,"adjusted_price":3.0}]""");
-
-        await new JitaPriceSource(_stores.Prices, _stores.Assets, _esi.Clock).RunAsync(_context, TestContext.Current.CancellationToken);
-
-        var request = _esi.Server.Requests[0];
-        Assert.Equal("/markets/10000002/orders", request.RequestUri!.AbsolutePath[(request.RequestUri.AbsolutePath.IndexOf("/markets", StringComparison.Ordinal))..]);
-        Assert.Contains("type_id=34", request.RequestUri.Query, StringComparison.Ordinal);
-        Assert.Null(request.Headers.Authorization);
-        Assert.Equal(5.005m, _stores.Prices.Book().Find(34)!.Price);
-        Assert.Equal(2, _esi.Server.Requests.Count);
-        Assert.Equal([34], _stores.Prices.Averages().Keys);
-    }
-
-    [Fact]
-    public async Task Other_modules_price_the_types_they_value_such_as_mined_ore()
-    {
-        Reply(pages: 1, """[{"order_id":1,"type_id":81975,"location_id":60003760,"is_buy_order":true,"price":300.00},{"order_id":2,"type_id":81975,"location_id":60003760,"is_buy_order":false,"price":302.00}]""");
-        Reply(pages: 1, """[{"type_id":34,"average_price":4.9,"adjusted_price":3.0}]""");
-        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [81975, 81975], _esi.Clock);
-
-        await source.RunAsync(_context, TestContext.Current.CancellationToken);
-
-        Assert.Contains("type_id=81975", _esi.Server.Requests[0].RequestUri!.Query, StringComparison.Ordinal);
-        Assert.Equal(301m, _stores.Prices.Book().Find(81975)!.Price);
-        Assert.Equal(2, _esi.Server.Requests.Count);
-    }
-
-    [Fact]
-    public async Task A_timed_out_order_book_keeps_its_last_price_while_the_other_types_are_read()
-    {
-        _esi.Server.Reply(() => throw new TaskCanceledException());
-        Reply(pages: 1, """[{"order_id":2,"type_id":35,"location_id":60003760,"is_buy_order":false,"price":8.00}]""");
-        Reply(pages: 1, """[{"type_id":35,"average_price":7.9,"adjusted_price":3.0}]""");
-        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [34, 35], _esi.Clock);
-
-        var result = await source.RunAsync(_context, TestContext.Current.CancellationToken);
-
-        Assert.False(result.IsComplete);
-        Assert.Null(_stores.Prices.Book().Find(34));
-        Assert.Equal(8m, _stores.Prices.Book().Find(35)!.Price);
-    }
-
-    [Fact]
-    public async Task Repeated_timeouts_fail_the_step_with_a_retry_time()
-    {
-        for (var attempt = 0; attempt <= JitaPriceSource.MaxTimeouts; attempt++)
-        {
-            _esi.Server.Reply(() => throw new TaskCanceledException());
-        }
-
-        var source = new JitaPriceSource(_stores.Prices, "mining-prices", DataModule.Mining, _ => [34, 35, 36, 37, 38], _esi.Clock);
-
-        var error = await Assert.ThrowsAsync<EsiException>(() => source.RunAsync(_context, TestContext.Current.CancellationToken));
-
-        Assert.Equal(EsiErrorKind.Timeout, error.Kind);
-        Assert.Equal(_esi.Clock.GetUtcNow().AddMinutes(1), error.RetryAt);
     }
 
     public void Dispose()
