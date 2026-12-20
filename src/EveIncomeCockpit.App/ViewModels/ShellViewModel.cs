@@ -39,6 +39,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         _currentPage = Navigation[0].Page;
         Navigation[0].IsSelected = true;
         SyncBar = new SyncBarViewModel(services, DataChanged);
+        SyncBar.ShowPage(Navigation[0].SyncScope, Navigation[0].SyncLabel);
         Review = new ReviewViewModel(services, RefreshPage);
         _callbacks.ApplyTheme(_preferences.ThemeId);
     }
@@ -171,6 +172,7 @@ public sealed partial class ShellViewModel : ViewModelBase
         }
 
         CurrentPage = item.Page;
+        SyncBar.ShowPage(item.SyncScope, item.SyncLabel);
 
         if (item.Page is IRefreshOnShow page)
         {

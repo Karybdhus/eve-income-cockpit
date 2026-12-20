@@ -42,6 +42,8 @@
         <DockPanel DockPanel.Dock="Top" Margin="28,14,28,0">
           <Button DockPanel.Dock="Right" Classes="primary" Content="{x:Static app:UiText.SyncNow}"
                   Command="{Binding SyncBar.SyncNowCommand}" />
+          <Button DockPanel.Dock="Right" Margin="0,0,8,0" Content="{Binding SyncBar.PageSyncLabel}"
+                  IsVisible="{Binding SyncBar.HasPageSync}" Command="{Binding SyncBar.SyncPageCommand}" />
           <Button DockPanel.Dock="Right" Margin="0,0,8,0" Content="{x:Static app:UiText.SyncDetails}"
                   Command="{Binding OpenSyncCommand}" />
           <StackPanel VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,12,0" Spacing="2">

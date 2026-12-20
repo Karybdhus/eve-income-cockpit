@@ -16,6 +16,8 @@ using EveIncomeCockpit.App.ViewModels.Ratting;
 using EveIncomeCockpit.App.ViewModels.Sessions;
 using EveIncomeCockpit.App.ViewModels.Sync;
 using EveIncomeCockpit.App.ViewModels.Trading;
+using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.ViewModels;
@@ -29,21 +31,21 @@ internal static class NavigationCatalog
     {
         return
         [
-            new NavigationItem(UiText.Overview, NavigationIcons.Overview, () => new IncomeOverviewViewModel(services.OverviewReport, new ColumnLayoutStore(services.Settings), shell.Open)),
-            new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))),
-            new NavigationItem(UiText.StockPage, NavigationIcons.Stock, () => new ProvenancePageViewModel(services.ProvenanceReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Industry, NavigationIcons.Industry, () => new IndustryPageViewModel(services.IndustryReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.Ratting, NavigationIcons.Ratting, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.IncursionsPage, NavigationIcons.Incursions, () => new IncursionPageViewModel(services.IncursionReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.LoyaltyStorePage, NavigationIcons.LoyaltyStore, () => new LoyaltyStorePageViewModel(services.LoyaltyStoreReport, new ColumnLayoutStore(services.Settings))),
-            new NavigationItem(UiText.SessionsPage, NavigationIcons.Sessions, () => new SessionsPageViewModel(services.SessionReport)),
-            new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)),
-            new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)),
-            new NavigationItem(UiText.CorporationShort, NavigationIcons.Corporation, () => new CorporationPageViewModel(services.CorporationReport)),
-            new NavigationItem(UiText.BuybackPage, NavigationIcons.Buyback, () => new BuybackPageViewModel(services.BuybackReport, new ColumnLayoutStore(services.Settings), LinkOpener.OpenPage)),
+            new NavigationItem(UiText.Overview, NavigationIcons.Overview, () => new IncomeOverviewViewModel(services.OverviewReport, new ColumnLayoutStore(services.Settings), shell.Open)) { SyncScope = SyncScope.Of(DataModule.Income), SyncLabel = UiText.SyncWalletOnly },
+            new NavigationItem(UiText.Income, NavigationIcons.Income, () => new IncomePaymentsViewModel(services.IncomeReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Income) },
+            new NavigationItem(UiText.Assets, NavigationIcons.Assets, () => new WealthPageViewModel(services.WealthReport, new UserPreferences(services.Settings), new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Assets, DataModule.Income) },
+            new NavigationItem(UiText.Contracts, NavigationIcons.Contracts, () => new ContractsPageViewModel(services.ContractReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Contracts) },
+            new NavigationItem(UiText.Trading, NavigationIcons.Trading, () => new TradingPageViewModel(services.TradingReport, new ColumnLayoutStore(services.Settings), FeeCalculatorFor(services))) { SyncScope = SyncScope.Of(DataModule.Income, DataModule.Assets, DataModule.FeeBasis) },
+            new NavigationItem(UiText.StockPage, NavigationIcons.Stock, () => new ProvenancePageViewModel(services.ProvenanceReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Assets, DataModule.Income, DataModule.Contracts, DataModule.Industry) },
+            new NavigationItem(UiText.Industry, NavigationIcons.Industry, () => new IndustryPageViewModel(services.IndustryReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Industry) },
+            new NavigationItem(UiText.Ratting, NavigationIcons.Ratting, () => new RattingPageViewModel(services.RattingReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Income) },
+            new NavigationItem(UiText.IncursionsPage, NavigationIcons.Incursions, () => new IncursionPageViewModel(services.IncursionReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Income, DataModule.Incursions) },
+            new NavigationItem(UiText.LoyaltyStorePage, NavigationIcons.LoyaltyStore, () => new LoyaltyStorePageViewModel(services.LoyaltyStoreReport, new ColumnLayoutStore(services.Settings))) { SyncScope = SyncScope.Of(DataModule.Incursions, DataModule.Income) },
+            new NavigationItem(UiText.SessionsPage, NavigationIcons.Sessions, () => new SessionsPageViewModel(services.SessionReport)) { SyncScope = SyncScope.Of(DataModule.Income) },
+            new NavigationItem(UiText.MiningPage, NavigationIcons.Mining, () => new MiningPageViewModel(services.MiningReport)) { SyncScope = SyncScope.Of(DataModule.Mining) },
+            new NavigationItem(UiText.PlanetaryIndustryShort, NavigationIcons.Planets, () => new ColonyPageViewModel(services.ColonyReport)) { SyncScope = SyncScope.Of(DataModule.PlanetaryIndustry) },
+            new NavigationItem(UiText.CorporationShort, NavigationIcons.Corporation, () => new CorporationPageViewModel(services.CorporationReport)) { SyncScope = SyncScope.Of(DataModule.Corporation) },
+            new NavigationItem(UiText.BuybackPage, NavigationIcons.Buyback, () => new BuybackPageViewModel(services.BuybackReport, new ColumnLayoutStore(services.Settings), LinkOpener.OpenPage)) { SyncScope = SyncScope.Of(DataModule.Corporation, DataModule.Contracts) },
             new NavigationItem(UiText.Sync, NavigationIcons.Sync, () => new SyncPageViewModel(services, shell.SyncBar)),
             new NavigationItem(UiText.Characters, NavigationIcons.Characters, () => new CharactersPageViewModel(services)),
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters), new JaniceKeySettingsViewModel(services.JaniceKeys), BackupsOf(services))

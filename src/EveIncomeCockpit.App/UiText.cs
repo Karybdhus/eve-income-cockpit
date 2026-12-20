@@ -55,7 +55,9 @@ public static partial class UiText
         "Permissions no longer needed can be removed.");
 
     // Sync
-    public static string SyncNow => T("Jetzt synchronisieren", "Sync now");
+    public static string SyncNow => T("Alles syncen", "Sync all");
+    public static string SyncThisPage => T("Seite syncen", "Sync page");
+    public static string SyncWalletOnly => T("Nur Wallet syncen", "Sync wallet only");
     public static string BackToTop => T("Nach oben", "Back to top");
     public static string SyncRunning => T("Synchronisiere …", "Syncing …");
     public static string SyncNothingToDo => T(

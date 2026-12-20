@@ -11,7 +11,7 @@ using EveIncomeCockpit.Infrastructure.Sync;
 namespace EveIncomeCockpit.App.ViewModels;
 
 /// <summary>
-/// The sync button in the header of every page, with a progress bar while it runs and a short result of the last
+/// The sync buttons in the header of every page (everything, or only the data of the visible page), with a progress bar while it runs and a short result of the last
 /// run. After a run the shell reloads the visible page and the review footer, so new data appears without navigating.
 /// </summary>
 public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
@@ -33,7 +33,16 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SyncNowCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SyncPageCommand))]
     private bool _isSyncing;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPageSync))]
+    [NotifyCanExecuteChangedFor(nameof(SyncPageCommand))]
+    private SyncScope? _pageScope;
+
+    [ObservableProperty]
+    private string _pageSyncLabel = UiText.SyncThisPage;
 
     [ObservableProperty]
     private double _progressDone;
@@ -59,6 +68,15 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     /// <summary>Raised about every second while a sync runs and once when it ends, so the sync page can follow.</summary>
     public event EventHandler? Progressed;
 
+    public bool HasPageSync => PageScope is not null;
+
+    /// <summary>Follows the visible page, so the page sync button reads that page's data.</summary>
+    public void ShowPage(SyncScope? scope, string label)
+    {
+        PageScope = scope;
+        PageSyncLabel = label;
+    }
+
     public void Dispose()
     {
         _timer.Stop();
@@ -66,7 +84,18 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     }
 
     [RelayCommand(CanExecute = nameof(CanSync))]
-    private async Task SyncNowAsync()
+    private Task SyncNowAsync()
+    {
+        return SyncAsync(SyncScope.Everything);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSyncPage))]
+    private Task SyncPageAsync()
+    {
+        return PageScope is { } scope ? SyncAsync(scope) : Task.CompletedTask;
+    }
+
+    private async Task SyncAsync(SyncScope scope)
     {
         IsSyncing = true;
         Message = UiText.SyncRunning;
@@ -74,9 +103,14 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
 
         try
         {
-            await _staticData.RunAsync(new Progress<int>(percent => Message = UiText.StaticDataUpdating(percent)), CancellationToken.None);
-            Message = UiText.SyncRunning;
-            var runId = await _services.Sync.RunAsync(CancellationToken.None);
+            // Static data updates belong to the full sync; a page sync only reads that page's data.
+            if (scope.IsEverything)
+            {
+                await _staticData.RunAsync(new Progress<int>(percent => Message = UiText.StaticDataUpdating(percent)), CancellationToken.None);
+                Message = UiText.SyncRunning;
+            }
+
+            var runId = await _services.Sync.RunAsync(scope, CancellationToken.None);
             Message = DescribeRun(_services.SyncRuns.Steps(runId));
         }
         finally
@@ -112,6 +146,11 @@ public sealed partial class SyncBarViewModel : ViewModelBase, IDisposable
     private bool CanSync()
     {
         return !IsSyncing;
+    }
+
+    private bool CanSyncPage()
+    {
+        return !IsSyncing && PageScope is not null;
     }
 
     private static string DescribeRun(IReadOnlyList<SyncStep> steps)
