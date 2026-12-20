@@ -77,6 +77,11 @@ internal sealed class SyncFixture : IDisposable
         return Runner.RunAsync(TestContext.Current.CancellationToken);
     }
 
+    public Task<long> RunAsync(SyncScope scope)
+    {
+        return Runner.RunAsync(scope, TestContext.Current.CancellationToken);
+    }
+
     public void Dispose()
     {
         _http.Dispose();

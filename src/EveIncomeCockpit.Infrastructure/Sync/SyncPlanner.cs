@@ -11,21 +11,30 @@ public sealed class SyncPlanner(CharacterStore characters, IReadOnlyList<ISyncSo
 {
     public IReadOnlyList<PlannedStep> Plan()
     {
+        return Plan(SyncScope.Everything);
+    }
+
+    /// <summary>The steps of a sync limited to the modules of the scope.</summary>
+    public IReadOnlyList<PlannedStep> Plan(SyncScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+
         var steps = new List<PlannedStep>();
 
         foreach (var character in characters.List().Where(record => record.IsConnected))
         {
-            steps.AddRange(PlanCharacter(character));
+            steps.AddRange(PlanCharacter(character, scope));
         }
 
         return steps;
     }
 
-    private IEnumerable<PlannedStep> PlanCharacter(CharacterRecord character)
+    private IEnumerable<PlannedStep> PlanCharacter(CharacterRecord character, SyncScope scope)
     {
         var granted = character.GrantedScopes.ToHashSet(StringComparer.Ordinal);
+        var planned = sources.Where(source => character.EnabledModules.Contains(source.OwningModule) && scope.Includes(source.OwningModule));
 
-        foreach (var source in sources.Where(source => character.EnabledModules.Contains(source.OwningModule)))
+        foreach (var source in planned)
         {
             var status = source.RequiredScopes.All(granted.Contains) ? SyncStepStatus.Pending : SyncStepStatus.ScopeMissing;
 

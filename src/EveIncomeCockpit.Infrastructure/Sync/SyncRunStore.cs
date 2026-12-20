@@ -115,16 +115,33 @@ public sealed class SyncRunStore(string databasePath, TimeProvider clock)
     }
 
     /// <summary>Steps of an open run that read their data before <paramref name="cutoff"/> become pending again.</summary>
-    public void ReopenReadBefore(long runId, DateTimeOffset cutoff)
+    /// <summary>Makes the named sources of an open run pending again where they were read before the cutoff.</summary>
+    public void ReopenReadBefore(long runId, DateTimeOffset cutoff, IEnumerable<string> sourceIds)
     {
-        Execute(
-            "UPDATE sync_steps SET status = $pending, updated_at = $now WHERE run_id = $run AND status IN ($success, $partial) AND updated_at < $cutoff;",
-            ("$pending", nameof(SyncStepStatus.Pending)),
-            ("$success", nameof(SyncStepStatus.Success)),
-            ("$partial", nameof(SyncStepStatus.Partial)),
-            ("$now", Format(clock.GetUtcNow())),
-            ("$run", runId),
-            ("$cutoff", Format(cutoff)));
+        ArgumentNullException.ThrowIfNull(sourceIds);
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var transaction = connection.BeginTransaction();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            UPDATE sync_steps SET status = $pending, updated_at = $now
+            WHERE run_id = $run AND source_id = $source AND status IN ($success, $partial) AND updated_at < $cutoff;
+            """;
+
+        foreach (var sourceId in sourceIds)
+        {
+            command.Parameters.Clear();
+            command.Parameters.AddWithValue("$pending", nameof(SyncStepStatus.Pending));
+            command.Parameters.AddWithValue("$success", nameof(SyncStepStatus.Success));
+            command.Parameters.AddWithValue("$partial", nameof(SyncStepStatus.Partial));
+            command.Parameters.AddWithValue("$now", Format(clock.GetUtcNow()));
+            command.Parameters.AddWithValue("$run", runId);
+            command.Parameters.AddWithValue("$source", sourceId);
+            command.Parameters.AddWithValue("$cutoff", Format(cutoff));
+            command.ExecuteNonQuery();
+        }
+
+        transaction.Commit();
     }
 
     /// <summary>After a restart nothing is running anymore: running steps become interrupted.</summary>
