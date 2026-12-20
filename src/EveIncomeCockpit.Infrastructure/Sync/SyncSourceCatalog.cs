@@ -1,4 +1,5 @@
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Buyback;
@@ -19,9 +20,10 @@ namespace EveIncomeCockpit.Infrastructure.Sync;
 /// </summary>
 public static class SyncSourceCatalog
 {
+    /// <summary>Buyback contracts need Jita prices only without a Janice key; with one, their appraisals are read.</summary>
     public static IReadOnlyList<ISyncSource> Create(
         AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, LoyaltyStores loyalty,
-        TimeProvider clock, StaticUniverse universe)
+        JaniceClient janice, TimeProvider clock, StaticUniverse universe)
     {
         ArgumentNullException.ThrowIfNull(stores);
         ArgumentNullException.ThrowIfNull(contracts);
@@ -41,7 +43,8 @@ public static class SyncSourceCatalog
             new ItemTypeSource(stores.Types, "skill-types", DataModule.Income, stores.Wallet.SkillTypesOf, universe),
             new ContractSource(contracts, clock),
             new ItemTypeSource(stores.Types, "contract-item-types", DataModule.Contracts, contracts.ItemTypesOf, universe),
-            new JitaPriceSource(stores.Prices, "buyback-prices", DataModule.Contracts, contracts.OpenBuybackTypesOf, clock),
+            new JitaPriceSource(stores.Prices, "buyback-prices", DataModule.Contracts, characterId => janice.HasKey ? [] : contracts.OpenBuybackTypesOf(characterId), clock),
+            new JaniceAppraisalSource(janice, "buyback-appraisals", DataModule.Contracts, () => OpenOwnBuybackTitles(contracts), clock),
             new IndustryJobSource(industry.Jobs, clock),
             new BlueprintSource(industry.Blueprints, clock),
             new ItemTypeSource(stores.Types, "industry-item-types", DataModule.Industry, characterId => industry.Jobs.TypesOf(characterId).Concat(industry.Blueprints.TypesOf(characterId)), universe),
@@ -59,7 +62,8 @@ public static class SyncSourceCatalog
             new CorporationSource(corporation, clock),
             new CorporationContractSource(buyback.Contracts, corporation, buyback.Names, stores.Locations, clock),
             new ItemTypeSource(stores.Types, "corporation-contract-item-types", DataModule.Corporation, _ => buyback.Contracts.ItemTypes(), universe),
-            new JitaPriceSource(stores.Prices, "corporation-buyback-prices", DataModule.Corporation, _ => buyback.Contracts.OpenOfferedTypes(), clock),
+            new JitaPriceSource(stores.Prices, "corporation-buyback-prices", DataModule.Corporation, _ => janice.HasKey ? [] : buyback.Contracts.OpenOfferedTypes(), clock),
+            new JaniceAppraisalSource(janice, "corporation-buyback-appraisals", DataModule.Corporation, () => OpenCorporationTitles(buyback), clock),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
             new MarketOrderHistorySource(orderArchive),
@@ -71,6 +75,21 @@ public static class SyncSourceCatalog
             new JitaPriceSource(stores.Prices, stores.Assets, clock),
             new WealthSnapshotSource(stores, clock),
         ];
+    }
+
+    // Item exchanges the user's own characters offer to their corporation, as the buyback page lists them.
+    private static IEnumerable<string> OpenOwnBuybackTitles(ContractStore contracts)
+    {
+        return contracts.All()
+            .Select(entry => entry.Contract)
+            .Where(contract => contract.IsOpen && contract.Type == ContractType.ItemExchange
+                && contract.AssigneeId == contract.IssuerCorporationId && !contract.ForCorporation)
+            .Select(contract => contract.Title);
+    }
+
+    private static IEnumerable<string> OpenCorporationTitles(BuybackStores buyback)
+    {
+        return buyback.Contracts.All().Where(entry => entry.Contract.IsOpen).Select(entry => entry.Contract.Title);
     }
 
     private static IEnumerable<int> WithCompressedForms(IReadOnlyList<int> mined, IReadOnlyDictionary<int, int> compressed)

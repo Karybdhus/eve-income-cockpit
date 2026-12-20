@@ -97,7 +97,8 @@ public sealed class AppServices : IDisposable
         var blueprintPrices = new BlueprintNpcPrices(dataFolder);
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, blueprintPrices, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider), DataVersion);
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, Loyalty, timeProvider, universe);
+        var janice = new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, Loyalty, janice, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
@@ -124,7 +125,7 @@ public sealed class AppServices : IDisposable
         ColonyReport = new ColonyReport(Colonies, Characters, Wealth, schematics, IncomeReport, timeProvider);
         OverviewReport = new OverviewReport(IncomeReport, WealthReport, Colonies, Characters, timeProvider);
         CorporationReport = new CorporationReport(Corporation, Characters, timeProvider);
-        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, itemGroups, new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider), timeProvider);
+        BuybackReport = new BuybackReport(Buyback, ContractStore, Characters, Corporation, Wealth, itemGroups, janice, timeProvider);
         SessionReport = new SessionReport(new SessionStore(databasePath), Wallet, Characters, timeProvider);
     }
 

@@ -7,9 +7,11 @@ using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Loyalty;
 using EveIncomeCockpit.Infrastructure.Mining;
+using EveIncomeCockpit.Infrastructure.Settings;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
+using EveIncomeCockpit.Tests.Buyback;
 using EveIncomeCockpit.Tests.Esi;
 using EveIncomeCockpit.Tests.Storage;
 
@@ -18,9 +20,11 @@ namespace EveIncomeCockpit.Tests.Sync;
 public sealed class SyncSourceCatalogTests : IDisposable
 {
     private readonly TemporaryDatabase _database = new();
+    private readonly HttpClient _http = new();
 
     public void Dispose()
     {
+        _http.Dispose();
         _database.Dispose();
     }
 
@@ -60,11 +64,13 @@ public sealed class SyncSourceCatalogTests : IDisposable
         var path = _database.FilePath;
         var clock = new ManualClock();
         var wallet = new WalletStore(path);
+        var buyback = BuybackStores.Open(path, clock);
+        var janice = new JaniceClient(_http, new JaniceKeyStore(new AppSettingsStore(path, clock), new PlainCipher()), buyback.Appraisals, clock);
         var stores = new AssetModuleStores(wallet, new AssetStore(path), new MarketOrderStore(path), new PriceStore(path),
             new ItemTypeStore(path), new LocationNameStore(path), new WealthStore(path));
 
         return SyncSourceCatalog.Create(
             stores, new ContractStore(path), new MarketOrderArchive(path), new FeeBasisStore(path, clock), IndustryStores.Open(path, clock),
-            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), BuybackStores.Open(path, clock), LoyaltyStores.Open(path), clock, StaticUniverse.None);
+            new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), buyback, LoyaltyStores.Open(path), janice, clock, StaticUniverse.None);
     }
 }

@@ -147,6 +147,7 @@ public static partial class UiText
             "colony-prices" => T("Jita-Preise der PI-Waren", "Jita prices of PI goods"),
             "wealth-snapshot" => T("Vermögensstand", "Wealth snapshot"),
             "buyback-prices" => T("Jita-Preise der Buyback-Verträge", "Jita prices of buyback contracts"),
+            "buyback-appraisals" => T("Janice-Bewertungen der Buyback-Verträge", "Janice appraisals of buyback contracts"),
             "mining-ledger" => T("Mining-Ledger", "Mining ledger"),
             "mining-item-types" => T("Itemnamen des Minings", "Item names of mining"),
             "mining-system-names" => T("Systemnamen des Minings", "System names of mining"),
@@ -160,6 +161,7 @@ public static partial class UiText
             "corporation-contracts" => T("Corp-Verträge", "Corporation contracts"),
             "corporation-contract-item-types" => T("Itemnamen der Corp-Verträge", "Item names of corporation contracts"),
             "corporation-buyback-prices" => T("Jita-Preise der Corp-Buybacks", "Jita prices of corporation buybacks"),
+            "corporation-buyback-appraisals" => T("Janice-Bewertungen der Corp-Buybacks", "Janice appraisals of corporation buybacks"),
             _ => sourceId,
         };
     }

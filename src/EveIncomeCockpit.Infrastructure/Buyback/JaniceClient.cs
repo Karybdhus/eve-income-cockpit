@@ -4,7 +4,7 @@ using System.Net.Http.Headers;
 namespace EveIncomeCockpit.Infrastructure.Buyback;
 
 /// <summary>
-/// Reads Janice appraisals one after another with the user's own key, only when the user asks for a check. An
+/// Reads Janice appraisals one after another with the user's own key, at a sync or when the user asks for a check. An
 /// appraisal already read is never asked again. A short pause between requests keeps a long list from arriving as a
 /// burst, and a refused key or a rate limit ends the run instead of failing every remaining code.
 /// </summary>
