@@ -12,9 +12,9 @@ namespace EveIncomeCockpit.App.Buyback;
 
 /// <summary>
 /// Loads the buyback check. A connected character with a finance role shows every item exchange members sent to its
-/// corporation; otherwise only the user's own characters' item exchanges to their corporation appear. Appraisals are
-/// read from Janice only when the user asks; until then, and for contracts without a link, the offered items are valued
-/// at the stored best Jita buy orders.
+/// corporation; otherwise only the user's own characters' item exchanges to their corporation appear. Every sync reads
+/// the Janice appraisals of open contracts, the check button also those of finished ones; only without a Janice key are
+/// the offered items valued at the stored best Jita buy orders.
 /// </summary>
 public sealed class BuybackReport(
     BuybackStores buyback, ContractStore contracts, CharacterStore characters, CorporationStore corporation, AssetModuleStores stores, ItemGroupLibrary groups,

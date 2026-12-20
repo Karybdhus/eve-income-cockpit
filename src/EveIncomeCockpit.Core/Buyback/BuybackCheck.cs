@@ -15,7 +15,7 @@ public enum BuybackBasis
     JitaBuyNow,
 }
 
-/// <summary>Why a check did not pass, or, as a note, why it was not done against Janice.</summary>
+/// <summary>Why a check did not pass, or, as a note, that it was done without Janice because no key is stored.</summary>
 public enum BuybackIssue
 {
     NoAppraisalLink,
@@ -53,14 +53,17 @@ public sealed record BuybackVerdict(BuybackOutcome Outcome, IReadOnlyList<Buybac
 }
 
 /// <summary>
-/// Checks a buyback contract. A read Janice appraisal comes first: the price may be at most the rule's share of its raw
-/// Jita buy value, and the appraisal must be for Jita and not expired. Without one, the offered items are valued at the
-/// best Jita buy orders of now, and the tolerance allows for prices that moved since the contract was made. Either way
+/// Checks a buyback contract against the Janice appraisal it links to (user, 2026-12-20): the price may be at most the
+/// rule's share of its raw Jita buy value, and the appraisal must be for Jita and not expired. A contract without
+/// exactly one link is set up wrong and fails like a wrong price. Only without a Janice key are the offered items valued
+/// at the best Jita buy orders of now, with a tolerance for prices that moved since the contract was made. Either way
 /// every offered group must be taken and nothing may be asked back.
 /// </summary>
 public static class BuybackCheck
 {
-    private static readonly HashSet<BuybackIssue> Open = [BuybackIssue.ItemsUnknown, BuybackIssue.JitaPriceUnknown];
+    // Issues that leave the check open; every other issue is a finding against the contract.
+    private static readonly HashSet<BuybackIssue> Open =
+        [BuybackIssue.ItemsUnknown, BuybackIssue.JitaPriceUnknown, BuybackIssue.NotReadYet, BuybackIssue.AppraisalUnreadable];
 
     /// <summary>
     /// The quote is null when the appraisal was not read; readFailed says Janice was asked and could not answer. The
@@ -76,7 +79,40 @@ public static class BuybackCheck
             return AgainstAppraisal(contract, quote, rules, issuedAt);
         }
 
-        return AgainstJitaBuy(contract, rules) with { Notes = [WhyNotJanice(contract.Link, hasKey, readFailed)] };
+        if (!hasKey)
+        {
+            var own = AgainstJitaBuy(contract, rules);
+            var issues = LinkIssues(contract.Link).Concat(own.Issues).ToList();
+
+            return own with { Outcome = OutcomeOf(issues), Issues = issues, Notes = [BuybackIssue.NoJaniceKey] };
+        }
+
+        return WithoutAppraisal(contract, rules, readFailed);
+    }
+
+    // With a key only Janice counts: a missing or doubled link fails, an appraisal not read yet keeps the check open.
+    private static BuybackVerdict WithoutAppraisal(BuybackContract contract, BuybackRules rules, bool readFailed)
+    {
+        var issues = LinkIssues(contract.Link);
+
+        if (issues.Count == 0)
+        {
+            issues.Add(readFailed ? BuybackIssue.AppraisalUnreadable : BuybackIssue.NotReadYet);
+        }
+
+        issues.AddRange(ContentIssues(contract, rules));
+
+        return new BuybackVerdict(OutcomeOf(issues), issues, null, BuybackBasis.JanicePrices);
+    }
+
+    private static List<BuybackIssue> LinkIssues(AppraisalLink link)
+    {
+        return link.Kind switch
+        {
+            AppraisalLinkKind.None => [BuybackIssue.NoAppraisalLink],
+            AppraisalLinkKind.Several => [BuybackIssue.SeveralAppraisalLinks],
+            _ => [],
+        };
     }
 
     private static BuybackVerdict AgainstAppraisal(BuybackContract contract, AppraisalQuote quote, BuybackRules rules, DateTimeOffset issuedAt)
@@ -155,19 +191,6 @@ public static class BuybackCheck
         return issues;
     }
 
-    private static BuybackIssue WhyNotJanice(AppraisalLink link, bool hasKey, bool readFailed)
-    {
-        return link.Kind switch
-        {
-            AppraisalLinkKind.None => BuybackIssue.NoAppraisalLink,
-            AppraisalLinkKind.Several => BuybackIssue.SeveralAppraisalLinks,
-            _ when !hasKey => BuybackIssue.NoJaniceKey,
-            _ when readFailed => BuybackIssue.AppraisalUnreadable,
-            _ => BuybackIssue.NotReadYet,
-        };
-    }
-
-    // Unknown items or prices keep the check open; every other issue is a finding against the contract.
     private static BuybackOutcome OutcomeOf(List<BuybackIssue> issues)
     {
         if (issues.Count == 0)

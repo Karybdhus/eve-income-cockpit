@@ -12,7 +12,6 @@ using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
 using EveIncomeCockpit.Infrastructure.Settings;
-using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Tests.Assets;
@@ -42,6 +41,7 @@ public sealed class BuybackReportTests : IDisposable
     private readonly ContractStore _contracts;
     private readonly BuybackStores _buyback;
     private readonly BuybackReport _report;
+    private readonly JaniceKeyStore _keys;
 
     public BuybackReportTests()
     {
@@ -68,11 +68,11 @@ public sealed class BuybackReportTests : IDisposable
         _corporation = new CorporationStore(_database.FilePath);
         Grant([]);
 
-        var keys = new JaniceKeyStore(new AppSettingsStore(_database.FilePath, clock), new PlainCipher());
-        keys.Save("test-key");
+        _keys = new JaniceKeyStore(new AppSettingsStore(_database.FilePath, clock), new PlainCipher());
+        _keys.Save("test-key");
         _http = new HttpClient(_janice);
         _report = new BuybackReport(_buyback, contracts, new CharacterStore(_database.FilePath, clock), _corporation, stores, new ItemGroupLibrary(_folder),
-            new JaniceClient(_http, keys, _buyback.Appraisals, clock), clock);
+            new JaniceClient(_http, _keys, _buyback.Appraisals, clock), clock);
     }
 
     [Fact]
@@ -83,8 +83,8 @@ public sealed class BuybackReportTests : IDisposable
         Assert.False(result.Selected!.SeesAll);
         var row = Assert.Single(result.Rows);
         Assert.Equal((10L, "Alpha"), (row.ContractId, row.Issuer));
-        Assert.Equal([BuybackIssue.JitaPriceUnknown], row.Verdict.Issues);
-        Assert.Equal([BuybackIssue.NotReadYet], row.Verdict.Notes);
+        Assert.Equal([BuybackIssue.NotReadYet], row.Verdict.Issues);
+        Assert.Empty(row.Verdict.Notes);
     }
 
     // Names instead of ids: a member and a structure nobody could look up yet say so in words.
@@ -114,10 +114,12 @@ public sealed class BuybackReportTests : IDisposable
         Assert.Equal((BuybackOutcome.Passed, BuybackBasis.JanicePrices), (row.Verdict.Outcome, row.Verdict.Basis));
     }
 
+    // With a key only the appraisal counts; without one the stored Jita bid and the tolerance decide.
     [Fact]
-    public void Before_janice_is_read_the_stored_jita_bid_and_the_tolerance_decide()
+    public void Without_a_janice_key_the_stored_jita_bid_and_the_tolerance_decide()
     {
         Grant(["Accountant"]);
+        _keys.Remove();
         _stores.Prices.SaveQuote(new JitaQuote(Mineral.TypeId, 1_000m, 1_100m, Issued));
 
         var result = _report.Load(Corp, openOnly: true);
@@ -200,18 +202,5 @@ public sealed class BuybackReportTests : IDisposable
     private void Grant(IReadOnlyList<string> roles)
     {
         _corporation.SaveAccess(new CorporationAccess(1, Corp, "Corp", roles, CorporationRoles.OpensFinances(roles), Issued));
-    }
-
-    private sealed class PlainCipher : ITokenCipher
-    {
-        public byte[] Protect(byte[] plain, byte[] context)
-        {
-            return plain;
-        }
-
-        public byte[] Unprotect(byte[] cipher, byte[] context)
-        {
-            return cipher;
-        }
     }
 }
