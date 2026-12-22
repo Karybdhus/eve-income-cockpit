@@ -65,8 +65,15 @@ public sealed class BackupRestore(string databasePath, DatabaseBackup backup)
     /// </summary>
     public BackupFile? ApplyPending()
     {
-        var file = Pending();
         var marker = MarkerPath();
+
+        // On the very first start not even the data folder exists yet.
+        if (!File.Exists(marker))
+        {
+            return null;
+        }
+
+        var file = Pending();
 
         if (file is null)
         {

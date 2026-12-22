@@ -63,6 +63,14 @@ public sealed class BackupRestoreTests : IDisposable
     }
 
     [Fact]
+    public void The_very_first_start_without_a_data_folder_has_nothing_to_restore()
+    {
+        var restore = new BackupRestore(Path.Combine(_database.Folder, "not-created-yet", "cockpit.sqlite"), _backup);
+
+        Assert.Null(restore.ApplyPending());
+    }
+
+    [Fact]
     public void A_cancelled_restore_is_not_applied()
     {
         _backup.Create(_database.FilePath, "manual");
