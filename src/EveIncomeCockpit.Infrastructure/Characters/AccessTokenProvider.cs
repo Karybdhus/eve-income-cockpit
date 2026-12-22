@@ -25,14 +25,32 @@ public sealed class AccessTokenProvider(
             return stored.AccessToken;
         }
 
+        // Keys first: a refresh can hand out a new refresh token, which an outage at the key endpoint would lose.
+        var keys = await SigningKeysAsync(cancellationToken).ConfigureAwait(false);
         var refreshed = await tokens.RefreshAsync(stored.RefreshToken, cancellationToken).ConfigureAwait(false);
-        var keys = await loadSigningKeys(cancellationToken).ConfigureAwait(false);
         var identity = validator.Validate(refreshed.AccessToken, keys);
 
         EnsureSameCharacterAndOwner(characterId, identity);
         characters.SaveAuthorization(identity, refreshed);
 
         return refreshed.AccessToken;
+    }
+
+    // The keys come from CCP over the network too; an outage there is no reason to log in again.
+    private async Task<SigningKeys> SigningKeysAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await loadSigningKeys(cancellationToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new SsoException("EVE SSO signing keys did not arrive in time.", isTransient: true);
+        }
+        catch (HttpRequestException)
+        {
+            throw new SsoException("EVE SSO signing keys could not be loaded.", isTransient: true);
+        }
     }
 
     private void EnsureSameCharacterAndOwner(string characterId, CharacterIdentity identity)

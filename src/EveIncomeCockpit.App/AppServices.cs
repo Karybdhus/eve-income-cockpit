@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Buyback;
 using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Corporation;
+using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Incursions;
 using EveIncomeCockpit.App.Industry;
@@ -312,7 +313,7 @@ public sealed class AppServices : IDisposable
         return new SyncRunner(new SyncRunnerServices(
             SyncRuns,
             new SyncPlanner(Characters, sources),
-            new SyncStepExecutor(SyncRuns),
+            new SyncStepExecutor(SyncRuns, timeProvider, ErrorReporting.Log.Write),
             sources,
             Esi,
             new EsiPageReader(Esi),

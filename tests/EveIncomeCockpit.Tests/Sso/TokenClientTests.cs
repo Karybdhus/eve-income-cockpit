@@ -47,6 +47,31 @@ public sealed class TokenClientTests
         Assert.Equal("SSO token request failed with HTTP 400.", error.Message);
     }
 
+    [Theory]
+    [InlineData(HttpStatusCode.BadGateway, true)]
+    [InlineData(HttpStatusCode.TooManyRequests, true)]
+    [InlineData(HttpStatusCode.BadRequest, false)]
+    [InlineData(HttpStatusCode.Unauthorized, false)]
+    public async Task Only_server_trouble_and_throttling_count_as_transient(HttpStatusCode status, bool transient)
+    {
+        var handler = new RecordingHandler(status, "");
+
+        var error = await Assert.ThrowsAsync<SsoException>(() => Client(handler).RefreshAsync("r", CancellationToken.None));
+
+        Assert.Equal(transient, error.IsTransient);
+    }
+
+    [Fact]
+    public async Task A_dropped_connection_is_a_transient_sso_error()
+    {
+        using var http = new HttpClient(new FailingHandler());
+        var client = new TokenClient(http, new SsoOptions("test-client-id"), new FixedTimeProvider());
+
+        var error = await Assert.ThrowsAsync<SsoException>(() => client.RefreshAsync("r", CancellationToken.None));
+
+        Assert.True(error.IsTransient);
+    }
+
     [Fact]
     public async Task Incomplete_token_responses_are_rejected()
     {
@@ -101,6 +126,14 @@ public sealed class TokenClientTests
             {
                 Content = new StringContent(responseBody, Encoding.UTF8, "application/json"),
             };
+        }
+    }
+
+    private sealed class FailingHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            throw new HttpRequestException("connection refused");
         }
     }
 }

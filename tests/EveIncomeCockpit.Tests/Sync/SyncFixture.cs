@@ -29,10 +29,13 @@ internal sealed class SyncFixture : IDisposable
 
         var esi = CreateEsiClient();
         Runner = new SyncRunner(new SyncRunnerServices(
-            Store, new SyncPlanner(Characters, sources), new SyncStepExecutor(Store), sources, esi, new EsiPageReader(esi), Clock));
+            Store, new SyncPlanner(Characters, sources), new SyncStepExecutor(Store, Clock, (context, error) => Unexpected.Add(error)), sources, esi, new EsiPageReader(esi), Clock));
     }
 
     public ManualClock Clock { get; } = new();
+
+    /// <summary>Errors the executor reported to the error log.</summary>
+    public List<Exception> Unexpected { get; } = [];
 
     public string DatabasePath => _database.FilePath;
 

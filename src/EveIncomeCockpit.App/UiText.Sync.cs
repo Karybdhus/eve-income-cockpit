@@ -177,6 +177,8 @@ public static partial class UiText
             "ImportError" => T("Daten von ESI ungültig", "ESI data invalid"),
             "UnknownSource" => T("Quelle gibt es nicht mehr", "Source no longer exists"),
             "Authorization" => T("Anmeldung abgelaufen", "Login expired"),
+            "SsoUnavailable" => T("EVE-Login vorübergehend nicht erreichbar", "EVE login temporarily unavailable"),
+            "Unexpected" => T("Unerwarteter Fehler, siehe Fehlerprotokoll", "Unexpected error, see the error log"),
             _ => T("Abruf fehlgeschlagen", "Request failed"),
         };
     }
