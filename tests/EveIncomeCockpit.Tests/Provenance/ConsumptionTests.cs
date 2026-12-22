@@ -31,6 +31,7 @@ public sealed class ConsumptionTests : IDisposable
 
     private readonly TemporaryDatabase _database = new();
     private readonly ProvenanceBook _provenance;
+    private readonly ProvenanceBook _gated;
     private readonly IncomeReport _income;
 
     public ConsumptionTests()
@@ -54,6 +55,7 @@ public sealed class ConsumptionTests : IDisposable
         var characters = new CharacterStore(_database.FilePath, clock);
         var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
         _provenance = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock);
+        _gated = ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock, new ConsumptionGate(new SyncRunStore(_database.FilePath, clock), new SyncHistory(_database.FilePath)));
         _income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
             new SyncRunStore(_database.FilePath, clock), contracts, new TradingBook(_provenance, contracts, stores.Wallet), stores.Types, clock);
     }
@@ -75,6 +77,46 @@ public sealed class ConsumptionTests : IDisposable
     }
 
     [Fact]
+    public void Nothing_is_recorded_while_a_sync_runs_and_the_keys_are_once_it_finished()
+    {
+        Run(1, finished: false, "assets", "wallet-transactions");
+
+        _gated.Load(Own);
+
+        Assert.Empty(new ConsumedGoodsStore(_database.FilePath).All());
+
+        _database.Execute("UPDATE sync_runs SET finished_at = '2026-12-06T10:00:00Z';");
+        _gated.Load(Own);
+
+        Assert.Equal(4L, Assert.Single(new ConsumedGoodsStore(_database.FilePath).All()).Quantity);
+    }
+
+    // Assets read in a later run than the sales: a sale not read yet would look like a used-up key.
+    [Fact]
+    public void Nothing_is_recorded_while_the_assets_are_newer_than_the_sales()
+    {
+        Run(1, finished: true, "assets", "wallet-transactions");
+        Run(2, finished: true, "assets");
+
+        _gated.Load(Own);
+
+        Assert.Empty(new ConsumedGoodsStore(_database.FilePath).All());
+    }
+
+    // Beta bought 5 ciphers but its assets were never read: they are not used up, only Alpha's 4 are.
+    [Fact]
+    public void Keys_of_a_character_without_an_asset_scan_are_never_used_up()
+    {
+        new WalletStore(_database.FilePath).SaveTransactions(
+            [new WalletTransaction(3, 2, Day.AddDays(1), Cipher, 5, 100m, 900, EveIds.StationJita44, IsBuy: true, IsPersonal: true, 30)]);
+
+        _provenance.Load(new HashSet<long> { 1, 2 });
+
+        var record = Assert.Single(new ConsumedGoodsStore(_database.FilePath).All());
+        Assert.Equal(("character:1", 4L), (record.Pool, record.Quantity));
+    }
+
+    [Fact]
     public void Only_watched_types_beyond_what_is_held_today_are_used_up_oldest_lots_first()
     {
         Acquisition[] remaining =
@@ -92,6 +134,17 @@ public sealed class ConsumptionTests : IDisposable
     public void Dispose()
     {
         _database.Dispose();
+    }
+
+    private void Run(long runId, bool finished, params string[] sources)
+    {
+        var end = finished ? "'2026-12-06T10:00:00Z'" : "NULL";
+        _database.Execute($"INSERT INTO sync_runs VALUES ({runId}, '2026-12-06T09:00:00Z', {end});");
+
+        foreach (var source in sources)
+        {
+            _database.Execute($"INSERT INTO sync_steps VALUES ({runId}, '1', '{source}', 'Success', '2026-12-06T09:30:00Z', NULL, NULL, NULL);");
+        }
     }
 
     private static JournalEntry Entry(long id, DateTimeOffset at, string refType, decimal amount, long? contextId)

@@ -84,6 +84,31 @@ public sealed class SyncHistory(string databasePath)
         return Convert.ToInt64(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture) == 1;
     }
 
+    /// <summary>The newest run in which each of the sources finished for a character, also with an empty answer.</summary>
+    public IReadOnlyDictionary<(string CharacterId, string SourceId), long> LastSuccessfulRuns(IReadOnlyCollection<string> sourceIds)
+    {
+        ArgumentNullException.ThrowIfNull(sourceIds);
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT character_id, source_id, MAX(run_id) FROM sync_steps WHERE status IN ($success, $partial) GROUP BY character_id, source_id;";
+        command.Parameters.AddWithValue("$success", nameof(SyncStepStatus.Success));
+        command.Parameters.AddWithValue("$partial", nameof(SyncStepStatus.Partial));
+
+        using var reader = command.ExecuteReader();
+        var runs = new Dictionary<(string, string), long>();
+
+        while (reader.Read())
+        {
+            if (sourceIds.Contains(reader.GetString(1)))
+            {
+                runs[(reader.GetString(0), reader.GetString(1))] = reader.GetInt64(2);
+            }
+        }
+
+        return runs;
+    }
+
     private static Dictionary<(string, string), DateTimeOffset> LastSuccesses(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();

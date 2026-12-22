@@ -16,7 +16,7 @@ namespace EveIncomeCockpit.Tests.Provenance;
 /// </summary>
 internal static class ProvenanceFixture
 {
-    public static ProvenanceBook Book(string databasePath, ContractBook contracts, AssetModuleStores stores, TimeProvider clock)
+    public static ProvenanceBook Book(string databasePath, ContractBook contracts, AssetModuleStores stores, TimeProvider clock, ConsumptionGate? gate = null)
     {
         return new ProvenanceBook(new ProvenanceSources(
             new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), new OrderReadingStore(databasePath), stores,
@@ -26,6 +26,7 @@ internal static class ProvenanceFixture
             Industry = new IndustryInputs(IndustryStores.Open(databasePath, clock), RecipeCatalog.Load, stores.Wallet, stores.Locations),
             Mining = new MiningLedgerStore(databasePath),
             Consumed = new ConsumedGoodsStore(databasePath),
+            ConsumptionGate = gate,
             Loyalty = LoyaltyStores.Open(databasePath),
         });
     }

@@ -113,6 +113,7 @@ public sealed class AppServices : IDisposable
             Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet, Wealth.Locations),
             Mining = Mining,
             Consumed = new ConsumedGoodsStore(databasePath),
+            ConsumptionGate = new ConsumptionGate(SyncRuns, SyncHistory),
             Loyalty = Loyalty,
         }, DataVersion);
         Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion, Traders);

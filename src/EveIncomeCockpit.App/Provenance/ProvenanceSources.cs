@@ -37,4 +37,7 @@ public sealed record ProvenanceSources(
 
     /// <summary>Recorded used-up units of watched types; without it nothing is ever counted as used up.</summary>
     public ConsumedGoodsStore? Consumed { get; init; }
+
+    /// <summary>When new used-up units may be recorded; without it they are recorded at every build.</summary>
+    public ConsumptionGate? ConsumptionGate { get; init; }
 }
