@@ -14,21 +14,21 @@ public static partial class UiText
 
     public static string SecuredWealth => T("Gesichertes Vermögen", "Secured wealth");
     public static string SecuredWealthNote => T("Wallet, Assets und Escrow der Kauforders.", "Wallet, assets and buy-order escrow.");
-    public static string PendingWealth => T("Sellorders", "Sell orders");
+    public static string PendingWealth => T("Verkaufsorders", "Sell orders");
     public static string PendingWealthNote => T(
-        "Sellorders zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen. Ohne offene Verträge.",
+        "Verkaufsorders zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen. Ohne offene Verträge.",
         "Sell orders at their own price, before tax. Becomes real wealth only when sold. Without open contracts.");
 
     public static string PendingWealthWithContracts(decimal contracts)
     {
         return T(
-            $"Sellorders und offene Verkaufsverträge (davon {Isk(contracts)}) zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen.",
+            $"Verkaufsorders und offene Verkaufsverträge (davon {Isk(contracts)}) zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen.",
             $"Sell orders and open sale contracts ({Isk(contracts)} of it) at their own price, before tax. Becomes real wealth only when sold.");
     }
 
     public static string OverallWealth => T("Vermögen insgesamt", "Overall wealth");
     public static string OverallWealthNote => T(
-        "So viel hättest du, wenn du alle Sellorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Sellorders zählen dort zu deinem eigenen Verkaufspreis.",
+        "So viel hättest du, wenn du alle Verkaufsorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Verkaufsorders zählen dort zu deinem eigenen Verkaufspreis.",
         "What you would have if you cancelled all sell orders and open sale contracts: secured wealth plus the listed goods at market value. Not the sum of the two tiles, because sell orders count there at your own selling price.");
     public static string MarketValueUnknown => T(
         "Der Marktwert der eingestellten Ware wird nur für den heutigen Stand berechnet und braucht den Inhalt aller offenen Verträge.",
@@ -55,11 +55,11 @@ public static partial class UiText
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
     public static string WealthHistoryHint => T(
-        "Gesichertes Vermögen plus Sellorders zu deinem Orderpreis, ohne offene Verträge. Für vergangene Tage ist kein Marktwert gespeichert, deshalb liegt der Verlauf über „Vermögen insgesamt“, wenn deine Preise über dem Markt liegen. Die Achse beginnt nicht bei 0.",
+        "Gesichertes Vermögen plus Verkaufsorders zu deinem Orderpreis, ohne offene Verträge. Für vergangene Tage ist kein Marktwert gespeichert, deshalb liegt der Verlauf über „Vermögen insgesamt“, wenn deine Preise über dem Markt liegen. Die Achse beginnt nicht bei 0.",
         "Secured wealth plus sell orders at your asking price, without open contracts. No market value is stored for past days, so the history is above \"Overall wealth\" when your prices are above the market. The axis does not start at 0.");
     public static string ChangeTotal => T("Insgesamt", "Total");
     public static string WealthChangeHint => T(
-        "Wodurch sich das Vermögen zwischen Anfang und Ende des Verlaufs verändert hat, Sellorders zu deinem Orderpreis. Das ist Bewertung, keine Einnahme: Eingestellte Ware wandert zum Beispiel von Module zu Sellorders.",
+        "Wodurch sich das Vermögen zwischen Anfang und Ende des Verlaufs verändert hat, Verkaufsorders zu deinem Orderpreis. Das ist Bewertung, keine Einnahme: Eingestellte Ware wandert zum Beispiel von Module zu Verkaufsorders.",
         "What changed the wealth between the start and end of the history, sell orders at your asking price. This is valuation, not income: listed goods move from modules to sell orders, for example.");
     public static string NoWealthData => T(
         "Noch keine Vermögensdaten. Unter „Charaktere“ das Modul „Vermögen“ wählen, Freigaben erteilen und synchronisieren.",

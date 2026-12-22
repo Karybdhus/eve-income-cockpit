@@ -23,7 +23,7 @@ public static partial class UiText
         "Geprüft werden alle Item-Tausch-Verträge an die Corp. Ist das Janice-Appraisal aus dem Link gelesen, gilt dessen Jita-Buy-Wert. Grün heißt nur: Preis und Gruppen passen. Inhalt und Ort prüft das Spiel beim Annehmen.",
         "All item exchanges to the corp are checked. Once the Janice appraisal from the link is read, its Jita buy value counts. Green only means price and groups fit. The game checks content and location on accepting.");
     public static string BuybackOwnCheckNote => T(
-        "Ohne gelesenes Appraisal rechnet die App selbst mit den aktuellen Jita-Buy-Orders. Nachteile: Es zählen die Preise beim letzten Sync, nicht die beim Erstellen des Appraisals. Items ohne Buy-Order in Jita bleiben nicht prüfbar. Deshalb gibt es eine Toleranz. Mit Janice-Schlüssel und gelesenem Appraisal hat Janice Vorrang.",
+        "Ohne gelesenes Appraisal rechnet die App selbst mit den aktuellen Jita-Kauforders. Nachteile: Es zählen die Preise beim letzten Sync, nicht die beim Erstellen des Appraisals. Items ohne Kauforder in Jita bleiben nicht prüfbar. Deshalb gibt es eine Toleranz. Mit Janice-Schlüssel und gelesenem Appraisal hat Janice Vorrang.",
         "Without a read appraisal the app values the items itself at the current Jita buy orders. Drawbacks: prices from the last sync count, not those at appraisal time. Items without a buy order in Jita stay not checkable. That is why there is a tolerance. With a Janice key and a read appraisal, Janice takes precedence.");
     public static string BuybackOwnOnly => T(
         "Ohne Director-, Accountant- oder Junior-Accountant-Rolle siehst du nur die Verträge deiner eigenen Charaktere.",

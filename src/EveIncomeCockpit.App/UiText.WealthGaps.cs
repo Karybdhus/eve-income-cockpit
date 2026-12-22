@@ -37,8 +37,8 @@ public static partial class UiText
         {
             WealthPart.Wallet => T("Wallet", "wallet"),
             WealthPart.Assets => T("Gegenstände", "items"),
-            WealthPart.BuyOrders => T("Kaufaufträge", "buy orders"),
-            _ => T("Verkaufsaufträge", "sell orders"),
+            WealthPart.BuyOrders => T("Kauforders", "buy orders"),
+            _ => T("Verkaufsorders", "sell orders"),
         };
     }
 }
