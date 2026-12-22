@@ -14,22 +14,22 @@ public static partial class UiText
 
     public static string SecuredWealth => T("Gesichertes Vermögen", "Secured wealth");
     public static string SecuredWealthNote => T("Wallet, Assets und Escrow der Kauforders.", "Wallet, assets and buy-order escrow.");
-    public static string PendingWealth => T("Ausstehend (vor Steuer)", "Pending (before tax)");
+    public static string PendingWealth => T("Sellorders", "Sell orders");
     public static string PendingWealthNote => T(
-        "Verkaufsorders zum eigenen Preis. Wird erst beim Verkauf echtes Vermögen. Ohne offene Verträge.",
-        "Sell orders at their own price. Becomes real wealth only when sold. Without open contracts.");
+        "Sellorders zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen. Ohne offene Verträge.",
+        "Sell orders at their own price, before tax. Becomes real wealth only when sold. Without open contracts.");
 
     public static string PendingWealthWithContracts(decimal contracts)
     {
         return T(
-            $"Verkaufsorders und offene Verkaufsverträge (davon {Isk(contracts)}) zum eigenen Preis. Wird erst beim Verkauf echtes Vermögen.",
-            $"Sell orders and open sale contracts ({Isk(contracts)} of it) at their own price. Becomes real wealth only when sold.");
+            $"Sellorders und offene Verkaufsverträge (davon {Isk(contracts)}) zum eigenen Preis, vor Steuer. Wird erst beim Verkauf echtes Vermögen.",
+            $"Sell orders and open sale contracts ({Isk(contracts)} of it) at their own price, before tax. Becomes real wealth only when sold.");
     }
 
     public static string OverallWealth => T("Vermögen insgesamt", "Overall wealth");
     public static string OverallWealthNote => T(
-        "So viel hättest du, wenn du alle Verkaufsorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Ausstehendes zählt zu deinem eigenen Verkaufspreis.",
-        "What you would have if you cancelled all sell orders and open sale contracts: secured wealth plus the listed goods at market value. Not the sum of the two tiles, because pending counts at your own selling price.");
+        "So viel hättest du, wenn du alle Sellorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Sellorders zählen dort zu deinem eigenen Verkaufspreis.",
+        "What you would have if you cancelled all sell orders and open sale contracts: secured wealth plus the listed goods at market value. Not the sum of the two tiles, because sell orders count there at your own selling price.");
     public static string OverallWealthDetail => T("Eingestellte Ware zum Marktwert", "Listed goods at market value");
 
     public static string MarketValueDetail(decimal? value)

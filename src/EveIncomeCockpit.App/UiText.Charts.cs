@@ -60,7 +60,7 @@ public static partial class UiText
     public static string LegendCorporationSurplus => T("Mehr Eingänge als Ausgänge", "More in than out");
     public static string LegendCorporationDeficit => T("Mehr Ausgänge als Eingänge", "More out than in");
     public static string LegendSecuredWealth => T("Gesichertes Vermögen", "Secured wealth");
-    public static string LegendPendingOrders => T("Dazu ausstehende Verkaufsaufträge", "Plus pending sell orders");
+    public static string LegendPendingOrders => T("Dazu Sellorders", "Plus sell orders");
     public static string LegendNoMeasurement => T("Keine Messung dazwischen", "No measurement in between");
     public static string LegendNoData => T("Nicht abgerufen (nicht 0)", "Not fetched (not 0)");
     public static string LegendOpeningStock => T("Startbestand", "Opening stock");
