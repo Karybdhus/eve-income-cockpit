@@ -15,9 +15,12 @@ public sealed class CardWrapPanel : Panel
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<CardWrapPanel, double>(nameof(Spacing), 16);
 
+    public static readonly StyledProperty<int> MaxColumnsProperty =
+        AvaloniaProperty.Register<CardWrapPanel, int>(nameof(MaxColumns), int.MaxValue);
+
     static CardWrapPanel()
     {
-        AffectsMeasure<CardWrapPanel>(MinCardWidthProperty, SpacingProperty);
+        AffectsMeasure<CardWrapPanel>(MinCardWidthProperty, SpacingProperty, MaxColumnsProperty);
     }
 
     public double MinCardWidth
@@ -30,6 +33,13 @@ public sealed class CardWrapPanel : Panel
     {
         get => GetValue(SpacingProperty);
         set => SetValue(SpacingProperty, value);
+    }
+
+    /// <summary>Keeps cards that belong together in one row, however wide the page is.</summary>
+    public int MaxColumns
+    {
+        get => GetValue(MaxColumnsProperty);
+        set => SetValue(MaxColumnsProperty, value);
     }
 
     protected override Size MeasureOverride(Size availableSize)
@@ -82,7 +92,7 @@ public sealed class CardWrapPanel : Panel
         var visible = Children.Count(child => child.IsVisible);
         var fitting = (int)Math.Floor((width + Spacing) / (MinCardWidth + Spacing));
 
-        return Math.Max(1, Math.Min(fitting, Math.Max(visible, 1)));
+        return Math.Max(1, Math.Min(Math.Min(fitting, MaxColumns), Math.Max(visible, 1)));
     }
 
     private double CardWidth(double width, int columns)

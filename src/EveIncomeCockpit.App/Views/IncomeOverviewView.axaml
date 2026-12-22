@@ -18,10 +18,14 @@
       <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoWalletData}" TextWrapping="Wrap" />
     </Border>
 
-    <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
-    <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
+    <!-- The period's money above, secured + pending = overall wealth below; narrow windows wrap to fewer columns. -->
+    <!-- The negative right margin cancels the gap a tile brings along: here the panel sets every gap. -->
+    <ItemsControl ItemsSource="{Binding Tiles}">
+      <ItemsControl.Styles>
+        <Style Selector="ItemsControl > ContentPresenter"><Setter Property="Margin" Value="0,0,-16,0" /></Style>
+      </ItemsControl.Styles>
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><views:CardWrapPanel MinCardWidth="220" MaxColumns="3" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
     </ItemsControl>
 

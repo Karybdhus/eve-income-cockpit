@@ -1,19 +1,18 @@
+using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Income;
-using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Colonies;
 using EveIncomeCockpit.Core.Income;
 
 namespace EveIncomeCockpit.App.Overview;
 
 /// <summary>
-/// The overview of one period: its income beside the period before it (null for "all time"), today's wealth and its
-/// change in the period, the colonies' state and what needs the player's attention.
+/// The overview of one period: its income beside the period before it (null for "all time"), today's wealth with
+/// what is offered for sale and its change in the period, the colonies' state and what needs the player's attention.
 /// </summary>
 public sealed record OverviewResult(
     IncomeReportResult Income,
     IncomeReportResult? Previous,
-    WealthTotal Wealth,
-    WealthChange WealthChange,
+    WealthSummary Wealth,
     IReadOnlyList<OverviewHint> Hints)
 {
     public bool HasIncome => Income.Entries.Count > 0;

@@ -26,11 +26,12 @@ public sealed class OverviewReport(IncomeReport income, WealthReport wealth, Col
 
         var previous = period.Previous();
         var results = income.Load(previous is null ? [period] : [period, previous]);
-        var (current, change) = wealth.Summary(period);
+        var wealthSummary = wealth.Summary(period);
         var now = clock.GetUtcNow();
         var colonyOverview = ColonyOverview.Of(colonies.All(), now);
 
-        return new OverviewResult(results[0], previous is null ? null : results[1], current, change, OverviewHints.Of(results[0], WealthGapHints.Of(current, characters.List()), colonyOverview, now))
+        return new OverviewResult(results[0], previous is null ? null : results[1], wealthSummary,
+            OverviewHints.Of(results[0], WealthGapHints.Of(wealthSummary.Current, characters.List()), colonyOverview, now))
         {
             Colonies = colonyOverview,
         };

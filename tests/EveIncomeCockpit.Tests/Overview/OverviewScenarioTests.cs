@@ -5,10 +5,14 @@ using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Trading;
+using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.App.ViewModels.Income;
+using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Colonies;
+using EveIncomeCockpit.Core.Contracts;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Wallet;
+using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
@@ -18,6 +22,7 @@ using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Wallet;
 using EveIncomeCockpit.Tests.Assets;
+using EveIncomeCockpit.Tests.Contracts;
 using EveIncomeCockpit.Tests.Provenance;
 using EveIncomeCockpit.Tests.Storage;
 
@@ -35,6 +40,9 @@ public sealed class OverviewScenarioTests : IDisposable
     private readonly TemporaryDatabase _database = new();
     private readonly IncomeOverviewViewModel _page;
     private readonly IncomePaymentsViewModel _payments;
+    private readonly WealthPageViewModel _wealthPage;
+    private readonly WealthStore _wealth;
+    private readonly ContractStore _contracts;
 
     public OverviewScenarioTests()
     {
@@ -52,13 +60,18 @@ public sealed class OverviewScenarioTests : IDisposable
         colonies.Replace("1", Now, [new Colony(1, 40009077, 30000142, "barren", 4, Now.AddDays(-3), [new ColonyPin(1, 2848, 2268, null, Now.AddHours(-5), [])])]);
 
         var characters = new CharacterStore(_database.FilePath, clock);
-        var contracts = new ContractBook(new ContractStore(_database.FilePath), stores.Wallet, stores.Types, stores.Prices);
+        _wealth = stores.Wealth;
+        _contracts = new ContractStore(_database.FilePath);
+        var contracts = new ContractBook(_contracts, stores.Wallet, stores.Types, stores.Prices);
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
         var income = new IncomeReport(stores.Wallet, characters, new AssignmentStore(_database.FilePath, clock),
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
-        var report = new OverviewReport(income, new WealthReport(stores, characters, contracts, clock), colonies, characters, clock);
+        var wealthReport = new WealthReport(stores, characters, contracts, clock);
+        var report = new OverviewReport(income, wealthReport, colonies, characters, clock);
         _page = new IncomeOverviewViewModel(report, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
         _payments = new IncomePaymentsViewModel(income, new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
+        _wealthPage = new WealthPageViewModel(
+            wealthReport, new UserPreferences(new AppSettingsStore(_database.FilePath, clock)), new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock)));
     }
 
     // The income page lists every payment of the period, the one to review included; a tile filters the list.
@@ -95,7 +108,7 @@ public sealed class OverviewScenarioTests : IDisposable
         Assert.Equal(UiText.CategoryName(IncomeCategory.Ratting), ratting.Name);
         Assert.Equal(UiText.SignedShortIsk(-500m), ratting.Change);
         Assert.True(ratting.IsDrop);
-        Assert.Equal(UiText.Isk(500m), _page.Tiles[3].Value);
+        Assert.Equal(UiText.Isk(500m), Tile(UiText.Unassigned).Value);
     }
 
     // Wealth without any snapshot is unknown, never 0; all time has nothing before it to compare with.
@@ -106,7 +119,40 @@ public sealed class OverviewScenarioTests : IDisposable
 
         Assert.False(_page.HasPrevious);
         Assert.All(_page.Areas, area => Assert.Equal("", area.Change));
-        Assert.Equal(UiText.NotFetched, _page.Tiles[1].Value);
+        Assert.Equal(UiText.NotFetched, Tile(UiText.SecuredWealth).Value);
+        Assert.Equal(UiText.NotFetched, Tile(UiText.PendingWealth).Value);
+        Assert.Equal(UiText.NotFetched, Tile(UiText.OverallWealth).Value);
+    }
+
+    // Goods put up for sale leave the secured wealth, so the overview names them beside it and in the sum.
+    [Fact]
+    public void Goods_for_sale_stand_beside_the_secured_wealth_and_in_the_overall_wealth()
+    {
+        _wealth.Save(Snapshot(sellPending: 300m));
+        _contracts.SaveObserved("1", Now, [OpenSale(price: 50m)]);
+        _contracts.SaveItems(1, Now, [ContractSamples.Offered(1230, 1)]);
+
+        _page.Refresh();
+        _wealthPage.Refresh();
+
+        Assert.Equal(UiText.Isk(1_000m), Tile(UiText.SecuredWealth).Value);
+        Assert.Equal(UiText.Isk(350m), Tile(UiText.PendingWealth).Value);
+        Assert.Equal(UiText.PendingWealthWithContracts(50m), Tile(UiText.PendingWealth).Hint);
+        Assert.Equal(UiText.Isk(1_350m), Tile(UiText.OverallWealth).Value);
+        Assert.Contains(Tile(UiText.PendingWealth), _wealthPage.Tiles);
+    }
+
+    // Sell orders that were not read make the sum unknown instead of too low.
+    [Fact]
+    public void Unread_sell_orders_leave_the_overall_wealth_unknown()
+    {
+        _wealth.Save(Snapshot(sellPending: null));
+
+        _page.Refresh();
+
+        Assert.Equal(UiText.Isk(1_000m), Tile(UiText.SecuredWealth).Value);
+        Assert.Equal(UiText.NotFetched, Tile(UiText.PendingWealth).Value);
+        Assert.Equal(UiText.NotFetched, Tile(UiText.OverallWealth).Value);
     }
 
     [Fact]
@@ -123,6 +169,23 @@ public sealed class OverviewScenarioTests : IDisposable
     public void Dispose()
     {
         _database.Dispose();
+    }
+
+    private KpiTileViewModel Tile(string label)
+    {
+        return _page.Tiles.Single(tile => tile.Label == label);
+    }
+
+    private static WealthSnapshot Snapshot(decimal? sellPending)
+    {
+        var noAssets = new AssetValue(0m, 0m, new Dictionary<WealthCategory, decimal>(), 0, 0, 0);
+
+        return new WealthSnapshot("1", Now.AddHours(-1), 1_000m, noAssets, 0m, sellPending);
+    }
+
+    private static Contract OpenSale(decimal price)
+    {
+        return ContractSamples.ItemExchange(id: 1, price: price, expires: Now.AddDays(1));
     }
 
     private static JournalEntry Entry(long id, DateTimeOffset at, string refType, decimal amount)

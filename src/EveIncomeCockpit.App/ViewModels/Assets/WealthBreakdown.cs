@@ -12,9 +12,10 @@ namespace EveIncomeCockpit.App.ViewModels.Assets;
 /// </summary>
 public static class WealthBreakdown
 {
-    public static IReadOnlyList<KpiTileViewModel> Tiles(WealthTotal total, decimal? contractPending = null)
+    public static IReadOnlyList<KpiTileViewModel> Tiles(WealthTotal total, PendingWealth pending)
     {
         ArgumentNullException.ThrowIfNull(total);
+        ArgumentNullException.ThrowIfNull(pending);
 
         var secured = total.Secured is { } value
             ? new KpiTileViewModel(UiText.SecuredWealth, UiText.Isk(value), UiText.SecuredWealthNote)
@@ -24,19 +25,23 @@ public static class WealthBreakdown
         return
         [
             secured,
-            Pending(total.Pending, contractPending),
+            PendingTile(pending),
             new KpiTileViewModel(UiText.WalletBalance, wallet, UiText.WalletBalanceNote).ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
             new(UiText.UnpricedItems, UiText.Quantity(total.UnpricedStacks), UiText.UnpricedItemsNote, UiText.UnpricedBlueprints(total.Blueprints)),
         ];
     }
 
-    // Open contracts add to the sell orders once read; before that the tile says it lacks them instead of guessing.
-    private static KpiTileViewModel Pending(decimal? sellOrders, decimal? contracts)
+    /// <summary>
+    /// What is offered for sale, the same tile on the overview and the wealth page. Open contracts add to the sell
+    /// orders once read; before that the tile says it lacks them instead of guessing.
+    /// </summary>
+    public static KpiTileViewModel PendingTile(PendingWealth pending)
     {
-        var value = sellOrders is { } orders ? UiText.Isk(orders + (contracts ?? 0m)) : UiText.NotFetched;
-        var note = contracts is { } open ? UiText.PendingWealthWithContracts(open) : UiText.PendingWealthNote;
+        ArgumentNullException.ThrowIfNull(pending);
 
-        return new KpiTileViewModel(UiText.PendingWealth, value, note).ExplainedBy(UiText.NotFetchedReason(DataModule.Assets));
+        var note = pending.Contracts is { } open ? UiText.PendingWealthWithContracts(open) : UiText.PendingWealthNote;
+
+        return new KpiTileViewModel(UiText.PendingWealth, UiText.IskOrNotFetched(pending.Total), "") { Hint = note }.ExplainedBy(UiText.NotFetchedReason(DataModule.Assets));
     }
 
     public static IReadOnlyList<PieSlice> Slices(WealthTotal total)

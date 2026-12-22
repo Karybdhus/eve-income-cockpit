@@ -26,16 +26,17 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         return characters.List().ToDictionary(character => character.CharacterId, character => character.Name);
     }
 
-    /// <summary>Today's wealth of all characters and how it changed in the period, without the asset list (for the overview).</summary>
-    public (WealthTotal Current, WealthChange Change) Summary(ReportingPeriod period)
+    /// <summary>Today's wealth of all characters, what they offer for sale and the change in the period, without the asset list (for the overview).</summary>
+    public WealthSummary Summary(ReportingPeriod period)
     {
         ArgumentNullException.ThrowIfNull(period);
 
         var until = period.To < clock.GetUtcNow() ? period.To : clock.GetUtcNow();
-        var atEnd = stores.Wealth.LatestPerCharacter(until);
+        var current = WealthTotal.Combine(stores.Wealth.LatestPerCharacter(clock.GetUtcNow()));
+        var change = WealthChange.Of(
+            stores.Wealth.LatestPerCharacter(period.From), stores.Wealth.Between(period.From, until), stores.Wealth.LatestPerCharacter(until));
 
-        return (WealthTotal.Combine(stores.Wealth.LatestPerCharacter(clock.GetUtcNow())),
-            WealthChange.Of(stores.Wealth.LatestPerCharacter(period.From), stores.Wealth.Between(period.From, until), atEnd));
+        return new WealthSummary(current, new PendingWealth(current.Pending, OpenContractValue(characters.List())), change);
     }
 
     public WealthReportResult Load(ReportingPeriod period, decimal threshold, IReadOnlySet<string> included)
@@ -52,23 +53,23 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         var from = VisibleStart(period.From, atStart, inside, until);
         var resolution = ResolutionFor(from, until);
 
+        var current = WealthTotal.Combine(atEnd);
+
         return new WealthReportResult(
             from,
             until,
             WealthChange.Of(atStart, inside, atEnd),
-            WealthTotal.Combine(atEnd),
+            current,
+            new PendingWealth(current.Pending, OpenContractValue(chosen)),
             resolution,
             WealthHistory.Build(atStart, inside, resolution, clock.LocalTimeZone),
-            AssetRows(chosen, threshold))
-        {
-            ContractPending = OpenContractValue(chosen),
-        };
+            AssetRows(chosen, threshold));
     }
 
     // Pending is the latest known state of open contracts, not a history: it belongs to today, not to the period end.
-    private decimal? OpenContractValue(List<CharacterRecord> chosen)
+    private decimal? OpenContractValue(IReadOnlyList<CharacterRecord> chosen)
     {
-        if (!chosen.Exists(character => contracts.HasRead(character.CharacterId)))
+        if (!chosen.Any(character => contracts.HasRead(character.CharacterId)))
         {
             return null;
         }

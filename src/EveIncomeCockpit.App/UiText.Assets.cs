@@ -26,6 +26,11 @@ public static partial class UiText
             $"Sell orders and open sale contracts ({Isk(contracts)} of it) at their own price. Becomes real wealth only when sold.");
     }
 
+    public static string OverallWealth => T("Vermögen insgesamt", "Overall wealth");
+    public static string OverallWealthNote => T(
+        "Gesichertes Vermögen plus Ausstehendes zum eigenen Verkaufspreis, vor Steuer.",
+        "Secured wealth plus what is pending at your own selling price, before tax.");
+
     public static string UnpricedItems => T("Ohne Preis", "Without price");
     public static string UnpricedItemsNote => T(
         "Stapel ohne Jita- oder CCP-Preis. Nicht geschätzt; BPOs stehen mit NPC-Wert in der Industry-Bibliothek.",

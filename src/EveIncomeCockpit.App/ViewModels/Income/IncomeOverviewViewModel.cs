@@ -1,9 +1,11 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
+using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Charts;
 using EveIncomeCockpit.App.Overview;
 using EveIncomeCockpit.App.Preferences;
+using EveIncomeCockpit.App.ViewModels.Assets;
 using EveIncomeCockpit.Core.Authorization;
 
 namespace EveIncomeCockpit.App.ViewModels.Income;
@@ -100,30 +102,36 @@ public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<
         return result.Income.Summary.Known.Count > 0;
     }
 
+    // Two rows of three: the period's money, then the wealth as a sum: secured + pending = overall.
     // No snapshot means no wealth figure.
     private static List<KpiTileViewModel> SummaryTiles(OverviewResult result)
     {
         var income = result.Income;
         var known = IsSynced(result);
-        var wealth = UiText.IskOrNotFetched(result.Wealth.Secured);
+        var secured = result.Wealth.Current.Secured;
+        var overall = result.Wealth.Pending.TotalWith(secured);
 
         return
         [
             new KpiTileViewModel(UiText.IncomeTotal, known ? UiText.Isk(income.Summary.KnownTotal) : UiText.NotFetched, UiText.IncomeTotalNote,
                 result.HasPrevious ? UiText.PreviousPeriod(result.Previous!.Summary.KnownTotal) : "").ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
-            new KpiTileViewModel(UiText.SecuredWealth, wealth, UiText.SecuredWealthNote, WealthDetail(result)).ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
             new KpiTileViewModel(UiText.WalletBalance, UiText.IskOrNotFetched(income.WalletBalance), UiText.WalletBalanceNote)
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
             new KpiTileViewModel(UiText.Unassigned, known ? UiText.Isk(income.Summary.Unassigned) : UiText.NotFetched, UiText.UnassignedNote)
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Income)),
+            new KpiTileViewModel(UiText.SecuredWealth, UiText.IskOrNotFetched(secured), UiText.SecuredWealthNote, WealthDetail(result.Wealth))
+                .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
+            WealthBreakdown.PendingTile(result.Wealth.Pending),
+            new KpiTileViewModel(UiText.OverallWealth, UiText.IskOrNotFetched(overall), "") { Hint = UiText.OverallWealthNote }
+                .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
         ];
     }
 
     // A character with missing parts makes the total unknown; the measured part is still worth showing, labelled as partial.
-    private static string WealthDetail(OverviewResult result)
+    private static string WealthDetail(WealthSummary wealth)
     {
-        return result.Wealth.Secured is null
-            ? UiText.PartialWealthDetail(result.Wealth.KnownSecured, result.Wealth.IncompleteCharacters.Count)
-            : UiText.WealthChangeDetail(result.WealthChange.Amount, result.WealthChange.FromFirstMeasurement);
+        return wealth.Current.Secured is null
+            ? UiText.PartialWealthDetail(wealth.Current.KnownSecured, wealth.Current.IncompleteCharacters.Count)
+            : UiText.WealthChangeDetail(wealth.Change.Amount, wealth.Change.FromFirstMeasurement);
     }
 }
