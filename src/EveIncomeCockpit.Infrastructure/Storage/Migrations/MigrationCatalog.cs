@@ -33,5 +33,6 @@ public static class MigrationCatalog
         V024EsiCacheBodies.Migration,
         V025Loyalty.Migration,
         V026LoyaltyOffers.Migration,
+        V027DropPrices.Migration,
     ];
 }

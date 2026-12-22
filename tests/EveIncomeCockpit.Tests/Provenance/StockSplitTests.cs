@@ -27,6 +27,18 @@ public sealed class StockSplitTests
         Assert.Equal(2, split.Unexplained);
     }
 
+    // Boosters and event items a ratter holds were found, not bought; only a trader's stock can miss a purchase.
+    [Fact]
+    public void Goods_beyond_every_lot_held_outside_trading_count_as_dropped()
+    {
+        var split = StockSplit.Of([Lot(LotOrigin.OpeningStock, 2)], 10, isPlanetary: false, mayBeFound: 6);
+
+        Assert.Equal(2, split.Opening);
+        Assert.Equal(6, split.Dropped);
+        Assert.Equal(2, split.Unexplained);
+        Assert.Equal(10, split.Quantity);
+    }
+
     // Industry output and mined ore are lots of their own; they count in the quantity instead of vanishing from it.
     [Fact]
     public void Industry_and_mining_lots_count_as_own_production()

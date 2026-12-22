@@ -1,3 +1,4 @@
+using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Storage;
 
@@ -43,6 +44,61 @@ public sealed class ProvenanceSourceStore(string databasePath)
         return Scans(connection, "1 = 1", typeIds).ToList();
     }
 
+    /// <summary>
+    /// A character's quantities at its last scan at or before the moment and its first scan after it; null when the
+    /// moment is before its first scan or after its last one.
+    /// </summary>
+    public StockBracket? StockAround(string characterId, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(characterId);
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        var scans = ScanList(connection, "s.character_id = '" + Numeric(characterId) + "'");
+        var before = scans.LastOrDefault(scan => scan.Observed <= at);
+        var after = scans.FirstOrDefault(scan => scan.Observed > at);
+
+        if (before.ScanId == 0 || after.ScanId == 0)
+        {
+            return null;
+        }
+
+        return new StockBracket(
+            before.Observed, QuantitiesAt(connection, characterId, before.ScanId, typeFilter: null),
+            after.Observed, QuantitiesAt(connection, characterId, after.ScanId, typeFilter: null));
+    }
+
+    /// <summary>Every item type the given characters held in any scan.</summary>
+    public IReadOnlySet<int> TypesHeldBy(IReadOnlyCollection<string> characterIds)
+    {
+        ArgumentNullException.ThrowIfNull(characterIds);
+
+        var types = new HashSet<int>();
+
+        if (characterIds.Count == 0)
+        {
+            return types;
+        }
+
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        var names = characterIds.Select((_, index) => "$c" + index.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToList();
+        command.CommandText = $"SELECT DISTINCT type_id FROM asset_items WHERE is_blueprint_copy = 0 AND character_id IN ({string.Join(",", names)});";
+
+        foreach (var (name, characterId) in names.Zip(characterIds))
+        {
+            command.Parameters.AddWithValue(name, characterId);
+        }
+
+        using var reader = command.ExecuteReader();
+
+        while (reader.Read())
+        {
+            types.Add(reader.GetInt32(0));
+        }
+
+        return types;
+    }
+
     public IReadOnlyList<WalletTransaction> Transactions()
     {
         using var connection = SqliteConnections.OpenReadWrite(databasePath);
@@ -62,6 +118,12 @@ public sealed class ProvenanceSourceStore(string databasePath)
         }
 
         return transactions;
+    }
+
+    // Character ids are numbers; parsing keeps anything else out of the query text.
+    private static string Numeric(string characterId)
+    {
+        return long.Parse(characterId, System.Globalization.CultureInfo.InvariantCulture).ToString(System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static IEnumerable<CharacterQuantities> Scans(SqliteConnection connection, string scanFilter, IReadOnlyCollection<int>? typeFilter)

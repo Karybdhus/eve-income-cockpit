@@ -61,6 +61,13 @@ public static partial class UiText
         return T($"Nächster Extraktor endet in {Duration(remaining)}.", $"Next extractor ends in {Duration(remaining)}.");
     }
 
+    public static string HintUnknownProfit(int sales, decimal revenue)
+    {
+        return T(
+            $"{sales} Marktverkäufe ({ShortIsk(revenue)} Umsatz) ohne bekannten Einstand oder zuordenbare Steuer: ihr Gewinn fehlt in den Einnahmen.",
+            $"{sales} market sales ({ShortIsk(revenue)} revenue) without a known cost basis or linkable tax: their profit is missing from the income.");
+    }
+
     public static string HintUnassigned(decimal amount, int payments)
     {
         return T($"{ShortIsk(amount)} nicht zugeordnet, {payments} Zahlungen warten auf Prüfung (unten).", $"{ShortIsk(amount)} unassigned, {payments} payments wait for review (below).");

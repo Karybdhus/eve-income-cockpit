@@ -135,8 +135,15 @@ public sealed class OpeningLots(ProvenanceSources sources)
             }
         }
 
+        foreach (var ((_, typeId), units) in evidence.ListedOnClosedOrders.Where(entry => entry.Key.Owner == owner))
+        {
+            Add(typeId, units);
+        }
+
         return owned;
     }
+
+
 
     private IReadOnlyDictionary<int, decimal> FrozenValues(IReadOnlySet<int> typeIds)
     {

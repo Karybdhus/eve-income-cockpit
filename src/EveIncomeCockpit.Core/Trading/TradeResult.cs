@@ -14,9 +14,15 @@ namespace EveIncomeCockpit.Core.Trading;
 /// </summary>
 public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, decimal? Tax, decimal ListingFee = 0m)
 {
+    /// <summary>
+    /// The seller is no trading character while traders are marked: the purchased units it sells are its own gear
+    /// resold, their gain or loss is <see cref="ResaleProfit"/> and not trading.
+    /// </summary>
+    public bool IsResale { get; init; }
+
     public decimal Revenue => Sale.UnitPrice * Sale.Quantity;
 
-    public SaleKind Kind => Cover is not { HasProfitBasis: true } cover ? SaleKind.UnknownBasis : KindOf(cover);
+    public SaleKind Kind => Cover is not { HasProfitBasis: true } cover ? SaleKind.UnknownBasis : ResaleOr(KindOf(cover));
 
     public decimal? Cost => Cover?.ProfitCost;
 
@@ -38,13 +44,20 @@ public sealed record TradeResult(WalletTransaction Sale, DisposalCover? Cover, d
     public decimal? ProductionProceeds => NetPart(Cover?.Uncovered + Cover?.QuantityFrom(LotOrigin.Mining));
 
     /// <summary>What trading itself earned: the profit of the purchased units; null while the profit is unknown.</summary>
-    public decimal? TradeProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit - StoreProfit;
+    public decimal? TradeProfit => IsResale ? Profit * 0m : PurchasedProfit;
+
+    /// <summary>What a character outside trading gained or lost reselling its own purchases; null while the profit is unknown.</summary>
+    public decimal? ResaleProfit => IsResale ? PurchasedProfit : Profit * 0m;
 
     /// <summary>The revenue of the purchased units.</summary>
     public decimal TradeRevenue => TradePart(Revenue);
 
-    /// <summary>The purchased units' share of an amount of this sale; all of it while the cover is unknown.</summary>
-    public decimal TradePart(decimal amount) => Cover is null || Sale.Quantity == 0 ? amount : amount * Cover.PurchasedQuantity / Sale.Quantity;
+    /// <summary>The traded units' share of an amount of this sale; all of it while the cover is unknown, none for a resale.</summary>
+    public decimal TradePart(decimal amount) => IsResale ? 0m : Cover is null || Sale.Quantity == 0 ? amount : amount * Cover.PurchasedQuantity / Sale.Quantity;
+
+    private decimal? PurchasedProfit => Profit - ProfitFromOpeningStock - DropProceeds - ProductionProceeds - IndustryProfit - StoreProfit;
+
+    private SaleKind ResaleOr(SaleKind kind) => IsResale && kind == SaleKind.Trade ? SaleKind.Resale : kind;
 
     private decimal? NetPart(long? units)
     {

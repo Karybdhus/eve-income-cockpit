@@ -31,6 +31,9 @@ public sealed record TradingBalance(
     /// <summary>Profit of the purchased units after tax and listing fee, before running costs.</summary>
     public decimal TradeSalesProfit { get; init; }
 
+    /// <summary>Own purchases that characters outside trading resold, after tax and fees and their cost: no trading.</summary>
+    public decimal ResaleProfit { get; init; }
+
     /// <summary>Drop units sold after tax and fees: loot.</summary>
     public decimal DropProfit { get; init; }
 
@@ -42,6 +45,12 @@ public sealed record TradingBalance(
 
     /// <summary>Own production sold after tax and fees, by item type, so it can be counted by what it is.</summary>
     public IReadOnlyDictionary<int, decimal> ProductionByType { get; init; } = new Dictionary<int, decimal>();
+
+    /// <summary>
+    /// Revenue of the sales whose profit is unknown (a lot without a unit price, such as a mixed contract, or no linked
+    /// sales tax). Their profit is in no figure, so it must be named instead of silently missing.
+    /// </summary>
+    public decimal UnknownProfitRevenue { get; init; }
 
     /// <summary>GM refunds of broker fees in the period, positive; already part of <see cref="BrokerFees"/>.</summary>
     public decimal RefundedFees { get; init; }
@@ -71,8 +80,10 @@ public sealed record TradingBalance(
             inPeriod.Count(sale => sale.Tax is null),
             inPeriod.Count(sale => sale.Profit is null))
         {
+            UnknownProfitRevenue = inPeriod.Where(sale => sale.Profit is null).Sum(sale => sale.Revenue),
             NonTradeCosts = inPeriod.Sum(sale => (sale.Tax ?? 0m) + sale.ListingFee - sale.TradePart((sale.Tax ?? 0m) + sale.ListingFee)),
             TradeSalesProfit = withProfit.Sum(sale => sale.TradeProfit!.Value),
+            ResaleProfit = withProfit.Sum(sale => sale.ResaleProfit!.Value),
             DropProfit = withProfit.Sum(sale => sale.DropProceeds!.Value),
             IndustryProfit = withProfit.Sum(sale => sale.IndustryProfit!.Value),
             StoreProfit = withProfit.Sum(sale => sale.StoreProfit!.Value),

@@ -74,7 +74,8 @@ public static class WalletIncome
     }
 
     /// <summary>
-    /// Sums a period. Without any journal entry every category stays unknown; the report decides whether the wallet covers it.
+    /// Sums a period. Only categories with an entry become known; the report decides whether the journal covers the
+    /// whole period, so that a category without an entry was 0 and not unread.
     /// </summary>
     public static IncomeSummary Summarize(IReadOnlyList<(JournalEntry Entry, IReadOnlyList<IncomeShare> Shares)> period)
     {
@@ -85,7 +86,7 @@ public static class WalletIncome
             return new IncomeSummary(new Dictionary<IncomeCategory, decimal>(), 0m);
         }
 
-        var known = MeasuredIncome.Values.Distinct().ToDictionary(category => category, _ => 0m);
+        var known = new Dictionary<IncomeCategory, decimal>();
         var unassigned = 0m;
 
         foreach (var share in period.SelectMany(item => item.Shares))

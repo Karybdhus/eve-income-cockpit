@@ -29,13 +29,26 @@
           <ItemsControl ItemsSource="{Binding ConfirmedDrops}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DropRowViewModel">
-                <Grid ColumnDefinitions="*,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="8" Margin="0,2">
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="8" Margin="0,2">
                   <StackPanel>
                     <SelectableTextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
                     <SelectableTextBlock Classes="muted" Text="{Binding Date}" />
                   </StackPanel>
-                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" />
-                  <Button Grid.Column="2" Content="{x:Static app:UiText.RejectDrop}" Command="{Binding RejectCommand}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <SelectableTextBlock Text="{Binding Value}" />
+                    <SelectableTextBlock Classes="muted" Text="{Binding Paid}" IsVisible="{Binding IsBought}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Content="{x:Static app:UiText.DropOrigin}" Command="{Binding EditCommand}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="6" Margin="0,6,0,4" IsVisible="{Binding IsEditing}">
+                    <WrapPanel>
+                      <Button Content="{x:Static app:UiText.DropGift}" Command="{Binding GiftCommand}" Margin="0,0,8,6" />
+                      <Button Content="{x:Static app:UiText.DropFromOwnCharacter}" Command="{Binding RejectCommand}" Margin="0,0,8,6" />
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Text="{Binding PriceText}" PlaceholderText="{x:Static app:UiText.DropPricePlaceholder}" />
+                      <Button Grid.Column="1" Content="{x:Static app:UiText.DropBought}" Command="{Binding BuyCommand}" />
+                    </Grid>
+                  </StackPanel>
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
@@ -54,13 +67,26 @@
           <ItemsControl ItemsSource="{Binding RejectedDrops}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:DropRowViewModel">
-                <Grid ColumnDefinitions="*,Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="8" Margin="0,2">
+                <Grid ColumnDefinitions="*,Auto,Auto" RowDefinitions="Auto,Auto" views:ListColumns.Shared="True" ColumnSpacing="8" Margin="0,2">
                   <StackPanel>
                     <SelectableTextBlock Text="{Binding Item}" TextTrimming="CharacterEllipsis" />
                     <SelectableTextBlock Classes="muted" Text="{Binding Date}" />
                   </StackPanel>
-                  <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" VerticalAlignment="Center" />
-                  <Button Grid.Column="2" Content="{x:Static app:UiText.ConfirmDrop}" Command="{Binding ConfirmCommand}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <SelectableTextBlock Text="{Binding Value}" />
+                    <SelectableTextBlock Classes="muted" Text="{Binding Paid}" IsVisible="{Binding IsBought}" />
+                  </StackPanel>
+                  <Button Grid.Column="2" Content="{x:Static app:UiText.DropOrigin}" Command="{Binding EditCommand}" VerticalAlignment="Center" />
+                  <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Spacing="6" Margin="0,6,0,4" IsVisible="{Binding IsEditing}">
+                    <WrapPanel>
+                      <Button Content="{x:Static app:UiText.DropGift}" Command="{Binding GiftCommand}" Margin="0,0,8,6" />
+                      <Button Content="{x:Static app:UiText.DropFromOwnCharacter}" Command="{Binding RejectCommand}" Margin="0,0,8,6" />
+                    </WrapPanel>
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                      <TextBox Text="{Binding PriceText}" PlaceholderText="{x:Static app:UiText.DropPricePlaceholder}" />
+                      <Button Grid.Column="1" Content="{x:Static app:UiText.DropBought}" Command="{Binding BuyCommand}" />
+                    </Grid>
+                  </StackPanel>
                 </Grid>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

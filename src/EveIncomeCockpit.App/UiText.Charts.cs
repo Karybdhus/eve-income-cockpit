@@ -65,7 +65,7 @@ public static partial class UiText
     public static string LegendNoData => T("Nicht abgerufen (nicht 0)", "Not fetched (not 0)");
     public static string LegendOpeningStock => T("Startbestand", "Opening stock");
     public static string LegendBought => T("Gekauft", "Bought");
-    public static string LegendDropped => T("Drop", "Drop");
+    public static string LegendDropped => T("Loot/Event", "Loot/event");
     public static string LegendProduced => T("Eigene Produktion", "Own production");
     public static string LegendUnexplained => T("Ohne Erklärung", "Unexplained");
 }

@@ -106,7 +106,7 @@ public sealed class IncomeReport(
             SharedCosts = balance.CourierRewards,
         };
 
-        if (entries.Count > 0 || IsCoveredByJournal(period))
+        if (JournalCoverage.Covers(period, wallet.OldestJournalEntryPerCharacter()))
         {
             summary = summary.WithEveryCategory();
         }
@@ -120,18 +120,14 @@ public sealed class IncomeReport(
             PlanetaryPurchasesUnpriced = planetaryBought.Count(purchase => purchase.Cost is null),
             PlanetaryOutput = PlanetaryOutput.Of(tradingLedger.PlanetaryLevels, period.From, period.To),
             MarketProductionByType = balance.ProductionByType,
+            SalesWithUnknownProfit = balance.SalesWithUnknownProfit,
+            UnknownProfitRevenue = balance.UnknownProfitRevenue,
             ContractSales = entries.Where(item => item.Assignment is null && item.Contract is not null).SelectMany(item => item.Contract!.Lines).ToList(),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
             CharacterCount = known.Count(character => character.IsConnected),
             LastCompleteSync = known.Select(character => syncRuns.LastCompleteSync(character.CharacterId)).Max(),
         };
-    }
-
-    // A period the stored journal reaches is synced: what it does not show was 0. Before the oldest entry it is unknown.
-    private bool IsCoveredByJournal(ReportingPeriod period)
-    {
-        return wallet.JournalRange() is { } range && range.Oldest <= period.To;
     }
 
     // A GM refund of a broker fee corrects that fee; without the pairing it would wait for review as unexplained money.
@@ -175,6 +171,7 @@ public sealed class IncomeReport(
         AddIfAny(balance.DropProfit, amount => Add(IncomeCategory.Loot, amount));
         AddIfAny(balance.IndustryProfit, amount => Add(IncomeCategory.Industry, amount));
         AddIfAny(balance.StoreProfit, amount => Add(IncomeCategory.LoyaltyStore, amount));
+        AddIfAny(balance.ResaleProfit, amount => Add(IncomeCategory.Resale, amount));
 
         var typeOf = types.All();
 

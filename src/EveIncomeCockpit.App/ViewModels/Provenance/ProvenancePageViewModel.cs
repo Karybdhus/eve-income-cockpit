@@ -8,7 +8,7 @@ namespace EveIncomeCockpit.App.ViewModels.Provenance;
 
 /// <summary>
 /// The stock page: today's stock by item and origin, the latest drops (detected without
-/// confirmation, each can be marked as no drop), those marked as no drop, and the best drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
+/// confirmation, each can be marked as bought, a gift or from an own character), those marked as from an own character, and the best drop sales. It shows the current state, so it has no period; search and the origin filter narrow the table.
 /// </summary>
 public sealed partial class ProvenancePageViewModel : ViewModelBase, ILoadingPage, IRefreshOnShow
 {
@@ -54,8 +54,8 @@ public sealed partial class ProvenancePageViewModel : ViewModelBase, ILoadingPag
             new(UiText.ConfirmedDrops, UiText.Isk(result.ConfirmedDropValue), UiText.ConfirmedDropsNote),
             new(UiText.UnexplainedStock, UiText.Quantity(result.UnexplainedTypes), UiText.UnexplainedStockNote),
         ];
-        RejectedDrops = result.RejectedDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
-        ConfirmedDrops = result.ConfirmedDrops.Select(drop => new DropRowViewModel(drop, Decide)).ToList();
+        RejectedDrops = result.RejectedDrops.Select(drop => new DropRowViewModel(drop, Decide, SetPrice)).ToList();
+        ConfirmedDrops = result.ConfirmedDrops.Select(drop => new DropRowViewModel(drop, Decide, SetPrice)).ToList();
         DropSales = result.TopDropSales.Select(sale => new DropSaleRowViewModel(sale)).ToList();
         Stock.Show(result.Stock);
     }
@@ -63,6 +63,12 @@ public sealed partial class ProvenancePageViewModel : ViewModelBase, ILoadingPag
     private void Decide(DropRow drop, bool confirmed)
     {
         _report.Decide(drop.Candidate, confirmed);
+        Refresh();
+    }
+
+    private void SetPrice(DropRow drop, decimal totalPrice)
+    {
+        _report.SetPrice(drop.Candidate, totalPrice);
         Refresh();
     }
 }

@@ -117,7 +117,7 @@ public sealed class RattingReport(
     {
         var known = stores.Types.All();
         var prices = stores.Prices.Book();
-        var drops = origin.Lots.Where(lot => lot.Origin == LotOrigin.Drop).Select(lot => new DropCandidate(lot.TypeId, lot.Quantity, lot.At));
+        var drops = origin.Lots.Where(IsRattingDrop).Select(lot => new DropCandidate(lot.TypeId, lot.Quantity, lot.At));
 
         return drops
             .Where(drop => period.Contains(drop.FirstSeen))
@@ -136,8 +136,14 @@ public sealed class RattingReport(
     {
         var prices = stores.Prices.Book();
         var kept = Holdings.Trim(origin.Remaining, CurrentHoldings.Of(stores, characterIds));
-        var values = kept.Where(lot => lot.Origin == LotOrigin.Drop).Select(lot => prices.Find(lot.TypeId)?.Price * lot.Quantity).ToList();
+        var values = kept.Where(IsRattingDrop).Select(lot => prices.Find(lot.TypeId)?.Price * lot.Quantity).ToList();
 
         return values.Any(value => value is not null) ? values.Sum(value => value ?? 0m) : null;
+    }
+
+    // Goods a trader got without a purchase are gifts or direct trades as often as loot, so only shared drops count here.
+    private static bool IsRattingDrop(Acquisition lot)
+    {
+        return lot.Origin == LotOrigin.Drop && lot.Pool == LotPools.Shared;
     }
 }

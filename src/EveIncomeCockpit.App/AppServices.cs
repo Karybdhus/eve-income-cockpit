@@ -5,6 +5,7 @@ using EveIncomeCockpit.App.Buyback;
 using EveIncomeCockpit.App.Colonies;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Corporation;
+using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Income;
 using EveIncomeCockpit.App.Incursions;
 using EveIncomeCockpit.App.Industry;
@@ -111,12 +112,12 @@ public sealed class AppServices : IDisposable
             Consumed = new ConsumedGoodsStore(databasePath),
             Loyalty = Loyalty,
         }, DataVersion);
-        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion);
+        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion, Traders);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, Buyback.Appraisals, timeProvider);
-        ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
-        TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, IncomeReport, timeProvider);
+        ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions, Traders);
+        TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, IncomeReport, Traders, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe, () => SyncHistory.EverSucceeded(MiningLedgerSource.SourceId));
@@ -313,7 +314,7 @@ public sealed class AppServices : IDisposable
         return new SyncRunner(new SyncRunnerServices(
             SyncRuns,
             new SyncPlanner(Characters, sources),
-            new SyncStepExecutor(SyncRuns),
+            new SyncStepExecutor(SyncRuns, timeProvider, ErrorReporting.Log.Write),
             sources,
             Esi,
             new EsiPageReader(Esi),

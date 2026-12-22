@@ -4,8 +4,8 @@ using EveIncomeCockpit.Core.Colonies;
 namespace EveIncomeCockpit.App.Overview;
 
 /// <summary>
-/// What needs attention: money waiting for review, colonies that stopped or stop soon, an old sync and characters
-/// whose wealth is incomplete. Warnings first.
+/// What needs attention: money waiting for review, sales whose profit is missing from the income, colonies that
+/// stopped or stop soon, an old sync and characters whose wealth is incomplete. Warnings first.
 /// </summary>
 internal static class OverviewHints
 {
@@ -19,6 +19,7 @@ internal static class OverviewHints
         AddSync(hints, income.LastCompleteSync, now);
         AddColonies(hints, colonies, now);
         AddUnassigned(hints, income);
+        AddUnknownProfit(hints, income);
 
         hints.AddRange(wealthGaps);
 
@@ -45,6 +46,15 @@ internal static class OverviewHints
         if (colonies.NextExpiry is { } next && next - now <= SoonExpiring)
         {
             hints.Add(new OverviewHint(UiText.HintExtractorEndsSoon(next - now), IsWarning: false));
+        }
+    }
+
+    // The income total leaves these sales out; without a hint it would look complete.
+    private static void AddUnknownProfit(List<OverviewHint> hints, IncomeReportResult income)
+    {
+        if (income.SalesWithUnknownProfit > 0)
+        {
+            hints.Add(new OverviewHint(UiText.HintUnknownProfit(income.SalesWithUnknownProfit, income.UnknownProfitRevenue), IsWarning: true));
         }
     }
 

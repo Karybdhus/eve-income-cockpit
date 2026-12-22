@@ -28,4 +28,7 @@ public enum SaleKind
 
     /// <summary>Every unit was bought in a loyalty point store.</summary>
     LoyaltyStore,
+
+    /// <summary>Every unit was bought by the seller itself, a character outside trading: resold gear, not trading.</summary>
+    Resale,
 }

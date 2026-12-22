@@ -53,8 +53,8 @@ public static partial class UiText
         decimal Of(SaleKind kind) => balance.RevenueByKind.GetValueOrDefault(kind);
 
         return T(
-            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · Industrie {ShortIsk(Of(SaleKind.Industry))} · LP-Store {ShortIsk(Of(SaleKind.LoyaltyStore))} · eigene Produktion {ShortIsk(Of(SaleKind.OwnProduction))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
-            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · industry {ShortIsk(Of(SaleKind.Industry))} · LP store {ShortIsk(Of(SaleKind.LoyaltyStore))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
+            $"Handel {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · Startbestand {ShortIsk(Of(SaleKind.OpeningStock))} · Drops {ShortIsk(Of(SaleKind.Drop))} · Industrie {ShortIsk(Of(SaleKind.Industry))} · LP-Store {ShortIsk(Of(SaleKind.LoyaltyStore))} · eigene Produktion {ShortIsk(Of(SaleKind.OwnProduction))} · Weiterverkauf {ShortIsk(Of(SaleKind.Resale))} · ohne Einstand {ShortIsk(Of(SaleKind.UnknownBasis))}",
+            $"Trade {ShortIsk(Of(SaleKind.Trade) + Of(SaleKind.Mixed))} · opening stock {ShortIsk(Of(SaleKind.OpeningStock))} · drops {ShortIsk(Of(SaleKind.Drop))} · industry {ShortIsk(Of(SaleKind.Industry))} · LP store {ShortIsk(Of(SaleKind.LoyaltyStore))} · own production {ShortIsk(Of(SaleKind.OwnProduction))} · resale {ShortIsk(Of(SaleKind.Resale))} · no cost basis {ShortIsk(Of(SaleKind.UnknownBasis))}");
     }
 
     public static string TradingFees => T("Gebühren", "Fees");
@@ -104,11 +104,11 @@ public static partial class UiText
     public static string SalesByTime => T("Nach Zeit", "By time");
     public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
 
-    public static string SalesWithoutTax(int count)
+    public static string SalesWithUnknownProfit(int count, decimal revenue)
     {
         return T(
-            $"{count} Verkäufe ohne zuordenbare Verkaufssteuer: ihr Gewinn bleibt offen.",
-            $"{count} sales without a linkable sales tax: their profit stays open.");
+            $"{count} Verkäufe ({ShortIsk(revenue)} Umsatz) ohne bekannten Einstand oder zuordenbare Verkaufssteuer: ihr Gewinn bleibt offen und fehlt im Handelsgewinn.",
+            $"{count} sales ({ShortIsk(revenue)} revenue) without a known cost basis or linkable sales tax: their profit stays open and is missing from the trading profit.");
     }
 
     public static string NoSales => T("Keine Marktverkäufe im Zeitraum.", "No market sales in this period.");
@@ -165,6 +165,7 @@ public static partial class UiText
             SaleKind.LoyaltyStore => T("LP-Store", "LP store"),
             SaleKind.Mixed => T("gemischt", "mixed"),
             SaleKind.OwnProduction => T("eigene Produktion", "own production"),
+            SaleKind.Resale => T("Weiterverkauf", "resale"),
             _ => T("ohne Einstand", "no cost basis"),
         };
     }

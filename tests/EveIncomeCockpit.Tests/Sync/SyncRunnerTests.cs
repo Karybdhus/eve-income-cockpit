@@ -1,6 +1,7 @@
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Core.Sync;
 using EveIncomeCockpit.Infrastructure.Esi;
+using EveIncomeCockpit.Infrastructure.Sso;
 using EveIncomeCockpit.Infrastructure.Sync;
 
 namespace EveIncomeCockpit.Tests.Sync;
@@ -157,6 +158,50 @@ public sealed class SyncRunnerTests : IDisposable
         Assert.Equal(SyncStepStatus.Error, Step(runId, "mining-ledger").Status);
         Assert.Equal("ImportError", Step(runId, "mining-ledger").ErrorKind);
         Assert.Null(_sync.Store.OpenRunId());
+    }
+
+    [Fact]
+    public async Task An_unreachable_login_server_makes_the_step_wait_and_the_next_run_resumes_it()
+    {
+        _sync.AddCharacter("1", connected: true, WalletScope, DataModule.Income);
+        _journal.Behaviour = (_, _) => throw new SsoException("EVE SSO could not be reached.", isTransient: true);
+
+        var firstRun = await _sync.RunAsync();
+        var waiting = Step(firstRun, "wallet-journal");
+        _journal.Behaviour = (_, _) => Task.FromResult(SyncSourceResult.Complete);
+        _sync.Clock.Advance(TimeSpan.FromMinutes(2));
+        var resumedRun = await _sync.RunAsync();
+
+        Assert.Equal(SyncStepStatus.Error, waiting.Status);
+        Assert.Equal("SsoUnavailable", waiting.ErrorKind);
+        Assert.NotNull(waiting.RetryAt);
+        Assert.Equal(firstRun, resumedRun);
+        Assert.Equal(SyncStepStatus.Success, Step(resumedRun, "wallet-journal").Status);
+    }
+
+    [Fact]
+    public async Task A_rejected_refresh_token_still_asks_for_a_new_login()
+    {
+        _sync.AddCharacter("1", connected: true, WalletScope, DataModule.Income);
+        _journal.Behaviour = (_, _) => throw new SsoException("SSO token request failed with HTTP 400.");
+
+        var runId = await _sync.RunAsync();
+
+        Assert.Equal(SyncStepStatus.AuthorizationMissing, Step(runId, "wallet-journal").Status);
+    }
+
+    [Fact]
+    public async Task An_unexpected_error_fails_only_its_step_and_is_logged()
+    {
+        _sync.AddCharacter("1", connected: true, [EsiScopes.Wallet, EsiScopes.Mining], DataModule.Income, DataModule.Mining);
+        _journal.Behaviour = (_, _) => throw new InvalidOperationException("bug");
+
+        var runId = await _sync.RunAsync();
+
+        Assert.Equal(SyncStepStatus.Error, Step(runId, "wallet-journal").Status);
+        Assert.Equal("Unexpected", Step(runId, "wallet-journal").ErrorKind);
+        Assert.Equal(SyncStepStatus.Success, Step(runId, "mining-ledger").Status);
+        Assert.IsType<InvalidOperationException>(Assert.Single(_sync.Unexpected));
     }
 
     [Fact]

@@ -105,8 +105,8 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
         var top = ranked.Take(RankedCount).ToList();
         TopItems = top.Select(row => new RankedItemViewModel(row)).ToList();
         FlopItems = ranked.AsEnumerable().Reverse().Except(top).Take(RankedCount).Select(row => new RankedItemViewModel(row)).ToList();
-        HasTaxWarning = balance.SalesWithoutTax > 0;
-        TaxWarning = UiText.SalesWithoutTax(balance.SalesWithoutTax);
+        HasTaxWarning = balance.SalesWithUnknownProfit > 0;
+        TaxWarning = UiText.SalesWithUnknownProfit(balance.SalesWithUnknownProfit, balance.UnknownProfitRevenue);
         Table.SetRows(result.Items.Select(row => new TradeItemRowViewModel(row)).ToList());
         SalesTable.SetRows(result.Sales.Select(row => new TradeSaleRowViewModel(row)).ToList());
     }

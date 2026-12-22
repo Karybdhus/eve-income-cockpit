@@ -18,4 +18,7 @@ public sealed record OpeningEvidence(
 
     /// <summary>Output of delivered own industry jobs, dated at delivery: proven own production, not opening stock.</summary>
     public IReadOnlyList<CharacterItemFlow> ProducedFlows { get; init; } = [];
+
+    /// <summary>Units in sell orders at a character's first scan that were closed since without selling them.</summary>
+    public IReadOnlyDictionary<(long Owner, int TypeId), long> ListedOnClosedOrders { get; init; } = new Dictionary<(long, int), long>();
 }
