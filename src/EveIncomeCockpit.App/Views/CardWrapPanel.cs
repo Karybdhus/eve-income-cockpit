@@ -18,9 +18,12 @@ public sealed class CardWrapPanel : Panel
     public static readonly StyledProperty<int> MaxColumnsProperty =
         AvaloniaProperty.Register<CardWrapPanel, int>(nameof(MaxColumns), int.MaxValue);
 
+    public static readonly StyledProperty<bool> FillsLastRowProperty =
+        AvaloniaProperty.Register<CardWrapPanel, bool>(nameof(FillsLastRow));
+
     static CardWrapPanel()
     {
-        AffectsMeasure<CardWrapPanel>(MinCardWidthProperty, SpacingProperty, MaxColumnsProperty);
+        AffectsMeasure<CardWrapPanel>(MinCardWidthProperty, SpacingProperty, MaxColumnsProperty, FillsLastRowProperty);
     }
 
     public double MinCardWidth
@@ -42,16 +45,23 @@ public sealed class CardWrapPanel : Panel
         set => SetValue(MaxColumnsProperty, value);
     }
 
+    /// <summary>Lets the cards of a shorter last row share the full width instead of leaving a hole beside them.</summary>
+    public bool FillsLastRow
+    {
+        get => GetValue(FillsLastRowProperty);
+        set => SetValue(FillsLastRowProperty, value);
+    }
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var width = double.IsInfinity(availableSize.Width) ? MinCardWidth : availableSize.Width;
         var columns = ColumnCount(width);
-        var cardWidth = CardWidth(width, columns);
         var height = 0d;
 
         foreach (var row in Rows(columns))
         {
             var rowHeight = 0d;
+            var cardWidth = CardWidth(width, ColumnsOf(row, columns));
 
             foreach (var child in row)
             {
@@ -68,12 +78,12 @@ public sealed class CardWrapPanel : Panel
     protected override Size ArrangeOverride(Size finalSize)
     {
         var columns = ColumnCount(finalSize.Width);
-        var cardWidth = CardWidth(finalSize.Width, columns);
         var top = 0d;
 
         foreach (var row in Rows(columns))
         {
             var rowHeight = row.Max(child => child.DesiredSize.Height);
+            var cardWidth = CardWidth(finalSize.Width, ColumnsOf(row, columns));
 
             for (var index = 0; index < row.Count; index++)
             {
@@ -95,6 +105,11 @@ public sealed class CardWrapPanel : Panel
         var fitting = (int)Math.Floor((width + Spacing) / (MinCardWidth + Spacing));
 
         return Math.Max(1, Math.Min(Math.Min(fitting, MaxColumns), Math.Max(visible, 1)));
+    }
+
+    private int ColumnsOf(List<Control> row, int columns)
+    {
+        return FillsLastRow ? row.Count : columns;
     }
 
     private double CardWidth(double width, int columns)

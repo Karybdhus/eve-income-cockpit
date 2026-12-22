@@ -55,8 +55,12 @@ public static partial class UiText
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
     public static string WealthHistoryHint => T(
-        "Gesichertes Vermögen plus Sellorders zu deinem Orderpreis, ohne offene Verträge. Für vergangene Tage ist kein Marktwert gespeichert, deshalb liegt der Verlauf über „Vermögen insgesamt“, wenn deine Preise über dem Markt liegen. Die Achse beginnt nicht bei 0. Rechts steht, wodurch sich das Vermögen verändert hat: Bewertung, keine Einnahme.",
-        "Secured wealth plus sell orders at your asking price, without open contracts. No market value is stored for past days, so the history is above \"Overall wealth\" when your prices are above the market. The axis does not start at 0. On the right: what changed the wealth. This is valuation, not income.");
+        "Gesichertes Vermögen plus Sellorders zu deinem Orderpreis, ohne offene Verträge. Für vergangene Tage ist kein Marktwert gespeichert, deshalb liegt der Verlauf über „Vermögen insgesamt“, wenn deine Preise über dem Markt liegen. Die Achse beginnt nicht bei 0.",
+        "Secured wealth plus sell orders at your asking price, without open contracts. No market value is stored for past days, so the history is above \"Overall wealth\" when your prices are above the market. The axis does not start at 0.");
+    public static string ChangeTotal => T("Insgesamt", "Total");
+    public static string WealthChangeHint => T(
+        "Wodurch sich das Vermögen zwischen Anfang und Ende des Verlaufs verändert hat, Sellorders zu deinem Orderpreis. Das ist Bewertung, keine Einnahme: Eingestellte Ware wandert zum Beispiel von Module zu Sellorders.",
+        "What changed the wealth between the start and end of the history, sell orders at your asking price. This is valuation, not income: listed goods move from modules to sell orders, for example.");
     public static string NoWealthData => T(
         "Noch keine Vermögensdaten. Unter „Charaktere“ das Modul „Vermögen“ wählen, Freigaben erteilen und synchronisieren.",
         "No wealth data yet. Under \"Characters\", select the \"Assets\" module, grant permissions and sync.");
