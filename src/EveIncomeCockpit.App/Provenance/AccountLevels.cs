@@ -7,7 +7,7 @@ namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Builds the account levels of item types across all characters and finds the unexplained rises of watched types
-/// (rare modules, implants) among them.
+/// (rare modules, implants) among them; for the trading characters alone it builds the levels of every type they hold.
 /// </summary>
 public sealed class AccountLevels(ProvenanceSources sources)
 {
@@ -37,6 +37,24 @@ public sealed class AccountLevels(ProvenanceSources sources)
         return typeIds
             .Select(typeId => new AccountLevel(typeId, AccountPoints(series, typeId), Flows(typeId, openingScans, purchases, assetSales)))
             .ToList();
+    }
+
+    /// <summary>
+    /// The level of each given type across the trading characters alone: their own lots and sales, and what moved
+    /// between them and other characters, are its flows. A rise there is something a trader got without a purchase.
+    /// </summary>
+    public IReadOnlyList<AccountLevel> TradingLevels(IReadOnlyCollection<int> typeIds, TradingFlows trading, IReadOnlyList<CharacterQuantities> openingScans, OpeningEvidence evidence)
+    {
+        ArgumentNullException.ThrowIfNull(typeIds);
+        ArgumentNullException.ThrowIfNull(trading);
+        ArgumentNullException.ThrowIfNull(openingScans);
+        ArgumentNullException.ThrowIfNull(evidence);
+
+        var listedAtOpening = SoldFromOrdersListedAtOpening(openingScans, evidence);
+        var series = sources.Scans.TrackedQuantities(typeIds).Where(entry => trading.IsTrader(entry.CharacterId)).ToList();
+        var flows = trading.Flows(openingScans, listedAtOpening);
+
+        return typeIds.Select(typeId => new AccountLevel(typeId, AccountPoints(series, typeId), flows[typeId].ToList())).ToList();
     }
 
     // The account total at every measurement: each character contributes its latest quantity up to then.

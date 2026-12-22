@@ -40,7 +40,7 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         return new ProvenanceReportResult(
             stock,
             ledger.RejectedDrops.Take(ListLength).Select(drop => new DropRow(drop, NameOf(drop.TypeId), ValueOf(drop.TypeId, drop.Quantity))).ToList(),
-            confirmed.Take(ListLength).Select(drop => new DropRow(drop, NameOf(drop.TypeId), ValueOf(drop.TypeId, drop.Quantity))).ToList(),
+            confirmed.Take(ListLength).Select(drop => new DropRow(drop.Candidate, NameOf(drop.Candidate.TypeId), ValueOf(drop.Candidate.TypeId, drop.Candidate.Quantity), drop.Paid)).ToList(),
             DropSales(ledger, NameOf),
             Sum(kept, LotOrigin.OpeningStock, lot => lot.UnitCost * lot.Quantity),
             Sum(kept, LotOrigin.OpeningStock, lot => ValueOf(lot.TypeId, lot.Quantity)),
@@ -53,6 +53,12 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
     public void Decide(DropCandidate candidate, bool confirmed)
     {
         decisions.Decide(candidate, confirmed);
+    }
+
+    /// <summary>Marks the candidate as bought for the given total, or as a gift with 0.</summary>
+    public void SetPrice(DropCandidate candidate, decimal totalPrice)
+    {
+        decisions.SetPrice(candidate, totalPrice);
     }
 
     // Units beyond every lot that count as found instead of unexplained: event goods wherever they are, other goods outside trading.
@@ -96,12 +102,13 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
             .ToList();
     }
 
-    private static List<DropCandidate> ConfirmedDrops(ProvenanceLedger ledger)
+    // Drops include those bought in a direct trade, so their origin can still be changed.
+    private static List<(DropCandidate Candidate, decimal? Paid)> ConfirmedDrops(ProvenanceLedger ledger)
     {
         return ledger.Lots
-            .Where(lot => lot.Origin == LotOrigin.Drop)
-            .Select(lot => new DropCandidate(lot.TypeId, lot.Quantity, lot.At))
-            .OrderByDescending(drop => drop.FirstSeen)
+            .Where(lot => lot.SourceId.StartsWith(DropLots.Prefix, StringComparison.Ordinal))
+            .Select(lot => (new DropCandidate(lot.TypeId, lot.Quantity, lot.At), lot.Origin == LotOrigin.Drop ? null : lot.UnitCost * lot.Quantity))
+            .OrderByDescending(drop => drop.Item1.FirstSeen)
             .ToList();
     }
 
