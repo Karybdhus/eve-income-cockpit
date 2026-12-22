@@ -115,8 +115,8 @@ public sealed class AppServices : IDisposable
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, Buyback.Appraisals, timeProvider);
-        ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions);
-        TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, IncomeReport, timeProvider);
+        ProvenanceReport = new ProvenanceReport(Provenance, Characters, Wealth, DropDecisions, Traders);
+        TradingReport = new TradingReport(Trading, Characters, Wealth, Wallet, IncomeReport, Traders, timeProvider);
         RattingReport = new RattingReport(Wallet, Characters, Contracts, Trading, Provenance, Wealth, Assignments, timeProvider);
         IndustryReport = new IndustryReport(Wallet, Characters, Contracts, Trading, Industry, Wealth, timeProvider, blueprintPrices);
         MiningReport = new MiningReport(Mining, Characters, Wealth, IncomeReport, timeProvider, universe, () => SyncHistory.EverSucceeded(MiningLedgerSource.SourceId));

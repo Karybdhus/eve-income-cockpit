@@ -35,8 +35,8 @@ public static partial class UiText
     public static string OwnProduction => T("Eigenproduktion", "Own production");
     public static string UnexplainedStock => T("Ohne Erklärung", "Unexplained");
     public static string UnexplainedStockNote => T(
-        "Gegenstände, von denen heute mehr da ist als Startbestand, Käufe, Drops und Eigenproduktion (Industrie, Abbau, PI) erklären, etwa ein unbestätigter Drop oder ein Geschenk.",
-        "Items owned beyond what opening stock, purchases, drops and own production (industry, mining, PI) explain, such as an unconfirmed drop or a gift.");
+        "Gegenstände, von denen heute mehr da ist als Startbestand, Käufe, Drops und Eigenproduktion (Industrie, Abbau, PI) erklären, etwa ein Geschenk. Was Charaktere außerhalb des Handels darüber hinaus halten, zählt als Drop.",
+        "Items owned beyond what opening stock, purchases, drops and own production (industry, mining, PI) explain, such as a gift. What characters outside trading hold beyond that counts as a drop.");
     public static string RejectedDrops => T("Als kein Drop markiert", "Marked as no drop");
     public static string LatestDrops => T("Letzte 10 Drops", "Latest 10 drops");
     public static string TopDropSales => T("Top 10 Drop-Verkäufe", "Top 10 drop sales");

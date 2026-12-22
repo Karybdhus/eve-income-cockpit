@@ -5,15 +5,17 @@ using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Provenance;
+using EveIncomeCockpit.Infrastructure.Trading;
 
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
 /// Loads the origin page: what of the opening stock, the purchases and the drops is still owned,
 /// what came from own production (industry, mining, planetary goods), what is owned without explanation, and which detected drops the user marked as none. Lots and FIFO
-/// cover all characters as one whole, because items move between characters.
+/// cover all characters as one whole, because items move between characters. Once traders are marked, only their
+/// stock can be unexplained: what other characters hold beyond every lot they found themselves.
 /// </summary>
-public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore characters, AssetModuleStores stores, DropDecisionStore decisions)
+public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore characters, AssetModuleStores stores, DropDecisionStore decisions, TradingCharacterStore traders)
 {
     private const int ListLength = 10;
 
@@ -25,12 +27,13 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         var known = stores.Types.All();
         var prices = stores.Prices.Book();
         var owned = CurrentHoldings.Of(stores, chosen.Select(character => character.CharacterId));
+        var outsideTrading = HeldOutsideTrading(chosen);
         var kept = Holdings.Trim(ledger.Remaining, owned);
 
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
         decimal? ValueOf(int typeId, long quantity) => prices.Find(typeId)?.Price * quantity;
 
-        var stock = Stock(kept, owned, typeId => PlanetaryGoods.Is(known.GetValueOrDefault(typeId)), NameOf, ValueOf);
+        var stock = Stock(kept, owned, outsideTrading, typeId => PlanetaryGoods.Is(known.GetValueOrDefault(typeId)), NameOf, ValueOf);
         var confirmed = ConfirmedDrops(ledger);
 
         return new ProvenanceReportResult(
@@ -51,7 +54,23 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         decisions.Decide(candidate, confirmed);
     }
 
-    private static List<StockRow> Stock(IReadOnlyList<Acquisition> kept, Dictionary<int, long> owned, Func<int, bool> isPlanetary, Func<int, string> nameOf, Func<int, long, decimal?> valueOf)
+    // Without any trader nothing tells a find from a missing purchase, so every stock keeps its unexplained part.
+    private Dictionary<int, long> HeldOutsideTrading(IReadOnlyList<CharacterRecord> chosen)
+    {
+        var trading = traders.All();
+
+        return trading.Count == 0
+            ? []
+            : CurrentHoldings.Of(stores, chosen.Where(character => !trading.Contains(character.EveId)).Select(character => character.CharacterId));
+    }
+
+    private static List<StockRow> Stock(
+        IReadOnlyList<Acquisition> kept,
+        Dictionary<int, long> owned,
+        Dictionary<int, long> outsideTrading,
+        Func<int, bool> isPlanetary,
+        Func<int, string> nameOf,
+        Func<int, long, decimal?> valueOf)
     {
         var lotsByType = kept.ToLookup(lot => lot.TypeId);
 
@@ -62,7 +81,9 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
                 var lots = lotsByType[pair.Key].ToList();
                 var cost = lots.Count > 0 && lots.TrueForAll(lot => lot.UnitCost is not null) ? lots.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : (decimal?)null;
 
-                return new StockRow(nameOf(pair.Key), StockSplit.Of(lots, pair.Value, isPlanetary(pair.Key)), cost, valueOf(pair.Key, pair.Value));
+                var split = StockSplit.Of(lots, pair.Value, isPlanetary(pair.Key), outsideTrading.GetValueOrDefault(pair.Key));
+
+                return new StockRow(nameOf(pair.Key), split, cost, valueOf(pair.Key, pair.Value));
             })
             .OrderByDescending(row => row.Value ?? -1m)
             .ToList();

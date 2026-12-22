@@ -81,10 +81,11 @@ public sealed class TradingScenarioTests : IDisposable
         var trading = new TradingBook(provenance, contracts, stores.Wallet, _assignments);
         var layout = new ColumnLayoutStore(new AppSettingsStore(_database.FilePath, clock));
 
-        var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock));
+        var traders = new TradingCharacterStore(new AppSettingsStore(_database.FilePath, clock));
+        var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock), traders);
         _income = new IncomeReport(stores.Wallet, characters, _assignments,
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
-        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, _income, clock), layout,
+        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, _income, traders, clock), layout,
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
         _wallet = stores.Wallet;
