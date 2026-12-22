@@ -21,7 +21,9 @@ public static class SaleParts
             return [new SalePart(SaleKind.UnknownBasis, result.Sale.Quantity, result.Revenue, fees, null, feesKnown)];
         }
 
-        var groups = Groups(cover);
+        var groups = Groups(cover)
+            .Select(group => result.IsResale && group.Kind == SaleKind.Trade ? group with { Kind = SaleKind.Resale } : group)
+            .ToList();
         var parts = new List<SalePart>();
         var revenueLeft = result.Revenue;
         var feesLeft = fees;

@@ -171,6 +171,7 @@ public sealed class IncomeReport(
         AddIfAny(balance.DropProfit, amount => Add(IncomeCategory.Loot, amount));
         AddIfAny(balance.IndustryProfit, amount => Add(IncomeCategory.Industry, amount));
         AddIfAny(balance.StoreProfit, amount => Add(IncomeCategory.LoyaltyStore, amount));
+        AddIfAny(balance.ResaleProfit, amount => Add(IncomeCategory.Resale, amount));
 
         var typeOf = types.All();
 

@@ -31,6 +31,9 @@ public sealed record TradingBalance(
     /// <summary>Profit of the purchased units after tax and listing fee, before running costs.</summary>
     public decimal TradeSalesProfit { get; init; }
 
+    /// <summary>Own purchases that characters outside trading resold, after tax and fees and their cost: no trading.</summary>
+    public decimal ResaleProfit { get; init; }
+
     /// <summary>Drop units sold after tax and fees: loot.</summary>
     public decimal DropProfit { get; init; }
 
@@ -80,6 +83,7 @@ public sealed record TradingBalance(
             UnknownProfitRevenue = inPeriod.Where(sale => sale.Profit is null).Sum(sale => sale.Revenue),
             NonTradeCosts = inPeriod.Sum(sale => (sale.Tax ?? 0m) + sale.ListingFee - sale.TradePart((sale.Tax ?? 0m) + sale.ListingFee)),
             TradeSalesProfit = withProfit.Sum(sale => sale.TradeProfit!.Value),
+            ResaleProfit = withProfit.Sum(sale => sale.ResaleProfit!.Value),
             DropProfit = withProfit.Sum(sale => sale.DropProceeds!.Value),
             IndustryProfit = withProfit.Sum(sale => sale.IndustryProfit!.Value),
             StoreProfit = withProfit.Sum(sale => sale.StoreProfit!.Value),

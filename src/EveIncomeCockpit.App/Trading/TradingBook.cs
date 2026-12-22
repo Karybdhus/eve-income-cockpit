@@ -4,6 +4,7 @@ using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Trading;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Storage;
+using EveIncomeCockpit.Infrastructure.Trading;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
 namespace EveIncomeCockpit.App.Trading;
@@ -12,7 +13,13 @@ namespace EveIncomeCockpit.App.Trading;
 /// Every market sale of the own characters with its FIFO lots, its linked sales tax and listing fee share, plus
 /// the broker fees (less GM refunds) that are running costs of trading and the courier rewards, which are costs of the whole account.
 /// </summary>
-public sealed class TradingBook(ProvenanceBook provenance, ContractBook contracts, WalletStore wallet, AssignmentStore? assignments = null, DataVersion? version = null)
+public sealed class TradingBook(
+    ProvenanceBook provenance,
+    ContractBook contracts,
+    WalletStore wallet,
+    AssignmentStore? assignments = null,
+    DataVersion? version = null,
+    TradingCharacterStore? traders = null)
 {
     private readonly VersionedCache<TradingLedger> _cache = new(version);
 
@@ -27,6 +34,11 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
     private TradingLedger Build(IReadOnlySet<long> ownCharacterIds)
     {
         var ledger = provenance.Load(ownCharacterIds);
+        var trading = traders?.All() ?? new HashSet<long>();
+
+        // Without any trader marked nobody's sales are told apart, as before traders existed.
+        bool IsResale(long sellerId) => trading.Count > 0 && !trading.Contains(sellerId);
+
         var journal = wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue);
         var taxes = SalesTaxLinks.Link(journal);
         var saleEntries = journal
@@ -40,7 +52,10 @@ public sealed class TradingBook(ProvenanceBook provenance, ContractBook contract
                 var entry = saleEntries.GetValueOrDefault((sale.OwnerCharacterId, sale.TransactionId));
                 var tax = entry is null ? null : taxes.GetValueOrDefault((entry.OwnerCharacterId, entry.Id))?.Amount;
 
-                return new TradeResult(sale, ledger.CoverBySale.GetValueOrDefault(ProvenanceLedger.MarketSaleId(sale)), tax, ledger.ListingFees.ShareOf(sale));
+                return new TradeResult(sale, ledger.CoverBySale.GetValueOrDefault(ProvenanceLedger.MarketSaleId(sale)), tax, ledger.ListingFees.ShareOf(sale))
+                {
+                    IsResale = IsResale(sale.OwnerCharacterId),
+                };
             })
             .ToList();
 

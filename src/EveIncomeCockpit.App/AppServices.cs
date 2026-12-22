@@ -111,7 +111,7 @@ public sealed class AppServices : IDisposable
             Consumed = new ConsumedGoodsStore(databasePath),
             Loyalty = Loyalty,
         }, DataVersion);
-        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion);
+        Trading = new TradingBook(Provenance, Contracts, Wallet, Assignments, DataVersion, Traders);
         IncomeReport = new IncomeReport(Wallet, Characters, Assignments, SyncRuns, Contracts, Trading, Wealth.Types, timeProvider);
         WealthReport = new WealthReport(Wealth, Characters, Contracts, timeProvider);
         ContractReport = new ContractReport(Contracts, Provenance, Characters, Wealth, Buyback.Appraisals, timeProvider);

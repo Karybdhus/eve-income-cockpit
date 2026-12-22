@@ -29,4 +29,10 @@ public enum IncomeCategory
 
     /// <summary>Sales of opening stock without a known purchase price: wealth turned into ISK, not trading.</summary>
     OpeningStockSale,
+
+    /// <summary>
+    /// A character outside trading selling what it bought itself (gear for PvP or PvE): its gain or loss counts, but
+    /// it is no trading (user, 2026-12-22).
+    /// </summary>
+    Resale,
 }

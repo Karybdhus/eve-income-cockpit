@@ -27,6 +27,9 @@ public static class CategoryColors
         // Hacking is only ever assigned by hand and shares the hue of salvage, the other exploration income: the palette has eight hues.
         [IncomeCategory.Hacking] = SeriesPalette.Green,
         [IncomeCategory.OpeningStockSale] = SeriesPalette.LightGrey,
+
+        // Resold gear of characters outside trading is no activity of its own either.
+        [IncomeCategory.Resale] = SeriesPalette.LightGrey,
         [IncomeCategory.Misc] = SeriesPalette.Grey,
         [IncomeCategory.Service] = SeriesPalette.DarkGrey,
     };

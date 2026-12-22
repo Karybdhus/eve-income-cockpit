@@ -181,6 +181,7 @@ public static partial class UiText
             IncomeCategory.Service => T("Dienstleistung", "Services"),
             IncomeCategory.Misc => T("Sonstiges", "Miscellaneous"),
             IncomeCategory.OpeningStockSale => T("Verkauf von Startbestand", "Opening stock sales"),
+            IncomeCategory.Resale => T("Weiterverkauf eigener Käufe", "Resale of own purchases"),
             _ => category.ToString(),
         };
     }

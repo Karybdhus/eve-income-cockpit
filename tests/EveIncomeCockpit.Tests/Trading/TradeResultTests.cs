@@ -103,6 +103,18 @@ public sealed class TradeResultTests
         Assert.Equal(380m, result.Profit);
     }
 
+    // A ratter reselling gear it bought: the loss counts, but not as trading (user, 2026-12-22).
+    [Fact]
+    public void A_resale_outside_trading_is_no_trade_and_keeps_its_gain_or_loss_apart()
+    {
+        var result = new TradeResult(Sale(1, 95m), Cover(new LotUse("b", LotOrigin.MarketPurchase, 1, 100m)), -5m) { IsResale = true };
+
+        Assert.Equal(SaleKind.Resale, result.Kind);
+        Assert.Equal(-10m, result.ResaleProfit);
+        Assert.Equal(0m, result.TradeProfit);
+        Assert.Equal(0m, result.TradePart(-5m));
+    }
+
     private static WalletTransaction Sale(int quantity, decimal unitPrice)
     {
         return new WalletTransaction(1, 1, At, 34, quantity, unitPrice, 900, 60003760, IsBuy: false, IsPersonal: true, 10);
