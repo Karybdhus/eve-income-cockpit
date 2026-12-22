@@ -77,7 +77,9 @@ public sealed class CardWrapPanel : Panel
 
             for (var index = 0; index < row.Count; index++)
             {
-                row[index].Arrange(new Rect(index * (cardWidth + Spacing), top, cardWidth, rowHeight));
+                var left = DevicePixels.Floor(this, index * (cardWidth + Spacing));
+                var right = DevicePixels.Floor(this, (index + 1) * (cardWidth + Spacing)) - Spacing;
+                row[index].Arrange(new Rect(left, top, Math.Max(0, right - left), rowHeight));
             }
 
             top += rowHeight + Spacing;

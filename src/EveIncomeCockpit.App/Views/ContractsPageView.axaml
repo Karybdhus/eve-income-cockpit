@@ -13,7 +13,7 @@
     <!-- The negative right margin cancels the gap after the last tile, so every row ends on the same edge. -->
     <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,0">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Columns="4" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><views:TilePanel Columns="4" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
     </ItemsControl>
 

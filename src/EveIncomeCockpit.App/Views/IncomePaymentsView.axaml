@@ -28,7 +28,7 @@
     <!-- Category tiles: a click filters the payments below. -->
     <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,-16">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Columns="{Binding TileColumns}" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><views:TilePanel Columns="{Binding TileColumns}" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:CategoryTileViewModel">
