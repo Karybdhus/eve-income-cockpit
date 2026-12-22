@@ -88,6 +88,22 @@ public sealed class ListingFeesTests
             _split.Running.OrderBy(fee => fee.At));
     }
 
+    [Fact]
+    public void Every_fee_is_named_by_what_it_was_paid_for_and_the_running_parts_match_the_running_fees()
+    {
+        Assert.Equal(
+            [
+                (OrderFeeKind.NewSellOrder, 1L, -20m, -4m),
+                (OrderFeeKind.PriceChange, 2L, -4m, -4m),
+                (OrderFeeKind.Unknown, 0L, -7m, -7m),
+                (OrderFeeKind.NewSellOrder, 3L, -20m, 0m),
+                (OrderFeeKind.NewSellOrder, 4L, -60m, -60m),
+                (OrderFeeKind.NewBuyOrder, 5L, -10m, -5m),
+            ],
+            _split.Fees.OrderBy(fee => fee.At).ThenBy(fee => fee.Order?.OrderId).Select(fee => (fee.Kind, fee.Order?.OrderId ?? 0L, fee.Paid, fee.Running)));
+        Assert.Equal(_split.Running.Sum(fee => fee.Amount), _split.Fees.Sum(fee => fee.Running));
+    }
+
     private static PlacedOrder Order(long orderId, DateTimeOffset issued, bool isBuy, decimal price, long volume)
     {
         return new PlacedOrder(1, orderId, issued, 34, Station, isBuy, price, volume);

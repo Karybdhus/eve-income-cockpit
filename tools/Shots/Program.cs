@@ -7,6 +7,7 @@
 //   SHOT_PERIOD=<n>  select the n-th fixed period button (0 = today) on pages with a period bar
 //   SHOT_TAB=<n>     open the n-th tab of the industry page or the n-th view of the income page
 //   SHOT_BYTIME=1    show the trading sales by time instead of by item
+//   SHOT_FEES=1      show the trading fees instead; SHOT_SLOT=1 also chooses the last chart column
 //   SHOT_PAGES=<n>   then turn that table n pages on, to catch cells the grid reuses
 //   SHOT_BOTTOM=1    scroll the page to its end before rendering
 //   SHOT_EXPAND=1    expand the first character section on the PI page

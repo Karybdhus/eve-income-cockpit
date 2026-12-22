@@ -1,7 +1,7 @@
 namespace EveIncomeCockpit.Core.Wallet;
 
 /// <summary>
-/// One market transaction as ESI reported it. Its journal entries (the sale, or the escrow of a filled buy order) name
+/// One market transaction as ESI reported it. Its journal entries (the sale, or the payment of an instant purchase) name
 /// <see cref="TransactionId"/> as their context; <see cref="JournalRefId"/> points at another entry and is not a link.
 /// </summary>
 public sealed record WalletTransaction(

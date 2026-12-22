@@ -3,34 +3,46 @@ using EveIncomeCockpit.Core.Wallet;
 namespace EveIncomeCockpit.Core.Trading;
 
 /// <summary>
-/// Finds the order each market transaction filled: character, item, location, side and exact price match a
-/// version of the order issued before the transaction (the latest such version).
+/// Finds the order each market transaction filled. For a sale character, item, location and exact price match a version of
+/// the order issued before the transaction (the latest such version). A purchase follows <see cref="BuyOrderFills"/>,
+/// because a buy order also fills at other stations.
 /// </summary>
 public static class OrderFills
 {
     /// <summary>The order version each transaction filled, by owner and transaction id.</summary>
+    /// <param name="orders">Every known version of the orders.</param>
+    /// <param name="transactions">The market transactions.</param>
+    /// <param name="instantPurchases">Purchases from other players' sell orders (<see cref="InstantPurchases"/>): they filled no own order.</param>
     public static IReadOnlyDictionary<(long Owner, long TransactionId), PlacedOrder> Match(
-        IEnumerable<PlacedOrder> orders, IEnumerable<WalletTransaction> transactions)
+        IEnumerable<PlacedOrder> orders, IEnumerable<WalletTransaction> transactions, IReadOnlySet<(long Owner, long TransactionId)>? instantPurchases = null)
     {
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(transactions);
 
-        var candidates = orders.ToLookup(order => (order.CharacterId, order.TypeId, order.LocationId, order.IsBuy, order.Price));
-        var filled = new Dictionary<(long, long), PlacedOrder>();
+        var versions = orders.ToLookup(order => order.IsBuy);
+        var rows = transactions.ToLookup(row => row.IsBuy);
+        var waiting = rows[true].Where(row => instantPurchases?.Contains((row.OwnerCharacterId, row.TransactionId)) != true);
 
-        foreach (var row in transactions)
+        return MatchSales(versions[false], rows[false])
+            .Concat(BuyOrderFills.Match(versions[true], waiting))
+            .ToDictionary(fill => (fill.Item1.OwnerCharacterId, fill.Item1.TransactionId), fill => fill.Item2);
+    }
+
+    private static IEnumerable<(WalletTransaction Sale, PlacedOrder Order)> MatchSales(IEnumerable<PlacedOrder> orders, IEnumerable<WalletTransaction> sales)
+    {
+        var candidates = orders.ToLookup(order => (order.CharacterId, order.TypeId, order.LocationId, order.Price));
+
+        foreach (var sale in sales)
         {
-            var order = candidates[(row.OwnerCharacterId, row.TypeId, row.LocationId, row.IsBuy, row.UnitPrice)]
-                .Where(version => version.Issued <= row.Date)
+            var order = candidates[(sale.OwnerCharacterId, sale.TypeId, sale.LocationId, sale.UnitPrice)]
+                .Where(version => version.Issued <= sale.Date)
                 .MaxBy(version => version.Issued);
 
             if (order is not null)
             {
-                filled[(row.OwnerCharacterId, row.TransactionId)] = order;
+                yield return (sale, order);
             }
         }
-
-        return filled;
     }
 
     public static IReadOnlyDictionary<(long Owner, long TransactionId), DateTimeOffset> PlacedAt(

@@ -18,6 +18,9 @@ public sealed record TradeSaleRow(
     decimal Fees,
     decimal? Profit)
 {
+    /// <summary>The chart column the sale belongs to.</summary>
+    public DateTime SlotStart { get; init; }
+
     /// <summary>Every unit sold came from opening stock, drops or own production: there is no price paid to show.</summary>
     public bool NothingAcquired { get; init; }
 

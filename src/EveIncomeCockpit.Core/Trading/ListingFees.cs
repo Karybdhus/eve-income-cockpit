@@ -26,8 +26,9 @@ public static class ListingFees
         ArgumentNullException.ThrowIfNull(fills);
         ArgumentNullException.ThrowIfNull(transactions);
 
+        var versions = orders.ToList();
         var fees = FeesBySecond(journal);
-        var listings = Listings(fees, BrokerFeesBySecond(journal), orders, expectedRate ?? (_ => null));
+        var listings = Listings(fees, BrokerFeesBySecond(journal), versions, expectedRate ?? (_ => null));
         var shares = SharesByTransaction(listings, fills, transactions);
         var assigned = shares.Values
             .GroupBy(share => (share.Listing.CharacterId, share.Listing.Issued))
@@ -38,7 +39,10 @@ public static class ListingFees
             .Where(fee => fee.Amount != 0m)
             .ToList();
 
-        return new ListingFeeSplit(shares.ToDictionary(share => share.Key, share => share.Value.Amount), running);
+        return new ListingFeeSplit(shares.ToDictionary(share => share.Key, share => share.Value.Amount), running)
+        {
+            Fees = OrderFees.Of(fees, versions, listings, shares.Values),
+        };
     }
 
     // Broker fee and SCC surcharge of one order version are booked in the same second.

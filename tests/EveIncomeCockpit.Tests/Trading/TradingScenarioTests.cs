@@ -156,6 +156,72 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Contains(_trading.Slots, slot => slot.SalesTax < 0m);
     }
 
+    // Bought units sold: 20 of 120 on 3 Dec (160, cost 104, tax -5, fee -4.8) and 30 on 4 Dec (240, cost 156, tax -10,
+    // fee -7.2). Of the listing fee of -48 the 50 unsold units leave -12; the fee of -5 has no order.
+    [Fact]
+    public void The_card_adds_up_line_by_line_to_the_trading_profit()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        Assert.Equal([400m, -260m, -15m, -12m, 113m], Amounts(_trading.Breakdown!.Sales));
+        Assert.Equal([113m, -12m, 0m, 0m, -5m, 96m], Amounts(_trading.Breakdown.Running));
+        Assert.Equal(_trading.Tiles[0].Value, _trading.Breakdown.Running[^1].Value);
+
+        static IEnumerable<decimal> Amounts(IReadOnlyList<BreakdownLineViewModel> lines)
+        {
+            decimal[] expected = [400m, -260m, -15m, -12m, 113m, 0m, -5m, 96m];
+
+            return lines.Select(line => expected.Single(amount => UiText.Isk(amount) == line.Value));
+        }
+    }
+
+    [Fact]
+    public void The_fee_list_names_every_fee_newest_first_with_its_running_part()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+        _trading.ShowFeesCommand.Execute(null);
+
+        Assert.True(_trading.IsFees);
+        Assert.False(_trading.IsByItem);
+        Assert.Equal(
+            [(OrderFeeKind.Unknown, -5m, -5m), (OrderFeeKind.NewSellOrder, -48m, -12m), (OrderFeeKind.NewBuyOrder, -12m, 0m)],
+            _trading.FeesTable.Rows.Select(row => (Enum.GetValues<OrderFeeKind>().Single(kind => UiText.FeeOccasion(kind) == row.Occasion), row.PaidSort, row.RunningSort)));
+    }
+
+    // 3 Dec holds one sale, 4 Dec another; the listing fee of the sell order was paid on 2 Dec.
+    [Fact]
+    public void Choosing_a_chart_column_narrows_the_tables_and_choosing_it_again_shows_all()
+    {
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[2]);
+
+        _trading.SelectSlotCommand.Execute(new DateTime(2026, 12, 4));
+
+        Assert.True(_trading.HasSelectedSlot);
+        Assert.Equal([30L], _trading.SalesTable.Rows.Select(row => row.QuantitySort));
+        Assert.Equal([30L], _trading.Table.Rows.Select(row => row.QuantitySort));
+        Assert.Empty(_trading.FeesTable.Rows);
+
+        _trading.SelectSlotCommand.Execute(new DateTime(2026, 12, 4));
+
+        Assert.False(_trading.HasSelectedSlot);
+        Assert.Equal(3, _trading.SalesTable.Rows.Count);
+        Assert.Equal(3, _trading.FeesTable.Rows.Count);
+    }
+
+    // On 2 Dec the user only placed orders: no sale, but the fees still show in card, chart and list.
+    [Fact]
+    public void A_day_with_fees_but_no_sales_shows_where_the_loss_comes_from()
+    {
+        _wallet.SaveJournal([Entry(500, Now.AddHours(-1), "brokers_fee", -9m)]);
+        _trading.Refresh();
+        _trading.Period.SelectCommand.Execute(_trading.Period.Fixed[0]);
+
+        Assert.True(_trading.HasData);
+        Assert.False(_trading.HasSales);
+        Assert.Equal(-9m, _trading.Slots.Single().Net);
+        Assert.Single(_trading.FeesTable.Rows);
+    }
+
     [Fact]
     public void The_sales_by_time_list_every_sale_newest_first_with_units_and_profit()
     {

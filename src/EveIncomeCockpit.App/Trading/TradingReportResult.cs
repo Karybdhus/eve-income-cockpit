@@ -22,6 +22,15 @@ public sealed record TradingReportResult(
     /// <summary>The whole trading profit of the period, the same as on the income overview.</summary>
     public decimal TradeProfit => Balance.TradeProfit + OtherTradeProfit;
 
+    /// <summary>How the trading profit of the market comes about, line by line.</summary>
+    public required TradeProfitBreakdown Breakdown { get; init; }
+
+    /// <summary>The items sold in each chart column, for the tables of one chosen column.</summary>
+    public IReadOnlyDictionary<DateTime, IReadOnlyList<TradeItemRow>> ItemsBySlot { get; init; } = new Dictionary<DateTime, IReadOnlyList<TradeItemRow>>();
+
+    /// <summary>Every broker fee and GM refund of the period, newest first.</summary>
+    public IReadOnlyList<TradeFeeRow> Fees { get; init; } = [];
+
     /// <summary>Every sale of the period, newest first.</summary>
     public IReadOnlyList<TradeSaleRow> Sales { get; init; } = [];
 }

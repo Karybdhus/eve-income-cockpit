@@ -66,6 +66,7 @@ public sealed class TradingBook(
             PlanetaryPurchases = ledger.PlanetaryPurchases,
             PlanetaryLevels = ledger.PlanetaryLevels,
             Store = ledger.Store,
+            OrderFees = ledger.ListingFees.Fees,
             FeeRefunds = AutomaticRefunds(journal, ownCharacterIds),
         };
     }

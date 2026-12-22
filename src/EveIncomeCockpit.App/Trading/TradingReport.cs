@@ -44,36 +44,47 @@ public sealed class TradingReport(
         var own = chosen.Select(character => character.EveId).ToHashSet();
         var ledger = book.Load(own);
         var sales = ledger.Sales.Where(result => period.Contains(result.Sale.Date)).ToList();
-        var size = TimeBuckets.SizeFor(period, sales.Select(result => result.Sale.Date), clock.GetUtcNow());
+        var fees = ledger.OrderFees.Where(fee => period.Contains(fee.At)).ToList();
+        var refunds = ledger.FeeRefunds.Where(refund => period.Contains(refund.At)).ToList();
+        var size = TimeBuckets.SizeFor(period, sales.Select(result => result.Sale.Date).Concat(fees.Select(fee => fee.At)), clock.GetUtcNow());
         var known = stores.Types.All();
 
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
         IncomeCategory? GoodsOf(int typeId) => ContractIncomeCategories.Of(known.GetValueOrDefault(typeId));
 
-        var items = sales
-            .SelectMany(result => SaleParts.Of(result).Select(part => (result.Sale.TypeId, Part: part)))
-            .GroupBy(entry => (entry.TypeId, entry.Part.Kind))
-            .Select(group => Row(NameOf(group.Key.TypeId), group.Key.Kind, group.Select(entry => entry.Part).ToList()) with { GoodsKind = GoodsOf(group.Key.TypeId) })
-            .OrderByDescending(row => row.Revenue)
-            .ToList();
+        DateTime SlotOf(DateTimeOffset at) => TimeBuckets.StartOf(at, size, clock.LocalTimeZone);
 
+        var names = chosen.ToDictionary(character => character.EveId, character => character.Name);
         var balance = ledger.BalanceOf(period);
         var overall = income.Load(period).Summary.Known.GetValueOrDefault(IncomeCategory.TradeProfit, balance.TradeProfit);
 
         return new TradingReportResult(
-            items,
+            Items(sales, NameOf, GoodsOf),
             balance,
             Capital(ledger, chosen),
-            Slots(sales, RunningFeesOf(ledger, period), size),
+            Slots(sales, fees, refunds, SlotOf),
             sales.Sum(result => (result.Cover?.CostFrom(LotOrigin.MarketPurchase) ?? 0m) + (result.Cover?.CostFrom(LotOrigin.ContractPurchase) ?? 0m)))
         {
             SlotSize = size,
             OtherTradeProfit = overall - balance.TradeProfit,
-            Sales = SalesByTime(sales, NameOf, GoodsOf, chosen.ToDictionary(character => character.CharacterId, character => character.Name)),
+            Breakdown = TradeProfitBreakdown.Of(sales, fees, refunds, period),
+            ItemsBySlot = sales.GroupBy(result => SlotOf(result.Sale.Date)).ToDictionary(group => group.Key, IReadOnlyList<TradeItemRow> (group) => Items(group, NameOf, GoodsOf)),
+            Fees = FeesByTime(fees, refunds, NameOf, names, SlotOf),
+            Sales = SalesByTime(sales, NameOf, GoodsOf, names, SlotOf),
         };
     }
 
     private static readonly SaleKind[] PaidKinds = [SaleKind.Trade, SaleKind.Industry, SaleKind.LoyaltyStore];
+
+    private static List<TradeItemRow> Items(IEnumerable<TradeResult> sales, Func<int, string> nameOf, Func<int, IncomeCategory?> goodsOf)
+    {
+        return sales
+            .SelectMany(result => SaleParts.Of(result).Select(part => (result.Sale.TypeId, Part: part)))
+            .GroupBy(entry => (entry.TypeId, entry.Part.Kind))
+            .Select(group => Row(nameOf(group.Key.TypeId), group.Key.Kind, group.Select(entry => entry.Part).ToList()) with { GoodsKind = goodsOf(group.Key.TypeId) })
+            .OrderByDescending(row => row.Revenue)
+            .ToList();
+    }
 
     // One item from one origin: every figure belongs to exactly the units in the row.
     private static TradeItemRow Row(string name, SaleKind kind, List<SalePart> parts)
@@ -100,14 +111,14 @@ public sealed class TradingReport(
         };
     }
 
-    private static List<TradeSaleRow> SalesByTime(List<TradeResult> sales, Func<int, string> nameOf, Func<int, IncomeCategory?> goodsOf, Dictionary<string, string> characterNames)
+    private static List<TradeSaleRow> SalesByTime(List<TradeResult> sales, Func<int, string> nameOf, Func<int, IncomeCategory?> goodsOf, Dictionary<long, string> characterNames, Func<DateTimeOffset, DateTime> slotOf)
     {
         return sales
             .OrderByDescending(result => result.Sale.Date)
             .ThenByDescending(result => result.Sale.TransactionId)
             .Select(result => new TradeSaleRow(
                 result.Sale.Date,
-                characterNames.GetValueOrDefault(result.Sale.OwnerCharacterId.ToString(CultureInfo.InvariantCulture), result.Sale.OwnerCharacterId.ToString(CultureInfo.InvariantCulture)),
+                CharacterName(characterNames, result.Sale.OwnerCharacterId),
                 nameOf(result.Sale.TypeId),
                 result.Kind,
                 result.Sale.Quantity,
@@ -116,10 +127,28 @@ public sealed class TradingReport(
                 (result.Tax ?? 0m) + result.ListingFee,
                 result.Profit)
             {
+                SlotStart = slotOf(result.Sale.Date),
                 NothingAcquired = NeverPaidFor([result]),
                 GoodsKind = goodsOf(result.Sale.TypeId),
             })
             .ToList();
+    }
+
+    private static List<TradeFeeRow> FeesByTime(
+        List<OrderFee> fees, List<FeeRefund> refunds, Func<int, string> nameOf, Dictionary<long, string> characterNames, Func<DateTimeOffset, DateTime> slotOf)
+    {
+        var paid = fees.Select(fee => new TradeFeeRow(
+            fee.At, slotOf(fee.At), CharacterName(characterNames, fee.CharacterId), fee.Order is { } order ? nameOf(order.TypeId) : UiText.UnknownOrder,
+            fee.Kind, fee.Order?.VolumeTotal, fee.Paid, fee.Running));
+        var returned = refunds.Select(refund => new TradeFeeRow(
+            refund.At, slotOf(refund.At), CharacterName(characterNames, refund.OwnerCharacterId), UiText.UnknownOrder, null, null, refund.Amount, refund.Amount));
+
+        return paid.Concat(returned).OrderByDescending(row => row.At).ToList();
+    }
+
+    private static string CharacterName(Dictionary<long, string> names, long characterId)
+    {
+        return names.GetValueOrDefault(characterId, characterId.ToString(CultureInfo.InvariantCulture));
     }
 
     private static readonly LotOrigin[] Acquired = [LotOrigin.MarketPurchase, LotOrigin.ContractPurchase, LotOrigin.Industry, LotOrigin.LoyaltyStore];
@@ -146,28 +175,24 @@ public sealed class TradingReport(
         return new TradingCapital(CurrentHoldings.BuyEscrow(stores, characterIds), goods);
     }
 
-    // Broker fees not tied to one sale (order changes, unmatched listings) and GM refunds of them, at their booking time.
-    private static List<BrokerFee> RunningFeesOf(TradingLedger ledger, ReportingPeriod period)
+    // Each sale at its own transaction time, not at the time of the sync that read it; each fee at its booking time.
+    private static List<TradeSlot> Slots(List<TradeResult> sales, List<OrderFee> fees, List<FeeRefund> refunds, Func<DateTimeOffset, DateTime> slotOf)
     {
-        return ledger.BrokerFees
-            .Concat(ledger.FeeRefunds.Select(refund => new BrokerFee(refund.At, refund.Amount)))
-            .Where(fee => period.Contains(fee.At))
-            .ToList();
-    }
-
-    // Each sale at its own transaction time, not at the time of the sync that read it.
-    private List<TradeSlot> Slots(List<TradeResult> sales, List<BrokerFee> runningFees, BucketSize size)
-    {
-        var zone = clock.LocalTimeZone;
         var traded = sales
             .Where(result => result.TradeProfit is not null)
-            .Select(result => (Start: TimeBuckets.StartOf(result.Sale.Date, size, zone), Tax: result.TradePart(result.Tax!.Value), Fee: result.TradePart(result.ListingFee), Profit: result.TradeProfit!.Value))
+            .Select(result => (Start: slotOf(result.Sale.Date), Tax: result.TradePart(result.Tax!.Value), Fee: result.TradePart(result.ListingFee), Profit: result.TradeProfit!.Value))
             .Select(sale => new TradeSlot(sale.Start, sale.Profit - sale.Tax - sale.Fee, sale.Tax, sale.Fee));
-        var running = runningFees.Select(fee => new TradeSlot(TimeBuckets.StartOf(fee.At, size, zone), 0m, 0m, fee.Amount));
+        var running = fees.Select(fee => fee.Kind is OrderFeeKind.NewSellOrder or OrderFeeKind.NewBuyOrder
+            ? new TradeSlot(slotOf(fee.At), 0m, 0m, 0m) { OpenListingFees = fee.Running }
+            : new TradeSlot(slotOf(fee.At), 0m, 0m, fee.Running));
+        var returned = refunds.Select(refund => new TradeSlot(slotOf(refund.At), 0m, 0m, refund.Amount));
 
-        return traded.Concat(running)
+        return traded.Concat(running).Concat(returned)
             .GroupBy(slot => slot.Start)
-            .Select(group => new TradeSlot(group.Key, group.Sum(slot => slot.Margin), group.Sum(slot => slot.SalesTax), group.Sum(slot => slot.BrokerFees)))
+            .Select(group => new TradeSlot(group.Key, group.Sum(slot => slot.Margin), group.Sum(slot => slot.SalesTax), group.Sum(slot => slot.BrokerFees))
+            {
+                OpenListingFees = group.Sum(slot => slot.OpenListingFees),
+            })
             .OrderBy(slot => slot.Start)
             .ToList();
     }

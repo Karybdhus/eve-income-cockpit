@@ -10,7 +10,7 @@ namespace EveIncomeCockpit.App.ViewModels.Trading;
 
 /// <summary>
 /// The trading page: trading profit, revenue by origin, fees and tied capital; the course by day, the best
-/// and worst items and the sales grouped by item or listed by time. Today's stock has a page of its own.
+/// and worst items and the sales grouped by item or listed by time, or the fees. A click on a chart column narrows the tables to it. Today's stock has a page of its own.
 /// </summary>
 public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<TradingReportResult>
 {
@@ -38,14 +38,27 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
     private bool _hasData;
 
     [ObservableProperty]
+    private bool _hasSales;
+
+    [ObservableProperty]
+    private TradeBreakdownViewModel? _breakdown;
+
+    [ObservableProperty]
     private string _taxWarning = "";
 
     [ObservableProperty]
     private bool _hasTaxWarning;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsByItem))]
-    private bool _isByTime;
+    [NotifyPropertyChangedFor(nameof(IsByItem), nameof(IsByTime), nameof(IsFees))]
+    private TradeTableView _tableView;
+
+    /// <summary>The chart column the tables are narrowed to; null shows the whole period.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSelectedSlot), nameof(SelectedSlotText))]
+    private DateTime? _selectedSlot;
+
+    private TradingReportResult? _result;
 
     public TradingPageViewModel(TradingReport report, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
         : base(report)
@@ -55,6 +68,7 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
         FeeCalculator = feeCalculator;
         Table = new TradeTableViewModel(layout);
         SalesTable = new TradeSalesTableViewModel(layout);
+        FeesTable = new TradeFeesTableViewModel(layout);
         Load();
     }
 
@@ -64,18 +78,42 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
 
     public TradeSalesTableViewModel SalesTable { get; }
 
-    public bool IsByItem => !IsByTime;
+    public TradeFeesTableViewModel FeesTable { get; }
+
+    public bool IsByItem => TableView == TradeTableView.ByItem;
+
+    public bool IsByTime => TableView == TradeTableView.ByTime;
+
+    public bool IsFees => TableView == TradeTableView.Fees;
+
+    public bool HasSelectedSlot => SelectedSlot is not null;
+
+    public string SelectedSlotText => SelectedSlot is { } start ? UiText.OnlySlot(start, SlotSize) : "";
 
     [RelayCommand]
     private void ShowByItem()
     {
-        IsByTime = false;
+        TableView = TradeTableView.ByItem;
     }
 
     [RelayCommand]
     private void ShowByTime()
     {
-        IsByTime = true;
+        TableView = TradeTableView.ByTime;
+    }
+
+    [RelayCommand]
+    private void ShowFees()
+    {
+        TableView = TradeTableView.Fees;
+    }
+
+    /// <summary>Narrows the tables to one chart column; the same column again, or none, shows the whole period.</summary>
+    [RelayCommand]
+    private void SelectSlot(DateTime? start)
+    {
+        SelectedSlot = start == SelectedSlot ? null : start;
+        FillTables();
     }
 
     public override void Refresh()
@@ -90,7 +128,10 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
         var capital = result.Capital.Total;
         var fees = balance.SalesTax + balance.ListingFees + balance.BrokerFees;
 
-        HasData = result.Items.Count > 0;
+        _result = result;
+        HasSales = result.Items.Count > 0;
+        HasData = HasSales || result.Slots.Count > 0;
+        Breakdown = new TradeBreakdownViewModel(result);
         Tiles =
         [
             new(UiText.TradeProfit, UiText.Isk(result.TradeProfit), UiText.TradeProfitNote, UiText.TradeProfitDetail(balance, result.OtherTradeProfit)),
@@ -107,8 +148,23 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
         FlopItems = ranked.AsEnumerable().Reverse().Except(top).Take(RankedCount).Select(row => new RankedItemViewModel(row)).ToList();
         HasTaxWarning = balance.SalesWithUnknownProfit > 0;
         TaxWarning = UiText.SalesWithUnknownProfit(balance.SalesWithUnknownProfit, balance.UnknownProfitRevenue);
-        Table.SetRows(result.Items.Select(row => new TradeItemRowViewModel(row)).ToList());
-        SalesTable.SetRows(result.Sales.Select(row => new TradeSaleRowViewModel(row)).ToList());
+        SelectedSlot = null;
+        FillTables();
+    }
+
+    private void FillTables()
+    {
+        if (_result is not { } result)
+        {
+            return;
+        }
+
+        bool IsShown(DateTime start) => SelectedSlot is null || SelectedSlot == start;
+
+        var items = SelectedSlot is { } slot ? result.ItemsBySlot.GetValueOrDefault(slot, []) : result.Items;
+        Table.SetRows(items.Select(row => new TradeItemRowViewModel(row)).ToList());
+        SalesTable.SetRows(result.Sales.Where(row => IsShown(row.SlotStart)).Select(row => new TradeSaleRowViewModel(row)).ToList());
+        FeesTable.SetRows(result.Fees.Where(row => IsShown(row.SlotStart)).Select(row => new TradeFeeRowViewModel(row)).ToList());
     }
 
     private static decimal? Ratio(decimal value, decimal? capital)

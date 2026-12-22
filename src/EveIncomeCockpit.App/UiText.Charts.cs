@@ -50,7 +50,8 @@ public static partial class UiText
 
     public static string LegendMargin => T("Marge über Einkaufspreis", "Margin over price paid");
     public static string LegendSalesTax => T("Verkaufssteuer", "Sales tax");
-    public static string LegendBrokerFees => T("Maklergebühren", "Broker fees");
+    public static string LegendBrokerFees => T("Maklergebühren (Verkauftes, Preisänderungen)", "Broker fees (goods sold, price changes)");
+    public static string LegendOpenListingFees => T("Einstellgebühren offener Ware", "Listing fees of open units");
     public static string LegendTradingProfit => T("Handelsgewinn (nach Gebühren)", "Trading profit (after fees)");
     public static string LegendNetBounties => T("Kopfgelder nach Steuer", "Bounties after tax");
     public static string LegendEss => T("ESS-Auszahlungen", "ESS payouts");

@@ -53,6 +53,11 @@
     <Setter Property="FontWeight" Value="SemiBold" />
   </Style>
 
+  <!-- The line of a sum that closes the lines above it. -->
+  <Style Selector=":is(TextBlock).total">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
   <Style Selector="Border.colline">
     <Setter Property="Height" Value="1" />
     <Setter Property="Background" Value="{DynamicResource Brush.Line}" />

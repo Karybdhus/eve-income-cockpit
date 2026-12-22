@@ -39,6 +39,13 @@ internal static class PageSetup
             pump(1500);
         }
 
+        if (Environment.GetEnvironmentVariable("SHOT_FEES") == "1" && page is TradingPageViewModel fees)
+        {
+            fees.ShowFeesCommand.Execute(null);
+            fees.SelectSlotCommand.Execute(Environment.GetEnvironmentVariable("SHOT_SLOT") == "1" && fees.Slots.Count > 0 ? fees.Slots[^1].Start : null);
+            pump(1500);
+        }
+
         if (Environment.GetEnvironmentVariable("SHOT_BYTIME") == "1" && page is TradingPageViewModel trading)
         {
             trading.ShowByTimeCommand.Execute(null);

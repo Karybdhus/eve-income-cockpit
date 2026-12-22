@@ -36,6 +36,9 @@ public sealed record TradingLedger(
     /// <summary>GM refunds of broker fees: they reduce the running fees on the day they were paid back.</summary>
     public IReadOnlyList<FeeRefund> FeeRefunds { get; init; } = [];
 
+    /// <summary>Every broker fee by the order it was paid for; the running parts add up to <see cref="BrokerFees"/>.</summary>
+    public IReadOnlyList<OrderFee> OrderFees { get; init; } = [];
+
     /// <summary>Manufacturing and reaction jobs with output: their fees are part of its cost. A cancelled job has none, so its fees are running costs.</summary>
     public IReadOnlySet<long> ProductionJobIds => Industry.Jobs.Where(job => IndustryJobLots.IsProduction(job) && !CancelledJobLoss.IsCancelledProduction(job)).Select(job => job.JobId).ToHashSet();
 

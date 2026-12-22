@@ -10,6 +10,9 @@ public sealed record ListingFeeSplit(
     IReadOnlyDictionary<(long Owner, long TransactionId), decimal> ByTransaction,
     IReadOnlyList<BrokerFee> Running)
 {
+    /// <summary>Every fee by the order it was paid for; their running parts add up to <see cref="Running"/>.</summary>
+    public IReadOnlyList<OrderFee> Fees { get; init; } = [];
+
     public decimal ShareOf(WalletTransaction transaction)
     {
         ArgumentNullException.ThrowIfNull(transaction);

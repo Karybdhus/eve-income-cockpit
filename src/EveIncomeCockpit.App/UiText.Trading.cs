@@ -10,8 +10,8 @@ public static partial class UiText
 {
     public static string TradeProfit => T("Handelsgewinn", "Trading profit");
     public static string TradeProfitNote => T(
-        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Maklergebühren (abzüglich GM-Erstattungen). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
-        "Profit of the sales after sales tax and cost basis, minus running broker fees (less GM refunds). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
+        "Gewinn der Verkäufe nach Verkaufssteuer und Einstand, minus laufende Gebühren (Einstellgebühren noch nicht gehandelter Ware und Preisänderungen, abzüglich GM-Erstattungen). Nur gekaufte Ware zählt: Drops sind Loot, Startbestand ist eine eigene Einnahmeart, eigene Produktion zählt nach Item-Typ.",
+        "Profit of the sales after sales tax and cost basis, minus running fees (listing fees of units not traded yet and price changes, less GM refunds). Only bought goods count: drops are loot, opening stock is its own income type, own production counts by item type.");
 
     public static string TradeProfitDetail(TradingBalance balance, decimal other)
     {
@@ -59,8 +59,8 @@ public static partial class UiText
 
     public static string TradingFees => T("Gebühren", "Fees");
     public static string TradingFeesNote => T(
-        "Verkaufssteuer und Erstgebühr der gekauften Ware (nicht von Startbestand, Drops und eigener Produktion), laufende Maklergebühren (Preisänderungen) samt SCC-Aufschlag, abzüglich GM-Erstattungen. Kurierlöhne zählen nicht zum Handel, sondern mindern das Gesamteinkommen. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
-        "Sales tax and listing fee of bought goods (not of opening stock, drops or own production), running broker fees (price changes) including the SCC surcharge, less GM refunds. Courier rewards are no trading cost; they reduce the overall income. The listing fee of buy orders is part of the purchase price.");
+        "Verkaufssteuer und Erstgebühr der gekauften Ware (nicht von Startbestand, Drops und eigener Produktion), laufende Gebühren (Einstellgebühren noch nicht gehandelter Ware und Preisänderungen) samt SCC-Aufschlag, abzüglich GM-Erstattungen. Kurierlöhne zählen nicht zum Handel, sondern mindern das Gesamteinkommen. Die Erstgebühr von Kauforders steckt im Einkaufspreis.",
+        "Sales tax and listing fee of bought goods (not of opening stock, drops or own production), running fees (listing fees of units not traded yet and price changes) including the SCC surcharge, less GM refunds. Courier rewards are no trading cost; they reduce the overall income. The listing fee of buy orders is part of the purchase price.");
 
     public static string TradingFeesDetail(TradingBalance balance)
     {
@@ -100,7 +100,7 @@ public static partial class UiText
     public static string TopItems => T("Top 10 nach Gewinn", "Top 10 by profit");
     public static string FlopItems => T("Flop 10 nach Gewinn", "Bottom 10 by profit");
     public static string NoProfitItems => T("Keine Verkäufe mit bekanntem Gewinn.", "No sales with a known profit.");
-    public static string SalesTitle => T("Verkäufe", "Sales");
+    public static string SalesTitle => T("Verkäufe und Gebühren", "Sales and fees");
     public static string SalesByTime => T("Nach Zeit", "By time");
     public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
 
