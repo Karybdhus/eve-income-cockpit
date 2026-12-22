@@ -16,19 +16,16 @@ public sealed record WealthChange(decimal? Amount, bool FromFirstMeasurement)
         ArgumentNullException.ThrowIfNull(inside);
         ArgumentNullException.ThrowIfNull(atEnd);
 
-        var starts = atStart.ToDictionary(snapshot => snapshot.CharacterId, StringComparer.Ordinal);
-        var firstInside = inside
-            .GroupBy(snapshot => snapshot.CharacterId, StringComparer.Ordinal)
-            .ToDictionary(group => group.Key, group => group.MinBy(snapshot => snapshot.ObservedAt)!, StringComparer.Ordinal);
+        var measuredBefore = atStart.Select(snapshot => snapshot.CharacterId).ToHashSet(StringComparer.Ordinal);
+        var baselines = WealthBaseline.Of(atStart, inside);
 
         decimal? amount = atEnd.Count > 0 ? 0m : null;
         var fromFirst = false;
 
         foreach (var end in atEnd)
         {
-            var hasStart = starts.TryGetValue(end.CharacterId, out var baseline);
-            fromFirst |= !hasStart;
-            baseline ??= firstInside.GetValueOrDefault(end.CharacterId);
+            var baseline = baselines.GetValueOrDefault(end.CharacterId);
+            fromFirst |= !measuredBefore.Contains(end.CharacterId);
 
             amount = end.Secured is { } last && baseline?.Secured is { } first ? amount + (last - first) : null;
         }

@@ -9,6 +9,7 @@ public sealed record WealthReportResult(
     DateTimeOffset From,
     DateTimeOffset Until,
     WealthChange Change,
+    WealthChangeByKind? ChangeByKind,
     WealthTotal Current,
     PendingWealth Pending,
     HistoryResolution Resolution,

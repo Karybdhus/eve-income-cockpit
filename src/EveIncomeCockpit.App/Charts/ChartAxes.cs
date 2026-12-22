@@ -64,7 +64,11 @@ internal sealed class ChartAxes
     /// <summary>The zero line, the value labels and the unit above them.</summary>
     public void DrawValueAxis(DrawingContext context, string title)
     {
-        context.DrawLine(new Pen(_textBrush, 1), new Point(Area.Left, Y(0m)), new Point(Area.Right, Y(0m)));
+        if (_scale.Bottom <= 0m && _scale.Top >= 0m)
+        {
+            context.DrawLine(new Pen(_textBrush, 1), new Point(Area.Left, Y(0m)), new Point(Area.Right, Y(0m)));
+        }
+
         context.DrawText(Text(title), new Point(0, 0));
 
         foreach (var tick in _scale.Ticks)
@@ -90,6 +94,16 @@ internal sealed class ChartAxes
 
         var caption = Text(title);
         context.DrawText(caption, new Point(Area.Left + (Area.Width - caption.Width) / 2, top + LabelSpace - 4));
+    }
+
+    /// <summary>The figure of one point, above or below it and kept inside the plot.</summary>
+    public void DrawPointLabel(DrawingContext context, Point point, string label, IBrush? brush, bool isAbove)
+    {
+        var text = new FormattedText(label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
+            new Typeface(FontFamily.Default, weight: FontWeight.SemiBold), FontSize + 1, brush);
+        var left = Math.Clamp(point.X - text.Width / 2, Area.Left, Math.Max(Area.Left, Area.Right - text.Width));
+
+        context.DrawText(text, new Point(left, isAbove ? point.Y - text.Height - 8 : point.Y + 8));
     }
 
     /// <summary>The left edge of a column slot and the width of one slot.</summary>

@@ -109,7 +109,6 @@ public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<
         var income = result.Income;
         var known = IsSynced(result);
         var secured = result.Wealth.Current.Secured;
-        var overall = result.Wealth.Pending.OverallWith(secured);
 
         return
         [
@@ -122,8 +121,7 @@ public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<
             new KpiTileViewModel(UiText.SecuredWealth, UiText.IskOrNotFetched(secured), UiText.SecuredWealthNote, WealthDetail(result.Wealth))
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
             WealthBreakdown.PendingTile(result.Wealth.Pending),
-            new KpiTileViewModel(UiText.OverallWealth, UiText.IskOrNotFetched(overall), "", UiText.OverallWealthDetail) { Hint = UiText.OverallWealthNote }
-                .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
+            WealthBreakdown.OverallTile(result.Wealth.Pending, secured),
         ];
     }
 

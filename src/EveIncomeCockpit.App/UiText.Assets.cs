@@ -30,6 +30,12 @@ public static partial class UiText
     public static string OverallWealthNote => T(
         "So viel hättest du, wenn du alle Sellorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Sellorders zählen dort zu deinem eigenen Verkaufspreis.",
         "What you would have if you cancelled all sell orders and open sale contracts: secured wealth plus the listed goods at market value. Not the sum of the two tiles, because sell orders count there at your own selling price.");
+    public static string MarketValueUnknown => T(
+        "Der Marktwert der eingestellten Ware wird nur für den heutigen Stand berechnet und braucht den Inhalt aller offenen Verträge.",
+        "The market value of listed goods is only worked out for today's stand and needs the items of every open contract.");
+    public static string WealthChangeUnknown => T(
+        "Veränderung nicht bekannt: Am Anfang oder Ende des Zeitraums fehlt eine vollständige Messung.",
+        "Change unknown: a complete measurement is missing at the start or end of the period.");
     public static string OverallWealthDetail => T("Eingestellte Ware zum Marktwert", "Listed goods at market value");
 
     public static string MarketValueDetail(decimal? value)
@@ -48,7 +54,9 @@ public static partial class UiText
     }
     public static string WealthComposition => T("Zusammensetzung", "Composition");
     public static string WealthHistory => T("Verlauf", "History");
-    public static string WealthHistoryHint => T("Vermögen ist Bewertung, keine Einnahme.", "Wealth is valuation, not income.");
+    public static string WealthHistoryHint => T(
+        "Gesichertes Vermögen plus Sellorders zu deinem Orderpreis, ohne offene Verträge. Für vergangene Tage ist kein Marktwert gespeichert, deshalb liegt der Verlauf über „Vermögen insgesamt“, wenn deine Preise über dem Markt liegen. Die Achse beginnt nicht bei 0. Rechts steht, wodurch sich das Vermögen verändert hat: Bewertung, keine Einnahme.",
+        "Secured wealth plus sell orders at your asking price, without open contracts. No market value is stored for past days, so the history is above \"Overall wealth\" when your prices are above the market. The axis does not start at 0. On the right: what changed the wealth. This is valuation, not income.");
     public static string NoWealthData => T(
         "Noch keine Vermögensdaten. Unter „Charaktere“ das Modul „Vermögen“ wählen, Freigaben erteilen und synchronisieren.",
         "No wealth data yet. Under \"Characters\", select the \"Assets\" module, grant permissions and sync.");
@@ -132,18 +140,10 @@ public static partial class UiText
         };
     }
 
-    public static string WealthChangeSince(decimal change, DateTimeOffset since)
+    public static string WealthHistoryRange(DateTimeOffset from, DateTimeOffset until, bool fromFirstMeasurement)
     {
-        return T($"{SignedIsk(change)} seit {DateTime(since)}", $"{SignedIsk(change)} since {DateTime(since)}");
-    }
+        var range = T($"{DateTime(from)} bis {DateTime(until)}", $"{DateTime(from)} to {DateTime(until)}");
 
-    public static string WealthChangeSinceFirst(decimal change)
-    {
-        return T($"{SignedIsk(change)} im Zeitraum, teils seit erster Messung", $"{SignedIsk(change)} in the period, partly since first measurement");
-    }
-
-    private static string SignedIsk(decimal amount)
-    {
-        return amount > 0m ? "+" + Isk(amount) : Isk(amount);
+        return fromFirstMeasurement ? range + T(", teils seit erster Messung", ", partly since first measurement") : range;
     }
 }

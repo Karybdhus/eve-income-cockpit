@@ -19,6 +19,9 @@ public static class WealthColors
         [WealthCategory.Other] = SeriesPalette.Grey,
     };
 
+    /// <summary>Sell orders are no slice of the secured wealth, but part of its history.</summary>
+    public static IBrush SellOrders => SeriesPalette.Green;
+
     public static IBrush For(WealthCategory category)
     {
         return Brushes[category];

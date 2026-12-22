@@ -59,10 +59,11 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
             from,
             until,
             WealthChange.Of(atStart, inside, atEnd),
+            WealthChangeByKind.Of(atStart, inside, atEnd),
             current,
             PendingOf(current, chosen, isCurrent: period.To >= clock.GetUtcNow()),
             resolution,
-            WealthHistory.Build(atStart, inside, resolution, clock.LocalTimeZone),
+            WealthHistory.BuildWithStart(atStart, inside, resolution, clock.LocalTimeZone),
             AssetRows(chosen, threshold));
     }
 

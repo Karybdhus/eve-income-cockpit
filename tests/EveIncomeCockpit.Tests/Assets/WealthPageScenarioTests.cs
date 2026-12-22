@@ -3,6 +3,7 @@ using EveIncomeCockpit.App.Assets;
 using EveIncomeCockpit.App.Contracts;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.ViewModels.Assets;
+using EveIncomeCockpit.App.ViewModels.Income;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Characters;
@@ -44,14 +45,37 @@ public sealed class WealthPageScenarioTests : IDisposable
     }
 
     [Fact]
-    public void Today_shows_one_point_per_hour_and_the_change_since_midnight()
+    public void Today_starts_at_the_last_stand_before_midnight_and_shows_one_point_per_hour()
     {
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
 
         Assert.True(_page.HistoryShowsTimes);
-        Assert.Equal([1191m + 5000m, 1192m + 5000m, 1193m + 5000m, 1193m + 5500m, 1200m + 5500m], _page.History.Select(point => point.Secured));
+        Assert.Equal([1190m + 5000m, 1191m + 5000m, 1192m + 5000m, 1193m + 5000m, 1193m + 5500m, 1200m + 5500m], _page.History.Select(point => point.Secured));
         Assert.Equal(UiText.Isk(6700m), _page.Total);
-        Assert.Equal(UiText.WealthChangeSince(510m, _page.HistoryFrom!.Value), _page.ChangeText);
+        Assert.Equal(UiText.WealthChangeDetail(510m, false), SecuredChange());
+        Assert.Equal(UiText.SignedShortIsk(510m), _page.ChangeTotal);
+    }
+
+    // The parts of the change add up to its total and scale against the largest of them.
+    [Fact]
+    public void The_change_is_listed_by_kind_of_wealth_with_sell_orders()
+    {
+        _page.Period.SelectCommand.Execute(_page.Period.Fixed[0]);
+
+        Assert.Equal(UiText.WealthCategoryName(WealthCategory.Wallet), _page.Changes[0].Name);
+        Assert.Equal(UiText.SignedShortIsk(510m), _page.Changes[0].Amount);
+        Assert.Equal(1d, _page.Changes[0].Fraction);
+        Assert.Contains(_page.Changes, row => row.Name == UiText.PendingWealth && row.Fraction == 0d);
+    }
+
+    [Fact]
+    public void Overall_wealth_follows_the_ticked_characters()
+    {
+        Assert.Equal(UiText.Isk(6700m), Tile(UiText.OverallWealth).Value);
+
+        _page.Characters.Single(toggle => toggle.Name == "Beta").IsSelected = false;
+
+        Assert.Equal(UiText.Isk(1200m), Tile(UiText.OverallWealth).Value);
     }
 
     [Fact]
@@ -60,10 +84,10 @@ public sealed class WealthPageScenarioTests : IDisposable
         _page.Period.SelectCommand.Execute(_page.Period.Fixed[1]);
 
         Assert.False(_page.HistoryShowsTimes);
-        Assert.Equal(7, _page.History.Count);
+        Assert.Equal(8, _page.History.Count);
         Assert.DoesNotContain(_page.History, point => point.GapBefore);
         Assert.Equal(UiText.Isk(6700m), _page.Total);
-        Assert.Equal(UiText.WealthChangeSinceFirst(570m), _page.ChangeText);
+        Assert.Equal(UiText.WealthChangeDetail(570m, true), SecuredChange());
     }
 
     [Fact]
@@ -75,7 +99,7 @@ public sealed class WealthPageScenarioTests : IDisposable
 
         Assert.Equal(UiText.Isk(1200m), _page.Total);
         Assert.Equal(1200m, _page.History[^1].Secured);
-        Assert.Equal(UiText.WealthChangeSince(70m, _page.HistoryFrom!.Value), _page.ChangeText);
+        Assert.Equal(UiText.WealthChangeDetail(70m, false), SecuredChange());
     }
 
     [Fact]
@@ -98,12 +122,22 @@ public sealed class WealthPageScenarioTests : IDisposable
 
         Assert.Equal(FirstDay, _page.HistoryFrom);
         Assert.Equal(21, _page.History.Count);
-        Assert.Equal(UiText.WealthChangeSinceFirst(700m), _page.ChangeText);
+        Assert.Equal(UiText.WealthChangeDetail(700m, true), SecuredChange());
     }
 
     public void Dispose()
     {
         _database.Dispose();
+    }
+
+    private string SecuredChange()
+    {
+        return Tile(UiText.SecuredWealth).Detail;
+    }
+
+    private KpiTileViewModel Tile(string label)
+    {
+        return _page.Tiles.Single(tile => tile.Label == label);
     }
 
     // Alpha: 1000 + 10 per day at 10:00 UTC, plus 06-08 UTC on the last day; Beta: 5000 on 8 Dec, 5500 on 10 Dec.

@@ -13,9 +13,10 @@ public static partial class UiText
     /// <summary>A grid line value: like <see cref="ShortIsk"/>, but whole billions without a decimal (20 Mrd, 2,5 Mrd).</summary>
     public static string AxisIsk(decimal amount)
     {
-        if (Math.Abs(amount) >= 1_000_000_000m && amount % 1_000_000_000m == 0m)
+        // Decimals only where a tick needs them; a close-up has ticks such as 58.75 billion.
+        if (Math.Abs(amount) >= 1_000_000_000m)
         {
-            return (amount / 1_000_000_000m).ToString("N0", Localization.UiLanguages.Culture(Language)) + T(" Mrd", " bn");
+            return (amount / 1_000_000_000m).ToString("#,0.###", Localization.UiLanguages.Culture(Language)) + T(" Mrd", " bn");
         }
 
         // Ticks such as 1.5 million need their decimal, or two grid lines carry the same label.
@@ -60,9 +61,7 @@ public static partial class UiText
     public static string LegendMinedValue => T("Abgebauter Wert (Schätzung)", "Mined value (estimate)");
     public static string LegendCorporationSurplus => T("Mehr Eingänge als Ausgänge", "More in than out");
     public static string LegendCorporationDeficit => T("Mehr Ausgänge als Eingänge", "More out than in");
-    public static string LegendSecuredWealth => T("Gesichertes Vermögen", "Secured wealth");
-    public static string LegendPendingOrders => T("Dazu Sellorders", "Plus sell orders");
-    public static string LegendNoMeasurement => T("Keine Messung dazwischen", "No measurement in between");
+    public static string LegendNoMeasurement => T("Keine vollständige Messung dazwischen", "No complete measurement in between");
     public static string LegendNoData => T("Nicht abgerufen (nicht 0)", "Not fetched (not 0)");
     public static string LegendOpeningStock => T("Startbestand", "Opening stock");
     public static string LegendBought => T("Gekauft", "Bought");

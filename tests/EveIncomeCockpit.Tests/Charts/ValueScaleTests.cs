@@ -58,4 +58,15 @@ public sealed class ValueScaleTests
             Assert.Contains(leading, RoundLeadingDigits);
         }
     }
+
+    [Fact]
+    public void A_close_up_leaves_out_zero_but_never_covers_less_than_one_percent()
+    {
+        var month = ValueScale.Between(46_300_000_000m, 59_000_000_000m);
+        var quietDay = ValueScale.Between(59_000_000_000m, 59_001_000_000m);
+
+        Assert.InRange(month.Bottom, 40_000_000_000m, 46_300_000_000m);
+        Assert.InRange(month.Top, 59_000_000_000m, 65_000_000_000m);
+        Assert.True(quietDay.Top - quietDay.Bottom >= 590_000_000m);
+    }
 }

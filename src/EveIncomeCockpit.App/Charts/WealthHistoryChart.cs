@@ -7,7 +7,8 @@ using EveIncomeCockpit.Core.Assets;
 namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
-/// The wealth history: secured wealth as a line, pending sell-order value as a band on top of it.
+/// The wealth history: secured wealth and sell orders together as one calm line with a figure at both ends. The value
+/// axis is a close-up and need not start at 0.
 /// Stretches without measurement, and stretches across unknown points, are drawn dashed instead of as a
 /// trend. The time axis spans the chosen period, so a long period shows where nothing was measured yet.
 /// Scales with its card inside the shared axes (<see cref="ChartAxes"/>).
@@ -35,9 +36,15 @@ public sealed class WealthHistoryChart : Control
     public static readonly StyledProperty<IBrush?> GridBrushProperty =
         AvaloniaProperty.Register<WealthHistoryChart, IBrush?>(nameof(GridBrush));
 
+    public static readonly StyledProperty<IBrush?> StrongBrushProperty =
+        AvaloniaProperty.Register<WealthHistoryChart, IBrush?>(nameof(StrongBrush));
+
+    // With only a few measurements every one is marked; more of them would clutter the line.
+    private const int FewPoints = 10;
+
     static WealthHistoryChart()
     {
-        AffectsRender<WealthHistoryChart>(PointsProperty, LineBrushProperty, MutedBrushProperty, GridBrushProperty, RangeStartProperty, RangeEndProperty, ShowTimesProperty);
+        AffectsRender<WealthHistoryChart>(PointsProperty, LineBrushProperty, MutedBrushProperty, GridBrushProperty, StrongBrushProperty, RangeStartProperty, RangeEndProperty, ShowTimesProperty);
     }
 
     public IReadOnlyList<WealthPoint>? Points
@@ -83,61 +90,44 @@ public sealed class WealthHistoryChart : Control
         set => SetValue(GridBrushProperty, value);
     }
 
+    /// <summary>The colour of the two figures at the ends.</summary>
+    public IBrush? StrongBrush
+    {
+        get => GetValue(StrongBrushProperty);
+        set => SetValue(StrongBrushProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        var known = Points?.Where(point => point.Secured is not null).ToList() ?? [];
+        var known = Points?.Where(point => point.Overall is not null).ToList() ?? [];
 
         if (known.Count == 0 || !ChartAxes.Fits(Bounds))
         {
             return;
         }
 
-        var top = known.Max(point => point.Secured!.Value + (point.Pending ?? 0m));
-        var axes = new ChartAxes(Bounds.Size, ValueScale.Around(0m, top), MutedBrush, GridBrush);
+        var scale = ValueScale.Between(known.Min(point => point.Overall!.Value), known.Max(point => point.Overall!.Value));
+        var axes = new ChartAxes(Bounds.Size, scale, MutedBrush, GridBrush);
         var frame = new ChartFrame(known, RangeStart, RangeEnd, axes);
         axes.DrawGrid(context);
-        DrawPendingBand(context, frame, known);
-        DrawLine(context, frame);
+        DrawLine(context, frame, known.Count);
+        DrawEnds(context, frame, axes, known);
         axes.DrawValueAxis(context, UiText.ChartIsk);
         axes.DrawTimeAxis(context, TimeLabels(axes, frame), UiText.ChartMeasuredAt);
     }
 
-    private void DrawPendingBand(DrawingContext context, ChartFrame frame, List<WealthPoint> known)
+    private void DrawLine(DrawingContext context, ChartFrame frame, int knownCount)
     {
-        var band = LineBrush is ISolidColorBrush solid ? new SolidColorBrush(solid.Color, 0.25) : null;
-
-        for (var index = 1; index < known.Count; index++)
-        {
-            var (left, right) = (known[index - 1], known[index]);
-
-            if (right.GapBefore || left.Pending is null || right.Pending is null)
-            {
-                continue;
-            }
-
-            var geometry = new PolylineGeometry(
-            [
-                frame.At(left.Time, left.Secured!.Value),
-                frame.At(left.Time, left.Secured.Value + left.Pending.Value),
-                frame.At(right.Time, right.Secured!.Value + right.Pending.Value),
-                frame.At(right.Time, right.Secured.Value),
-            ], isFilled: true);
-            context.DrawGeometry(band, null, geometry);
-        }
-    }
-
-    private void DrawLine(DrawingContext context, ChartFrame frame)
-    {
-        var solid = new Pen(LineBrush, 2);
+        var solid = new Pen(LineBrush, 2, lineCap: PenLineCap.Round);
         var dashed = new Pen(MutedBrush, 1.5) { DashStyle = new DashStyle([4, 4], 0) };
         WealthPoint? previous = null;
         var unknownBetween = false;
 
         foreach (var point in Points!)
         {
-            if (point.Secured is not { } value)
+            if (point.Overall is not { } value)
             {
                 unknownBetween = previous is not null;
                 continue;
@@ -146,12 +136,35 @@ public sealed class WealthHistoryChart : Control
             if (previous is not null)
             {
                 var pen = point.GapBefore || unknownBetween ? dashed : solid;
-                context.DrawLine(pen, frame.At(previous.Time, previous.Secured!.Value), frame.At(point.Time, value));
+                context.DrawLine(pen, frame.At(previous.Time, previous.Overall!.Value), frame.At(point.Time, value));
             }
 
-            context.DrawEllipse(LineBrush, null, frame.At(point.Time, value), 2.5, 2.5);
+            if (knownCount <= FewPoints)
+            {
+                context.DrawEllipse(LineBrush, null, frame.At(point.Time, value), 2.5, 2.5);
+            }
+
             previous = point;
             unknownBetween = false;
+        }
+    }
+
+    // Only the two ends carry a figure: the course between them is read from the line.
+    private void DrawEnds(DrawingContext context, ChartFrame frame, ChartAxes axes, List<WealthPoint> known)
+    {
+        var (first, last) = (known[0], known[^1]);
+        DrawEnd(last, isAbove: true);
+
+        if (known.Count > 1)
+        {
+            DrawEnd(first, isAbove: known[1].Overall < first.Overall);
+        }
+
+        void DrawEnd(WealthPoint point, bool isAbove)
+        {
+            var position = frame.At(point.Time, point.Overall!.Value);
+            context.DrawEllipse(LineBrush, null, position, 4, 4);
+            axes.DrawPointLabel(context, position, UiText.ShortIsk(point.Overall.Value), StrongBrush, isAbove);
         }
     }
 
@@ -161,7 +174,7 @@ public sealed class WealthHistoryChart : Control
         var count = axes.TimeLabelRoom(AxisLabel(frame.End));
         var times = ShowTimes ? EvenTimes(frame, count) : WholeDays(frame, count);
 
-        return times.Select(time => (frame.At(time, 0m).X, AxisLabel(time))).ToList();
+        return times.Select(time => (frame.X(time), AxisLabel(time))).ToList();
     }
 
     private static IEnumerable<DateTimeOffset> EvenTimes(ChartFrame frame, int count)
@@ -207,11 +220,14 @@ public sealed class WealthHistoryChart : Control
 
         public DateTimeOffset End { get; }
 
+        public double X(DateTimeOffset time)
+        {
+            return _axes.Area.Left + _axes.Area.Width * (time - Start).TotalSeconds / _span;
+        }
+
         public Point At(DateTimeOffset time, decimal value)
         {
-            var area = _axes.Area;
-
-            return new Point(area.Left + area.Width * (time - Start).TotalSeconds / _span, _axes.Y(value));
+            return new Point(X(time), _axes.Y(value));
         }
     }
 }

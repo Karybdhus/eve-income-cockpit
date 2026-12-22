@@ -14,8 +14,8 @@ public sealed class WealthHistoryTests
         [
             new("1", At, 100m, Assets, 0m, 0m),
             new("2", At.AddHours(1), 50m, Assets, 0m, 5m),
-            new("1", At.AddHours(10), 200m, Assets, 0m, 0m),
-            new("2", At.AddHours(11), null, Assets, 0m, 0m),
+            new("1", At.AddHours(26), 200m, Assets, 0m, 0m),
+            new("2", At.AddHours(27), null, Assets, 0m, 0m),
         ];
 
         var points = WealthHistory.Build([], snapshots, HistoryResolution.Hourly, TimeZoneInfo.Utc);
@@ -66,5 +66,44 @@ public sealed class WealthHistoryTests
         var point = Assert.Single(WealthHistory.Build([before], inside, HistoryResolution.Daily, TimeZoneInfo.Utc));
 
         Assert.Equal(2150m, point.Secured);
+    }
+
+    // A day with one sync would be a lone dot; the stand before it makes it a course.
+    [Fact]
+    public void The_history_starts_at_the_last_stand_before_the_period()
+    {
+        var before = new WealthSnapshot("1", At.AddHours(-14), 100m, Assets, 0m, 20m);
+        WealthSnapshot[] inside = [new("1", At, 150m, Assets, 0m, 30m)];
+
+        var points = WealthHistory.BuildWithStart([before], inside, HistoryResolution.Hourly, TimeZoneInfo.Utc);
+
+        Assert.Equal([1120m, 1180m], points.Select(point => point.Overall));
+        Assert.False(points[1].GapBefore);
+    }
+
+    [Fact]
+    public void Without_an_earlier_stand_the_history_starts_at_the_first_measurement_not_at_the_end_of_that_day()
+    {
+        WealthSnapshot[] inside = [new("1", At, 100m, Assets, 0m, 0m), new("1", At.AddHours(5), 300m, Assets, 0m, 0m)];
+
+        var points = WealthHistory.BuildWithStart([], inside, HistoryResolution.Daily, TimeZoneInfo.Utc);
+
+        Assert.Equal([1100m, 1300m], points.Select(point => point.Overall));
+    }
+
+    // A partial first hour would let the wealth seem to jump once the second character is read.
+    [Fact]
+    public void Characters_first_measured_on_the_same_day_form_the_start_together()
+    {
+        WealthSnapshot[] inside =
+        [
+            new("1", At, 100m, Assets, 0m, 0m),
+            new("2", At.AddHours(2), 5000m, Assets, 0m, 0m),
+            new("2", At.AddHours(4), 5100m, Assets, 0m, 0m),
+        ];
+
+        var points = WealthHistory.BuildWithStart([], inside, HistoryResolution.Hourly, TimeZoneInfo.Utc);
+
+        Assert.Equal([7100m, 7200m], points.Select(point => point.Overall));
     }
 }

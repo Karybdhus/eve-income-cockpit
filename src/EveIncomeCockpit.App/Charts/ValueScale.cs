@@ -2,7 +2,7 @@ namespace EveIncomeCockpit.App.Charts;
 
 /// <summary>
 /// The value axis of a chart: round tick values (1, 2 or 5 times a power of ten) that enclose the lowest and highest
-/// value and include 0, so every grid line reads as a plain figure such as 500 Mio or 2,0 Mrd.
+/// value and, unless the scale is a close-up, include 0, so every grid line reads as a plain figure such as 500 Mio or 2,0 Mrd.
 /// </summary>
 public sealed class ValueScale
 {
@@ -50,6 +50,27 @@ public sealed class ValueScale
             high = 1m;
         }
 
+        return Closest(low, high, steps);
+    }
+
+    /// <summary>
+    /// A close-up for a line whose course matters more than its height: it need not reach down to 0. It never covers
+    /// less than one percent of the value, so a tiny change does not look like a jump.
+    /// </summary>
+    public static ValueScale Between(decimal lowest, decimal highest, int steps = 4)
+    {
+        var missing = (Math.Max(Math.Abs(lowest), Math.Abs(highest)) * 0.01m) - (highest - lowest);
+
+        if (missing <= 0m)
+        {
+            return highest > lowest ? Closest(lowest, highest, steps) : Around(lowest, highest, steps);
+        }
+
+        return Closest(lowest - (missing / 2m), highest + (missing / 2m), steps);
+    }
+
+    private static ValueScale Closest(decimal low, decimal high, int steps)
+    {
         var candidates = Enumerable.Range(steps, 4).Select(count => Fit(low, high, count)).ToList();
 
         return candidates.FirstOrDefault(scale => scale.Top - scale.Bottom <= (high - low) * 1.3m)

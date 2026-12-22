@@ -174,6 +174,7 @@ public sealed class OverviewScenarioTests : IDisposable
         Assert.Equal(UiText.MarketValueDetail(200m), Tile(UiText.PendingWealth).Detail);
         Assert.Equal(UiText.Isk(1_200m), Tile(UiText.OverallWealth).Value);
         Assert.Contains(Tile(UiText.PendingWealth), _wealthPage.Tiles);
+        Assert.Contains(Tile(UiText.OverallWealth), _wealthPage.Tiles);
     }
 
     // Sell orders that were not read make the sum unknown instead of too low.

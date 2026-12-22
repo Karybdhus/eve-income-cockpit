@@ -44,7 +44,13 @@ public sealed partial class WealthPageViewModel : ViewModelBase, ILoadingPage, I
     private DateTimeOffset? _historyUntil;
 
     [ObservableProperty]
-    private string _changeText = "";
+    private string _historyRange = "";
+
+    [ObservableProperty]
+    private IReadOnlyList<WealthChangeRowViewModel> _changes = [];
+
+    [ObservableProperty]
+    private string _changeTotal = "";
 
     [ObservableProperty]
     private bool _historyShowsTimes = true;
@@ -126,17 +132,30 @@ public sealed partial class WealthPageViewModel : ViewModelBase, ILoadingPage, I
 
         HasData = current.KnownSecured != 0m || result.Assets.Count > 0;
         Total = UiText.IskOrNotFetched(current.Secured);
-        Tiles = WealthBreakdown.Tiles(current, result.Pending);
+        Tiles = WealthBreakdown.Tiles(current, result.Pending, result.Change);
         Slices = WealthBreakdown.Slices(current);
         Legend = WealthBreakdown.Legend(current);
         History = result.History;
         HistoryFrom = result.From;
         HistoryUntil = result.Until;
         HistoryShowsTimes = result.Resolution == HistoryResolution.Hourly;
-        ChangeText = WealthBreakdown.Change(result);
+        HistoryRange = RangeText(result);
+        Changes = WealthBreakdown.Changes(result.ChangeByKind);
+        ChangeTotal = UiText.SignedShortIsk(result.ChangeByKind?.Total);
         _assets = result.Assets;
         BuildPlaceFilter();
         ApplyFilter();
+    }
+
+    // The measurements the line starts and ends at, not the period: they are what the change compares.
+    private static string RangeText(WealthReportResult result)
+    {
+        if (result.History.Count == 0)
+        {
+            return "";
+        }
+
+        return UiText.WealthHistoryRange(result.History[0].Time, result.History[^1].Time, result.Change.FromFirstMeasurement);
     }
 
     private void BuildPlaceFilter()
