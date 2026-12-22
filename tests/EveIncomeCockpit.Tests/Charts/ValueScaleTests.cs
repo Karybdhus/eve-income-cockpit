@@ -69,4 +69,15 @@ public sealed class ValueScaleTests
         Assert.InRange(month.Top, 59_000_000_000m, 65_000_000_000m);
         Assert.True(quietDay.Top - quietDay.Bottom >= 590_000_000m);
     }
+
+    [Theory]
+    [InlineData(55.98, 59.03)]
+    [InlineData(58.6, 59.0)]
+    [InlineData(46.3, 59.0)]
+    public void A_close_up_keeps_to_a_few_grid_lines(double lowest, double highest)
+    {
+        var scale = ValueScale.Between((decimal)lowest * 1_000_000_000m, (decimal)highest * 1_000_000_000m);
+
+        Assert.InRange(scale.Ticks.Count, 3, 6);
+    }
 }

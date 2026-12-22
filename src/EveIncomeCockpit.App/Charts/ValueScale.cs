@@ -8,6 +8,11 @@ public sealed class ValueScale
 {
     private static readonly decimal[] Multiples = [1m, 2m, 5m, 10m];
 
+    // How much taller than the values a scale may be before finer steps are tried.
+    private const decimal FullUse = 1.3m;
+
+    private const decimal CloseUpUse = 1.7m;
+
     private ValueScale(decimal bottom, decimal top, decimal step)
     {
         Bottom = bottom;
@@ -50,30 +55,31 @@ public sealed class ValueScale
             high = 1m;
         }
 
-        return Closest(low, high, steps);
+        return Closest(low, high, steps, FullUse);
     }
 
     /// <summary>
     /// A close-up for a line whose course matters more than its height: it need not reach down to 0. It never covers
-    /// less than one percent of the value, so a tiny change does not look like a jump.
+    /// less than one percent of the value, so a tiny change does not look like a jump. A few wide steps are preferred to
+    /// many fine ones: the line is to be read, not the grid.
     /// </summary>
-    public static ValueScale Between(decimal lowest, decimal highest, int steps = 4)
+    public static ValueScale Between(decimal lowest, decimal highest, int steps = 3)
     {
         var missing = (Math.Max(Math.Abs(lowest), Math.Abs(highest)) * 0.01m) - (highest - lowest);
 
         if (missing <= 0m)
         {
-            return highest > lowest ? Closest(lowest, highest, steps) : Around(lowest, highest, steps);
+            return highest > lowest ? Closest(lowest, highest, steps, CloseUpUse) : Around(lowest, highest, steps);
         }
 
-        return Closest(lowest - (missing / 2m), highest + (missing / 2m), steps);
+        return Closest(lowest - (missing / 2m), highest + (missing / 2m), steps, CloseUpUse);
     }
 
-    private static ValueScale Closest(decimal low, decimal high, int steps)
+    private static ValueScale Closest(decimal low, decimal high, int steps, decimal allowedRoom)
     {
         var candidates = Enumerable.Range(steps, 4).Select(count => Fit(low, high, count)).ToList();
 
-        return candidates.FirstOrDefault(scale => scale.Top - scale.Bottom <= (high - low) * 1.3m)
+        return candidates.FirstOrDefault(scale => scale.Top - scale.Bottom <= (high - low) * allowedRoom)
             ?? candidates.MinBy(scale => scale.Top - scale.Bottom)!;
     }
 

@@ -42,6 +42,10 @@ public sealed class WealthHistoryChart : Control
     // With only a few measurements every one is marked; more of them would clutter the line.
     private const int FewPoints = 10;
 
+    private const int MostTimeLabels = 8;
+
+    private static readonly int[] HourSteps = [1, 2, 3, 4, 6, 12, 24];
+
     static WealthHistoryChart()
     {
         AffectsRender<WealthHistoryChart>(PointsProperty, LineBrushProperty, MutedBrushProperty, GridBrushProperty, StrongBrushProperty, RangeStartProperty, RangeEndProperty, ShowTimesProperty);
@@ -168,20 +172,26 @@ public sealed class WealthHistoryChart : Control
         }
     }
 
-    // Both ends of the axis and evenly spread points between them; date labels sit on whole days, so their steps are even.
+    // Both ends of the axis and even steps of whole hours or days between them. The day of the right end is named there only.
     private List<(double X, string Label)> TimeLabels(ChartAxes axes, ChartFrame frame)
     {
-        var count = axes.TimeLabelRoom(AxisLabel(frame.End));
-        var times = ShowTimes ? EvenTimes(frame, count) : WholeDays(frame, count);
+        var count = Math.Min(axes.TimeLabelRoom(AxisLabel(frame.End)), MostTimeLabels);
+        var times = ShowTimes ? WholeHours(frame, count) : WholeDays(frame, count);
 
         return times.Select(time => (frame.X(time), AxisLabel(time))).ToList();
     }
 
-    private static IEnumerable<DateTimeOffset> EvenTimes(ChartFrame frame, int count)
+    private static IEnumerable<DateTimeOffset> WholeHours(ChartFrame frame, int count)
     {
-        var span = frame.End - frame.Start;
+        var first = new DateTimeOffset(frame.Start.ToLocalTime().Date, frame.Start.ToLocalTime().Offset);
+        var hours = (frame.End - frame.Start).TotalHours;
+        var step = HourSteps.FirstOrDefault(step => hours / step <= count - 1, HourSteps[^1]);
 
-        return Enumerable.Range(0, count).Select(index => frame.Start + span * index / (count - 1));
+        return Enumerable.Range(1, (int)((frame.End - first).TotalHours / step))
+            .Select(index => first.AddHours(index * step))
+            .Where(time => time > frame.Start && time < frame.End)
+            .Prepend(frame.Start)
+            .Append(frame.End);
     }
 
     private static IEnumerable<DateTimeOffset> WholeDays(ChartFrame frame, int count)
@@ -192,7 +202,7 @@ public sealed class WealthHistoryChart : Control
 
         return Enumerable.Range(0, days / step + 1)
             .Select(index => first.AddDays(index * step))
-            .Where(day => day > frame.Start && day < frame.End)
+            .Where(day => day > frame.Start && day.Date < frame.End.ToLocalTime().Date)
             .Prepend(frame.Start)
             .Append(frame.End);
     }
