@@ -13,6 +13,7 @@
 //   SHOT_EXPAND=1    expand the first character section on the PI page
 //   SHOT_CLOSED=1    show closed buyback contracts and select the first one
 //   SHOT_PICKER=1    open the group picker on the buyback page
+//   SHOT_LANG=en     render the English texts
 //   SHOT_TILES=1     also print every summary tile of a page to the console
 //   SHOT_SIZE=<w>x<h> window size in device-independent pixels instead of 1920x1080 (e.g. 1280x720 for 150 % scaling)
 
@@ -25,6 +26,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 
 using EveIncomeCockpit.App;
+using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.ViewModels;
@@ -56,6 +58,11 @@ internal static class Program
 
         Directory.CreateDirectory(args[1]);
         AppBuilder.Configure<App.App>().UsePlatformDetect().WithInterFont().SetupWithoutStarting();
+
+        if (Environment.GetEnvironmentVariable("SHOT_LANG") == "en")
+        {
+            UiText.Language = UiLanguage.English;
+        }
 
         var shell = OpenShell(database, args.Length > 2 && args[2].Length > 0 ? args[2] : null);
         var (width, height) = WindowSize();
