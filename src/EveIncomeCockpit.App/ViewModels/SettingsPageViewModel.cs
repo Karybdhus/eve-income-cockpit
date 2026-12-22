@@ -36,7 +36,12 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
 
     public bool HasRealData => RealData is not null;
 
-    /// <summary>The test app never updates itself, so it offers no beta updates.</summary>
+    /// <summary>Null in the released app, which updates itself from the published releases.</summary>
+    public TestBuildSettingsViewModel? TestBuild { get; init; }
+
+    public bool HasTestBuild => TestBuild is not null;
+
+    /// <summary>The test app takes local builds only, so it offers no beta updates.</summary>
     public bool UpdatesItself { get; } = !AppEdition.Current.IsTest;
 
     public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice, BackupSettingsViewModel backups)

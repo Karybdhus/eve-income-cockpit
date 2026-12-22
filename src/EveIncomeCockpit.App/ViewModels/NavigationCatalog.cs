@@ -17,6 +17,7 @@ using EveIncomeCockpit.App.ViewModels.Sessions;
 using EveIncomeCockpit.App.ViewModels.Sync;
 using EveIncomeCockpit.App.ViewModels.Trading;
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Infrastructure.Editions;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Wallet;
 
@@ -51,6 +52,7 @@ internal static class NavigationCatalog
             new NavigationItem(UiText.Settings, NavigationIcons.Settings, () => new SettingsPageViewModel(shell, new WalletExportImport(services.Wallet, services.ContractStore, services.Characters), new JaniceKeySettingsViewModel(services.JaniceKeys), BackupsOf(services))
             {
                 Wipe = new DataWipeSettingsViewModel(services.Wipe, services.SignOut.DisconnectAllAsync, QuitApp),
+                TestBuild = AppEdition.Current.IsTest && shell.UpdateTestBuild is { } update ? new TestBuildSettingsViewModel(update) : null,
                 RealData = services.RealData is { } realData ? new RealDataSettingsViewModel(realData, QuitApp, services.RealDataStatus) : null,
             }),
         ];

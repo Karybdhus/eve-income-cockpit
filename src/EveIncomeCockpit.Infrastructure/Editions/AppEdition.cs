@@ -21,6 +21,9 @@ public sealed record AppEdition(string Id, string Title, string DataFolderName)
     /// <summary>The branch and time a test build was made from; empty when the build did not record them.</summary>
     public static string BuildOrigin { get; } = Origin(Metadata("BuildBranch"), Metadata("BuildTime"));
 
+    /// <summary>Where new test builds appear on the machine that packed this one; empty in every other build.</summary>
+    public static string TestBuildFolder { get; } = Metadata("TestBuildFolder") ?? "";
+
     public bool IsTest => this == Test;
 
     /// <summary>Anything but an explicit release counts as the test app, so a missing entry never reaches real data.</summary>

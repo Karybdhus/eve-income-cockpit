@@ -2,8 +2,9 @@
 # Windows (win-x64): Setup.exe and portable zip. Linux (linux-x64, must run on Linux): AppImage.
 # Used by the release workflow and for local test builds; output goes to ./Releases (git-ignored).
 #
-# A version with a "-local." suffix builds the test app: own name, icon, install folder and data folder, no
-# self-update, so it is installed beside the released app. Its output goes to ./Releases/Test.
+# A version with a "-local." suffix builds the test app: own name, icon, install folder and data folder, so it is
+# installed beside the released app. Its output goes to ./Releases/Test; the "Update" button in the
+# settings of an installed test app fetches the newest build from there, never a published release.
 #
 #   ./tools/pack-release.ps1 -Version 0.1.1
 #   ./tools/pack-release.ps1 -Version 0.1.1 -Runtime linux-x64
@@ -22,7 +23,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $publishDir = Join-Path $root 'publish'
 $isTest = $Version -match '-local\.'
 $edition = if ($isTest) { 'Test' } else { 'Release' }
-$releaseDir = Join-Path $root $(if ($isTest) { 'Releases/Test' } else { 'Releases' })
+$releaseDir = Join-Path $root $(if ($isTest) { 'Releases\Test' } else { 'Releases' })
 $packId = if ($isTest) { 'EveIncomeCockpitTest' } else { 'EveIncomeCockpit' }
 $title = if ($isTest) { 'Eve Income Cockpit Test' } else { 'Eve Income Cockpit' }
 $mainExe = if ($Runtime -eq 'win-x64') { "$packId.exe" } else { $packId }
@@ -34,7 +35,7 @@ $icon = Join-Path $root "src/EveIncomeCockpit.App/Resources/$iconName.$iconType"
 $origin = @()
 if ($isTest) {
     $branch = git -C $root branch --show-current
-    $origin = @("-p:BuildBranch=$branch", "-p:BuildTime=$(Get-Date -Format 'yyyy-MM-dd HH:mm')")
+    $origin = @("-p:BuildBranch=$branch", "-p:BuildTime=$(Get-Date -Format 'yyyy-MM-dd HH:mm')", "-p:TestBuildFolder=$releaseDir")
 }
 
 Push-Location $root

@@ -48,6 +48,8 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public string ShortTitle { get; } = UiText.AppShortTitle;
 
+    public Func<Task<UpdateResult>>? UpdateTestBuild => _callbacks.UpdateTestBuild;
+
     public IReadOnlyList<NavigationItem> Navigation { get; }
 
     public SyncBarViewModel SyncBar { get; }

@@ -33,6 +33,13 @@ internal static class Program
     // The published releases are the other app; the test app must never replace itself with one.
     private static IAppUpdater Updater(bool includeBetas)
     {
-        return AppEdition.Current.IsTest ? new NoAppUpdates() : new VelopackUpdater(includeBetas);
+        if (!AppEdition.Current.IsTest)
+        {
+            return VelopackUpdater.FromPublishedReleases(includeBetas);
+        }
+
+        return Directory.Exists(AppEdition.TestBuildFolder)
+            ? VelopackUpdater.FromFolder(AppEdition.TestBuildFolder)
+            : new NoAppUpdates();
     }
 }

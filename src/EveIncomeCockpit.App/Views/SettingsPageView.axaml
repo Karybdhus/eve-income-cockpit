@@ -8,7 +8,15 @@
   <StackPanel Spacing="16">
     <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Settings}" />
 
-    <!-- Only in the test app. -->
+    <!-- The next two only in the test app. -->
+    <Border Classes="panel" IsVisible="{Binding HasTestBuild}">
+      <StackPanel Spacing="10" DataContext="{Binding TestBuild}" x:DataType="vm:TestBuildSettingsViewModel">
+        <views:HintedHeading Text="{x:Static app:UiText.TestBuild}" Hint="{x:Static app:UiText.TestBuildNote}" />
+        <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
+        <Button Content="{x:Static app:UiText.TestBuildUpdate}" Command="{Binding UpdateCommand}" />
+      </StackPanel>
+    </Border>
+
     <Border Classes="panel" IsVisible="{Binding HasRealData}">
       <StackPanel Spacing="10" DataContext="{Binding RealData}" x:DataType="vm:RealDataSettingsViewModel">
         <views:HintedHeading Text="{x:Static app:UiText.RealData}" Hint="{x:Static app:UiText.RealDataNote}" />

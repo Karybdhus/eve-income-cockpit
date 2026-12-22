@@ -68,7 +68,8 @@ public sealed partial class App : Application, IDisposable
             LinkOpener.Use(_window.Launcher);
             desktop.Exit += (_, _) => OnExit();
 
-            if (_singleInstance is not null)
+            // The test app updates only when asked to, with the button in its settings.
+            if (_singleInstance is not null && !AppEdition.Current.IsTest)
             {
                 _ = CheckForUpdatesAsync();
             }
@@ -224,7 +225,7 @@ public sealed partial class App : Application, IDisposable
 
     private ShellViewModel CreateShell()
     {
-        var callbacks = new ShellCallbacks(Themes.Use, ChangeLanguage);
+        var callbacks = new ShellCallbacks(Themes.Use, ChangeLanguage, UpdateTestBuildAsync);
 
         var shell = new ShellViewModel(_services!, _preferences!, callbacks)
         {
@@ -302,6 +303,19 @@ public sealed partial class App : Application, IDisposable
         _startupNotice.ShowChecking();
 
         return new StartupErrorViewModel(UiText.NewerDatabase, _startupNotice);
+    }
+
+    private async Task<UpdateResult> UpdateTestBuildAsync()
+    {
+        var result = await _updater.PrepareUpdateAsync(CancellationToken.None);
+
+        if (result.State == UpdateState.ReadyAfterRestart)
+        {
+            SaveWindowPlacement();
+            RestartIntoUpdate();
+        }
+
+        return result;
     }
 
     private void RestartIntoUpdate()

@@ -6,16 +6,27 @@ using Velopack.Sources;
 namespace EveIncomeCockpit.Desktop.Updates;
 
 /// <summary>
-/// Checks GitHub Releases at startup and downloads a newer version in the background. The user can restart
+/// Finds and downloads a newer version: the released app on GitHub Releases at startup, the test app in the folder of
+/// local test builds when the user asks for it. The user can restart
 /// into it at once; otherwise Velopack replaces the installation when the app exits. User data lives outside
 /// the installation folder. A development build (not installed through Setup.exe) never updates itself.
 /// </summary>
-public sealed class VelopackUpdater(bool includeBetas) : IAppUpdater
+public sealed class VelopackUpdater(IUpdateSource source) : IAppUpdater
 {
-    // Betas are published as GitHub pre-releases; without the user's wish only stable releases are offered.
-    private readonly UpdateManager _manager = new(new GithubSource(ReleasePages.RepositoryUrl, accessToken: null, prerelease: includeBetas));
+    private readonly UpdateManager _manager = new(source);
 
     private VelopackAsset? _downloaded;
+
+    // Betas are published as GitHub pre-releases; without the user's wish only stable releases are offered.
+    public static VelopackUpdater FromPublishedReleases(bool includeBetas)
+    {
+        return new VelopackUpdater(new GithubSource(ReleasePages.RepositoryUrl, accessToken: null, prerelease: includeBetas));
+    }
+
+    public static VelopackUpdater FromFolder(string folder)
+    {
+        return new VelopackUpdater(new SimpleFileSource(new DirectoryInfo(folder)));
+    }
 
     public async Task<UpdateResult> PrepareUpdateAsync(CancellationToken cancellationToken)
     {

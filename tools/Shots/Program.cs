@@ -29,6 +29,7 @@ using EveIncomeCockpit.App;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Preferences;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.App.Views;
 
@@ -115,7 +116,7 @@ internal static class Program
             preferences.ThemeId = themeId;
         }
 
-        var callbacks = new ShellCallbacks(id => ThemeApplier.Apply(Application.Current!, ThemeCatalog.Find(id)), _ => { });
+        var callbacks = new ShellCallbacks(id => ThemeApplier.Apply(Application.Current!, ThemeCatalog.Find(id)), _ => { }, () => Task.FromResult(UpdateResult.UpToDate));
 
         return new ShellViewModel(services, preferences, callbacks);
     }

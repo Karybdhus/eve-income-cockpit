@@ -22,6 +22,7 @@
     <AssemblyMetadata Include="AppEdition" Value="$(AppEdition)" />
     <AssemblyMetadata Include="BuildBranch" Value="$(BuildBranch)" />
     <AssemblyMetadata Include="BuildTime" Value="$(BuildTime)" />
+    <AssemblyMetadata Include="TestBuildFolder" Value="$(TestBuildFolder)" />
   </ItemGroup>
 
   <ItemGroup>
