@@ -60,6 +60,15 @@ public static partial class UiText
         "proven income in the period, less courier rewards, without opening stock sales");
     public static string LiquidationOutsideTotal => T("Startbestand verkauft *", "Opening stock sold *");
     public static string LiquidationTile => T("Verkauf von Startbestand (nicht in der Summe)", "Opening stock sales (not in the total)");
+    public static string TradingTileHint => T(
+        "Der Betrag ist der Handelsgewinn: Verkäufe abzüglich Einkaufspreis, Verkaufssteuer und Maklergebühren.\n\n"
+        + "Ein Klick listet die Buchungen dahinter: Verkäufe gehandelter Ware, Einkäufe, Maklergebühren und Verkaufssteuer. "
+        + "Ihre Summe ist nicht der Gewinn, denn Einkäufe stehen am Tag der Zahlung in der Liste und zählen erst beim Verkauf zum Gewinn. "
+        + "Verkäufe von Erz, Loot und anderer eigener Ware stehen unter ihrer eigenen Kachel.",
+        "The figure is the trading profit: sales less purchase price, sales tax and broker fees.\n\n"
+        + "A click lists the payments behind it: sales of traded goods, purchases, broker fees and sales tax. "
+        + "Their sum is not the profit, because purchases are listed on the day they are paid and only count towards the profit once sold. "
+        + "Sales of ore, loot and other own goods are listed under their own tile.");
     public static string LiquidationNote => T(
         "* Verkauf von Startbestand macht Vermögen zu ISK und zählt nicht zu den Einnahmen.",
         "* Selling opening stock turns wealth into ISK and does not count as income.");
@@ -174,7 +183,7 @@ public static partial class UiText
             IncomeCategory.Mining => "Mining",
             IncomeCategory.Salvage => "Salvage",
             IncomeCategory.Hacking => "Hacking",
-            IncomeCategory.TradeProfit => T("Handelsgewinn", "Trade profit"),
+            IncomeCategory.TradeProfit => Trading,
             IncomeCategory.Industry => T("Industrie", "Industry"),
             IncomeCategory.LoyaltyStore => T("LP-Store", "LP store"),
             IncomeCategory.Service => T("Dienstleistung", "Services"),

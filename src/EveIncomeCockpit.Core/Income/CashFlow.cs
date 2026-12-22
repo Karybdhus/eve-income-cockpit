@@ -96,6 +96,25 @@ public static class CashFlow
         };
     }
 
+    /// <summary>
+    /// The income category whose activity a payment belongs to, for the mixed list: purchases, broker fees and sales
+    /// tax are trading. Null for payments that belong to no category, such as skills or donations.
+    /// </summary>
+    public static IncomeCategory? ActivityOf(CashFlowGroup group, JournalClassification classification)
+    {
+        ArgumentNullException.ThrowIfNull(classification);
+
+        return group switch
+        {
+            CashFlowGroup.Purchases when classification.Category == JournalCategory.LoyaltyStorePayment => IncomeCategory.LoyaltyStore,
+            CashFlowGroup.MarketSales or CashFlowGroup.Purchases or CashFlowGroup.Fees => IncomeCategory.TradeProfit,
+            CashFlowGroup.Taxes when classification.Category == JournalCategory.SalesTax => IncomeCategory.TradeProfit,
+            CashFlowGroup.Industry => IncomeCategory.Industry,
+            CashFlowGroup.PlanetaryIndustry => IncomeCategory.PlanetaryIndustry,
+            _ => null,
+        };
+    }
+
     // Groups that hold both signs: money that comes back lowers the expense instead of becoming income. ESI logs a
     // purchase through a buy order only when the order is placed, never when it fills, so the escrow is the expense.
     private static CashFlowGroup? CorrectionOf(JournalEntry entry, JournalClassification classification)

@@ -31,6 +31,15 @@ public sealed record ClassifiedEntry(
     /// <summary>Whether the entry is money in, money out or neither, and of which kind.</summary>
     public CashFlowGroup FlowGroup => CashFlow.GroupOf(Entry, Classification, Assignment, Contract is not null, IsBetweenOwnCharacters);
 
+    /// <summary>For a market sale: the category its goods' origin counts towards; null for every other entry.</summary>
+    public IncomeCategory? SaleOrigin { get; init; }
+
+    /// <summary>
+    /// The category the mixed list shows and filters the entry under. Unlike <see cref="Category"/> it also covers the
+    /// sales, purchases and fees of an activity, whose profit is counted elsewhere.
+    /// </summary>
+    public IncomeCategory? ListedCategory => Category ?? (FlowGroup == CashFlowGroup.MarketSales ? SaleOrigin : null) ?? CashFlow.ActivityOf(FlowGroup, Classification);
+
     public bool IsOpen => WalletIncome.IsUnassigned(Shares);
 
     /// <summary>Counted through a contract's items: the category is an assumption, not a proven origin.</summary>

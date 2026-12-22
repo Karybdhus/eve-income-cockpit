@@ -12,8 +12,6 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 /// </summary>
 public sealed class PaymentRowViewModel(ClassifiedEntry item, bool showFlow = false)
 {
-    private static readonly IBrush Neutral = SeriesPalette.Grey;
-
     public IncomeCategory? Category { get; } = item.Category;
 
     public string Date { get; } = UiText.DateTime(item.Entry.Date);
@@ -25,11 +23,13 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item, bool showFlow = fa
     public string Kind => showFlow ? UiText.CashFlowGroupName(item.FlowGroup)
         : item.Assignment is { Kind: not AssignmentKind.Income } decision
         ? UiText.AssignmentName(decision.Kind)
-        : Category is { } category ? UiText.CategoryName(category) + (item.IsContractAssumption ? UiText.AssumedMark : "")
+        : item.ListedCategory is { } category ? UiText.CategoryName(category) + (item.IsContractAssumption ? UiText.AssumedMark : "")
+        : CashFlow.SideOf(item.FlowGroup) == CashFlowSide.Expense ? UiText.CashFlowGroupName(item.FlowGroup)
         : UiText.JournalCategoryName(item.Classification.Category);
 
-    public IBrush BadgeBrush => showFlow ? CashFlowColors.For(item.FlowGroup)
-        : Category is { } category ? CategoryColors.For(category) : Neutral;
+    public IBrush BadgeBrush => !showFlow && item.ListedCategory is { } category
+        ? CategoryColors.For(category)
+        : CashFlowColors.For(item.FlowGroup);
 
     public string Source { get; } = item.Detail is { } detail
         ? UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount) + " · " + detail

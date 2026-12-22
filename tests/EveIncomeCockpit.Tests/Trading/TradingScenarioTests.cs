@@ -268,6 +268,24 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.DoesNotContain(entries, entry => entry.Entry.RefType == "transaction_tax" && entry.Detail is not null);
     }
 
+    // The mixed income list puts a sale under the origin of its goods, and purchases, fees and sales tax under trading.
+    [Fact]
+    public void Market_entries_are_listed_under_the_activity_they_belong_to()
+    {
+        _wallet.SaveJournal([Entry(500, Now.AddHours(-1), "market_escrow", -9m), Entry(501, Now.AddHours(-1), "skill_purchase", -9m)]);
+
+        var entries = _income.Load(ReportingPeriod.LastDays(30, Now, TimeZoneInfo.Utc)).Entries;
+        var sales = entries.Where(entry => entry.Entry.RefType == "market_transaction").Select(entry => entry.ListedCategory).ToList();
+
+        Assert.Contains(IncomeCategory.TradeProfit, sales);
+        Assert.Contains(IncomeCategory.OpeningStockSale, sales);
+        Assert.All(
+            entries.Where(entry => entry.Entry.RefType is "transaction_tax" or "brokers_fee" or "market_escrow"),
+            entry => Assert.Equal(IncomeCategory.TradeProfit, entry.ListedCategory));
+        Assert.Null(entries.Single(entry => entry.Entry.Id == 501).ListedCategory);
+        Assert.All(entries.Where(entry => entry.Entry.RefType == "transaction_tax"), entry => Assert.Null(entry.Category));
+    }
+
     // The 30 days start before the journal (30 Nov): a category without any entry was never read, not 0 (user, 2026-12-22).
     [Fact]
     public void The_trading_profit_reaches_the_income_overview()

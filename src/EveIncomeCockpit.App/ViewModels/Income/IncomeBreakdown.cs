@@ -54,10 +54,16 @@ public static class IncomeBreakdown
 
         var all = new CategoryTileViewModel(null, UiText.AllPayments, UiText.Isk(summary.KnownTotal), allMarker, isUnknown: false);
         var categories = Enum.GetValues<IncomeCategory>().Select(category => summary.Known.TryGetValue(category, out var value)
-            ? new CategoryTileViewModel(category, TileName(category), UiText.Isk(value), CategoryColors.For(category), isUnknown: false)
-            : new CategoryTileViewModel(category, TileName(category), UiText.NotFetched, CategoryColors.For(category), isUnknown: true));
+            ? new CategoryTileViewModel(category, TileName(category), UiText.Isk(value), CategoryColors.For(category), isUnknown: false) { Hint = TileHint(category) }
+            : new CategoryTileViewModel(category, TileName(category), UiText.NotFetched, CategoryColors.For(category), isUnknown: true) { Hint = TileHint(category) });
 
         return [all, .. categories];
+    }
+
+    // Only trading lists far more money than its tile shows, because goods are bought and sold in full.
+    private static string TileHint(IncomeCategory category)
+    {
+        return category == IncomeCategory.TradeProfit ? UiText.TradingTileHint : "";
     }
 
     // The tile still filters the list, but its name says that the "all" total leaves it out.

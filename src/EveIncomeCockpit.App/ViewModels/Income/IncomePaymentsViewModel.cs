@@ -119,7 +119,7 @@ public sealed partial class IncomePaymentsViewModel : PeriodReportPageViewModel<
     {
         if (IsMixed)
         {
-            return _filter?.Category is not { } category || entry.Category == category;
+            return _filter?.Category is not { } category || entry.ListedCategory == category;
         }
 
         return _filter?.Group is { } group

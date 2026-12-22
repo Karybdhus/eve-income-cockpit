@@ -42,6 +42,8 @@
                 <Border Width="10" Height="10" CornerRadius="3" BorderBrush="{Binding Marker}" BorderThickness="1"
                         Classes="hatched" IsVisible="{Binding IsUnknown}" VerticalAlignment="Center" />
                 <TextBlock Classes="muted" Text="{Binding Name}" />
+                <TextBlock Classes="hint" Text="ⓘ" Margin="0,-4" VerticalAlignment="Center" IsVisible="{Binding HasHint}"
+                           ToolTip.Tip="{Binding Hint}" ToolTip.ShowDelay="100" />
               </StackPanel>
               <TextBlock Classes="kpi-small" Text="{Binding Value}" />
             </StackPanel>

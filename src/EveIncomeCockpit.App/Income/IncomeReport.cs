@@ -80,12 +80,16 @@ public sealed class IncomeReport(
         var details = new EntryDetails(types.All(), wallet.TradedItems(period.From, period.To), ledger);
         var journal = wallet.Journal(period.From, period.To);
         var incursionTaxes = IncursionTaxes.Paired(journal);
+        var saleOrigins = SaleOrigins(tradingLedger, period);
         var entries = journal
             .Select(entry => new ClassifiedEntry(
                 entry, Classify(entry, ownIds, refunds, incursionTaxes), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
             {
                 Detail = details.Of(entry),
                 IsBetweenOwnCharacters = IsBetweenOwn(entry, ownIds),
+                SaleOrigin = entry.ContextIdType == "market_transaction_id" && entry.ContextId is { } sold
+                    ? saleOrigins.GetValueOrDefault((entry.OwnerCharacterId, sold))
+                    : null,
             })
             .ToList();
         var shares = entries.Select(item => (item.Entry, item.Shares)).ToList();
@@ -251,6 +255,17 @@ public sealed class IncomeReport(
         var balances = known.Select(character => wallet.LatestBalance(character.CharacterId)).Where(balance => balance is not null).ToList();
 
         return balances.Count == 0 ? null : balances.Sum();
+    }
+
+    private Dictionary<(long OwnerCharacterId, long TransactionId), IncomeCategory?> SaleOrigins(TradingLedger ledger, ReportingPeriod period)
+    {
+        var typeOf = types.All();
+
+        return ledger.Sales
+            .Where(result => period.Contains(result.Sale.Date))
+            .ToDictionary(
+                result => (result.Sale.OwnerCharacterId, result.Sale.TransactionId),
+                result => MarketSaleCategory.Of(result, typeOf.GetValueOrDefault(result.Sale.TypeId)));
     }
 
     private static bool IsBetweenOwn(JournalEntry entry, HashSet<long> ownIds)

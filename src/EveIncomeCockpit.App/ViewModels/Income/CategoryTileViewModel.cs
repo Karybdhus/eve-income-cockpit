@@ -20,6 +20,11 @@ public sealed partial class CategoryTileViewModel(IncomeCategory? category, stri
     /// <summary>The cash flow group of a tile in the income or expense view.</summary>
     public CashFlowGroup? Group { get; init; }
 
+    /// <summary>Explains the tile's figure on hover; empty for a tile that needs no explanation.</summary>
+    public string Hint { get; init; } = "";
+
+    public bool HasHint => Hint.Length > 0;
+
     public string Name { get; } = name;
 
     public string Value { get; } = value;
