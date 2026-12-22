@@ -58,6 +58,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
         {
             MinedFlows = mined.Select(entry => new CharacterItemFlow(entry.CharacterId, entry.TypeId, entry.Quantity, entry.DayStart)).ToList(),
             ProducedFlows = [.. ProducedFlows(industry), .. StoreFlows(store)],
+            ListedOnClosedOrders = new ListingsAtOpening(sources.Scans).Of(openingScans, orders, ClosedListings.Of(orders, transactions, fills, OpenOrders(ownCharacterIds)), transactions),
         };
         // Recipe items of store purchases (insignias, tags) are watched too, so a dropped one becomes a drop lot.
         var watched = typeOf.Values.Where(DropTracking.IsTracked).Select(type => type.TypeId).Union(store.Consumption.Select(input => input.TypeId)).ToHashSet();
@@ -176,6 +177,13 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
         var flows = new TradingFlows(traders, tradingPool, lots, sales, transfers);
 
         return UntradedGoods.Keep(AccountLevels.Find(new AccountLevels(sources).TradingLevels(types, flows, openingScans, evidence)), firstMarketActivity);
+    }
+
+    private HashSet<(long CharacterId, long OrderId)> OpenOrders(IReadOnlySet<long> ownCharacterIds)
+    {
+        return ownCharacterIds
+            .SelectMany(id => (sources.Assets.Orders.Current(id.ToString(CultureInfo.InvariantCulture))?.Orders ?? []).Select(order => (id, order.OrderId)))
+            .ToHashSet();
     }
 
     // The first order or transaction of each type by a trader.
