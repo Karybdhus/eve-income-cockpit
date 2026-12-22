@@ -13,7 +13,8 @@ namespace EveIncomeCockpit.App.Provenance;
 /// Loads the origin page: what of the opening stock, the purchases and the drops is still owned,
 /// what came from own production (industry, mining, planetary goods), what is owned without explanation, and which detected drops the user marked as none. Lots and FIFO
 /// cover all characters as one whole, because items move between characters. Once traders are marked, only their
-/// stock can be unexplained: what other characters hold beyond every lot they found themselves.
+/// stock can be unexplained: what other characters hold beyond every lot they found themselves. Event goods beyond
+/// every lot are gifts with any holder.
 /// </summary>
 public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore characters, AssetModuleStores stores, DropDecisionStore decisions, TradingCharacterStore traders)
 {
@@ -27,13 +28,13 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         var known = stores.Types.All();
         var prices = stores.Prices.Book();
         var owned = CurrentHoldings.Of(stores, chosen.Select(character => character.CharacterId));
-        var outsideTrading = HeldOutsideTrading(chosen);
+        var found = MayBeFound(owned, HeldOutsideTrading(chosen), typeId => EventGoods.Is(known.GetValueOrDefault(typeId)));
         var kept = Holdings.Trim(ledger.Remaining, owned);
 
         string NameOf(int typeId) => known.TryGetValue(typeId, out var type) ? type.Name(UiText.IsGerman) : typeId.ToString(CultureInfo.InvariantCulture);
         decimal? ValueOf(int typeId, long quantity) => prices.Find(typeId)?.Price * quantity;
 
-        var stock = Stock(kept, owned, outsideTrading, typeId => PlanetaryGoods.Is(known.GetValueOrDefault(typeId)), NameOf, ValueOf);
+        var stock = Stock(kept, owned, found, typeId => PlanetaryGoods.Is(known.GetValueOrDefault(typeId)), NameOf, ValueOf);
         var confirmed = ConfirmedDrops(ledger);
 
         return new ProvenanceReportResult(
@@ -54,6 +55,12 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
         decisions.Decide(candidate, confirmed);
     }
 
+    // Units beyond every lot that count as found instead of unexplained: event goods wherever they are, other goods outside trading.
+    private static Dictionary<int, long> MayBeFound(Dictionary<int, long> owned, Dictionary<int, long> outsideTrading, Func<int, bool> isEventGoods)
+    {
+        return owned.ToDictionary(pair => pair.Key, pair => isEventGoods(pair.Key) ? pair.Value : outsideTrading.GetValueOrDefault(pair.Key));
+    }
+
     // Without any trader nothing tells a find from a missing purchase, so every stock keeps its unexplained part.
     private Dictionary<int, long> HeldOutsideTrading(IReadOnlyList<CharacterRecord> chosen)
     {
@@ -67,7 +74,7 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
     private static List<StockRow> Stock(
         IReadOnlyList<Acquisition> kept,
         Dictionary<int, long> owned,
-        Dictionary<int, long> outsideTrading,
+        Dictionary<int, long> found,
         Func<int, bool> isPlanetary,
         Func<int, string> nameOf,
         Func<int, long, decimal?> valueOf)
@@ -81,7 +88,7 @@ public sealed class ProvenanceReport(ProvenanceBook book, CharacterStore charact
                 var lots = lotsByType[pair.Key].ToList();
                 var cost = lots.Count > 0 && lots.TrueForAll(lot => lot.UnitCost is not null) ? lots.Sum(lot => lot.UnitCost!.Value * lot.Quantity) : (decimal?)null;
 
-                var split = StockSplit.Of(lots, pair.Value, isPlanetary(pair.Key), outsideTrading.GetValueOrDefault(pair.Key));
+                var split = StockSplit.Of(lots, pair.Value, isPlanetary(pair.Key), found.GetValueOrDefault(pair.Key));
 
                 return new StockRow(nameOf(pair.Key), split, cost, valueOf(pair.Key, pair.Value));
             })

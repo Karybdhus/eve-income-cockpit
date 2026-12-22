@@ -31,7 +31,7 @@ public sealed class StockSplitTests
     [Fact]
     public void Goods_beyond_every_lot_held_outside_trading_count_as_dropped()
     {
-        var split = StockSplit.Of([Lot(LotOrigin.OpeningStock, 2)], 10, isPlanetary: false, heldOutsideTrading: 6);
+        var split = StockSplit.Of([Lot(LotOrigin.OpeningStock, 2)], 10, isPlanetary: false, mayBeFound: 6);
 
         Assert.Equal(2, split.Opening);
         Assert.Equal(6, split.Dropped);
