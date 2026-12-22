@@ -1,6 +1,8 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Platform;
 
+using EveIncomeCockpit.App.Platform;
 using EveIncomeCockpit.App.Preferences;
 
 namespace EveIncomeCockpit.App.Views;
@@ -16,6 +18,8 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Title = UiText.WindowTitle;
+        Icon = new WindowIcon(AssetLoader.Open(EditionIcons.Window));
         PositionChanged += (_, _) => RememberNormalBounds();
     }
 

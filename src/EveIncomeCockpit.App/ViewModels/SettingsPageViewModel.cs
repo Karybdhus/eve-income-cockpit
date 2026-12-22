@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using EveIncomeCockpit.App.Diagnostics;
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.App.Theming;
+using EveIncomeCockpit.Infrastructure.Editions;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Sync;
 using EveIncomeCockpit.Infrastructure.Wallet;
@@ -29,6 +30,14 @@ public sealed partial class SettingsPageViewModel : ViewModelBase
     private string _importStatus = "";
 
     public DataWipeSettingsViewModel? Wipe { get; init; }
+
+    /// <summary>Null in the released app, which has no other app to copy data from.</summary>
+    public RealDataSettingsViewModel? RealData { get; init; }
+
+    public bool HasRealData => RealData is not null;
+
+    /// <summary>The test app never updates itself, so it offers no beta updates.</summary>
+    public bool UpdatesItself { get; } = !AppEdition.Current.IsTest;
 
     public SettingsPageViewModel(ShellViewModel shell, WalletExportImport walletImport, JaniceKeySettingsViewModel janice, BackupSettingsViewModel backups)
     {

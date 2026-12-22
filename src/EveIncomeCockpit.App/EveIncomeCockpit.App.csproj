@@ -14,6 +14,8 @@
   <ItemGroup>
     <AvaloniaResource Include="Resources/app.ico" />
     <AvaloniaResource Include="Resources/app.png" />
+    <AvaloniaResource Include="Resources/app-test.ico" />
+    <AvaloniaResource Include="Resources/app-test.png" />
   </ItemGroup>
 
   <ItemGroup>

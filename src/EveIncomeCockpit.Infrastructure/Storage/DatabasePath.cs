@@ -1,26 +1,32 @@
+using EveIncomeCockpit.Infrastructure.Editions;
+
 namespace EveIncomeCockpit.Infrastructure.Storage;
 
 /// <summary>
 /// Resolves and validates where the local database file lives.
 /// Network paths are refused because SQLite locking is unreliable on network shares.
+/// The data has its own folder: the installer owns the application folder and removes it when the app
+/// is uninstalled, which must never take the user's data with it.
 /// </summary>
 public static class DatabasePath
 {
-    /// <summary>
-    /// The data has its own folder: the installer owns the application folder and removes it when the app
-    /// is uninstalled, which must never take the user's data with it.
-    /// </summary>
-    public const string DataFolderName = "EveIncomeCockpitData";
-
     /// <summary>Where versions up to 0.1.1 kept the database: inside the installer's application folder.</summary>
     public const string LegacyFolderName = "EveIncomeCockpit";
 
     public const string DatabaseFileName = "cockpit.sqlite";
 
-    /// <summary>The one data folder of the app, the same for every installation and for local builds.</summary>
+    /// <summary>The database of the running app.</summary>
     public static string Default()
     {
-        return Path.Combine(LocalApplicationData(), DataFolderName, DatabaseFileName);
+        return For(AppEdition.Current);
+    }
+
+    /// <summary>Each edition has one data folder, the same for every installation of it.</summary>
+    public static string For(AppEdition edition)
+    {
+        ArgumentNullException.ThrowIfNull(edition);
+
+        return Path.Combine(LocalApplicationData(), edition.DataFolderName, DatabaseFileName);
     }
 
     public static string LegacyFolder()
@@ -34,6 +40,12 @@ public static class DatabasePath
     /// </summary>
     public static string? LeftoverLegacyDatabase()
     {
+        // The old folder belongs to the released app; the test app never had data there.
+        if (AppEdition.Current.IsTest)
+        {
+            return null;
+        }
+
         var path = Path.Combine(LegacyFolder(), DatabaseFileName);
 
         return File.Exists(path) ? path : null;

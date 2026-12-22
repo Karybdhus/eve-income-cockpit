@@ -8,6 +8,19 @@
   <StackPanel Spacing="16">
     <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Settings}" />
 
+    <!-- Only in the test app. -->
+    <Border Classes="panel" IsVisible="{Binding HasRealData}">
+      <StackPanel Spacing="10" DataContext="{Binding RealData}" x:DataType="vm:RealDataSettingsViewModel">
+        <views:HintedHeading Text="{x:Static app:UiText.RealData}" Hint="{x:Static app:UiText.RealDataNote}" />
+        <SelectableTextBlock Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" TextWrapping="Wrap" />
+        <Button Content="{x:Static app:UiText.RealDataCopy}" Command="{Binding CopyCommand}" IsVisible="{Binding CanCopy}" />
+        <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding IsPending}">
+          <Button Content="{x:Static app:UiText.QuitApp}" Command="{Binding QuitCommand}" />
+          <Button Content="{x:Static app:UiText.RealDataCancel}" Command="{Binding CancelCopyCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
     <Border Classes="panel">
       <StackPanel Spacing="14">
         <SelectableTextBlock Classes="h2" Text="{x:Static app:UiText.Appearance}" />
@@ -44,7 +57,7 @@
         <CheckBox Content="{x:Static app:UiText.CompactSidebar}" IsChecked="{Binding Shell.CompactSidebar}" />
         <CheckBox Content="{x:Static app:UiText.SyncOnStart}" IsChecked="{Binding Shell.SyncOnStart}" />
         <CheckBox Content="{x:Static app:UiText.BetaUpdates}" IsChecked="{Binding Shell.BetaUpdates}"
-                  ToolTip.Tip="{x:Static app:UiText.BetaUpdatesNote}" />
+                  IsVisible="{Binding UpdatesItself}" ToolTip.Tip="{x:Static app:UiText.BetaUpdatesNote}" />
       </StackPanel>
     </Border>
 

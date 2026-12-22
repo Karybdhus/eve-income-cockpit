@@ -10,6 +10,12 @@
     <ApplicationIcon>..\EveIncomeCockpit.App\Resources\app.ico</ApplicationIcon>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(AppEdition)' != 'Release'">
+    <AssemblyName>EveIncomeCockpitTest</AssemblyName>
+    <Product>Eve Income Cockpit Test</Product>
+    <ApplicationIcon>..\EveIncomeCockpit.App\Resources\app-test.ico</ApplicationIcon>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\EveIncomeCockpit.App\EveIncomeCockpit.App.csproj" />
   </ItemGroup>

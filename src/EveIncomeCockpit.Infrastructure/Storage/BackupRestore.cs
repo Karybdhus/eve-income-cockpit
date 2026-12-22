@@ -85,7 +85,7 @@ public sealed class BackupRestore(string databasePath, DatabaseBackup backup)
         }
 
         backup.Create(databasePath, "before-restore");
-        ReplaceDatabase(staged);
+        DatabaseFiles.Replace(databasePath, staged);
         File.Delete(marker);
 
         return file;
@@ -95,7 +95,7 @@ public sealed class BackupRestore(string databasePath, DatabaseBackup backup)
     {
         try
         {
-            CopyConsistent(backupPath, stagedPath);
+            DatabaseFiles.CopyConsistent(backupPath, stagedPath);
 
             return DatabaseBackup.PassesIntegrityCheck(stagedPath);
         }
@@ -108,28 +108,5 @@ public sealed class BackupRestore(string databasePath, DatabaseBackup backup)
     private string MarkerPath()
     {
         return Path.Combine(Path.GetDirectoryName(databasePath)!, MarkerName);
-    }
-
-    // Through SQLite's backup API, so content still in a backup's write-ahead log comes along.
-    private static void CopyConsistent(string sourcePath, string targetPath)
-    {
-        using var source = SqliteConnections.OpenReadOnly(sourcePath);
-        using var target = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = targetPath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Pooling = false,
-        }.ToString());
-
-        target.Open();
-        source.BackupDatabase(target);
-    }
-
-    // The side files belong to the old database; left behind, SQLite would replay them into the restored one.
-    private void ReplaceDatabase(string staged)
-    {
-        File.Delete(databasePath + "-wal");
-        File.Delete(databasePath + "-shm");
-        File.Move(staged, databasePath, overwrite: true);
     }
 }

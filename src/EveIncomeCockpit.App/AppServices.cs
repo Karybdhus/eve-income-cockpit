@@ -24,6 +24,7 @@ using EveIncomeCockpit.Infrastructure.Characters;
 using EveIncomeCockpit.Infrastructure.Colonies;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Corporation;
+using EveIncomeCockpit.Infrastructure.Editions;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Industry;
 using EveIncomeCockpit.Infrastructure.Loyalty;
@@ -57,6 +58,7 @@ public sealed class AppServices : IDisposable
         Backup = new DatabaseBackup(timeProvider);
         Migrator = new DatabaseMigrator(MigrationCatalog.All, Backup);
         Restore = new BackupRestore(databasePath, Backup);
+        RealData = AppEdition.Current.IsTest ? new RealDataCopy(Infrastructure.Storage.DatabasePath.For(AppEdition.Release), databasePath, Backup) : null;
         _httpClient = CreateHttpClient();
         _signingKeys = new SigningKeyCache(_httpClient, timeProvider);
 
@@ -142,6 +144,12 @@ public sealed class AppServices : IDisposable
     public DatabaseBackup Backup { get; }
 
     public BackupRestore Restore { get; }
+
+    /// <summary>Only the test app copies data, from the installed app.</summary>
+    public RealDataCopy? RealData { get; }
+
+    /// <summary>What happened to a copy made at this start, for the settings to mention; empty on a normal start.</summary>
+    public string RealDataStatus { get; set; } = "";
 
     public DataWipe Wipe { get; }
 

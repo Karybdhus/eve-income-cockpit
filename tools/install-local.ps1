@@ -1,11 +1,10 @@
-# Builds the current working tree with the real installer and installs it, so a local test runs exactly
-# like a release: same Release build, same install folder, same data folder, same update check.
+# Builds the current working tree as the test app and installs it beside the released app: same Release build and
+# installer, but its own name, install folder and data folder, and no self-update.
 #
 #   ./tools/install-local.ps1
 #
-# The version is the next patch with a "local" pre-release tag, e.g. 0.1.2-local.20261203.111. It is newer
-# than the last release, so the update check does not replace it, and older than the next real release,
-# which then updates it as for every user. Close the app before running this.
+# The version is the next patch with a "local" pre-release tag, e.g. 0.1.2-local.20261203.111. The suffix
+# makes pack-release.ps1 build the test app. Close the test app before running this.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
@@ -16,13 +15,13 @@ $now = Get-Date
 $stamp = "$($now.ToString('yyyyMMdd')).$([int] $now.ToString('HHmm'))"
 $version = "$($released.Major).$($released.Minor).$($released.Build + 1)-local.$stamp"
 
-if (Get-Process -Name 'EveIncomeCockpit' -ErrorAction SilentlyContinue) {
-    throw 'Eve Income Cockpit is running. Close it first.'
+if (Get-Process -Name 'EveIncomeCockpitTest' -ErrorAction SilentlyContinue) {
+    throw 'Eve Income Cockpit Test is running. Close it first.'
 }
 
 & (Join-Path $PSScriptRoot 'pack-release.ps1') -Version $version
 
-$setup = Join-Path $root 'Releases\EveIncomeCockpit-win-Setup.exe'
+$setup = Join-Path $root 'Releases\Test\EveIncomeCockpitTest-win-Setup.exe'
 if (-not (Test-Path $setup)) { throw "Installer not found: $setup" }
 
 Write-Host "Installing $version ..."

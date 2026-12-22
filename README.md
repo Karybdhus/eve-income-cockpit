@@ -35,7 +35,7 @@ dotnet run --project src/EveIncomeCockpit.Desktop
 2. The release workflow builds, tests and packs Windows and Linux and uploads both into one draft release. Versions below 1.0 and versions with a suffix (`v1.1.0-beta.1`) become pre-releases (betas), all others stable releases.
 3. Review the draft on GitHub and publish it; only then does the auto-update see it. Installations receive stable releases, and betas too when "Receive beta versions" is on in the settings (default for 0.x and beta installations).
 
-A local installer build for testing: `./tools/pack-release.ps1 -Version 0.1.0` (output in `Releases/`).
+A local installer build for testing: `./tools/pack-release.ps1 -Version 0.1.1-local.1` (output in `Releases/Test/`). It installs as "Eve Income Cockpit Test" beside the released app, with its own data.
 
 ## License
 

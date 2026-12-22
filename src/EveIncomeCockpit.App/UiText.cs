@@ -1,5 +1,6 @@
 using EveIncomeCockpit.App.Localization;
 using EveIncomeCockpit.Core.Authorization;
+using EveIncomeCockpit.Infrastructure.Editions;
 
 namespace EveIncomeCockpit.App;
 
@@ -11,7 +12,13 @@ public static partial class UiText
 {
     public static UiLanguage Language { get; set; } = UiLanguage.German;
 
-    public static string AppTitle => "Eve Income Cockpit";
+    public static string AppTitle => AppEdition.Current.Title;
+
+    /// <summary>The name beside the logo in the sidebar.</summary>
+    public static string AppShortTitle => AppTitle["Eve ".Length..];
+
+    /// <summary>The test app also names the branch and time it was built from.</summary>
+    public static string WindowTitle => AppEdition.BuildOrigin.Length == 0 ? AppTitle : $"{AppTitle} – {AppEdition.BuildOrigin}";
 
     // Navigation
     public static string Overview => T("Übersicht", "Overview");
@@ -80,8 +87,8 @@ public static partial class UiText
         + "The data was not changed.");
 
     public static string AlreadyRunning => T(
-        "Eve Income Cockpit läuft bereits. Bitte das offene Fenster verwenden.",
-        "Eve Income Cockpit is already running. Please use the open window.");
+        $"{AppTitle} läuft bereits. Bitte das offene Fenster verwenden.",
+        $"{AppTitle} is already running. Please use the open window.");
 
     public static string DataMoveBlocked => T(
         "Die Daten werden in einen eigenen Ordner umgezogen, aber die alte Datenbank ist noch geöffnet. "
@@ -162,7 +169,7 @@ public static partial class UiText
 
     public static string AppVersion(string version)
     {
-        return $"Eve Income Cockpit {version}";
+        return AppEdition.BuildOrigin.Length == 0 ? $"{AppTitle} {version}" : $"{AppTitle} {version} · {AppEdition.BuildOrigin}";
     }
 
 

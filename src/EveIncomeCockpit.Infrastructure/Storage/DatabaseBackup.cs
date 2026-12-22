@@ -18,7 +18,7 @@ public sealed class DatabaseBackup(TimeProvider timeProvider)
     public string Create(string databasePath, string reason)
     {
         var backupPath = BackupPathFor(databasePath, reason);
-        CopyDatabase(databasePath, backupPath);
+        DatabaseFiles.CopyConsistent(databasePath, backupPath);
         Verify(databasePath, backupPath);
         RemoveOlderThanKept(databasePath, Path.GetDirectoryName(backupPath)!);
 
@@ -52,20 +52,6 @@ public sealed class DatabaseBackup(TimeProvider timeProvider)
         }
 
         return backupPath;
-    }
-
-    private static void CopyDatabase(string databasePath, string backupPath)
-    {
-        using var source = SqliteConnections.OpenReadOnly(databasePath);
-        using var target = new SqliteConnection(new SqliteConnectionStringBuilder
-        {
-            DataSource = backupPath,
-            Mode = SqliteOpenMode.ReadWriteCreate,
-            Pooling = false,
-        }.ToString());
-
-        target.Open();
-        source.BackupDatabase(target);
     }
 
     // The timestamp in the name sorts the backups by age; SQLite's side files go with their backup.

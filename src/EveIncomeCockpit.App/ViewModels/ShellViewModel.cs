@@ -46,6 +46,8 @@ public sealed partial class ShellViewModel : ViewModelBase
 
     public string Title { get; } = UiText.AppTitle;
 
+    public string ShortTitle { get; } = UiText.AppShortTitle;
+
     public IReadOnlyList<NavigationItem> Navigation { get; }
 
     public SyncBarViewModel SyncBar { get; }

@@ -13,14 +13,18 @@ using EveIncomeCockpit.App.Theming;
 using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.App.ViewModels;
 using EveIncomeCockpit.App.Views;
+using EveIncomeCockpit.Infrastructure.Editions;
 using EveIncomeCockpit.Infrastructure.Storage;
+
+using Microsoft.Data.Sqlite;
 
 namespace EveIncomeCockpit.App;
 
 public sealed partial class App : Application, IDisposable
 {
     // Two instances on one database would sync twice and race for the same rotating refresh tokens.
-    private const string SingleInstanceName = @"Local\EveIncomeCockpit";
+    // The test app has its own database and lock, so it runs beside the released app.
+    private static readonly string SingleInstanceName = @"Local\" + AppEdition.Current.Id;
 
     private AppServices? _services;
     private UserPreferences? _preferences;
@@ -95,7 +99,7 @@ public sealed partial class App : Application, IDisposable
 
         try
         {
-            LegacyDataMove.MoveIfNeeded(DatabasePath.LegacyFolder(), DatabasePath.Default());
+            MoveLegacyData();
         }
         catch (IOException)
         {
@@ -105,13 +109,9 @@ public sealed partial class App : Application, IDisposable
 
         _services = new AppServices(DatabasePath.Default(), TimeProvider.System);
 
-        _services.RestoreStatus = WipeScheduledData(_services.Wipe) ? UiText.DataWipedAtStart : RestoreScheduledBackup(_services.Restore);
+        PrepareDatabaseFile(_services);
 
-        try
-        {
-            _services.Migrator.Migrate(_services.DatabasePath);
-        }
-        catch (NewerSchemaException)
+        if (!TryMigrate(_services) && !TryMigrateFreshCopy(_services))
         {
             return NewerDatabaseScreen();
         }
@@ -122,10 +122,78 @@ public sealed partial class App : Application, IDisposable
         _services.SyncRuns.InterruptRunningSteps();
 
         _preferences = new UserPreferences(_services.Settings);
-        _installedVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
+        var newVersion = new InstalledVersionLog(_services.Settings).RecordStart(AppServices.Version);
+        _installedVersion = AppEdition.Current.IsTest ? null : newVersion;
         UseLanguage(_preferences.Language);
 
         return CreateShell();
+    }
+
+    // The old folder belongs to the released app; the test app must leave it alone.
+    private static void MoveLegacyData()
+    {
+        if (!AppEdition.Current.IsTest)
+        {
+            LegacyDataMove.MoveIfNeeded(DatabasePath.LegacyFolder(), DatabasePath.Default());
+        }
+    }
+
+    // Deleting all data leaves the test app empty instead of filling it with a new copy at once.
+    private static void PrepareDatabaseFile(AppServices services)
+    {
+        if (WipeScheduledData(services.Wipe))
+        {
+            services.RestoreStatus = UiText.DataWipedAtStart;
+            return;
+        }
+
+        services.RestoreStatus = RestoreScheduledBackup(services.Restore);
+
+        if (services.RealData is { } realData)
+        {
+            services.RealDataStatus = CopyRealData(realData.ApplyPending);
+        }
+    }
+
+    private static bool TryMigrate(AppServices services)
+    {
+        try
+        {
+            services.Migrator.Migrate(services.DatabasePath);
+            return true;
+        }
+        catch (NewerSchemaException)
+        {
+            return false;
+        }
+    }
+
+    // Test builds of different branches can leave a newer schema behind; the test data is only a copy, so a fresh
+    // one replaces it. The released app never replaces its data.
+    private static bool TryMigrateFreshCopy(AppServices services)
+    {
+        if (services.RealData is not { SourceExists: true } realData)
+        {
+            return false;
+        }
+
+        services.RealDataStatus = CopyRealData(realData.CopyNow);
+
+        return TryMigrate(services);
+    }
+
+    private static string CopyRealData(Func<bool> copy)
+    {
+        try
+        {
+            return copy() ? UiText.RealDataCopiedAtStart : "";
+        }
+        catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException
+                                          or UnauthorizedAccessException or SqliteException)
+        {
+            ErrorReporting.Log.Write("real data copy", error);
+            return UiText.RealDataFailed;
+        }
     }
 
     private static bool WipeScheduledData(DataWipe wipe)

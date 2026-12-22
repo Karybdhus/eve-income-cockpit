@@ -18,7 +18,7 @@ public sealed class LoopbackCallback(SsoOptions options, Func<string>? donePage 
     {
         using var listener = new HttpListener();
         listener.Prefixes.Add($"http://localhost:{options.CallbackPort}{options.CallbackPath}/");
-        listener.Start();
+        Start(listener);
 
         using var stop = cancellationToken.Register(listener.Stop);
 
@@ -33,6 +33,19 @@ public sealed class LoopbackCallback(SsoOptions options, Func<string>? donePage 
             {
                 return code;
             }
+        }
+    }
+
+    // The released and the test app share the registered port, which is only taken while one of them logs in.
+    private static void Start(HttpListener listener)
+    {
+        try
+        {
+            listener.Start();
+        }
+        catch (HttpListenerException)
+        {
+            throw new SsoException("The login port is in use. Finish or cancel the login in the other app first.");
         }
     }
 

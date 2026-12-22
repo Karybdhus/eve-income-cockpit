@@ -53,6 +53,7 @@ public static partial class UiText
         {
             "manual" => T("von Hand", "by hand"),
             "before-restore" => T("vor einer Wiederherstellung", "before a restore"),
+            "before-copy" => T("vor einer frischen Kopie", "before a fresh copy"),
             _ when reason.StartsWith("before-v", StringComparison.Ordinal) => T("vor einem Update", "before an update"),
             _ => reason,
         };

@@ -12,8 +12,8 @@
         <StackPanel Spacing="2">
           <!-- The capitals sit above the middle of the line box; the top margin puts them level with the logo. -->
           <StackPanel Orientation="Horizontal" Spacing="10" Margin="6,0,6,18">
-            <Image Width="26" Height="26" Source="/Resources/app.png" />
-            <SelectableTextBlock Text="Income Cockpit" FontWeight="Bold" VerticalAlignment="Center" Margin="0,3,0,0"
+            <Image x:Name="Logo" Width="26" Height="26" />
+            <SelectableTextBlock Text="{Binding ShortTitle}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,3,0,0"
                        IsVisible="{Binding !CompactSidebar}" Foreground="{DynamicResource Brush.Strong}" />
           </StackPanel>
           <ItemsControl ItemsSource="{Binding Navigation}">

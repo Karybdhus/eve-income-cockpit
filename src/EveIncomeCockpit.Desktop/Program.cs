@@ -1,7 +1,9 @@
 using Avalonia;
 
 using EveIncomeCockpit.App.Diagnostics;
+using EveIncomeCockpit.App.Updates;
 using EveIncomeCockpit.Desktop.Updates;
+using EveIncomeCockpit.Infrastructure.Editions;
 
 using Velopack;
 
@@ -22,9 +24,15 @@ internal static class Program
     // Also used by the Avalonia designer.
     public static AppBuilder BuildAvaloniaApp()
     {
-        return AppBuilder.Configure(() => new App.App(includeBetas => new VelopackUpdater(includeBetas)))
+        return AppBuilder.Configure(() => new App.App(Updater))
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+    }
+
+    // The published releases are the other app; the test app must never replace itself with one.
+    private static IAppUpdater Updater(bool includeBetas)
+    {
+        return AppEdition.Current.IsTest ? new NoAppUpdates() : new VelopackUpdater(includeBetas);
     }
 }

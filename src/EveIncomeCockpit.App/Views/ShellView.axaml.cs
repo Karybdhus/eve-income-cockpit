@@ -1,6 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using Avalonia.Media.Imaging;
+using Avalonia.Platform;
+
+using EveIncomeCockpit.App.Platform;
 
 namespace EveIncomeCockpit.App.Views;
 
@@ -9,6 +13,7 @@ public sealed partial class ShellView : UserControl
     public ShellView()
     {
         InitializeComponent();
+        Logo.Source = new Bitmap(AssetLoader.Open(EditionIcons.Sidebar));
         PageHost.PropertyChanged += OnPageHostPropertyChanged;
         PageScroller.ScrollChanged += OnPageScrolled;
     }

@@ -17,6 +17,13 @@
     <EmbeddedResource Include="Colonies/planet-schematics.tsv" LogicalName="EveIncomeCockpit.Infrastructure.Colonies.planet-schematics.tsv" />
   </ItemGroup>
 
+  <!-- Read by AppEdition: which app this build is and, for a test build, what it was built from. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="AppEdition" Value="$(AppEdition)" />
+    <AssemblyMetadata Include="BuildBranch" Value="$(BuildBranch)" />
+    <AssemblyMetadata Include="BuildTime" Value="$(BuildTime)" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="System.Security.Cryptography.ProtectedData" />
