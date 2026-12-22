@@ -19,7 +19,7 @@ internal static class ProvenanceFixture
     public static ProvenanceBook Book(string databasePath, ContractBook contracts, AssetModuleStores stores, TimeProvider clock)
     {
         return new ProvenanceBook(new ProvenanceSources(
-            new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), stores,
+            new ProvenanceSourceStore(databasePath), contracts, stores.Wallet, new MarketOrderArchive(databasePath), new OrderReadingStore(databasePath), stores,
             new OpeningValuationStore(databasePath), new DropDecisionStore(databasePath, clock), new FeeBasisStore(databasePath, clock),
             new TradingCharacterStore(new AppSettingsStore(databasePath, clock)), clock)
         {

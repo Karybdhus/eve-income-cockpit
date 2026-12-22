@@ -22,7 +22,7 @@ public static class SyncSourceCatalog
 {
     /// <summary>Buyback contracts need Jita prices only without a Janice key; with one, their appraisals are read.</summary>
     public static IReadOnlyList<ISyncSource> Create(
-        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, LoyaltyStores loyalty,
+        AssetModuleStores stores, ContractStore contracts, MarketOrderArchive orderArchive, OrderReadingStore orderReadings, FeeBasisStore feeBasis, IndustryStores industry, MiningLedgerStore mining, ColonyStore colonies, CorporationStore corporation, BuybackStores buyback, LoyaltyStores loyalty,
         JaniceClient janice, TimeProvider clock, StaticUniverse universe)
     {
         ArgumentNullException.ThrowIfNull(stores);
@@ -66,7 +66,7 @@ public static class SyncSourceCatalog
             new JaniceAppraisalSource(janice, "corporation-buyback-appraisals", DataModule.Corporation, () => OpenCorporationTitles(buyback), clock),
             new AssetSource(stores.Assets, clock),
             new MarketOrderSource(stores.Orders, clock),
-            new MarketOrderHistorySource(orderArchive),
+            new MarketOrderHistorySource(orderArchive, orderReadings, clock),
             new FeeBasisSource(feeBasis),
             new StationOwnerSource(feeBasis, orderArchive),
             new ItemTypeSource(stores.Types, stores.Assets, stores.Orders, universe),

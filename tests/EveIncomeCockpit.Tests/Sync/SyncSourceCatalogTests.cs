@@ -70,7 +70,7 @@ public sealed class SyncSourceCatalogTests : IDisposable
             new ItemTypeStore(path), new LocationNameStore(path), new WealthStore(path));
 
         return SyncSourceCatalog.Create(
-            stores, new ContractStore(path), new MarketOrderArchive(path), new FeeBasisStore(path, clock), IndustryStores.Open(path, clock),
+            stores, new ContractStore(path), new MarketOrderArchive(path), new OrderReadingStore(path), new FeeBasisStore(path, clock), IndustryStores.Open(path, clock),
             new MiningLedgerStore(path), new ColonyStore(path), new CorporationStore(path), buyback, LoyaltyStores.Open(path), janice, clock, StaticUniverse.None);
     }
 }

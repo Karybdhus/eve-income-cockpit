@@ -34,5 +34,6 @@ public static class MigrationCatalog
         V025Loyalty.Migration,
         V026LoyaltyOffers.Migration,
         V027DropPrices.Migration,
+        V028OrderReadings.Migration,
     ];
 }

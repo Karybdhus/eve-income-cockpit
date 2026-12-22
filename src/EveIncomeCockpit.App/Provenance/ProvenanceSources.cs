@@ -10,7 +10,7 @@ using EveIncomeCockpit.Infrastructure.Wallet;
 namespace EveIncomeCockpit.App.Provenance;
 
 /// <summary>
-/// Everything the origin rules read: scans and transactions, contracts, the order archive for broker fees,
+/// Everything the origin rules read: scans and transactions, contracts, the order archive for broker fees, order readings for telling which order a purchase filled,
 /// open orders, the fee basis for telling listing fees apart, frozen opening values, current prices for types not valued yet, drop decisions, which characters trade and industry jobs.
 /// </summary>
 public sealed record ProvenanceSources(
@@ -18,6 +18,7 @@ public sealed record ProvenanceSources(
     ContractBook Contracts,
     WalletStore Wallet,
     MarketOrderArchive OrderArchive,
+    OrderReadingStore OrderReadings,
     AssetModuleStores Assets,
     OpeningValuationStore Valuations,
     DropDecisionStore DropDecisions,

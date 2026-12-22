@@ -36,7 +36,7 @@ public sealed class ProvenanceBook(ProvenanceSources sources, DataVersion? versi
         var transactions = sources.Scans.Transactions().Where(row => row.IsPersonal && !ownCharacterIds.Contains(row.ClientId)).ToList();
         var orders = sources.OrderArchive.All();
         var journal = sources.Wallet.Journal(DateTimeOffset.MinValue, DateTimeOffset.MaxValue);
-        var fills = OrderFills.Match(orders, transactions, InstantPurchases.Of(journal));
+        var fills = OrderFills.Match(orders, transactions, InstantPurchases.Of(journal), sources.OrderReadings.All());
         var firstPlaced = OrderFills.FirstPlaced(orders);
         var placed = OrderFills.PlacedAt(firstPlaced, fills);
         var listingFees = ListingFees.Split(journal, orders, fills, transactions, ExpectedBrokerRate());

@@ -1,6 +1,7 @@
 using EveIncomeCockpit.Core.Authorization;
 using EveIncomeCockpit.Infrastructure.Esi;
 using EveIncomeCockpit.Infrastructure.Sync;
+using EveIncomeCockpit.Infrastructure.Trading;
 
 namespace EveIncomeCockpit.Infrastructure.Assets;
 
@@ -10,6 +11,8 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// </summary>
 public sealed class MarketOrderSource(MarketOrderStore store, TimeProvider clock) : ISyncSource
 {
+    private static readonly TimeSpan CacheLifetime = TimeSpan.FromMinutes(20);
+
     public string Id => "market-orders";
 
     public DataModule OwningModule => DataModule.Assets;
@@ -23,7 +26,9 @@ public sealed class MarketOrderSource(MarketOrderStore store, TimeProvider clock
         var request = new EsiRequest($"/characters/{context.CharacterId}/orders", AssetRoutes.CharacterMarket, context.CharacterId);
         var response = await context.Esi.GetAsync(request, cancellationToken).ConfigureAwait(false);
 
-        store.Replace(context.CharacterId, clock.GetUtcNow(), EsiAssetJson.ParseOrders(response.Body));
+        var now = clock.GetUtcNow();
+
+        store.Replace(context.CharacterId, now, EsiAssetJson.ParseOrders(response.Body), OrderDataTime.Of([response], CacheLifetime, now));
 
         return SyncSourceResult.Complete;
     }

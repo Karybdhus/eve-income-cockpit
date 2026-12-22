@@ -12,7 +12,11 @@ namespace EveIncomeCockpit.Infrastructure.Assets;
 /// </summary>
 public sealed class MarketOrderStore(string databasePath)
 {
-    public void Replace(string characterId, DateTimeOffset confirmedAt, IReadOnlyCollection<MarketOrder> orders)
+    /// <param name="characterId">The owner of the orders.</param>
+    /// <param name="confirmedAt">When the orders were read.</param>
+    /// <param name="orders">All open orders of the character.</param>
+    /// <param name="builtAt">When ESI built the list, if that was earlier than the read.</param>
+    public void Replace(string characterId, DateTimeOffset confirmedAt, IReadOnlyCollection<MarketOrder> orders, DateTimeOffset? builtAt = null)
     {
         ArgumentNullException.ThrowIfNull(orders);
 
@@ -24,6 +28,7 @@ public sealed class MarketOrderStore(string databasePath)
         {
             Insert(connection, characterId, order);
             MarketOrderArchive.Insert(connection, characterId, order);
+            OrderReadingStore.Insert(connection, characterId, builtAt ?? confirmedAt, order);
         }
 
         Confirm(connection, characterId, confirmedAt);

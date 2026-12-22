@@ -81,6 +81,7 @@ public sealed class AppServices : IDisposable
         Assignments = new AssignmentStore(databasePath, timeProvider);
         ContractStore = new ContractStore(databasePath);
         OrderArchive = new MarketOrderArchive(databasePath);
+        var orderReadings = new OrderReadingStore(databasePath);
         FeeBasis = new FeeBasisStore(databasePath, timeProvider);
         DropDecisions = new DropDecisionStore(databasePath, timeProvider);
         Traders = new TradingCharacterStore(Settings);
@@ -101,12 +102,12 @@ public sealed class AppServices : IDisposable
         RecipeUpdater = new RecipeUpdater(_downloadClient, Recipes, [itemGroups, schematics, blueprintPrices, .. universe.Files]);
         Contracts = new ContractBook(ContractStore, Wallet, Wealth.Types, Wealth.Prices, new ContractPurposeStore(databasePath, timeProvider), DataVersion);
         var janice = new JaniceClient(_httpClient, JaniceKeys, Buyback.Appraisals, timeProvider);
-        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, Loyalty, janice, timeProvider, universe);
+        SyncSources = SyncSourceCatalog.Create(Wealth, ContractStore, OrderArchive, orderReadings, FeeBasis, Industry, Mining, Colonies, Corporation, Buyback, Loyalty, janice, timeProvider, universe);
         SyncRuns = new SyncRunStore(databasePath, timeProvider);
         SyncHistory = new SyncHistory(databasePath);
         SyncReadiness = new SyncReadiness(new EsiCacheStore(databasePath), new EsiRateBlockStore(databasePath), timeProvider);
         Sync = CreateSyncRunner(timeProvider);
-        Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive,
+        Provenance = new ProvenanceBook(new ProvenanceSources(new ProvenanceSourceStore(databasePath), Contracts, Wallet, OrderArchive, orderReadings,
             Wealth, new OpeningValuationStore(databasePath), DropDecisions, FeeBasis, Traders, timeProvider)
         {
             Industry = new IndustryInputs(Industry, () => Recipes.Current, Wallet, Wealth.Locations),

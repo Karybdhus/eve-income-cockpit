@@ -13,8 +13,12 @@ public static class OrderFills
     /// <param name="orders">Every known version of the orders.</param>
     /// <param name="transactions">The market transactions.</param>
     /// <param name="instantPurchases">Purchases from other players' sell orders (<see cref="InstantPurchases"/>): they filled no own order.</param>
+    /// <param name="readings">Units left, range and state of the orders over time, as far as they were read.</param>
     public static IReadOnlyDictionary<(long Owner, long TransactionId), PlacedOrder> Match(
-        IEnumerable<PlacedOrder> orders, IEnumerable<WalletTransaction> transactions, IReadOnlySet<(long Owner, long TransactionId)>? instantPurchases = null)
+        IEnumerable<PlacedOrder> orders,
+        IEnumerable<WalletTransaction> transactions,
+        IReadOnlySet<(long Owner, long TransactionId)>? instantPurchases = null,
+        IEnumerable<OrderReading>? readings = null)
     {
         ArgumentNullException.ThrowIfNull(orders);
         ArgumentNullException.ThrowIfNull(transactions);
@@ -24,7 +28,7 @@ public static class OrderFills
         var waiting = rows[true].Where(row => instantPurchases?.Contains((row.OwnerCharacterId, row.TransactionId)) != true);
 
         return MatchSales(versions[false], rows[false])
-            .Concat(BuyOrderFills.Match(versions[true], waiting))
+            .Concat(BuyOrderFills.Match(versions[true], waiting, readings ?? []))
             .ToDictionary(fill => (fill.Item1.OwnerCharacterId, fill.Item1.TransactionId), fill => fill.Item2);
     }
 

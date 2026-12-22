@@ -91,7 +91,9 @@ public static class EsiAssetJson
         long VolumeRemain,
         long VolumeTotal,
         decimal? Escrow,
-        DateTimeOffset Issued)
+        DateTimeOffset Issued,
+        string? Range,
+        string? State)
     {
         public MarketOrder ToOrder()
         {
@@ -100,7 +102,23 @@ public static class EsiAssetJson
                 throw new SyncImportException("Market order without id, type, price or volume.");
             }
 
-            return new MarketOrder(OrderId, TypeId, LocationId, IsBuyOrder ?? false, Price, VolumeRemain, VolumeTotal, Escrow, Issued);
+            return new MarketOrder(OrderId, TypeId, LocationId, IsBuyOrder ?? false, Price, VolumeRemain, VolumeTotal, Escrow, Issued)
+            {
+                State = StateOf(State),
+                Range = Range,
+            };
+        }
+
+        // Only the order history names a state.
+        private static MarketOrderState StateOf(string? state)
+        {
+            return state switch
+            {
+                null => MarketOrderState.Open,
+                "cancelled" => MarketOrderState.Cancelled,
+                "expired" => MarketOrderState.Expired,
+                _ => throw new SyncImportException("Market order with an unknown state."),
+            };
         }
     }
 }
