@@ -85,6 +85,22 @@ public sealed class FifoLedgerTests
         Assert.Equal([2L, 4L], result.Remaining.OrderBy(lot => lot.Pool, StringComparer.Ordinal).Select(lot => lot.Quantity));
     }
 
+    [Fact]
+    public void Industry_material_uses_bought_lots_before_older_free_ones_but_a_sale_stays_oldest_first()
+    {
+        var opening = new Acquisition("o", 34, 10, 0m, Day, LotOrigin.OpeningStock);
+        var bought = Buy("b", 10, 5m, Day.AddHours(1));
+        var job = new Disposal("job", 34, 12, Day.AddHours(2)) { BoughtFirst = true };
+        var sale = new Disposal("s", 34, 4, Day.AddHours(3));
+
+        var result = FifoLedger.Allocate([opening, bought], [job, sale]);
+
+        Assert.Equal([10L, 2L], result.Covers[0].Uses.Select(use => use.Quantity));
+        Assert.Equal(10 * 5m, result.Covers[0].ProfitCost);
+        Assert.Equal(LotOrigin.OpeningStock, result.Covers[1].Uses.Single().Origin);
+        Assert.Equal(4, result.Remaining.Single().Quantity);
+    }
+
     private static Acquisition Buy(string id, long quantity, decimal unitCost, DateTimeOffset at)
     {
         return new Acquisition(id, 34, quantity, unitCost, at, LotOrigin.MarketPurchase);

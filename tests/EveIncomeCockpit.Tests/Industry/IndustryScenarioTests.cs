@@ -3,11 +3,13 @@ using EveIncomeCockpit.App.Provenance;
 using EveIncomeCockpit.Core.Assets;
 using EveIncomeCockpit.Core.Income;
 using EveIncomeCockpit.Core.Industry;
+using EveIncomeCockpit.Core.Mining;
 using EveIncomeCockpit.Core.Provenance;
 using EveIncomeCockpit.Core.Wallet;
 using EveIncomeCockpit.Infrastructure.Assets;
 using EveIncomeCockpit.Infrastructure.Contracts;
 using EveIncomeCockpit.Infrastructure.Industry;
+using EveIncomeCockpit.Infrastructure.Mining;
 using EveIncomeCockpit.Infrastructure.Storage;
 using EveIncomeCockpit.Infrastructure.Storage.Migrations;
 using EveIncomeCockpit.Tests.Assets;
@@ -104,6 +106,20 @@ public sealed class IndustryScenarioTests : IDisposable
 
         Assert.Equal(774, ledger.CoverBySale["job:7:in:38"].Uncovered);
         Assert.Equal(13m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
+    }
+
+    // 774 Nocxium mined on 30 Nov are older than the purchase, yet the job uses the bought units first: the product
+    // still costs 400 a unit and the mined units stay as free stock.
+    [Fact]
+    public void A_job_uses_bought_materials_before_older_free_ones()
+    {
+        new MiningLedgerStore(_database.FilePath).SaveObserved("1", Day, [new MiningEntry(Alpha, DateOnly.FromDateTime(Day.UtcDateTime.AddDays(-1)), 30000142, Nocxium, 774)]);
+
+        var ledger = _provenance.Load(new HashSet<long> { Alpha });
+
+        Assert.Equal(774, ledger.CoverBySale["job:7:in:38"].PurchasedQuantity);
+        Assert.Equal(400m, ledger.Remaining.Single(lot => lot.TypeId == Product).UnitCost);
+        Assert.Equal(774, ledger.Remaining.Where(lot => lot.TypeId == Nocxium && lot.Origin == LotOrigin.Mining).Sum(lot => lot.Quantity));
     }
 
     // Planetary goods bought for a job carry their price into it, and only jobs may use them: the 100 units sold on

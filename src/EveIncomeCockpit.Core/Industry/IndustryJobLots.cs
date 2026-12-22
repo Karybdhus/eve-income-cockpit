@@ -38,6 +38,7 @@ public static class IndustryJobLots
             {
                 Pool = facts.Pool,
                 Seller = job.InstallerId,
+                BoughtFirst = true,
             })
             .ToList();
     }

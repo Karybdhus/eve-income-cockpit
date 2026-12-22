@@ -7,6 +7,7 @@ namespace EveIncomeCockpit.Core.Provenance;
 /// sale does not use up the modules fitted to an alt's ship while the trader's own purchases are still there.
 /// What no lot covers stays uncovered: goods that came in after the history started without any receipt.
 /// Transfers between own characters move purchased lots into the receiver's pool at the moment of the transfer.
+/// Industry materials use bought lots before free ones, so a job never runs on free stock while bought units wait.
 /// </summary>
 public static class FifoLedger
 {
@@ -71,10 +72,20 @@ public static class FifoLedger
         bool Usable(Acquisition lot) => lot.Pool == LotPools.Shared || lot.Pool == sale.Pool;
         bool HeldElsewhere(Acquisition lot) => sale.Seller is { } seller && lot.Holder is { } holder && holder != seller;
 
-        var own = Take(lots, sale.Quantity, sale.At, lot => Usable(lot) && !HeldElsewhere(lot), coverById, out var rest);
-        var others = Take(lots, rest, sale.At, Usable, coverById, out var needed);
+        bool Wanted(Acquisition lot) => !sale.BoughtFirst || !IsFree(lot.Origin);
 
-        return new DisposalCover(sale, own.Concat(others).Select(use => use.Use).ToList(), needed);
+        var own = Take(lots, sale.Quantity, sale.At, lot => Usable(lot) && Wanted(lot) && !HeldElsewhere(lot), coverById, out var rest);
+        var others = Take(lots, rest, sale.At, lot => Usable(lot) && Wanted(lot), coverById, out var free);
+        var ownFree = Take(lots, free, sale.At, lot => Usable(lot) && !HeldElsewhere(lot), coverById, out var restFree);
+        var othersFree = Take(lots, restFree, sale.At, Usable, coverById, out var needed);
+        var uses = own.Concat(others).Concat(ownFree).Concat(othersFree).Select(use => use.Use).ToList();
+
+        return new DisposalCover(sale, uses, needed);
+    }
+
+    private static bool IsFree(LotOrigin origin)
+    {
+        return origin is LotOrigin.OpeningStock or LotOrigin.Mining or LotOrigin.Drop;
     }
 
     // Only purchased lots of the giver move; shared lots are usable by the receiver anyway.
