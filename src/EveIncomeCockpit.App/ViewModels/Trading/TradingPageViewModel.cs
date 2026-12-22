@@ -58,13 +58,16 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
     [NotifyPropertyChangedFor(nameof(HasSelectedSlot), nameof(SelectedSlotText))]
     private DateTime? _selectedSlot;
 
+    private readonly UserPreferences _preferences;
+
     private TradingReportResult? _result;
 
-    public TradingPageViewModel(TradingReport report, ColumnLayoutStore layout, FeeCalculatorViewModel feeCalculator)
+    public TradingPageViewModel(TradingReport report, ColumnLayoutStore layout, UserPreferences preferences, FeeCalculatorViewModel feeCalculator)
         : base(report)
     {
         ArgumentNullException.ThrowIfNull(report);
 
+        _preferences = preferences;
         FeeCalculator = feeCalculator;
         Table = new TradeTableViewModel(layout);
         SalesTable = new TradeSalesTableViewModel(layout);
@@ -79,6 +82,20 @@ public sealed partial class TradingPageViewModel : PeriodReportPageViewModel<Tra
     public TradeSalesTableViewModel SalesTable { get; }
 
     public TradeFeesTableViewModel FeesTable { get; }
+
+    /// <summary>Whether the breakdown card is unfolded; kept for the next start.</summary>
+    public bool IsBreakdownOpen
+    {
+        get => _preferences.TradingBreakdownOpen;
+        set
+        {
+            if (value != _preferences.TradingBreakdownOpen)
+            {
+                _preferences.TradingBreakdownOpen = value;
+                OnPropertyChanged();
+            }
+        }
+    }
 
     public bool IsByItem => TableView == TradeTableView.ByItem;
 

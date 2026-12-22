@@ -85,7 +85,7 @@ public sealed class TradingScenarioTests : IDisposable
         var provenanceReport = new ProvenanceReport(provenance, characters, stores, new DropDecisionStore(_database.FilePath, clock), traders);
         _income = new IncomeReport(stores.Wallet, characters, _assignments,
             new SyncRunStore(_database.FilePath, clock), contracts, trading, stores.Types, clock);
-        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, _income, traders, clock), layout,
+        _trading = new TradingPageViewModel(new TradingReport(trading, characters, stores, stores.Wallet, _income, traders, clock), layout, new UserPreferences(new AppSettingsStore(_database.FilePath, clock)),
             new FeeCalculatorViewModel(new FeeBasisStore(_database.FilePath, clock), new Dictionary<long, string>()));
         _provenance = new ProvenancePageViewModel(provenanceReport, layout);
         _wallet = stores.Wallet;
@@ -103,6 +103,18 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(UiText.CapitalDetail(96m / 52m, 5m), _trading.Tiles[3].Detail);
         Assert.False(_trading.HasTaxWarning);
         Assert.StartsWith(UiText.OpeningStockApart(890m), _trading.Tiles[0].Detail, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_breakdown_card_is_open_at_first_and_stays_closed_once_folded()
+    {
+        var preferences = new UserPreferences(new AppSettingsStore(_database.FilePath, new FixedClock(Now)));
+        Assert.True(_trading.IsBreakdownOpen);
+
+        _trading.IsBreakdownOpen = false;
+
+        Assert.False(preferences.TradingBreakdownOpen);
+        Assert.False(_trading.IsBreakdownOpen);
     }
 
     [Fact]

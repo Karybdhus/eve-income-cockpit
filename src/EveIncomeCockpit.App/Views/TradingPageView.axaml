@@ -43,8 +43,14 @@
     <!-- Left the sales, right what the running fees leave of their profit: each column adds up when read down. -->
     <Border Classes="panel" IsVisible="{Binding HasData}">
       <StackPanel Spacing="12">
-        <views:HintedHeading Text="{x:Static app:UiText.BreakdownTitle}" Hint="{x:Static app:UiText.BreakdownHint}" />
-        <Grid ColumnDefinitions="*,*" ColumnSpacing="48">
+        <ToggleButton Classes="fold" IsChecked="{Binding IsBreakdownOpen}">
+          <DockPanel>
+            <Path DockPanel.Dock="Right" Classes="chevron" Data="M 1,1 L 7,7 L 13,1" IsVisible="{Binding IsBreakdownOpen}" />
+            <Path DockPanel.Dock="Right" Classes="chevron" Data="M 4,0 L 10,6 L 4,12" IsVisible="{Binding !IsBreakdownOpen}" />
+            <views:HintedHeading Text="{x:Static app:UiText.BreakdownTitle}" Hint="{x:Static app:UiText.BreakdownHint}" />
+          </DockPanel>
+        </ToggleButton>
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="48" IsVisible="{Binding IsBreakdownOpen}">
           <ItemsControl ItemsSource="{Binding Breakdown.Sales}" ItemTemplate="{StaticResource BreakdownLineTemplate}" />
           <ItemsControl Grid.Column="1" ItemsSource="{Binding Breakdown.Running}" ItemTemplate="{StaticResource BreakdownLineTemplate}" />
         </Grid>

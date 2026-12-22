@@ -19,6 +19,7 @@ public sealed class UserPreferences(AppSettingsStore store)
     private const string CompactSidebarKey = "ui.sidebar.compact";
     private const string PrimeThresholdKey = "assets.prime-threshold";
     private const string WindowPlacementKey = "ui.window";
+    private const string TradingBreakdownKey = "ui.trading.breakdown-open";
     private const string BetaUpdatesKey = "updates.beta";
 
     public string ThemeId
@@ -54,6 +55,13 @@ public sealed class UserPreferences(AppSettingsStore store)
     {
         get => store.Get(CompactSidebarKey) == "true";
         set => store.Set(CompactSidebarKey, value ? "true" : "false");
+    }
+
+    /// <summary>Whether the card on how the trading profit comes about is unfolded; open until the user closes it.</summary>
+    public bool TradingBreakdownOpen
+    {
+        get => store.Get(TradingBreakdownKey) != "false";
+        set => store.Set(TradingBreakdownKey, value ? "true" : "false");
     }
 
     /// <summary>Whether the user chose to receive beta versions; null until they decide (see UpdateChannel).</summary>
