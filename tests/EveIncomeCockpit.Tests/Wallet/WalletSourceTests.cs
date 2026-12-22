@@ -60,6 +60,19 @@ public sealed class WalletSourceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_rejected_batch_is_not_reported_as_read_while_its_pages_come_from_the_cache()
+    {
+        ReplyJournal(pages: 2, """[{"id":7,"date":"2026-12-01T10:00:00Z","ref_type":"bounty_prizes","amount":10,"description":"x"}]""");
+        ReplyJournal(pages: 2, """[{"id":7,"date":"2026-12-01T10:00:00Z","ref_type":"bounty_prizes","amount":99,"description":"x"}]""");
+        var source = new WalletJournalSource(_store);
+
+        await Assert.ThrowsAsync<SyncImportException>(() => source.RunAsync(_context, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<SyncImportException>(() => source.RunAsync(_context, TestContext.Current.CancellationToken));
+
+        Assert.Equal(2, _esi.Server.Requests.Count);
+    }
+
+    [Fact]
     public async Task Malformed_journal_data_is_rejected_as_a_whole()
     {
         ReplyJournal(pages: 1, """{"error":"not a list"}""");
@@ -91,6 +104,28 @@ public sealed class WalletSourceTests : IDisposable
 
         await Assert.ThrowsAsync<SyncImportException>(
             () => new WalletTransactionSource(_store).RunAsync(_context, TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_walk_that_fails_on_a_later_page_saves_nothing_so_the_next_walk_reads_the_older_rows_too()
+    {
+        _esi.Server.Reply(() => EsiFixture.Json(Transactions(30, 20)));
+        _esi.Server.Reply(() => EsiFixture.Json(Transactions(25)));
+        var source = new WalletTransactionSource(_store);
+
+        await Assert.ThrowsAsync<SyncImportException>(() => source.RunAsync(_context, TestContext.Current.CancellationToken));
+
+        Assert.Null(_store.NewestTransactionId("90000001"));
+
+        _esi.Clock.Advance(TimeSpan.FromHours(1));
+        _esi.Server.Reply(() => EsiFixture.Json(Transactions(30, 20)));
+        _esi.Server.Reply(() => EsiFixture.Json(Transactions(20, 10)));
+        _esi.Server.Reply(() => EsiFixture.Json(Transactions(10)));
+
+        var result = await source.RunAsync(_context, TestContext.Current.CancellationToken);
+
+        Assert.True(result.IsComplete);
+        Assert.Equal([10L, 20L, 30L], _store.TradedItems(Day, Day.AddDays(1)).Keys.Select(key => key.TransactionId).Order());
     }
 
     public void Dispose()

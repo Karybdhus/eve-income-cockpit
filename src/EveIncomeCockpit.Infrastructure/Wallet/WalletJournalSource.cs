@@ -24,11 +24,8 @@ public sealed class WalletJournalSource(WalletStore store) : ISyncSource
         var request = new EsiRequest($"/characters/{context.CharacterId}/wallet/journal", WalletRoutes.RateGroup, context.CharacterId);
         var pages = await context.Pages.ReadAllAsync(request, cancellationToken, PageVersioning.IndependentPages).ConfigureAwait(false);
 
-        if (pages.All(page => page.Outcome != EsiOutcome.Updated))
-        {
-            return SyncSourceResult.Complete;
-        }
-
+        // Saved also when every page comes from the cache: the cache keeps a page before it is saved, so a batch
+        // rejected or lost after reading would otherwise stay missing until a page changes.
         var owner = context.EveId;
         store.SaveJournal(MergeById(pages.SelectMany(page => EsiWalletJson.ParseJournal(page.Body, owner))));
 

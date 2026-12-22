@@ -11,6 +11,8 @@ namespace EveIncomeCockpit.Infrastructure.Wallet;
 /// Market transactions, read newest first with the from_id cursor. It stops at an empty page, at a page
 /// that only repeats the cursor entry, or once it reaches history already stored. A page that jumps back
 /// to newer ids is an error, never a silent restart.
+/// The pages are saved together once the walk ends: the newest stored id is where the next walk stops, so saving
+/// the newest pages of a walk that fails later would hide the older rest from every later walk.
 /// </summary>
 public sealed class WalletTransactionSource(WalletStore store) : ISyncSource
 {
@@ -29,6 +31,7 @@ public sealed class WalletTransactionSource(WalletStore store) : ISyncSource
 
         var owner = context.EveId;
         var knownNewest = store.NewestTransactionId(context.CharacterId);
+        var read = new List<WalletTransaction>();
         long? cursor = null;
 
         for (var page = 0; page < MaxPages; page++)
@@ -38,20 +41,27 @@ public sealed class WalletTransactionSource(WalletStore store) : ISyncSource
 
             if (oldest is null)
             {
-                return SyncSourceResult.Complete;
+                return Saved(read, SyncSourceResult.Complete);
             }
 
-            store.SaveTransactions(rows);
+            read.AddRange(rows);
 
             if (knownNewest is { } known && oldest <= known)
             {
-                return SyncSourceResult.Complete;
+                return Saved(read, SyncSourceResult.Complete);
             }
 
             cursor = oldest;
         }
 
-        return SyncSourceResult.PartialCoverage("Transaction history longer than expected; older entries were not read.");
+        return Saved(read, SyncSourceResult.PartialCoverage("Transaction history longer than expected; older entries were not read."));
+    }
+
+    private SyncSourceResult Saved(List<WalletTransaction> read, SyncSourceResult result)
+    {
+        store.SaveTransactions(read);
+
+        return result;
     }
 
     private static async Task<IReadOnlyList<WalletTransaction>> ReadPageAsync(
