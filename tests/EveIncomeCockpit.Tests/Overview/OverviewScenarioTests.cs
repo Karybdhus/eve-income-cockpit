@@ -41,7 +41,7 @@ public sealed class OverviewScenarioTests : IDisposable
     private readonly IncomeOverviewViewModel _page;
     private readonly IncomePaymentsViewModel _payments;
     private readonly WealthPageViewModel _wealthPage;
-    private readonly WealthStore _wealth;
+    private readonly AssetModuleStores _stores;
     private readonly ContractStore _contracts;
 
     public OverviewScenarioTests()
@@ -60,7 +60,7 @@ public sealed class OverviewScenarioTests : IDisposable
         colonies.Replace("1", Now, [new Colony(1, 40009077, 30000142, "barren", 4, Now.AddDays(-3), [new ColonyPin(1, 2848, 2268, null, Now.AddHours(-5), [])])]);
 
         var characters = new CharacterStore(_database.FilePath, clock);
-        _wealth = stores.Wealth;
+        _stores = stores;
         _contracts = new ContractStore(_database.FilePath);
         var contracts = new ContractBook(_contracts, stores.Wallet, stores.Types, stores.Prices);
         var trading = new TradingBook(ProvenanceFixture.Book(_database.FilePath, contracts, stores, clock), contracts, stores.Wallet);
@@ -124,11 +124,14 @@ public sealed class OverviewScenarioTests : IDisposable
         Assert.Equal(UiText.NotFetched, Tile(UiText.OverallWealth).Value);
     }
 
-    // Goods put up for sale leave the secured wealth, so the overview names them beside it and in the sum.
+    // Goods put up for sale leave the secured wealth, so the overview names them beside it at the asking price. Overall
+    // they count at market value (3 x 60 listed, 1 x 20 by contract): what cancelling would bring back.
     [Fact]
     public void Goods_for_sale_stand_beside_the_secured_wealth_and_in_the_overall_wealth()
     {
-        _wealth.Save(Snapshot(sellPending: 300m));
+        _stores.Wealth.Save(Snapshot(sellPending: 300m));
+        _stores.Orders.Replace("1", Now, [new MarketOrder(1, 34, EveIds.StationJita44, false, 100m, 3, 5, null, Now)]);
+        _stores.Prices.SaveQuotes([new JitaQuote(34, 50m, 70m, Now), new JitaQuote(1230, 20m, 20m, Now)]);
         _contracts.SaveObserved("1", Now, [OpenSale(price: 50m)]);
         _contracts.SaveItems(1, Now, [ContractSamples.Offered(1230, 1)]);
 
@@ -138,7 +141,8 @@ public sealed class OverviewScenarioTests : IDisposable
         Assert.Equal(UiText.Isk(1_000m), Tile(UiText.SecuredWealth).Value);
         Assert.Equal(UiText.Isk(350m), Tile(UiText.PendingWealth).Value);
         Assert.Equal(UiText.PendingWealthWithContracts(50m), Tile(UiText.PendingWealth).Hint);
-        Assert.Equal(UiText.Isk(1_350m), Tile(UiText.OverallWealth).Value);
+        Assert.Equal(UiText.MarketValueDetail(200m), Tile(UiText.PendingWealth).Detail);
+        Assert.Equal(UiText.Isk(1_200m), Tile(UiText.OverallWealth).Value);
         Assert.Contains(Tile(UiText.PendingWealth), _wealthPage.Tiles);
     }
 
@@ -146,7 +150,7 @@ public sealed class OverviewScenarioTests : IDisposable
     [Fact]
     public void Unread_sell_orders_leave_the_overall_wealth_unknown()
     {
-        _wealth.Save(Snapshot(sellPending: null));
+        _stores.Wealth.Save(Snapshot(sellPending: null));
 
         _page.Refresh();
 

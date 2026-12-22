@@ -102,14 +102,14 @@ public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<
         return result.Income.Summary.Known.Count > 0;
     }
 
-    // Two rows of three: the period's money, then the wealth as a sum: secured + pending = overall.
+    // Two rows of three: the period's money, then the wealth: secured, offered for sale, and both together at market value.
     // No snapshot means no wealth figure.
     private static List<KpiTileViewModel> SummaryTiles(OverviewResult result)
     {
         var income = result.Income;
         var known = IsSynced(result);
         var secured = result.Wealth.Current.Secured;
-        var overall = result.Wealth.Pending.TotalWith(secured);
+        var overall = result.Wealth.Pending.OverallWith(secured);
 
         return
         [
@@ -122,7 +122,7 @@ public sealed partial class IncomeOverviewViewModel : PeriodReportPageViewModel<
             new KpiTileViewModel(UiText.SecuredWealth, UiText.IskOrNotFetched(secured), UiText.SecuredWealthNote, WealthDetail(result.Wealth))
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
             WealthBreakdown.PendingTile(result.Wealth.Pending),
-            new KpiTileViewModel(UiText.OverallWealth, UiText.IskOrNotFetched(overall), "") { Hint = UiText.OverallWealthNote }
+            new KpiTileViewModel(UiText.OverallWealth, UiText.IskOrNotFetched(overall), "", UiText.OverallWealthDetail) { Hint = UiText.OverallWealthNote }
                 .ExplainedBy(UiText.NotFetchedReason(DataModule.Assets)),
         ];
     }

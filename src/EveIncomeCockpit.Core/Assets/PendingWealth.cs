@@ -9,9 +9,15 @@ public sealed record PendingWealth(decimal? SellOrders, decimal? Contracts)
     /// <summary>Unknown without the sell orders; contracts that were never read are left out and named as missing instead.</summary>
     public decimal? Total => SellOrders is { } orders ? orders + (Contracts ?? 0m) : null;
 
-    /// <summary>Secured and pending wealth together; unknown as soon as one of them is.</summary>
-    public decimal? TotalWith(decimal? secured)
+    /// <summary>What the offered goods are worth at market prices; null while unknown or for a past moment.</summary>
+    public decimal? MarketValue { get; init; }
+
+    /// <summary>
+    /// The secured wealth if every listing were cancelled now. It takes the goods at market value, not at the asking
+    /// price, so listing an item never changes it. Unknown as soon as one part is.
+    /// </summary>
+    public decimal? OverallWith(decimal? secured)
     {
-        return secured + Total;
+        return Total is null ? null : secured + MarketValue;
     }
 }

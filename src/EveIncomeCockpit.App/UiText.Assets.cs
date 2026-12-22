@@ -28,8 +28,14 @@ public static partial class UiText
 
     public static string OverallWealth => T("Vermögen insgesamt", "Overall wealth");
     public static string OverallWealthNote => T(
-        "Gesichertes Vermögen plus Ausstehendes zum eigenen Verkaufspreis, vor Steuer.",
-        "Secured wealth plus what is pending at your own selling price, before tax.");
+        "So viel hättest du, wenn du alle Verkaufsorders und offenen Verkaufsverträge abbrichst: gesichertes Vermögen plus eingestellte Ware zum Marktwert. Nicht die Summe der beiden Kacheln, denn Ausstehendes zählt zu deinem eigenen Verkaufspreis.",
+        "What you would have if you cancelled all sell orders and open sale contracts: secured wealth plus the listed goods at market value. Not the sum of the two tiles, because pending counts at your own selling price.");
+    public static string OverallWealthDetail => T("Eingestellte Ware zum Marktwert", "Listed goods at market value");
+
+    public static string MarketValueDetail(decimal? value)
+    {
+        return value is { } known ? T($"Marktwert {ShortIsk(known)}", $"market value {ShortIsk(known)}") : "";
+    }
 
     public static string UnpricedItems => T("Ohne Preis", "Without price");
     public static string UnpricedItemsNote => T(

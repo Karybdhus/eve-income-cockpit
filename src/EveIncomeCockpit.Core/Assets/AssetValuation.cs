@@ -68,7 +68,12 @@ public static class AssetValuation
     {
         ArgumentNullException.ThrowIfNull(item);
 
-        return item.IsBlueprintCopy || type?.CategoryId == BlueprintCategory;
+        return item.IsBlueprintCopy || IsBlueprint(type);
+    }
+
+    public static bool IsBlueprint(ItemType? type)
+    {
+        return type?.CategoryId == BlueprintCategory;
     }
 
     public static decimal RoundToCents(decimal exact)

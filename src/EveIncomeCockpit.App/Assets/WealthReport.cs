@@ -36,7 +36,7 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
         var change = WealthChange.Of(
             stores.Wealth.LatestPerCharacter(period.From), stores.Wealth.Between(period.From, until), stores.Wealth.LatestPerCharacter(until));
 
-        return new WealthSummary(current, new PendingWealth(current.Pending, OpenContractValue(characters.List())), change);
+        return new WealthSummary(current, PendingOf(current, characters.List(), isCurrent: true), change);
     }
 
     public WealthReportResult Load(ReportingPeriod period, decimal threshold, IReadOnlySet<string> included)
@@ -60,14 +60,14 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
             until,
             WealthChange.Of(atStart, inside, atEnd),
             current,
-            new PendingWealth(current.Pending, OpenContractValue(chosen)),
+            PendingOf(current, chosen, isCurrent: period.To >= clock.GetUtcNow()),
             resolution,
             WealthHistory.Build(atStart, inside, resolution, clock.LocalTimeZone),
             AssetRows(chosen, threshold));
     }
 
     // Pending is the latest known state of open contracts, not a history: it belongs to today, not to the period end.
-    private decimal? OpenContractValue(IReadOnlyList<CharacterRecord> chosen)
+    private List<ContractView>? OpenContracts(IReadOnlyList<CharacterRecord> chosen)
     {
         if (!chosen.Any(character => contracts.HasRead(character.CharacterId)))
         {
@@ -76,9 +76,39 @@ public sealed class WealthReport(AssetModuleStores stores, CharacterStore charac
 
         var own = characters.List().Select(character => character.EveId).ToHashSet();
         var issuers = chosen.Select(character => character.EveId).ToHashSet();
-        var open = contracts.Load(own).Views.Where(view => issuers.Contains(view.Contract.IssuerId));
+        var now = clock.GetUtcNow();
 
-        return ContractPending.Total(open, own, clock.GetUtcNow());
+        return contracts.Load(own).Views
+            .Where(view => issuers.Contains(view.Contract.IssuerId) && ContractPending.IsPending(view, own, now))
+            .ToList();
+    }
+
+    // The orders and prices are today's, so a past period end gets no market value.
+    private PendingWealth PendingOf(WealthTotal total, IReadOnlyList<CharacterRecord> chosen, bool isCurrent)
+    {
+        var open = OpenContracts(chosen);
+
+        return new PendingWealth(total.Pending, open?.Sum(view => view.Contract.Price!.Value))
+        {
+            MarketValue = isCurrent ? OfferedMarketValue(chosen, open ?? []) : null,
+        };
+    }
+
+    private decimal? OfferedMarketValue(IReadOnlyList<CharacterRecord> chosen, List<ContractView> open)
+    {
+        // A contract whose items were not read yet has no known goods.
+        if (open.Exists(view => view.Items is null))
+        {
+            return null;
+        }
+
+        var listed = chosen
+            .SelectMany(character => stores.Orders.Current(character.CharacterId)?.Orders ?? [])
+            .Where(order => !order.IsBuyOrder)
+            .Select(order => (order.TypeId, order.VolumeRemain));
+        var contracted = open.SelectMany(view => view.Items!).Where(item => item.IsIncluded).Select(item => (item.TypeId, item.Quantity));
+
+        return OfferedGoods.MarketValue(listed.Concat(contracted), stores.Prices.Book(), stores.Types.All().GetValueOrDefault);
     }
 
     // Without any measurement before the period the history starts at the first one; otherwise "all time"

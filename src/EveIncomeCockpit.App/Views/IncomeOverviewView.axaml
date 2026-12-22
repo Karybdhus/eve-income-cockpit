@@ -18,7 +18,7 @@
       <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoWalletData}" TextWrapping="Wrap" />
     </Border>
 
-    <!-- The period's money above, secured + pending = overall wealth below; narrow windows wrap to fewer columns. -->
+    <!-- The period's money above, the wealth below; narrow windows wrap to fewer columns. -->
     <!-- The negative right margin cancels the gap a tile brings along: here the panel sets every gap. -->
     <ItemsControl ItemsSource="{Binding Tiles}">
       <ItemsControl.Styles>

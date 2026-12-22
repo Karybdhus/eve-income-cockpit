@@ -41,7 +41,7 @@ public static class WealthBreakdown
 
         var note = pending.Contracts is { } open ? UiText.PendingWealthWithContracts(open) : UiText.PendingWealthNote;
 
-        return new KpiTileViewModel(UiText.PendingWealth, UiText.IskOrNotFetched(pending.Total), "") { Hint = note }.ExplainedBy(UiText.NotFetchedReason(DataModule.Assets));
+        return new KpiTileViewModel(UiText.PendingWealth, UiText.IskOrNotFetched(pending.Total), "", UiText.MarketValueDetail(pending.MarketValue)) { Hint = note }.ExplainedBy(UiText.NotFetchedReason(DataModule.Assets));
     }
 
     public static IReadOnlyList<PieSlice> Slices(WealthTotal total)
