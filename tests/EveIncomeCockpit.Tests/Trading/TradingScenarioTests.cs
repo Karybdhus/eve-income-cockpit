@@ -189,6 +189,7 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.DoesNotContain(entries, entry => entry.Entry.RefType == "transaction_tax" && entry.Detail is not null);
     }
 
+    // The 30 days start before the journal (30 Nov): a category without any entry was never read, not 0 (user, 2026-12-22).
     [Fact]
     public void The_trading_profit_reaches_the_income_overview()
     {
@@ -197,7 +198,7 @@ public sealed class TradingScenarioTests : IDisposable
         Assert.Equal(96m, summary.Known[IncomeCategory.TradeProfit]);
         Assert.Equal(890m, summary.Known[IncomeCategory.OpeningStockSale]);
         Assert.Equal(-100m, summary.SharedCosts);
-        Assert.Equal(0m, summary.Known[IncomeCategory.Loot]);
+        Assert.False(summary.IsKnown(IncomeCategory.Loot));
     }
 
     // Selling opening stock turns wealth into ISK: it is shown, but the income total leaves it out (user, 2026-12-12).

@@ -48,7 +48,7 @@ public sealed class WalletIncomeTests
             Entry("something_new_from_ccp", 1_000m, id: 2));
 
         Assert.Equal(3_001_000m, summary.Unassigned);
-        Assert.Equal(0m, summary.Known[IncomeCategory.Misc]);
+        Assert.False(summary.IsKnown(IncomeCategory.Misc));
     }
 
     [Fact]

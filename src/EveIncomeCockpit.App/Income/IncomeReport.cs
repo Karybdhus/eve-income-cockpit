@@ -106,7 +106,7 @@ public sealed class IncomeReport(
             SharedCosts = balance.CourierRewards,
         };
 
-        if (entries.Count > 0 || IsCoveredByJournal(period))
+        if (JournalCoverage.Covers(period, wallet.OldestJournalEntryPerCharacter()))
         {
             summary = summary.WithEveryCategory();
         }
@@ -126,12 +126,6 @@ public sealed class IncomeReport(
             CharacterCount = known.Count(character => character.IsConnected),
             LastCompleteSync = known.Select(character => syncRuns.LastCompleteSync(character.CharacterId)).Max(),
         };
-    }
-
-    // A period the stored journal reaches is synced: what it does not show was 0. Before the oldest entry it is unknown.
-    private bool IsCoveredByJournal(ReportingPeriod period)
-    {
-        return wallet.JournalRange() is { } range && range.Oldest <= period.To;
     }
 
     // A GM refund of a broker fee corrects that fee; without the pairing it would wait for review as unexplained money.

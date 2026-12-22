@@ -161,6 +161,24 @@ public sealed class WalletStore(string databasePath, DataVersion? version = null
         return typeIds;
     }
 
+    /// <summary>Oldest stored journal date of every character that has a journal.</summary>
+    public IReadOnlyList<DateTimeOffset> OldestJournalEntryPerCharacter()
+    {
+        using var connection = SqliteConnections.OpenReadWrite(databasePath);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT MIN(date) FROM wallet_journal GROUP BY character_id;";
+
+        using var reader = command.ExecuteReader();
+        var starts = new List<DateTimeOffset>();
+
+        while (reader.Read())
+        {
+            starts.Add(StoredValues.ParseDate(reader.GetString(0)));
+        }
+
+        return starts;
+    }
+
     /// <summary>Oldest and newest stored journal date, or null without any entry.</summary>
     public (DateTimeOffset Oldest, DateTimeOffset Newest)? JournalRange()
     {
