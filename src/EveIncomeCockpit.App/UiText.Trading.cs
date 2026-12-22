@@ -104,11 +104,11 @@ public static partial class UiText
     public static string SalesByTime => T("Nach Zeit", "By time");
     public static string SalesGroupedByItem => T("Nach Gegenstand", "By item");
 
-    public static string SalesWithoutTax(int count)
+    public static string SalesWithUnknownProfit(int count, decimal revenue)
     {
         return T(
-            $"{count} Verkäufe ohne zuordenbare Verkaufssteuer: ihr Gewinn bleibt offen.",
-            $"{count} sales without a linkable sales tax: their profit stays open.");
+            $"{count} Verkäufe ({ShortIsk(revenue)} Umsatz) ohne bekannten Einstand oder zuordenbare Verkaufssteuer: ihr Gewinn bleibt offen und fehlt im Handelsgewinn.",
+            $"{count} sales ({ShortIsk(revenue)} revenue) without a known cost basis or linkable sales tax: their profit stays open and is missing from the trading profit.");
     }
 
     public static string NoSales => T("Keine Marktverkäufe im Zeitraum.", "No market sales in this period.");

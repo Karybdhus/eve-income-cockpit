@@ -27,6 +27,12 @@ public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Su
     /// <summary>Planetary goods picked up from the colonies and brought back to them in the period, measured in the assets.</summary>
     public PlanetaryOutputResult PlanetaryOutput { get; init; } = PlanetaryOutputResult.None;
 
+    /// <summary>Market sales of the period whose profit is unknown; their profit is missing from every category.</summary>
+    public int SalesWithUnknownProfit { get; init; }
+
+    /// <summary>The revenue of <see cref="SalesWithUnknownProfit"/>, so the hint can say how much is open.</summary>
+    public decimal UnknownProfitRevenue { get; init; }
+
     /// <summary>Market sales of own production by item type, after tax and fees.</summary>
     public IReadOnlyDictionary<int, decimal> MarketProductionByType { get; init; } = new Dictionary<int, decimal>();
 

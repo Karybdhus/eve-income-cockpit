@@ -120,6 +120,8 @@ public sealed class IncomeReport(
             PlanetaryPurchasesUnpriced = planetaryBought.Count(purchase => purchase.Cost is null),
             PlanetaryOutput = PlanetaryOutput.Of(tradingLedger.PlanetaryLevels, period.From, period.To),
             MarketProductionByType = balance.ProductionByType,
+            SalesWithUnknownProfit = balance.SalesWithUnknownProfit,
+            UnknownProfitRevenue = balance.UnknownProfitRevenue,
             ContractSales = entries.Where(item => item.Assignment is null && item.Contract is not null).SelectMany(item => item.Contract!.Lines).ToList(),
             UnassignedByType = WalletIncome.UnassignedByType(shares),
             WalletBalance = TotalBalance(known),
