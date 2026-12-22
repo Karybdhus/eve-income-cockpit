@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:EveIncomeCockpit.App"
+             xmlns:views="using:EveIncomeCockpit.App.Views"
              xmlns:vm="using:EveIncomeCockpit.App.ViewModels.Income"
              x:Class="EveIncomeCockpit.App.Views.PaymentTableView"
              x:DataType="vm:PaymentTableViewModel">
@@ -20,7 +21,7 @@
     <DataGrid.Columns>
       <DataGridTextColumn Header="{x:Static app:UiText.ColumnPaidAt}" Binding="{Binding Date}" Width="1.1*" MinWidth="90" SortMemberPath="DateValue" />
       <DataGridTextColumn Header="{x:Static app:UiText.ColumnCharacter}" Binding="{Binding Character}" Width="1*" MinWidth="70" />
-      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnKind}" Width="1.1*" MinWidth="90" SortMemberPath="Kind">
+      <DataGridTemplateColumn Header="{x:Static app:UiText.ColumnType}" Width="1.1*" MinWidth="90" SortMemberPath="Kind">
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
             <!-- The colour marks the category; the text keeps the text colour so it stays readable on every theme. -->
@@ -45,7 +46,7 @@
         <DataGridTemplateColumn.CellTemplate>
           <DataTemplate x:DataType="vm:PaymentRowViewModel">
             <TextBlock Text="{Binding Amount}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="6,0,12,0"
-                       Classes.positive="{Binding IsIncoming}" Classes.negative="{Binding IsOutgoing}" />
+                       views:SignedAmount.IsSigned="True" />
           </DataTemplate>
         </DataGridTemplateColumn.CellTemplate>
       </DataGridTemplateColumn>

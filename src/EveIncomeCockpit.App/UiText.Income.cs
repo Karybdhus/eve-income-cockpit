@@ -53,7 +53,6 @@ public static partial class UiText
     public static string ColumnLegendAmount => T("Betrag", "Amount");
     public static string SyncOnStart => T("Beim Start synchronisieren", "Sync at startup");
     public static string ColumnPaidAt => T("Bezahlt am", "Paid at");
-    public static string ColumnKind => T("Einkommensart", "Income type");
     public static string ColumnSource => T("Beleg", "Evidence");
     public static string AllPayments => T("Alle Transaktionen", "All transactions");
     public static string IncomeTotalNote => T(

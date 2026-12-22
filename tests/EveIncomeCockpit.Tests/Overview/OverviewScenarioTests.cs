@@ -97,6 +97,36 @@ public sealed class OverviewScenarioTests : IDisposable
         Assert.Equal(UiText.PaymentCount(1), _payments.CountText);
     }
 
+    // Mixed is the default. The income view leaves the unresolved 500 out of its total and lists it behind its own tile;
+    // the period before the oldest entry was never read, so the 30-day expenses are not fetched instead of 0.
+    [Fact]
+    public void The_income_page_splits_into_income_and_expenses_and_back()
+    {
+        _payments.Period.SelectCommand.Execute(_payments.Period.Fixed[2]);
+
+        Assert.True(_payments.IsMixed);
+
+        _payments.ShowViewCommand.Execute(IncomeView.Income);
+
+        Assert.Equal(UiText.Isk(2_500m), _payments.Tiles[0].Value);
+        Assert.Equal(UiText.PaymentCount(2), _payments.CountText);
+
+        _payments.FilterCommand.Execute(_payments.Tiles.Single(tile => tile.Group == CashFlowGroup.Unresolved));
+
+        Assert.Equal(UiText.PaymentCount(1), _payments.CountText);
+
+        _payments.ShowViewCommand.Execute(IncomeView.Expenses);
+
+        Assert.True(_payments.Tiles[0].IsSelected);
+        Assert.Equal(UiText.PaymentCount(0), _payments.CountText);
+        Assert.Equal(UiText.NotFetched, _payments.Tiles.Single(tile => tile.Group == CashFlowGroup.Purchases).Value);
+
+        _payments.ShowViewCommand.Execute(IncomeView.Mixed);
+
+        Assert.Equal(UiText.PaymentCount(3), _payments.CountText);
+        Assert.Equal(UiText.Isk(3_000m), _payments.Totals[^1].Value);
+    }
+
     [Fact]
     public void Seven_days_compare_every_area_with_the_seven_days_before()
     {

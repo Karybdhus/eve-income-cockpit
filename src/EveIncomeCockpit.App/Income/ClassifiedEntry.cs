@@ -25,6 +25,12 @@ public sealed record ClassifiedEntry(
 
     public IncomeCategory? Category => WalletIncome.CategoryOf(Shares);
 
+    /// <summary>Both parties are the user's own characters; a buy order names its owner twice.</summary>
+    public bool IsBetweenOwnCharacters { get; init; }
+
+    /// <summary>Whether the entry is money in, money out or neither, and of which kind.</summary>
+    public CashFlowGroup FlowGroup => CashFlow.GroupOf(Entry, Classification, Assignment, Contract is not null, IsBetweenOwnCharacters);
+
     public bool IsOpen => WalletIncome.IsUnassigned(Shares);
 
     /// <summary>Counted through a contract's items: the category is an assumption, not a proven origin.</summary>

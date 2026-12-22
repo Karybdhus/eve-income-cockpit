@@ -27,6 +27,12 @@ internal static class PageSetup
             pump(1500);
         }
 
+        if (Environment.GetEnvironmentVariable("SHOT_TAB") is { } view && page is IncomePaymentsViewModel payments)
+        {
+            payments.ShowViewCommand.Execute((IncomeView)int.Parse(view, CultureInfo.InvariantCulture));
+            pump(1500);
+        }
+
         if (Environment.GetEnvironmentVariable("SHOT_EXPAND") == "1" && page is ColonyPageViewModel colonies && colonies.Characters.Count > 0)
         {
             colonies.Characters[0].IsExpanded = true;

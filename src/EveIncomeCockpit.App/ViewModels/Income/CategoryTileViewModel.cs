@@ -17,6 +17,9 @@ public sealed partial class CategoryTileViewModel(IncomeCategory? category, stri
 
     public IncomeCategory? Category { get; } = category;
 
+    /// <summary>The cash flow group of a tile in the income or expense view.</summary>
+    public CashFlowGroup? Group { get; init; }
+
     public string Name { get; } = name;
 
     public string Value { get; } = value;

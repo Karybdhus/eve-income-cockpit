@@ -10,6 +10,17 @@
     <SelectableTextBlock Classes="h1" Text="{x:Static app:UiText.Income}" />
     <views:PeriodSelectorView DataContext="{Binding Period}" />
 
+    <Border Classes="toolbar">
+      <UniformGrid Rows="1">
+        <Button Classes="segment" Classes.selected="{Binding IsMixed}" Content="{x:Static app:UiText.MixedView}"
+                Command="{Binding ShowViewCommand}" CommandParameter="{x:Static vm:IncomeView.Mixed}" />
+        <Button Classes="segment" Classes.selected="{Binding IsIncome}" Content="{x:Static app:UiText.Income}"
+                Command="{Binding ShowViewCommand}" CommandParameter="{x:Static vm:IncomeView.Income}" />
+        <Button Classes="segment" Classes.selected="{Binding IsExpenses}" Content="{x:Static app:UiText.Expenses}"
+                Command="{Binding ShowViewCommand}" CommandParameter="{x:Static vm:IncomeView.Expenses}" />
+      </UniformGrid>
+    </Border>
+
     <Border Classes="panel" IsVisible="{Binding !HasData}">
       <SelectableTextBlock Classes="muted" Text="{x:Static app:UiText.NoWalletData}" TextWrapping="Wrap" />
     </Border>
@@ -17,7 +28,7 @@
     <!-- Category tiles: a click filters the payments below. -->
     <ItemsControl ItemsSource="{Binding Tiles}" Margin="0,0,-16,-16">
       <ItemsControl.ItemsPanel>
-        <ItemsPanelTemplate><UniformGrid Columns="5" /></ItemsPanelTemplate>
+        <ItemsPanelTemplate><UniformGrid Columns="{Binding TileColumns}" /></ItemsPanelTemplate>
       </ItemsControl.ItemsPanel>
       <ItemsControl.ItemTemplate>
         <DataTemplate x:DataType="vm:CategoryTileViewModel">
@@ -38,6 +49,26 @@
         </DataTemplate>
       </ItemsControl.ItemTemplate>
     </ItemsControl>
+
+    <!-- The same sums in every view: income, expenses and the rest add up to the balance. -->
+    <Border Classes="panel" IsVisible="{Binding HasData}">
+      <StackPanel Spacing="8">
+        <views:HintedHeading Text="{x:Static app:UiText.CashFlowTitle}" Hint="{x:Static app:UiText.CashFlowHint}" />
+        <ItemsControl ItemsSource="{Binding Totals}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:KpiTileViewModel">
+              <StackPanel Spacing="4">
+                <SelectableTextBlock Classes="muted" Text="{Binding Label}" />
+                <SelectableTextBlock Classes="kpi-small" Text="{Binding Value}" views:SignedAmount.IsSigned="True" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </Border>
 
     <Border Classes="panel" IsVisible="{Binding HasData}">
         <StackPanel Spacing="8">

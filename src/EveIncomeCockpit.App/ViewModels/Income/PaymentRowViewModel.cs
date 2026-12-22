@@ -8,9 +8,9 @@ namespace EveIncomeCockpit.App.ViewModels.Income;
 
 /// <summary>
 /// One payment in the income table: when, who, which income type (as a coloured badge), the journal
-/// type as evidence and the amount.
+/// type as evidence and the amount. The income and expense views name the cash flow group instead of the income type.
 /// </summary>
-public sealed class PaymentRowViewModel(ClassifiedEntry item)
+public sealed class PaymentRowViewModel(ClassifiedEntry item, bool showFlow = false)
 {
     private static readonly IBrush Neutral = SeriesPalette.Grey;
 
@@ -22,12 +22,14 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
 
     public string Character { get; } = item.CharacterName;
 
-    public string Kind => item.Assignment is { Kind: not AssignmentKind.Income } decision
+    public string Kind => showFlow ? UiText.CashFlowGroupName(item.FlowGroup)
+        : item.Assignment is { Kind: not AssignmentKind.Income } decision
         ? UiText.AssignmentName(decision.Kind)
         : Category is { } category ? UiText.CategoryName(category) + (item.IsContractAssumption ? UiText.AssumedMark : "")
         : UiText.JournalCategoryName(item.Classification.Category);
 
-    public IBrush BadgeBrush => Category is { } category ? CategoryColors.For(category) : Neutral;
+    public IBrush BadgeBrush => showFlow ? CashFlowColors.For(item.FlowGroup)
+        : Category is { } category ? CategoryColors.For(category) : Neutral;
 
     public string Source { get; } = item.Detail is { } detail
         ? UiText.RefTypeName(item.Entry.RefType, item.Entry.Amount) + " · " + detail
@@ -36,8 +38,4 @@ public sealed class PaymentRowViewModel(ClassifiedEntry item)
     public string Amount { get; } = UiText.TableIskOrNotFetched(item.Entry.Amount);
 
     public decimal AmountValue { get; } = item.Entry.Amount ?? 0m;
-
-    public bool IsIncoming { get; } = item.Entry.Amount > 0m;
-
-    public bool IsOutgoing { get; } = item.Entry.Amount < 0m;
 }

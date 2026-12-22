@@ -85,6 +85,7 @@ public sealed class IncomeReport(
                 entry, Classify(entry, ownIds, refunds, incursionTaxes), NameOf(entry, names), AssignmentOf(entry), ledger.IncomeOf(entry))
             {
                 Detail = details.Of(entry),
+                IsBetweenOwnCharacters = IsBetweenOwn(entry, ownIds),
             })
             .ToList();
         var shares = entries.Select(item => (item.Entry, item.Shares)).ToList();
@@ -106,13 +107,16 @@ public sealed class IncomeReport(
             SharedCosts = balance.CourierRewards,
         };
 
-        if (JournalCoverage.Covers(period, wallet.OldestJournalEntryPerCharacter()))
+        var isCovered = JournalCoverage.Covers(period, wallet.OldestJournalEntryPerCharacter());
+
+        if (isCovered)
         {
             summary = summary.WithEveryCategory();
         }
 
         return new IncomeReportResult(period, summary, entries)
         {
+            IsCovered = isCovered,
             FeesAndTaxes = WalletCosts.FeesAndTaxes(measured),
             PocoTaxes = pocoTaxes,
             PlanetaryConstruction = construction,
@@ -247,6 +251,11 @@ public sealed class IncomeReport(
         var balances = known.Select(character => wallet.LatestBalance(character.CharacterId)).Where(balance => balance is not null).ToList();
 
         return balances.Count == 0 ? null : balances.Sum();
+    }
+
+    private static bool IsBetweenOwn(JournalEntry entry, HashSet<long> ownIds)
+    {
+        return entry.FirstPartyId is { } first && ownIds.Contains(first) && entry.SecondPartyId is { } second && ownIds.Contains(second);
     }
 
     private static string NameOf(JournalEntry entry, Dictionary<string, string> names)

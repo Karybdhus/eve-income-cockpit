@@ -10,6 +10,12 @@ namespace EveIncomeCockpit.App.Income;
 /// </summary>
 public sealed record IncomeReportResult(ReportingPeriod Period, IncomeSummary Summary, IReadOnlyList<ClassifiedEntry> Entries)
 {
+    /// <summary>The money that moved, by group; unlike <see cref="Summary"/> it is no profit.</summary>
+    public CashFlowSummary CashFlow { get; } = CashFlowSummary.Of(Entries.Select(item => (item.FlowGroup, item.Entry.Amount ?? 0m)));
+
+    /// <summary>The stored journal covers the whole period, so a group without a payment was 0.</summary>
+    public bool IsCovered { get; init; }
+
     public decimal FeesAndTaxes { get; init; }
 
     /// <summary>POCO tax of the period (negative); already part of the planetary industry income.</summary>

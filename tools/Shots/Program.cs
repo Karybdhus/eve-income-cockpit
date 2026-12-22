@@ -5,7 +5,7 @@
 //
 // Optional environment variables:
 //   SHOT_PERIOD=<n>  select the n-th fixed period button (0 = today) on pages with a period bar
-//   SHOT_TAB=<n>     open the n-th tab of the industry page
+//   SHOT_TAB=<n>     open the n-th tab of the industry page or the n-th view of the income page
 //   SHOT_BYTIME=1    show the trading sales by time instead of by item
 //   SHOT_PAGES=<n>   then turn that table n pages on, to catch cells the grid reuses
 //   SHOT_BOTTOM=1    scroll the page to its end before rendering
